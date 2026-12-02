@@ -22,6 +22,7 @@
       --success: #10b981;
       --danger: #ef4444;
       --caju: #ea580c;
+      --teal: #0d9488;
       --glass-bg: rgba(255, 255, 255, 0.68);
       --glass-strong: rgba(255, 255, 255, 0.88);
       --glass-border: rgba(255, 255, 255, 0.85);
@@ -247,11 +248,11 @@
     }
 
     /* ==========================================================================
-       BLOCO SUPERIOR COLORIDO (HERO SPLIT) + CARD FLUTUANTE
+       BLOCO SUPERIOR COLORIDO (HERO SPLIT) + MENU DE CONTA + CARD FLUTUANTE
        ========================================================================== */
     .hero-shell {
       position: relative;
-      z-index: 25;
+      z-index: 35;
       margin-bottom: 20px;
     }
 
@@ -259,13 +260,13 @@
       position: relative;
       background: var(--hero-grad);
       color: #ffffff;
-      padding: 20px 18px 66px;
+      padding: 18px 18px 64px;
       border-radius: 0 0 34px 34px;
       box-shadow: 0 22px 44px -16px rgba(55, 48, 163, 0.45);
       overflow: visible;
     }
 
-    .hero-banner.compact-mode { padding-bottom: 26px; }
+    .hero-banner.no-dock { padding-bottom: 24px; }
 
     .hero-banner-bg {
       position: absolute;
@@ -298,11 +299,10 @@
     .hero-banner > *:not(.hero-banner-bg) { position: relative; z-index: 2; }
 
     @media (min-width: 900px) {
-      .hero-banner { padding: 24px 28px 72px; border-radius: 32px; }
-      .hero-banner.compact-mode { padding-bottom: 28px; }
+      .hero-banner { padding: 24px 28px 70px; border-radius: 32px; }
+      .hero-banner.no-dock { padding-bottom: 28px; }
     }
 
-    /* Linha superior do Hero: Logo + Controle de Período alinhados horizontalmente */
     .hero-top-row {
       display: flex;
       flex-wrap: nowrap;
@@ -311,7 +311,25 @@
       gap: 12px;
     }
 
-    .header-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    /* Botão de Perfil / Conta no Canto Superior Esquerdo */
+    .profile-wrap { position: relative; min-width: 0; }
+
+    .header-brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding: 4px 10px 4px 4px;
+      margin: -4px 0 -4px -4px;
+      border-radius: 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.22s ease;
+    }
+    .header-brand-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
     .header-logo {
       width: 42px; height: 42px; border-radius: 15px; flex-shrink: 0;
       background: rgba(255, 255, 255, 0.18);
@@ -319,15 +337,64 @@
       backdrop-filter: blur(10px);
       color: #fff; display: grid; place-items: center;
     }
-    .header-title { font-size: 1.15rem; font-weight: 900; line-height: 1.15; color: #fff; }
+    .header-title-row { display: flex; align-items: center; gap: 6px; }
+    .header-title { font-size: 1.12rem; font-weight: 900; line-height: 1.15; color: #fff; }
+    .header-chevron { width: 14px; height: 14px; stroke: rgba(255,255,255,0.75); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease); }
+    .profile-wrap.open .header-chevron { transform: rotate(180deg); }
     .header-user {
-      font-size: 0.74rem; color: rgba(255, 255, 255, 0.76); font-weight: 600;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 0.73rem; color: rgba(255, 255, 255, 0.76); font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;
     }
+
+    /* Popover Menu de Conta */
+    .profile-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: 230px;
+      padding: 8px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(22px);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 22px 44px -10px rgba(30, 27, 75, 0.34);
+      z-index: 120;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px) scale(0.96);
+      transition: all 0.22s var(--ease);
+    }
+
+    .profile-wrap.open .profile-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 13px;
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .profile-menu-item:hover { background: rgba(79, 70, 229, 0.08); }
+    .profile-menu-item.danger { color: var(--danger); }
+    .profile-menu-item.danger:hover { background: rgba(239, 68, 68, 0.09); }
+    .profile-menu-item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 
     .header-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-    /* Seletor de Período: Ícone de Calendário no Celular | Pill com Texto no PC */
+    /* Seletor de Período: Ícone de Calendário no Celular | Pill no PC */
     .period-picker-wrap {
       position: relative;
       display: inline-flex;
@@ -350,21 +417,14 @@
     }
 
     .mobile-cal-trigger svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      width: 20px; height: 20px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
     }
 
     .notif-dot {
       position: absolute;
-      top: 7px;
-      right: 7px;
-      width: 9px;
-      height: 9px;
+      top: 7px; right: 7px;
+      width: 9px; height: 9px;
       border-radius: 50%;
       background: #ef4444;
       border: 1.5px solid #ffffff;
@@ -373,209 +433,111 @@
       transform: scale(0.5);
       transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
     }
-
-    .notif-dot.active {
-      opacity: 1;
-      transform: scale(1);
-    }
+    .notif-dot.active { opacity: 1; transform: scale(1); }
 
     .hero-select {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-      font-family: var(--font-main);
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer; font-family: var(--font-main);
     }
-
     .hero-select option { color: var(--text-main); background: #ffffff; }
 
-    /* Desktop: restaura o select pill visível e oculta o ícone mobile */
     @media (min-width: 900px) {
       .mobile-cal-trigger { display: none; }
       .hero-select {
-        position: static;
-        width: auto;
-        height: auto;
-        opacity: 1;
-        padding: 8px 14px;
-        border-radius: var(--radius-pill);
+        position: static; width: auto; height: auto; opacity: 1;
+        padding: 8px 14px; border-radius: var(--radius-pill);
         border: 1px solid rgba(255, 255, 255, 0.34);
         background: rgba(255, 255, 255, 0.16);
-        backdrop-filter: blur(12px);
-        color: #ffffff;
-        font-weight: 800;
-        font-size: 0.84rem;
-        outline: none;
+        backdrop-filter: blur(12px); color: #ffffff;
+        font-weight: 800; font-size: 0.84rem; outline: none;
       }
     }
 
-    /* Botões de criação exclusivos do Desktop (ocultos no celular) */
     .desktop-only-btn { display: none !important; }
-    @media (min-width: 900px) {
-      .desktop-only-btn { display: inline-flex !important; }
-    }
+    @media (min-width: 900px) { .desktop-only-btn { display: inline-flex !important; } }
 
     .btn-hero-solid {
-      background: #ffffff;
-      color: #4338ca;
-      border-radius: var(--radius-pill);
-      padding: 8px 16px;
-      font-size: 0.82rem;
+      background: #ffffff; color: #4338ca; border-radius: var(--radius-pill);
+      padding: 8px 16px; font-size: 0.82rem;
       box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
     }
     .btn-hero-solid:hover { background: #f8fafc; }
 
-    /* Corpo Financeiro dentro do Bloco Colorido */
-    .hero-financas-body {
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    /* Corpo Financeiro dentro do Bloco Colorido (agora bem mais limpo!) */
+    .hero-financas-body { margin-top: 18px; }
 
-    @media (min-width: 900px) {
-      .hero-financas-body {
-        margin-top: 22px;
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
-      }
-    }
-
-    .hero-subnav {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: 100%;
-      max-width: 310px;
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      background: rgba(15, 23, 42, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(12px);
-    }
-
-    .hero-subnav-indicator {
-      position: absolute;
-      z-index: 1;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc(50% - 4px);
-      border-radius: var(--radius-pill);
-      background: #ffffff;
-      box-shadow: 0 6px 16px rgba(30, 27, 75, 0.24);
-      transition: transform 0.34s var(--ease);
-    }
-
-    .hero-subnav[data-active="registros"] .hero-subnav-indicator { transform: translateX(100%); }
-
-    .hero-subnav-btn {
-      position: relative;
-      z-index: 2;
-      border: none;
-      background: transparent;
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      font-family: var(--font-main);
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.82);
-      cursor: pointer;
-      transition: color 0.25s ease;
-    }
-    .hero-subnav-btn.active { color: #4338ca; }
-
-    /* Destaque Principal: Líquido Previsto */
     .hero-balance-block { display: flex; flex-direction: column; gap: 2px; }
     .hero-balance-label {
       font-size: 0.84rem; font-weight: 700; color: rgba(255, 255, 255, 0.82);
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .hero-period-chip {
-      font-size: 0.7rem; font-weight: 800; padding: 2px 9px;
+      font-size: 0.7rem; font-weight: 800; padding: 2px 10px;
       border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.18); color: #ffffff;
     }
     .hero-balance-value {
-      font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 900; line-height: 1.08;
+      font-size: clamp(2.1rem, 8.2vw, 2.8rem); font-weight: 900; line-height: 1.08;
       letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
       text-shadow: 0 4px 18px rgba(15, 23, 42, 0.24);
     }
     .hero-balance-value.is-negative { color: #fecaca; }
-    .hero-balance-sub { font-size: 0.76rem; font-weight: 600; color: rgba(255, 255, 255, 0.74); margin-top: 2px; }
+    .hero-balance-sub { font-size: 0.77rem; font-weight: 600; color: rgba(255, 255, 255, 0.76); margin-top: 3px; }
+
+    /* Corpo Contextual de SAÚDE dentro do Bloco Colorido */
+    .hero-saude-body {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-saude-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .hero-saude-kicker { font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255,255,255,0.8); }
+    .hero-saude-title { font-size: 1.18rem; font-weight: 900; line-height: 1.2; }
+    .hero-saude-meta {
+      margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      font-size: 0.8rem; font-weight: 700; color: rgba(255, 255, 255, 0.9);
+    }
+    .hero-maps-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22); color: #fff;
+      text-decoration: none; font-size: 0.74rem; font-weight: 800;
+    }
+    .hero-maps-link:hover { background: rgba(255, 255, 255, 0.32); }
 
     /* Card Flutuante sobre a Divisória */
-    .floating-dock-wrap {
-      padding: 0 16px;
-      margin-top: -44px;
-      position: relative;
-      z-index: 30;
-    }
-
-    @media (min-width: 900px) {
-      .floating-dock-wrap { padding: 0 28px; margin-top: -48px; }
-    }
+    .floating-dock-wrap { padding: 0 16px; margin-top: -44px; position: relative; z-index: 30; }
+    @media (min-width: 900px) { .floating-dock-wrap { padding: 0 28px; margin-top: -48px; } }
 
     .floating-dock {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--glass-strong);
-      backdrop-filter: blur(24px) saturate(180%);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--glass-strong); backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1.5px solid #ffffff;
-      border-radius: 24px;
-      padding: 16px 10px;
-      box-shadow: var(--shadow-dock);
-      gap: 6px;
+      border: 1.5px solid #ffffff; border-radius: 24px;
+      padding: 16px 10px; box-shadow: var(--shadow-dock); gap: 6px;
     }
-
-    @media (min-width: 900px) {
-      .floating-dock { padding: 18px 22px; gap: 16px; }
-    }
+    @media (min-width: 900px) { .floating-dock { padding: 18px 22px; gap: 16px; } }
 
     .dock-metric {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 2px 6px;
-      position: relative;
-      min-width: 0;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 2px 6px; position: relative; min-width: 0;
     }
-
     .dock-metric:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      right: 0; top: 14%; bottom: 14%;
-      width: 1px;
-      background: rgba(124, 108, 246, 0.16);
+      content: ''; position: absolute; right: 0; top: 14%; bottom: 14%;
+      width: 1px; background: rgba(124, 108, 246, 0.16);
     }
-
-    .dock-label {
-      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
-      font-weight: 800;
-      color: var(--text-muted);
-      line-height: 1.2;
-    }
-
-    .dock-sub-text {
-      margin-top: 3px;
-      font-size: clamp(0.62rem, 2vw, 0.71rem);
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
+    .dock-label { font-size: clamp(0.68rem, 2.2vw, 0.78rem); font-weight: 800; color: var(--text-muted); line-height: 1.2; }
+    .dock-sub-text { margin-top: 3px; font-size: clamp(0.62rem, 2vw, 0.71rem); font-weight: 700; color: var(--text-muted); }
     .dock-value {
-      font-size: clamp(0.94rem, 3.6vw, 1.38rem);
-      font-weight: 900;
-      margin-top: 5px;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
+      font-size: clamp(0.94rem, 3.6vw, 1.38rem); font-weight: 900; margin-top: 5px;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
     }
-
     .dock-value.primary { color: var(--primary); }
     .dock-value.dark { color: var(--text-main); }
     .dock-value.caju { color: var(--caju); }
@@ -630,7 +592,151 @@
     .badge-pendente { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
     .badge-recebido { background: rgba(99, 102, 241, 0.16); color: #4338ca; }
     .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
+    .badge-consulta { background: rgba(99, 102, 241, 0.14); color: #4338ca; }
+    .badge-exame { background: rgba(13, 148, 136, 0.15); color: #0f766e; }
+    .badge-pessoa { background: rgba(236, 72, 153, 0.13); color: #be185d; }
+
     .expense-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    /* ==========================================================================
+       MÓDULO SAÚDE (CHIPS, CARDS E GALERIA DE ANEXOS)
+       ========================================================================== */
+    .person-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+    }
+    .person-chips::-webkit-scrollbar { display: none; }
+
+    .person-chip {
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      color: var(--text-sec);
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+    }
+    .person-chip.active {
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.5);
+    }
+
+    .health-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .health-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.24s var(--ease), box-shadow 0.24s ease;
+    }
+    .health-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -12px rgba(79, 70, 229, 0.2); }
+    .health-card.upcoming { border-left: 4px solid var(--primary); }
+    .health-card.past { opacity: 0.88; border-left: 4px solid #cbd5e1; }
+
+    .health-card-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .health-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+    .health-title { font-size: 1rem; font-weight: 900; color: var(--text-main); }
+    .health-datetime { font-size: 0.82rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+    .health-details {
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 0.82rem; font-weight: 600; color: var(--text-sec);
+    }
+    .health-detail-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .health-detail-row svg { width: 15px; height: 15px; stroke: var(--text-muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+
+    .maps-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: var(--radius-pill);
+      background: rgba(79, 70, 229, 0.10); color: var(--primary);
+      text-decoration: none; font-size: 0.73rem; font-weight: 800;
+    }
+    .maps-chip:hover { background: rgba(79, 70, 229, 0.18); }
+
+    .health-obs {
+      font-size: 0.81rem; color: var(--text-sec);
+      background: rgba(124, 108, 246, 0.06);
+      padding: 9px 12px; border-radius: 13px; white-space: pre-wrap;
+    }
+
+    /* Miniaturas de Anexos */
+    .attachments-strip {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;
+    }
+    .att-thumb {
+      width: 62px; height: 62px; border-radius: 14px; overflow: hidden;
+      border: 2px solid #ffffff; box-shadow: 0 6px 14px -4px rgba(30, 27, 75, 0.22);
+      cursor: pointer; background: rgba(124, 108, 246, 0.12);
+      position: relative; flex-shrink: 0; transition: transform 0.2s var(--ease);
+    }
+    .att-thumb:hover { transform: scale(1.06); }
+    .att-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Upload no Modal de Saúde */
+    .upload-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .upload-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 12px; border-radius: 14px; border: 1.5px dashed rgba(91, 77, 246, 0.42);
+      background: rgba(91, 77, 246, 0.06); color: var(--primary);
+      font-family: var(--font-main); font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    }
+    .upload-btn:hover { background: rgba(91, 77, 246, 0.12); }
+    .upload-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .preview-item {
+      position: relative; width: 68px; height: 68px; border-radius: 14px;
+      overflow: hidden; border: 2px solid #fff; box-shadow: 0 6px 14px rgba(30,27,75,0.16);
+      background: #e2e8f0;
+    }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .preview-remove {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+      border-radius: 50%; border: none; background: rgba(239, 68, 68, 0.92); color: #fff;
+      font-size: 0.72rem; font-weight: 900; display: grid; place-items: center; cursor: pointer;
+    }
+
+    .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Lightbox Tela Cheia para Receitas/Guias */
+    .lightbox-overlay {
+      position: fixed; inset: 0; z-index: 400; background: rgba(15, 13, 38, 0.92);
+      backdrop-filter: blur(12px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; visibility: hidden; transition: all 0.25s ease;
+    }
+    .lightbox-overlay.active { opacity: 1; visibility: visible; }
+    .lightbox-img {
+      max-width: 96vw; max-height: 80vh; border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); object-fit: contain;
+    }
+    .lightbox-bar {
+      margin-top: 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .lightbox-btn {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
+      color: #fff; border-radius: var(--radius-pill); padding: 9px 18px;
+      font-family: var(--font-main); font-size: 0.84rem; font-weight: 800; cursor: pointer;
+      text-decoration: none;
+    }
+    .lightbox-btn:hover { background: rgba(255,255,255,0.25); }
 
     /* Gráficos (2x2) */
     .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
@@ -684,30 +790,32 @@
     .note-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; }
     .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
 
-    .tab-view, .subtab-view { display: none; animation: fadeUp 0.38s var(--ease); }
-    .tab-view.active, .subtab-view.active { display: flex; flex-direction: column; gap: 18px; }
+    .tab-view { display: none; animation: fadeUp 0.38s var(--ease); }
+    .tab-view.active { display: flex; flex-direction: column; gap: 18px; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Navegação Mobile */
+    /* Navegação Mobile Simétrica (5 Itens) */
     .mobile-nav {
-      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;
-      display: flex; align-items: center; justify-content: space-around; padding: 10px 12px;
-      border-radius: 26px; background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: blur(22px) saturate(180%); border: 1.5px solid rgba(255, 255, 255, 0.95);
+      position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 90;
+      display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center;
+      padding: 8px 6px; gap: 2px;
+      border-radius: 26px; background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px) saturate(180%); border: 1.5px solid rgba(255, 255, 255, 0.96);
       box-shadow: 0 18px 36px -10px rgba(49, 46, 129, 0.28);
     }
     @media (min-width: 900px) { .mobile-nav { display: none; } }
 
     .mob-btn {
       border: none; background: transparent; color: var(--text-muted); font-family: var(--font-main);
-      font-size: 0.72rem; font-weight: 800; display: flex; flex-direction: column; align-items: center;
-      gap: 4px; cursor: pointer; padding: 6px 12px; border-radius: 14px;
+      font-size: 0.67rem; font-weight: 800; display: flex; flex-direction: column; align-items: center;
+      gap: 3px; cursor: pointer; padding: 6px 4px; border-radius: 14px;
     }
     .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .mob-btn.active { color: var(--primary); background: rgba(79, 70, 229, 0.12); }
+    .mob-btn.active { color: var(--primary); background: rgba(79, 70, 229, 0.11); }
     .mob-fab {
-      width: 48px; height: 48px; border-radius: 18px; border: none; background: var(--primary-grad);
-      color: #fff; font-size: 1.5rem; font-weight: 800; display: grid; place-items: center;
+      width: 48px; height: 48px; margin: 0 4px; border-radius: 18px; border: none;
+      background: var(--primary-grad); color: #fff; font-size: 1.55rem; font-weight: 800;
+      display: grid; place-items: center;
       box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.55); cursor: pointer;
     }
 
@@ -719,20 +827,20 @@
     }
     .modal-overlay.active { opacity: 1; visibility: visible; }
     .modal-box {
-      width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
-      background: rgba(248, 247, 255, 0.96); border: 1.5px solid #fff; border-radius: 28px;
+      width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto;
+      background: rgba(248, 247, 255, 0.97); border: 1.5px solid #fff; border-radius: 28px;
       padding: 24px; box-shadow: 0 24px 48px rgba(30, 27, 75, 0.28);
       transform: scale(0.94) translateY(16px); transition: transform 0.3s var(--ease);
     }
     .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
 
-    .field-group { text-align: left; margin-bottom: 14px; }
-    .field-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-sec); margin-bottom: 6px; }
+    .field-group { text-align: left; margin-bottom: 13px; }
+    .field-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-sec); margin-bottom: 5px; }
     .field-hint { display: block; font-size: 0.71rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
     .soft-input {
-      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.95);
+      width: 100%; padding: 11px 13px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.95);
       background: rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-inset);
-      font-family: var(--font-main); font-size: 0.94rem; font-weight: 700; color: var(--text-main); outline: none;
+      font-family: var(--font-main); font-size: 0.92rem; font-weight: 700; color: var(--text-main); outline: none;
     }
     .soft-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14); }
 
@@ -746,7 +854,7 @@
 
     .toast {
       position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(80px);
-      z-index: 999; background: rgba(30, 27, 75, 0.92); color: #fff; font-size: 0.84rem;
+      z-index: 999; background: rgba(30, 27, 75, 0.94); color: #fff; font-size: 0.84rem;
       font-weight: 700; padding: 11px 18px; border-radius: var(--radius-pill);
       opacity: 0; transition: all 0.3s var(--ease); pointer-events: none;
     }
@@ -775,7 +883,7 @@
         </svg>
       </div>
       <h1 class="auth-title">Gestão Pessoal</h1>
-      <p class="auth-sub">Finanças, anotações e controle sincronizados na nuvem</p>
+      <p class="auth-sub">Finanças, saúde e anotações sincronizados na nuvem</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tab-login" onclick="setAuthMode('login')">Entrar</button>
@@ -805,14 +913,28 @@
   <!-- APLICATIVO PRINCIPAL -->
   <div id="app-layout" class="app-layout">
 
-    <!-- Sidebar Desktop -->
+    <!-- Sidebar Desktop (Visão Geral, Registros, Saúde, Notas + Sair) -->
     <aside class="sidebar">
       <div class="nav-group">
-        <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" data-tooltip="Finanças" data-tooltip-pos="right" aria-label="Finanças">
+        <button class="nav-btn active" id="nav-visao-geral" onclick="trocarAba('visao-geral')" data-tooltip="Visão Geral" data-tooltip-pos="right" aria-label="Visão Geral">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12A9 9 0 1 1 11.2 3.04"></path>
+            <path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path>
+          </svg>
+        </button>
+
+        <button class="nav-btn" id="nav-registros" onclick="trocarAba('registros')" data-tooltip="Registros Mensais" data-tooltip-pos="right" aria-label="Registros">
           <svg viewBox="0 0 24 24">
             <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
             <path d="M16 12h.01"></path>
             <path d="M2.5 10h19"></path>
+          </svg>
+        </button>
+
+        <button class="nav-btn" id="nav-saude" onclick="trocarAba('saude')" data-tooltip="Saúde" data-tooltip-pos="right" aria-label="Saúde">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path>
+            <path d="M9.5 12h2l1 -2.5l1.5 5l1 -2.5h1.5"></path>
           </svg>
         </button>
 
@@ -841,20 +963,37 @@
         <header class="hero-banner" id="hero-banner">
           <div class="hero-banner-bg" aria-hidden="true"></div>
 
-          <!-- Linha 1: Logo à esquerda + Calendário/Período e + Novo (PC) à direita -->
+          <!-- Linha 1: Perfil/Conta à esquerda + Calendário e + Novo (PC) à direita -->
           <div class="hero-top-row">
-            <div class="header-brand">
-              <div class="header-logo" aria-hidden="true">
-                <svg viewBox="0 0 28 28" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
-                  <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
-                  <circle cx="14" cy="10.4" r="3"></circle>
-                  <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
-                </svg>
-              </div>
-              <div style="min-width:0;">
-                <div class="header-title">Gestão Pessoal</div>
-                <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
+            <div class="profile-wrap" id="profile-wrap">
+              <button type="button" class="header-brand-btn" onclick="toggleProfileMenu(event)" aria-label="Menu da conta">
+                <div class="header-logo" aria-hidden="true">
+                  <svg viewBox="0 0 28 28" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
+                    <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
+                    <circle cx="14" cy="10.4" r="3"></circle>
+                    <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
+                  </svg>
+                </div>
+                <div style="min-width:0;">
+                  <div class="header-title-row">
+                    <span class="header-title">Gestão Pessoal</span>
+                    <svg class="header-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </div>
+                  <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
+                </div>
+              </button>
+
+              <!-- Menu Rápido da Conta (Alterar Senha / Sair) -->
+              <div class="profile-menu" id="profile-menu">
+                <button type="button" class="profile-menu-item" onclick="abrirAlterarSenhaLogado()">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  Alterar senha
+                </button>
+                <button type="button" class="profile-menu-item danger" onclick="fazerLogout()">
+                  <svg viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                  Sair da conta
+                </button>
               </div>
             </div>
 
@@ -887,14 +1026,14 @@
                 <select id="seletor-mes" class="hero-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar mês de referência"></select>
               </div>
 
-              <!-- Botão + Novo (Exclusivo para Desktop) -->
-              <button type="button" class="btn btn-hero-solid desktop-only-btn" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou anotação" data-tooltip-pos="bottom">
+              <!-- Botão + Novo (Exclusivo Desktop) -->
+              <button type="button" class="btn btn-hero-solid desktop-only-btn" onclick="abrirModalContextual()" data-tooltip="Adicionar novo item" data-tooltip-pos="bottom">
                 + Novo
               </button>
             </div>
           </div>
 
-          <!-- Corpo do Bloco Colorido para FINANÇAS -->
+          <!-- Corpo Financeiro (Visão Geral e Registros) -->
           <div class="hero-financas-body" id="financas-hero-body">
             <div class="hero-balance-block">
               <div class="hero-balance-label">
@@ -904,20 +1043,13 @@
               <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
               <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
             </div>
-
-            <div class="hero-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
-              <div class="hero-subnav-indicator" aria-hidden="true"></div>
-              <button type="button" class="hero-subnav-btn active" role="tab" aria-selected="true" onclick="trocarSubAbaFinancas('visao-geral')">
-                Visão Geral
-              </button>
-              <button type="button" class="hero-subnav-btn" role="tab" aria-selected="false" onclick="trocarSubAbaFinancas('registros')">
-                Registros
-              </button>
-            </div>
           </div>
+
+          <!-- Corpo Contextual de Saúde (Próximo Compromisso) -->
+          <div class="hero-saude-body hidden" id="saude-hero-body"></div>
         </header>
 
-        <!-- Card Flutuante sobre a Divisória (Salário | Despesas | Caju) -->
+        <!-- Card Flutuante sobre a Divisória (Visão Geral e Registros) -->
         <div class="floating-dock-wrap" id="financas-floating-dock">
           <div class="floating-dock">
             <div class="dock-metric">
@@ -947,76 +1079,102 @@
         </div>
       </section>
 
-      <!-- SEÇÃO INFERIOR: GRÁFICOS, REGISTROS E ANOTAÇÕES -->
+      <!-- SEÇÃO INFERIOR: CONTEÚDO DAS 4 PÁGINAS -->
       <div class="lower-content">
-        <!-- PÁGINA 1: FINANÇAS -->
-        <section id="aba-financas" class="tab-view active">
-          <!-- SUB-ABA 1.1: VISÃO GERAL -->
-          <div id="subaba-visao-geral" class="subtab-view active">
-            <div class="charts-grid">
-              <div class="glass-card tilt-card">
-                <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
-                <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
-                <div class="chart-box"><canvas id="chart-status"></canvas></div>
-              </div>
+        <!-- PÁGINA 1: VISÃO GERAL -->
+        <section id="aba-visao-geral" class="tab-view active">
+          <div class="charts-grid">
+            <div class="glass-card tilt-card">
+              <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
+              <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
+              <div class="chart-box"><canvas id="chart-status"></canvas></div>
+            </div>
 
-              <div class="glass-card tilt-card">
-                <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
-                <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
-                <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
-              </div>
+            <div class="glass-card tilt-card">
+              <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
+              <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
+              <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
+            </div>
 
-              <div class="glass-card">
-                <div class="consumo-header">
-                  <div>
-                    <h3 class="section-title consumo-title-energia">Histórico de consumo • Energia</h3>
-                    <p class="section-sub">Toque nas barras para mais detalhes.</p>
-                  </div>
-                  <span class="unit-pill energia">R$</span>
+            <div class="glass-card">
+              <div class="consumo-header">
+                <div>
+                  <h3 class="section-title consumo-title-energia">Histórico de consumo • Energia</h3>
+                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
-                <div class="chart-box"><canvas id="chart-energia"></canvas></div>
-                <div class="custom-legend">
-                  <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
-                  <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
-                </div>
+                <span class="unit-pill energia">R$</span>
               </div>
-
-              <div class="glass-card">
-                <div class="consumo-header">
-                  <div>
-                    <h3 class="section-title consumo-title-agua">Histórico de consumo • Água</h3>
-                    <p class="section-sub">Toque nas barras para mais detalhes.</p>
-                  </div>
-                  <span class="unit-pill agua">R$</span>
-                </div>
-                <div class="chart-box"><canvas id="chart-agua"></canvas></div>
-                <div class="custom-legend">
-                  <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
-                  <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
-                </div>
+              <div class="chart-box"><canvas id="chart-energia"></canvas></div>
+              <div class="custom-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
               </div>
             </div>
-          </div>
 
-          <!-- SUB-ABA 1.2: REGISTROS -->
-          <div id="subaba-registros" class="subtab-view">
-            <div class="glass-card" id="registros-card">
-              <div class="section-top">
-                <h2 class="section-title" id="titulo-registros">Registros do Mês</h2>
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
-                  <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
-                  <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+            <div class="glass-card">
+              <div class="consumo-header">
+                <div>
+                  <h3 class="section-title consumo-title-agua">Histórico de consumo • Água</h3>
+                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
+                <span class="unit-pill agua">R$</span>
               </div>
-              <div id="lista-despesas" class="expense-list"></div>
+              <div class="chart-box"><canvas id="chart-agua"></canvas></div>
+              <div class="custom-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- PÁGINA 2: ANOTAÇÕES -->
+        <!-- PÁGINA 2: REGISTROS MENSAIS -->
+        <section id="aba-registros" class="tab-view">
+          <div class="glass-card" id="registros-card">
+            <div class="section-top">
+              <h2 class="section-title" id="titulo-registros">Registros do Mês</h2>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
+                <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+              </div>
+            </div>
+            <div id="lista-despesas" class="expense-list"></div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 3: ACOMPANHAMENTO DE SAÚDE -->
+        <section id="aba-saude" class="tab-view">
+          <!-- Filtro rápido por pessoa -->
+          <div class="person-chips" id="saude-person-chips"></div>
+
+          <!-- Próximos Agendamentos -->
+          <div class="glass-card">
+            <div class="section-top">
+              <div>
+                <h2 class="section-title">Próximos Agendamentos</h2>
+                <p class="section-sub">Consultas e exames futuros</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalSaude()">+ Consulta / Exame</button>
+            </div>
+            <div id="lista-saude-proximos" class="health-list"></div>
+          </div>
+
+          <!-- Histórico -->
+          <div class="glass-card">
+            <div class="section-top">
+              <div>
+                <h2 class="section-title">Histórico de Saúde</h2>
+                <p class="section-sub">Consultas, exames e receitas anteriores</p>
+              </div>
+            </div>
+            <div id="lista-saude-historico" class="health-list"></div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 4: ANOTAÇÕES -->
         <section id="aba-notas" class="tab-view">
           <div class="glass-card">
             <div class="section-top">
@@ -1032,22 +1190,35 @@
       </div>
     </main>
 
-    <!-- Navegação Mobile -->
+    <!-- Navegação Mobile Simétrica (5 itens: Visão | Registros | + | Saúde | Notas) -->
     <nav class="mobile-nav">
-      <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')">
+      <button class="mob-btn active" id="mob-visao-geral" onclick="trocarAba('visao-geral')">
+        <svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 11.2 3.04"></path><path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path></svg>
+        Visão
+      </button>
+      <button class="mob-btn" id="mob-registros" onclick="trocarAba('registros')">
         <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
-        Finanças
+        Registros
       </button>
       <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">+</button>
+      <button class="mob-btn" id="mob-saude" onclick="trocarAba('saude')">
+        <svg viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path><path d="M9.5 12h2l1 -2.5l1.5 5l1 -2.5h1.5"></path></svg>
+        Saúde
+      </button>
       <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')">
         <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
         Notas
       </button>
-      <button class="mob-btn" onclick="fazerLogout()">
-        <svg viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-        Sair
-      </button>
     </nav>
+  </div>
+
+  <!-- LIGHTBOX TELA CHEIA (RECEITAS / GUIAS) -->
+  <div id="lightbox" class="lightbox-overlay" onclick="fecharLightbox(event)">
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Anexo de saúde" />
+    <div class="lightbox-bar">
+      <a id="lightbox-download" class="lightbox-btn" href="#" target="_blank" rel="noopener">Abrir original</a>
+      <button type="button" class="lightbox-btn" onclick="fecharLightbox()">Fechar</button>
+    </div>
   </div>
 
   <!-- MODAIS -->
@@ -1081,7 +1252,7 @@
     </div>
   </div>
 
-  <!-- MODAL: NOVO / EDITAR REGISTRO (COM MÊS DE REFERÊNCIA OBRIGATÓRIO NO TOPO) -->
+  <!-- MODAL: REGISTRO FINANCEIRO -->
   <div id="modal-registro" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
@@ -1144,6 +1315,92 @@
     </div>
   </div>
 
+  <!-- MODAL: SAÚDE (CONSULTA / EXAME + MÚLTIPLOS ANEXOS) -->
+  <div id="modal-saude" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" id="modal-saude-titulo" style="margin-bottom: 16px;">Novo Registro de Saúde</h2>
+      <input type="hidden" id="saude-id" />
+
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="saude-tipo">Tipo</label>
+          <select id="saude-tipo" class="soft-input">
+            <option value="Consulta">Consulta</option>
+            <option value="Exame">Exame</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="saude-pessoa-select">Paciente</label>
+          <select id="saude-pessoa-select" class="soft-input" onchange="verificarOutros('saude-pessoa-select','saude-pessoa-texto')">
+            <option value="Eu">Eu</option>
+            <option value="Esposa">Esposa</option>
+            <option value="Filha">Filha</option>
+            <option value="Outros">Outro (Digitar)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group hidden" id="wrap-saude-pessoa-texto">
+        <input type="text" id="saude-pessoa-texto" class="soft-input" placeholder="Digite o nome do paciente..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="saude-titulo">Nome da consulta ou exame *</label>
+        <input type="text" id="saude-titulo" class="soft-input" placeholder="Ex: Pediatra, Hemograma, Cardiologista..." />
+      </div>
+
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="saude-data">Data *</label>
+          <input type="date" id="saude-data" class="soft-input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="saude-hora">Horário</label>
+          <input type="time" id="saude-hora" class="soft-input" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="saude-medico">Médico(a) / Clínica</label>
+        <input type="text" id="saude-medico" class="soft-input" placeholder="Ex: Dra. Ana Paula • Clínica Vida" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="saude-endereco">Endereço</label>
+        <input type="text" id="saude-endereco" class="soft-input" placeholder="Rua, número, bairro..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="saude-obs">Observações</label>
+        <textarea id="saude-obs" class="soft-input" rows="3" placeholder="Ex: Jejum de 8h, levar exames anteriores..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Anexos (Receitas, Guias, Prescrições)</label>
+        <div class="upload-actions">
+          <label class="upload-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            Galeria
+            <input type="file" id="saude-input-galeria" accept="image/*" multiple class="hidden" onchange="adicionarArquivosSaude(this.files)" />
+          </label>
+          <label class="upload-btn">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            Tirar Foto
+            <input type="file" id="saude-input-camera" accept="image/*" capture="environment" class="hidden" onchange="adicionarArquivosSaude(this.files)" />
+          </label>
+        </div>
+        <div id="saude-preview-grid" class="preview-grid"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-saude')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" id="btn-salvar-saude" onclick="salvarSaude()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ANOTAÇÃO -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
@@ -1172,6 +1429,7 @@
   <script>
     const SUPABASE_URL = 'https://ptikrowvplbperzoxqxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Vso2AcWP08SWLsV4q3xBAg_-plZNVb3';
+    const BUCKET_SAUDE = 'saude_anexos';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1187,13 +1445,22 @@
       '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
     };
 
+    let currentUser = null;
     let authMode = 'login';
-    let abaAtual = 'financas';
-    let subAbaFinancas = 'visao-geral';
+    let abaAtual = 'visao-geral';
+    let filtroPessoaSaude = 'Todos';
+
     let ciclosDisponiveis = [];
     let historicoReceitas = [];
     let historicoDespesas = [];
     let todasNotas = [];
+    let historicoSaude = [];
+
+    // Controle de anexos no modal de Saúde
+    let anexosExistentesModal = [];
+    let anexosRemovidosModal = [];
+    let novosArquivosModal = [];
+    const signedUrlCache = {};
 
     let chartStatus = null;
     let chartCategorias = null;
@@ -1204,6 +1471,7 @@
     const formatBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
     const normalizarTexto = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const isDespesaCaju = (d) => normalizarTexto(d.obs).includes('caju');
+    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     function mesParaNumero(mesStr) {
       if (!mesStr || !mesStr.includes('/')) return 0;
@@ -1217,7 +1485,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
     /* Animações fluidas com o cursor */
@@ -1260,6 +1528,21 @@
       }
     })();
 
+    /* Menu de Conta (Popover) */
+    function toggleProfileMenu(e) {
+      e.stopPropagation();
+      $('profile-wrap').classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#profile-wrap')) $('profile-wrap')?.classList.remove('open');
+    });
+
+    function abrirAlterarSenhaLogado() {
+      $('profile-wrap').classList.remove('open');
+      $('modal-nova-senha').classList.add('active');
+    }
+
     function mesAtualFormatado() {
       const d = new Date();
       return `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -1279,6 +1562,12 @@
       if (!val || !val.includes('-')) return '';
       const [a, m] = val.split('-');
       return `${m}/${a}`;
+    }
+
+    function formatarDataBR(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
+      const [a, m, d] = isoDate.split('-');
+      return `${d}/${m}/${a}`;
     }
 
     /* Autenticação */
@@ -1341,6 +1630,7 @@
     });
 
     async function fazerLogout() {
+      $('profile-wrap').classList.remove('open');
       await sb.auth.signOut();
       showToast('Sessão encerrada.');
     }
@@ -1348,17 +1638,19 @@
     sb.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') $('modal-nova-senha').classList.add('active');
       if (session?.user) {
+        currentUser = session.user;
         $('auth-screen').classList.add('hidden');
         $('app-layout').classList.add('active');
         $('user-email-label').textContent = session.user.email;
         carregarTodosOsDados();
       } else {
+        currentUser = null;
         $('auth-screen').classList.remove('hidden');
         $('app-layout').classList.remove('active');
       }
     });
 
-    /* Navegação & Indicadores de Filtro Mobile */
+    /* Navegação Principal (4 Páginas) */
     function atualizarIndicadoresCalendario() {
       const anoSel = $('seletor-ano-geral').value || 'todos';
       const mesSel = $('seletor-mes').value || mesAtualFormatado();
@@ -1367,42 +1659,34 @@
     }
 
     function atualizarControlesHeader() {
-      const emFinancas = abaAtual === 'financas';
-      const emRegistros = emFinancas && subAbaFinancas === 'registros';
-      const emVisaoGeral = emFinancas && subAbaFinancas === 'visao-geral';
+      const emVisaoGeral = abaAtual === 'visao-geral';
+      const emRegistros = abaAtual === 'registros';
+      const emFinancas = emVisaoGeral || emRegistros;
+      const emSaude = abaAtual === 'saude';
 
-      $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
       $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
+      $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
+
       $('financas-hero-body').classList.toggle('hidden', !emFinancas);
       $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
-      $('hero-banner').classList.toggle('compact-mode', !emFinancas);
+      $('saude-hero-body').classList.toggle('hidden', !emSaude);
+      $('hero-banner').classList.toggle('no-dock', !emFinancas);
+
       atualizarIndicadoresCalendario();
     }
 
     function trocarAba(nome) {
       abaAtual = nome;
-      ['financas', 'notas'].forEach((a) => {
+      ['visao-geral', 'registros', 'saude', 'notas'].forEach((a) => {
         $(`aba-${a}`).classList.toggle('active', a === nome);
         $(`nav-${a}`)?.classList.toggle('active', a === nome);
         $(`mob-${a}`)?.classList.toggle('active', a === nome);
       });
-      atualizarControlesHeader();
-    }
-
-    function trocarSubAbaFinancas(subAba) {
-      subAbaFinancas = subAba;
-      const nav = $('financas-subnav');
-      nav.dataset.active = subAba;
-      const btns = nav.querySelectorAll('.hero-subnav-btn');
-      btns[0].classList.toggle('active', subAba === 'visao-geral');
-      btns[1].classList.toggle('active', subAba === 'registros');
-
-      $('subaba-visao-geral').classList.toggle('active', subAba === 'visao-geral');
-      $('subaba-registros').classList.toggle('active', subAba === 'registros');
 
       atualizarControlesHeader();
-      if (subAba === 'visao-geral') renderizarVisaoGeral();
-      else renderizarRegistrosMes();
+      if (nome === 'visao-geral') renderizarVisaoGeral();
+      else if (nome === 'registros') renderizarRegistrosMes();
+      else if (nome === 'saude') renderizarSaude();
     }
 
     function atualizarHeroCards({ periodoChip, subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
@@ -1425,21 +1709,22 @@
       $('lista-despesas').innerHTML = `
         <div class="skeleton" style="height:68px;"></div>
         <div class="skeleton" style="height:68px;"></div>
-        <div class="skeleton" style="height:68px;"></div>
       `;
     }
 
     async function carregarTodosOsDados(cicloFoco = null) {
       renderSkeletonLista();
-      const [resRec, resDesp, resNotas] = await Promise.all([
+      const [resRec, resDesp, resNotas, resSaude] = await Promise.all([
         sb.from('receitas').select('*'),
         sb.from('despesas').select('*').order('created_at', { ascending: true }),
-        sb.from('notas').select('*').order('created_at', { ascending: false })
+        sb.from('notas').select('*').order('created_at', { ascending: false }),
+        sb.from('saude').select('*').order('data', { ascending: true })
       ]);
 
       historicoReceitas = resRec.data || [];
       historicoDespesas = resDesp.data || [];
       todasNotas = resNotas.data || [];
+      historicoSaude = resSaude.data || [];
 
       const setMeses = new Set([mesAtualFormatado()]);
       [...historicoReceitas, ...historicoDespesas].forEach((r) => {
@@ -1452,8 +1737,10 @@
       popularSelectAnosGeral();
 
       renderizarAnotacoesPorAno();
-      if (subAbaFinancas === 'visao-geral') renderizarVisaoGeral();
-      else renderizarRegistrosMes();
+      renderizarSaude();
+
+      if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+      else if (abaAtual === 'registros') renderizarRegistrosMes();
       atualizarControlesHeader();
     }
 
@@ -1481,7 +1768,9 @@
         : 'todos';
     }
 
-    /* VISÃO GERAL */
+    /* ========================================================================
+       VISÃO GERAL (KPIs + 4 GRÁFICOS)
+       ======================================================================== */
     function renderizarVisaoGeral() {
       const filtroAno = $('seletor-ano-geral').value || 'todos';
       const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
@@ -1505,7 +1794,7 @@
 
       const liquidoTotal = salarioTotal - (totalDespesas - totalCaju);
 
-      if (subAbaFinancas === 'visao-geral') {
+      if (abaAtual === 'visao-geral') {
         atualizarHeroCards({
           periodoChip: rotuloPeriodo,
           subtitulo: 'Saldo livre acumulado • Salário − (Despesas − Caju)',
@@ -1687,7 +1976,9 @@
       });
     }
 
-    /* REGISTROS (FILTRADOS EXCLUSIVAMENTE PELO MÊS DE REFERÊNCIA) */
+    /* ========================================================================
+       REGISTROS MENSAIS
+       ======================================================================== */
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
       if (!mes) return;
@@ -1709,7 +2000,7 @@
 
       const liquido = salario - (totalDespesas - totalCaju);
 
-      if (subAbaFinancas === 'registros') {
+      if (abaAtual === 'registros') {
         atualizarHeroCards({
           periodoChip: rotuloMes,
           subtitulo: 'Sobra prevista do salário no mês selecionado',
@@ -1753,16 +2044,16 @@
                 <input type="checkbox" class="chk-select" value="${d.id}" />
                 <div>
                   <div class="expense-name">
-                    ${d.nome}
+                    ${escHtml(d.nome)}
                     ${isCaju ? '<span class="badge badge-caju">Caju</span>' : ''}
                     <span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${isPago ? 'Pago' : 'Pendente'}</span>
                   </div>
-                  <div class="expense-meta">Venc: <strong>${d.vencimento || '-'}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong> ${d.obs && !isCaju ? `• ${d.obs}` : ''}</div>
+                  <div class="expense-meta">Venc: <strong>${escHtml(d.vencimento || '-')}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong> ${d.obs && !isCaju ? `• ${escHtml(d.obs)}` : ''}</div>
                 </div>
               </div>
               <div class="expense-actions">
                 ${!isPago ? `<button class="btn btn-success btn-sm" onclick="marcarPago('${d.id}')">Pagar</button>` : ''}
-                <button class="btn btn-glass btn-sm" onclick='abrirModalEdicao(${JSON.stringify(d).replace(/'/g, "&#39;")})'>Editar</button>
+                <button class="btn btn-glass btn-sm" onclick="abrirModalEdicao('${d.id}')">Editar</button>
                 <button class="btn btn-danger btn-sm" onclick="excluirDespesa('${d.id}')">Excluir</button>
               </div>
             </div>`;
@@ -1771,7 +2062,332 @@
       container.innerHTML = html;
     }
 
-    /* ANOTAÇÕES AGRUPADAS POR ANO */
+    /* ========================================================================
+       MÓDULO SAÚDE (CONSULTAS, EXAMES, FILTRO POR PESSOA E MÚLTIPLOS ANEXOS)
+       ======================================================================== */
+    function dataHoraTimestamp(item) {
+      if (!item?.data) return 0;
+      const hora = item.hora && item.hora.includes(':') ? item.hora : '23:59';
+      return new Date(`${item.data}T${hora}:00`).getTime();
+    }
+
+    function renderizarSaude() {
+      // 1. Chips de pessoas
+      const pessoasFixas = ['Todos', 'Eu', 'Esposa', 'Filha'];
+      const pessoasSet = new Set(pessoasFixas);
+      historicoSaude.forEach((s) => { if (s.pessoa) pessoasSet.add(s.pessoa); });
+
+      if (!pessoasSet.has(filtroPessoaSaude)) filtroPessoaSaude = 'Todos';
+
+      $('saude-person-chips').innerHTML = Array.from(pessoasSet).map((p) => `
+        <button type="button" class="person-chip ${filtroPessoaSaude === p ? 'active' : ''}" onclick="filtrarPessoaSaude('${escHtml(p)}')">
+          ${escHtml(p)}
+        </button>
+      `).join('');
+
+      // 2. Separa Próximos vs. Histórico
+      const agora = Date.now();
+      const filtrados = filtroPessoaSaude === 'Todos'
+        ? historicoSaude
+        : historicoSaude.filter((s) => s.pessoa === filtroPessoaSaude);
+
+      const proximos = filtrados
+        .filter((s) => dataHoraTimestamp(s) >= agora)
+        .sort((a, b) => dataHoraTimestamp(a) - dataHoraTimestamp(b));
+
+      const historico = filtrados
+        .filter((s) => dataHoraTimestamp(s) < agora)
+        .sort((a, b) => dataHoraTimestamp(b) - dataHoraTimestamp(a));
+
+      // 3. Hero Contextual (Próximo compromisso geral ou filtrado)
+      const heroSaude = $('saude-hero-body');
+      const prox = proximos[0];
+      if (prox) {
+        const mapsUrl = prox.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prox.endereco)}` : '';
+        heroSaude.innerHTML = `
+          <div class="hero-saude-top">
+            <span class="hero-saude-kicker">Próximo Compromisso</span>
+            <span class="hero-period-chip">${escHtml(prox.tipo)} • ${escHtml(prox.pessoa)}</span>
+          </div>
+          <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
+          <div class="hero-saude-meta">
+            <span>📅 ${formatarDataBR(prox.data)}${prox.hora ? ` às ${escHtml(prox.hora)}` : ''}</span>
+            ${prox.medico ? `<span>🩺 ${escHtml(prox.medico)}</span>` : ''}
+            ${mapsUrl ? `<a class="hero-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">📍 Ver rota</a>` : ''}
+          </div>
+        `;
+      } else {
+        heroSaude.innerHTML = `
+          <div class="hero-saude-top">
+            <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
+            <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
+          </div>
+          <div class="hero-saude-title">Nenhum agendamento futuro</div>
+          <div class="hero-saude-meta"><span>Toque em "+" para registrar consultas, exames ou guardar receitas.</span></div>
+        `;
+      }
+
+      // 4. Renderiza listas
+      $('lista-saude-proximos').innerHTML = proximos.length === 0
+        ? `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:18px 0;">Nenhuma consulta ou exame agendado.</p>`
+        : proximos.map((s) => montarCardSaudeHTML(s, true)).join('');
+
+      $('lista-saude-historico').innerHTML = historico.length === 0
+        ? `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:18px 0;">Nenhum registro anterior encontrado.</p>`
+        : historico.map((s) => montarCardSaudeHTML(s, false)).join('');
+
+      // 5. Carrega URLs assinadas das miniaturas visíveis
+      carregarMiniaturasSaude();
+    }
+
+    function filtrarPessoaSaude(pessoa) {
+      filtroPessoaSaude = pessoa;
+      renderizarSaude();
+    }
+
+    function montarCardSaudeHTML(s, isUpcoming) {
+      const anexos = Array.isArray(s.anexos) ? s.anexos : [];
+      const mapsUrl = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
+
+      return `
+        <div class="health-card ${isUpcoming ? 'upcoming' : 'past'}">
+          <div class="health-card-top">
+            <div>
+              <div class="health-badges">
+                <span class="badge ${s.tipo === 'Exame' ? 'badge-exame' : 'badge-consulta'}">${escHtml(s.tipo)}</span>
+                <span class="badge badge-pessoa">${escHtml(s.pessoa)}</span>
+              </div>
+              <div class="health-title">${escHtml(s.titulo)}</div>
+              <div class="health-datetime">${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}</div>
+            </div>
+            <div class="expense-actions">
+              <button class="btn btn-glass btn-sm" onclick="abrirModalSaude('${s.id}')">Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="excluirSaude('${s.id}')">Excluir</button>
+            </div>
+          </div>
+
+          <div class="health-details">
+            ${s.medico ? `
+              <div class="health-detail-row">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>${escHtml(s.medico)}</span>
+              </div>` : ''}
+            ${s.endereco ? `
+              <div class="health-detail-row">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>${escHtml(s.endereco)}</span>
+                <a class="maps-chip" href="${mapsUrl}" target="_blank" rel="noopener">Abrir no Maps</a>
+              </div>` : ''}
+          </div>
+
+          ${s.obs ? `<div class="health-obs">${escHtml(s.obs)}</div>` : ''}
+
+          ${anexos.length > 0 ? `
+            <div class="attachments-strip">
+              ${anexos.map((path) => `
+                <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(path)}')" title="Toque para ampliar">
+                  <img data-storage-path="${escHtml(path)}" src="" alt="Anexo" />
+                </div>
+              `).join('')}
+            </div>` : ''}
+        </div>
+      `;
+    }
+
+    async function obterSignedUrl(path) {
+      if (signedUrlCache[path]) return signedUrlCache[path];
+      const { data, error } = await sb.storage.from(BUCKET_SAUDE).createSignedUrl(path, 3600);
+      if (error || !data?.signedUrl) return '';
+      signedUrlCache[path] = data.signedUrl;
+      return data.signedUrl;
+    }
+
+    async function carregarMiniaturasSaude() {
+      const imgs = document.querySelectorAll('img[data-storage-path]');
+      for (const img of imgs) {
+        const path = img.dataset.storagePath;
+        if (!path || img.src.startsWith('http')) continue;
+        const url = await obterSignedUrl(path);
+        if (url) img.src = url;
+      }
+    }
+
+    async function abrirLightboxPorPath(path) {
+      const url = await obterSignedUrl(path);
+      if (!url) return showToast('Não foi possível carregar a imagem.');
+      $('lightbox-img').src = url;
+      $('lightbox-download').href = url;
+      $('lightbox').classList.add('active');
+    }
+
+    function fecharLightbox(e) {
+      if (e && e.target && e.target.closest('.lightbox-bar, .lightbox-img')) return;
+      $('lightbox').classList.remove('active');
+      $('lightbox-img').src = '';
+    }
+
+    /* Modal Saúde + Upload de Múltiplas Imagens */
+    async function abrirModalSaude(id = null) {
+      const item = id ? historicoSaude.find((s) => s.id === id) : null;
+      $('modal-saude-titulo').textContent = item ? 'Editar Registro de Saúde' : 'Novo Registro de Saúde';
+      $('saude-id').value = item ? item.id : '';
+      $('saude-tipo').value = item ? item.tipo : 'Consulta';
+
+      const pessoasPadrao = ['Eu', 'Esposa', 'Filha'];
+      if (!item || pessoasPadrao.includes(item.pessoa)) {
+        $('saude-pessoa-select').value = item ? item.pessoa : 'Eu';
+        $('wrap-saude-pessoa-texto').classList.add('hidden');
+        $('saude-pessoa-texto').value = '';
+      } else {
+        $('saude-pessoa-select').value = 'Outros';
+        $('wrap-saude-pessoa-texto').classList.remove('hidden');
+        $('saude-pessoa-texto').value = item.pessoa;
+      }
+
+      const hojeISO = new Date().toISOString().split('T')[0];
+      $('saude-titulo').value = item ? item.titulo : '';
+      $('saude-data').value = item ? item.data : hojeISO;
+      $('saude-hora').value = item ? (item.hora || '') : '';
+      $('saude-medico').value = item ? (item.medico || '') : '';
+      $('saude-endereco').value = item ? (item.endereco || '') : '';
+      $('saude-obs').value = item ? (item.obs || '') : '';
+
+      anexosExistentesModal = item && Array.isArray(item.anexos) ? [...item.anexos] : [];
+      anexosRemovidosModal = [];
+      novosArquivosModal = [];
+      $('saude-input-galeria').value = '';
+      $('saude-input-camera').value = '';
+
+      await renderizarPreviewAnexosModal();
+      $('modal-saude').classList.add('active');
+    }
+
+    function adicionarArquivosSaude(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      Array.from(fileList).forEach((file) => {
+        if (file.type.startsWith('image/')) {
+          novosArquivosModal.push({ file, previewUrl: URL.createObjectURL(file) });
+        }
+      });
+      $('saude-input-galeria').value = '';
+      $('saude-input-camera').value = '';
+      renderizarPreviewAnexosModal();
+    }
+
+    function removerAnexoExistente(idx) {
+      const [removido] = anexosExistentesModal.splice(idx, 1);
+      if (removido) anexosRemovidosModal.push(removido);
+      renderizarPreviewAnexosModal();
+    }
+
+    function removerNovoArquivo(idx) {
+      const [removido] = novosArquivosModal.splice(idx, 1);
+      if (removido?.previewUrl) URL.revokeObjectURL(removido.previewUrl);
+      renderizarPreviewAnexosModal();
+    }
+
+    async function renderizarPreviewAnexosModal() {
+      const grid = $('saude-preview-grid');
+      let html = '';
+
+      for (let i = 0; i < anexosExistentesModal.length; i++) {
+        const url = await obterSignedUrl(anexosExistentesModal[i]);
+        html += `
+          <div class="preview-item">
+            <img src="${url}" alt="Anexo salvo" />
+            <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+          </div>`;
+      }
+
+      novosArquivosModal.forEach((item, i) => {
+        html += `
+          <div class="preview-item">
+            <img src="${item.previewUrl}" alt="Novo anexo" />
+            <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
+          </div>`;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    async function salvarSaude() {
+      const titulo = $('saude-titulo').value.trim();
+      const data = $('saude-data').value;
+      if (!titulo) { $('saude-titulo').focus(); return showToast('Informe o nome da consulta ou exame.'); }
+      if (!data) { $('saude-data').focus(); return showToast('Informe a data.'); }
+
+      const btn = $('btn-salvar-saude');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const id = $('saude-id').value;
+        const pessoa = $('saude-pessoa-select').value === 'Outros'
+          ? ($('saude-pessoa-texto').value.trim() || 'Outro')
+          : $('saude-pessoa-select').value;
+
+        // 1. Upload de novas imagens
+        const pathsFinais = [...anexosExistentesModal];
+        for (const item of novosArquivosModal) {
+          const ext = (item.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          const path = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, item.file, {
+            cacheControl: '3600',
+            upsert: false
+          });
+          if (upErr) throw new Error('Falha ao enviar imagem. Verifique se o SQL do bucket foi executado.');
+          pathsFinais.push(path);
+        }
+
+        // 2. Remove do Storage arquivos excluídos na edição
+        if (anexosRemovidosModal.length > 0) {
+          await sb.storage.from(BUCKET_SAUDE).remove(anexosRemovidosModal);
+        }
+
+        // 3. Salva no banco
+        const payload = {
+          tipo: $('saude-tipo').value,
+          titulo,
+          pessoa,
+          data,
+          hora: $('saude-hora').value || '',
+          medico: $('saude-medico').value.trim(),
+          endereco: $('saude-endereco').value.trim(),
+          obs: $('saude-obs').value.trim(),
+          anexos: pathsFinais
+        };
+
+        const { error } = id
+          ? await sb.from('saude').update(payload).eq('id', id)
+          : await sb.from('saude').insert(payload);
+
+        if (error) throw error;
+
+        fecharModal('modal-saude');
+        showToast('Registro de saúde salvo!');
+        await carregarTodosOsDados();
+      } catch (err) {
+        showToast(err.message || 'Erro ao salvar registro de saúde.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar';
+      }
+    }
+
+    async function excluirSaude(id) {
+      if (!confirm('Deseja excluir este registro de saúde e seus anexos?')) return;
+      const item = historicoSaude.find((s) => s.id === id);
+      if (item && Array.isArray(item.anexos) && item.anexos.length > 0) {
+        await sb.storage.from(BUCKET_SAUDE).remove(item.anexos);
+      }
+      await sb.from('saude').delete().eq('id', id);
+      showToast('Registro de saúde excluído.');
+      await carregarTodosOsDados();
+    }
+
+    /* ========================================================================
+       ANOTAÇÕES AGRUPADAS POR ANO
+       ======================================================================== */
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
       if (todasNotas.length === 0) {
@@ -1795,10 +2411,10 @@
           </button>
           <div class="year-acc-body">
             ${grupos[ano].map((n) => `
-              <div class="note-card" onclick='abrirModalNota(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
+              <div class="note-card" onclick="abrirModalNota('${n.id}')">
                 <div>
-                  <div class="note-title">${n.titulo}</div>
-                  <div class="note-text">${n.texto || ''}</div>
+                  <div class="note-title">${escHtml(n.titulo)}</div>
+                  <div class="note-text">${escHtml(n.texto || '')}</div>
                 </div>
                 <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
               </div>
@@ -1808,8 +2424,15 @@
       `).join('');
     }
 
-    /* MODAIS & CRUD */
-    function abrirModalContextual() { abaAtual === 'notas' ? abrirModalNota() : abrirModalNovoRegistro(); }
+    /* ========================================================================
+       MODAIS & CRUD FINANCEIRO + NOTAS
+       ======================================================================== */
+    function abrirModalContextual() {
+      if (abaAtual === 'notas') abrirModalNota();
+      else if (abaAtual === 'saude') abrirModalSaude();
+      else abrirModalNovoRegistro();
+    }
+
     function fecharModal(id) { $(id).classList.remove('active'); }
 
     function abrirModalNovoRegistro() {
@@ -1838,7 +2461,9 @@
       alternarCamposTipo();
     }
 
-    function abrirModalEdicao(d) {
+    function abrirModalEdicao(id) {
+      const d = historicoDespesas.find((item) => item.id === id);
+      if (!d) return;
       abrirModalNovoRegistro();
       $('modal-reg-titulo').textContent = 'Editar Despesa';
       $('reg-id').value = d.id;
@@ -1873,7 +2498,9 @@
 
     function verificarOutros(selId, txtId) {
       const isOutros = $(selId).value === 'Outros';
-      $(txtId).classList.toggle('hidden', !isOutros);
+      const wrap = $(`wrap-${txtId}`);
+      if (wrap) wrap.classList.toggle('hidden', !isOutros);
+      else $(txtId).classList.toggle('hidden', !isOutros);
       if (isOutros) $(txtId).focus();
     }
 
@@ -1948,7 +2575,8 @@
       await carregarTodosOsDados(mes);
     }
 
-    function abrirModalNota(nota = null) {
+    function abrirModalNota(id = null) {
+      const nota = id ? todasNotas.find((n) => n.id === id) : null;
       const anoPadrao = nota?.mes?.includes('/') ? nota.mes.split('/')[1] : String(new Date().getFullYear());
       $('nota-id').value = nota ? nota.id : '';
       $('nota-ano').value = anoPadrao;
