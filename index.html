@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#7c6cf6" />
-  <title>Visão Financeira • Planejamento</title>
+  <title>Gestão Pessoal</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,7 +50,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fundo Liquid Glass + Aura que acompanha o cursor */
+    /* Fundo Liquid Glass + Aura interativa */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -68,7 +68,6 @@
       z-index: -1;
       background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(236, 72, 153, 0.10) 40%, transparent 72%);
       transform: translate(-50%, -50%);
-      transition: opacity 0.4s ease;
       will-change: left, top;
     }
 
@@ -88,7 +87,7 @@
       100% { transform: translate3d(30px, -24px, 0) scale(1.08); }
     }
 
-    /* Glass Card com brilho especular interativo */
+    /* Glass Card */
     .glass-card {
       position: relative;
       background: var(--glass-bg);
@@ -120,16 +119,10 @@
     .glass-card:hover {
       box-shadow: 0 24px 48px -14px rgba(88, 72, 196, 0.26), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96);
     }
-
     .glass-card > * { position: relative; z-index: 1; }
 
-    /* ==========================================================================
-       TOOLTIPS PERSONALIZADOS (LIQUID GLASS)
-       ========================================================================== */
-    [data-tooltip] {
-      position: relative;
-    }
-
+    /* Tooltips Liquid Glass */
+    [data-tooltip] { position: relative; }
     [data-tooltip]::after {
       content: attr(data-tooltip);
       position: absolute;
@@ -144,7 +137,6 @@
       font-family: var(--font-main);
       font-size: 0.76rem;
       font-weight: 800;
-      letter-spacing: 0.01em;
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
@@ -152,42 +144,34 @@
       transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
     }
 
-    /* Posição: Direita (Menu Lateral) */
     [data-tooltip][data-tooltip-pos="right"]::after {
-      left: calc(100% + 14px);
-      top: 50%;
+      left: calc(100% + 14px); top: 50%;
       transform: translateY(-50%) translateX(-6px) scale(0.95);
     }
     [data-tooltip][data-tooltip-pos="right"]:hover::after,
     [data-tooltip][data-tooltip-pos="right"]:focus-visible::after {
-      opacity: 1;
-      transform: translateY(-50%) translateX(0) scale(1);
+      opacity: 1; transform: translateY(-50%) translateX(0) scale(1);
     }
 
-    /* Posição: Abaixo (Menu Superior) */
     [data-tooltip][data-tooltip-pos="bottom"]::after {
-      top: calc(100% + 10px);
-      left: 50%;
+      top: calc(100% + 10px); left: 50%;
       transform: translateX(-50%) translateY(-6px) scale(0.95);
     }
     [data-tooltip][data-tooltip-pos="bottom"]:hover::after,
     [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1; transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    @media (hover: none) {
-      [data-tooltip]::after { display: none; }
-    }
+    @media (hover: none) { [data-tooltip]::after { display: none; } }
 
     /* Tela de Login */
     .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .auth-card { width: 100%; max-width: 420px; padding: 30px 24px; text-align: center; }
 
     .brand-badge {
-      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 22px;
+      width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 22px;
       background: var(--primary-grad); color: #fff; display: grid; place-items: center;
-      font-size: 1.7rem; font-weight: 900; box-shadow: 0 14px 28px -8px rgba(108, 92, 231, 0.5);
+      box-shadow: 0 14px 28px -8px rgba(108, 92, 231, 0.5);
     }
 
     .auth-title { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
@@ -204,17 +188,14 @@
       color: var(--text-sec); cursor: pointer; transition: all 0.25s ease;
     }
 
-    .auth-tab.active {
-      background: var(--primary-grad); color: #fff;
-      box-shadow: 0 6px 14px -4px rgba(108, 92, 231, 0.45);
-    }
+    .auth-tab.active { background: var(--primary-grad); color: #fff; box-shadow: 0 6px 14px -4px rgba(108, 92, 231, 0.45); }
 
     .forgot-link {
       display: inline-block; margin-top: 14px; background: none; border: none;
       font-family: var(--font-main); font-size: 0.84rem; font-weight: 800;
-      color: var(--primary); cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
+      color: var(--primary); cursor: pointer; transition: opacity 0.2s ease;
     }
-    .forgot-link:hover { opacity: 0.78; transform: translateY(-1px); }
+    .forgot-link:hover { opacity: 0.78; }
 
     /* Layout Principal */
     .app-layout { display: none; min-height: 100vh; }
@@ -257,27 +238,87 @@
     }
     .header-brand { display: flex; align-items: center; gap: 12px; }
     .header-logo {
-      width: 44px; height: 44px; border-radius: 16px; background: var(--primary-grad);
-      color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.2rem;
+      width: 46px; height: 46px; border-radius: 16px; background: var(--primary-grad);
+      color: #fff; display: grid; place-items: center;
       box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.45);
     }
-    .header-title { font-size: 1.2rem; font-weight: 900; line-height: 1.15; }
+    .header-title { font-size: 1.22rem; font-weight: 900; line-height: 1.15; }
     .header-user { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
     .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .cycle-select {
-      padding: 10px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.8); font-family: var(--font-main); font-weight: 800;
-      font-size: 0.88rem; color: var(--text-main); cursor: pointer; outline: none;
+      padding: 9px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.82); font-family: var(--font-main); font-weight: 800;
+      font-size: 0.86rem; color: var(--text-main); cursor: pointer; outline: none;
     }
 
+    /* Abas internas de Finanças (Visão Geral / Registros) */
+    .subnav-wrapper {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .segmented-subnav {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      max-width: 360px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .segmented-indicator {
+      position: absolute;
+      z-index: 1;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc(50% - 5px);
+      border-radius: 13px;
+      background: var(--primary-grad);
+      box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.5);
+      transition: transform 0.34s var(--ease);
+    }
+
+    .segmented-subnav[data-active="registros"] .segmented-indicator {
+      transform: translateX(100%);
+    }
+
+    .subnav-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      padding: 10px 16px;
+      border-radius: 13px;
+      font-family: var(--font-main);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .subnav-btn.active { color: #ffffff; }
+
+    /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
 
     .kpi-card { padding: 20px; }
     .kpi-card.dark { background: var(--dark-grad); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
-    .kpi-label { font-size: 0.8rem; font-weight: 700; opacity: 0.82; }
-    .kpi-value { font-size: clamp(1.5rem, 3.5vw, 1.95rem); font-weight: 900; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 0.8rem; font-weight: 700; opacity: 0.84; }
+    .kpi-badge-period {
+      display: inline-block; font-size: 0.68rem; font-weight: 800; opacity: 0.72;
+      margin-top: 2px;
+    }
+    .kpi-value { font-size: clamp(1.48rem, 3.5vw, 1.92rem); font-weight: 900; margin-top: 6px; font-variant-numeric: tabular-nums; }
     .kpi-value.primary { color: var(--primary); }
     .kpi-value.positive { color: var(--success); }
     .kpi-value.negative { color: var(--danger); }
@@ -323,14 +364,48 @@
     .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
     .expense-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
+    /* Acordeão de Anotações por Ano */
+    .year-accordion {
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .year-acc-header {
+      width: 100%;
+      border: none;
+      background: rgba(255, 255, 255, 0.45);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-main);
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .year-acc-chevron {
+      transition: transform 0.3s var(--ease);
+      font-size: 0.85rem;
+      color: var(--primary);
+    }
+
+    .year-accordion.open .year-acc-chevron { transform: rotate(180deg); }
+    .year-acc-body { display: none; padding: 14px 16px 6px; }
+    .year-accordion.open .year-acc-body { display: block; }
+
     .note-card {
-      padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.72);
-      border-left: 4px solid var(--primary); margin-bottom: 12px;
+      padding: 15px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.78);
+      border-left: 4px solid var(--primary); margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; cursor: pointer;
       transition: transform 0.22s var(--ease), box-shadow 0.22s ease;
     }
     .note-card:hover { transform: translateX(4px); box-shadow: 0 10px 22px -10px rgba(88, 72, 196, 0.22); }
-    .note-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 4px; }
+    .note-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; }
     .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
 
     /* Gráficos */
@@ -340,12 +415,17 @@
       .chart-full { grid-column: 1 / -1; }
     }
     .chart-box { position: relative; height: 270px; width: 100%; }
-    .chart-box-tall { position: relative; height: 330px; width: 100%; }
+    .chart-box-tall { position: relative; height: 340px; width: 100%; }
+    .chart-header-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
+    }
+    .chart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .tab-view { display: none; animation: fadeUp 0.4s var(--ease); }
-    .tab-view.active { display: flex; flex-direction: column; gap: 18px; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-view, .subtab-view { display: none; animation: fadeUp 0.38s var(--ease); }
+    .tab-view.active, .subtab-view.active { display: flex; flex-direction: column; gap: 18px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* Navegação Mobile */
     .mobile-nav {
       position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;
       display: flex; align-items: center; justify-content: space-around; padding: 10px 12px;
@@ -358,7 +438,7 @@
     .mob-btn {
       border: none; background: transparent; color: var(--text-muted); font-family: var(--font-main);
       font-size: 0.72rem; font-weight: 800; display: flex; flex-direction: column; align-items: center;
-      gap: 4px; cursor: pointer; padding: 6px 10px; border-radius: 14px;
+      gap: 4px; cursor: pointer; padding: 6px 12px; border-radius: 14px;
     }
     .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .mob-btn.active { color: var(--primary); background: rgba(108, 92, 231, 0.12); }
@@ -368,6 +448,7 @@
       box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.55); cursor: pointer;
     }
 
+    /* Modais */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 200; background: rgba(30, 27, 75, 0.42);
       backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
@@ -418,12 +499,20 @@
   </div>
   <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
 
-  <!-- TELA DE LOGIN / CADASTRO / RECUPERAÇÃO -->
+  <!-- TELA DE LOGIN / CADASTRO -->
   <section id="auth-screen" class="auth-screen">
     <div class="glass-card auth-card tilt-card">
-      <div class="brand-badge">R$</div>
-      <h1 class="auth-title">Visão Financeira</h1>
-      <p class="auth-sub">Seus dados sincronizados na nuvem com segurança</p>
+      <div class="brand-badge" aria-hidden="true">
+        <!-- Nova Logo Minimalista: Gestão Pessoal -->
+        <svg viewBox="0 0 28 28" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
+          <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
+          <circle cx="14" cy="10.4" r="3"></circle>
+          <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
+        </svg>
+      </div>
+      <h1 class="auth-title">Gestão Pessoal</h1>
+      <p class="auth-sub">Finanças, anotações e controle sincronizados na nuvem</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tab-login" onclick="setAuthMode('login')">Entrar</button>
@@ -452,7 +541,8 @@
 
   <!-- APLICATIVO PRINCIPAL -->
   <div id="app-layout" class="app-layout">
-    <!-- Sidebar Desktop com Ícones SVG Minimalistas + Tooltips Liquid Glass -->
+
+    <!-- Sidebar Desktop (Finanças, Anotações e Sair) -->
     <aside class="sidebar">
       <div class="nav-group">
         <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" data-tooltip="Finanças" data-tooltip-pos="right" aria-label="Finanças">
@@ -463,19 +553,12 @@
           </svg>
         </button>
 
-        <button class="nav-btn" id="nav-notas" onclick="trocarAba('notas')" data-tooltip="Anotações Anuais" data-tooltip-pos="right" aria-label="Anotações">
+        <button class="nav-btn" id="nav-notas" onclick="trocarAba('notas')" data-tooltip="Anotações" data-tooltip-pos="right" aria-label="Anotações">
           <svg viewBox="0 0 24 24">
             <path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path>
             <polyline points="14 3 14 9 20 9"></polyline>
             <line x1="8" y1="13" x2="16" y2="13"></line>
             <line x1="8" y1="17" x2="13" y2="17"></line>
-          </svg>
-        </button>
-
-        <button class="nav-btn" id="nav-graficos" onclick="trocarAba('graficos')" data-tooltip="Painel Analítico" data-tooltip-pos="right" aria-label="Gráficos">
-          <svg viewBox="0 0 24 24">
-            <path d="M21 12A9 9 0 1 1 11.2 3.04"></path>
-            <path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path>
           </svg>
         </button>
       </div>
@@ -490,108 +573,163 @@
     </aside>
 
     <main class="main-area">
-      <!-- Header com Tooltips Liquid Glass -->
+      <!-- Header -->
       <header class="glass-card top-header">
         <div class="header-brand">
-          <div class="header-logo">R$</div>
+          <div class="header-logo" aria-hidden="true">
+            <!-- Nova Logo Minimalista: Gestão Pessoal -->
+            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
+              <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
+              <circle cx="14" cy="10.4" r="3"></circle>
+              <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
+            </svg>
+          </div>
           <div>
-            <div class="header-title">Visão Financeira</div>
+            <div class="header-title">Gestão Pessoal</div>
             <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
           </div>
         </div>
 
         <div class="header-controls">
-          <div data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
-            <select id="seletor-mes" class="cycle-select" onchange="carregarCicloAtual()" aria-label="Selecionar ciclo mensal"></select>
+          <!-- Visível apenas em Finanças -> Registros -->
+          <div id="wrap-seletor-mes" class="hidden" data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
+            <select id="seletor-mes" class="cycle-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar ciclo mensal"></select>
           </div>
-          <button type="button" class="btn btn-glass btn-sm" onclick="abrirModalNovoCiclo()" data-tooltip="Criar novo mês" data-tooltip-pos="bottom">
+
+          <button type="button" id="btn-novo-ciclo" class="btn btn-glass btn-sm hidden" onclick="abrirModalNovoCiclo()" data-tooltip="Criar novo ciclo mensal" data-tooltip-pos="bottom">
             + Ciclo
           </button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou nota" data-tooltip-pos="bottom">
+
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou anotação" data-tooltip-pos="bottom">
             + Novo
           </button>
         </div>
       </header>
 
-      <!-- ABA 1: FINANÇAS -->
+      <!-- PÁGINA 1: FINANÇAS (COM ABAS INTERNAS: VISÃO GERAL E REGISTROS) -->
       <section id="aba-financas" class="tab-view active">
-        <div class="kpi-grid">
-          <div class="glass-card kpi-card tilt-card">
-            <div class="kpi-label">Salário Base (Entrada)</div>
-            <div class="kpi-value primary" id="kpi-salario">R$ 0,00</div>
-          </div>
-          <div class="glass-card kpi-card tilt-card">
-            <div class="kpi-label">Líquido Previsto (Livre)</div>
-            <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
-          </div>
-          <div class="glass-card kpi-card dark tilt-card">
-            <div class="kpi-label">Total de Despesas (Geral)</div>
-            <div class="kpi-value" id="kpi-despesas">R$ 0,00</div>
+
+        <!-- Seletor interno Liquid Glass -->
+        <div class="subnav-wrapper">
+          <div class="segmented-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
+            <div class="segmented-indicator" aria-hidden="true"></div>
+            <button type="button" class="subnav-btn active" role="tab" aria-selected="true" onclick="trocarSubAbaFinancas('visao-geral')">
+              Visão Geral
+            </button>
+            <button type="button" class="subnav-btn" role="tab" aria-selected="false" onclick="trocarSubAbaFinancas('registros')">
+              Registros
+            </button>
           </div>
         </div>
 
-        <div class="glass-card" id="registros-card">
-          <div class="section-top">
-            <h2 class="section-title" id="titulo-registros">Registros do Ciclo</h2>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
-              <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
-              <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+        <!-- SUB-ABA 1.1: VISÃO GERAL (TODO O PERÍODO + GRÁFICOS) -->
+        <div id="subaba-visao-geral" class="subtab-view active">
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card tilt-card">
+              <div class="kpi-label">Salário Acumulado</div>
+              <div class="kpi-badge-period">Todo o período registrado</div>
+              <div class="kpi-value primary" id="kpi-geral-salario">R$ 0,00</div>
+            </div>
+            <div class="glass-card kpi-card tilt-card">
+              <div class="kpi-label">Líquido Acumulado</div>
+              <div class="kpi-badge-period">Saldo livre (todo o período)</div>
+              <div class="kpi-value positive" id="kpi-geral-liquido">R$ 0,00</div>
+            </div>
+            <div class="glass-card kpi-card dark tilt-card">
+              <div class="kpi-label">Total de Despesas</div>
+              <div class="kpi-badge-period">Geral (todo o período)</div>
+              <div class="kpi-value" id="kpi-geral-despesas">R$ 0,00</div>
             </div>
           </div>
-          <div id="lista-despesas" class="expense-list"></div>
+
+          <div class="charts-grid">
+            <div class="glass-card tilt-card">
+              <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
+              <p class="section-sub" style="margin-bottom: 14px;">Consolidado de todo o período</p>
+              <div class="chart-box"><canvas id="chart-status"></canvas></div>
+            </div>
+
+            <div class="glass-card tilt-card">
+              <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
+              <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada de todo o período</p>
+              <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
+            </div>
+
+            <div class="glass-card chart-full">
+              <div class="chart-header-row">
+                <div>
+                  <h3 class="section-title">Evolução das Despesas por Mês</h3>
+                  <p class="section-sub">Acompanhe o valor de cada despesa de Jan a Dez (clique na legenda para filtrar)</p>
+                </div>
+                <div class="chart-controls">
+                  <select id="seletor-ano-grafico" class="cycle-select" onchange="renderizarGraficoEvolucao()" aria-label="Selecionar ano do gráfico"></select>
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-linhas" onclick="alternarTodasLinhas()">
+                    Ocultar todas
+                  </button>
+                </div>
+              </div>
+              <div class="chart-box-tall"><canvas id="chart-evolucao"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 1.2: REGISTROS (VISÃO MENSAL) -->
+        <div id="subaba-registros" class="subtab-view">
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card tilt-card">
+              <div class="kpi-label">Salário Base (Entrada)</div>
+              <div class="kpi-value primary" id="kpi-salario">R$ 0,00</div>
+            </div>
+            <div class="glass-card kpi-card tilt-card">
+              <div class="kpi-label">Líquido Previsto (Livre)</div>
+              <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
+            </div>
+            <div class="glass-card kpi-card dark tilt-card">
+              <div class="kpi-label">Total de Despesas (Geral)</div>
+              <div class="kpi-value" id="kpi-despesas">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="glass-card" id="registros-card">
+            <div class="section-top">
+              <h2 class="section-title" id="titulo-registros">Registros do Ciclo</h2>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
+                <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+              </div>
+            </div>
+            <div id="lista-despesas" class="expense-list"></div>
+          </div>
         </div>
       </section>
 
-      <!-- ABA 2: ANOTAÇÕES -->
+      <!-- PÁGINA 2: ANOTAÇÕES (AGRUPADAS POR ANO EM ACORDEÃO) -->
       <section id="aba-notas" class="tab-view">
         <div class="glass-card">
           <div class="section-top">
-            <h2 class="section-title" id="titulo-notas">Anotações do Ano</h2>
+            <div>
+              <h2 class="section-title">Anotações Pessoais</h2>
+              <p class="section-sub">Organizadas automaticamente por ano</p>
+            </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalNota()">+ Anotação</button>
           </div>
           <div id="lista-notas"></div>
         </div>
       </section>
-
-      <!-- ABA 3: GRÁFICOS -->
-      <section id="aba-graficos" class="tab-view">
-        <div class="charts-grid">
-          <div class="glass-card tilt-card">
-            <h3 class="section-title" style="margin-bottom: 14px;">Status das Despesas (Ciclo)</h3>
-            <div class="chart-box"><canvas id="chart-status"></canvas></div>
-          </div>
-          <div class="glass-card tilt-card">
-            <h3 class="section-title" style="margin-bottom: 14px;">Despesas por Categoria (Ciclo)</h3>
-            <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
-          </div>
-
-          <!-- NOVO: Gráfico de Linhas - Evolução por Despesa / Mês -->
-          <div class="glass-card chart-full">
-            <div style="margin-bottom: 14px;">
-              <h3 class="section-title">Evolução das Despesas por Mês</h3>
-              <p class="section-sub">Acompanhe a variação de cada despesa ao longo dos ciclos (clique na legenda para filtrar)</p>
-            </div>
-            <div class="chart-box-tall"><canvas id="chart-evolucao"></canvas></div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <!-- Navegação Mobile com os mesmos Ícones SVG Minimalistas -->
+    <!-- Navegação Mobile (Finanças, +, Anotações e Sair) -->
     <nav class="mobile-nav">
       <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')">
         <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
         Finanças
       </button>
+      <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">+</button>
       <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')">
         <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
         Notas
-      </button>
-      <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">+</button>
-      <button class="mob-btn" id="mob-graficos" onclick="trocarAba('graficos')">
-        <svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 11.2 3.04"></path><path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path></svg>
-        Gráficos
       </button>
       <button class="mob-btn" onclick="fazerLogout()">
         <svg viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -635,6 +773,10 @@
     <div class="modal-box">
       <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
       <input type="hidden" id="reg-id" />
+      <div class="field-group">
+        <label class="field-label" for="reg-mes">Ciclo (Mês / Ano)</label>
+        <input type="month" id="reg-mes" class="soft-input" />
+      </div>
       <div class="field-group">
         <label class="field-label" for="reg-tipo">Tipo</label>
         <select id="reg-tipo" class="soft-input" onchange="alternarCamposTipo()">
@@ -691,6 +833,10 @@
       <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
       <input type="hidden" id="nota-id" />
       <div class="field-group">
+        <label class="field-label" for="nota-ano">Ano de Referência</label>
+        <input type="number" id="nota-ano" class="soft-input" min="2020" max="2100" />
+      </div>
+      <div class="field-group">
         <label class="field-label" for="nota-titulo">Título</label>
         <input type="text" id="nota-titulo" class="soft-input" placeholder="Ex: Planejamento de Férias" />
       </div>
@@ -733,11 +879,8 @@
       '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
     };
 
-    const MESES_CURTOS = {
-      '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr',
-      '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Ago',
-      '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
-    };
+    const LABELS_12_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const CHAVES_12_MESES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
     const PALETA_LINHAS = [
       '#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6',
@@ -746,9 +889,13 @@
 
     let authMode = 'login';
     let abaAtual = 'financas';
+    let subAbaFinancas = 'visao-geral'; // Tela inicial padrão: Visão Geral
     let ciclosDisponiveis = [];
-    let dadosAtuais = { salario: 0, despesas: [], notas: [] };
+    let historicoReceitas = [];
     let historicoDespesas = [];
+    let todasNotas = [];
+    let linhasOcultas = false;
+
     let chartStatus = null;
     let chartCategorias = null;
     let chartEvolucao = null;
@@ -771,9 +918,7 @@
       if (window.matchMedia('(pointer: fine)').matches) {
         let mx = window.innerWidth / 2, my = window.innerHeight / 2;
         let ax = mx, ay = my;
-
         window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-
         function animateAura() {
           ax += (mx - ax) * 0.12;
           ay += (my - ay) * 0.12;
@@ -791,7 +936,6 @@
           const y = e.clientY - rect.top;
           card.style.setProperty('--mx', `${x}px`);
           card.style.setProperty('--my', `${y}px`);
-
           if (card.classList.contains('tilt-card')) {
             const rx = ((y / rect.height) - 0.5) * -6;
             const ry = ((x / rect.width) - 0.5) * 6;
@@ -818,12 +962,20 @@
       return `${NOMES_MESES[m] || m} / ${a}`;
     }
 
-    function formatarMesCurto(mesStr) {
-      const [m, a] = mesStr.split('/');
-      return `${MESES_CURTOS[m] || m}/${String(a || '').slice(-2)}`;
+    function mesParaInputMonth(mesStr) {
+      const [m, a] = (mesStr || mesAtualFormatado()).split('/');
+      return `${a}-${m}`;
     }
 
-    /* Autenticação */
+    function inputMonthParaMes(val) {
+      if (!val || !val.includes('-')) return mesAtualFormatado();
+      const [a, m] = val.split('-');
+      return `${m}/${a}`;
+    }
+
+    /* ========================================================================
+       AUTENTICAÇÃO
+       ======================================================================== */
     function setAuthMode(mode) {
       authMode = mode;
       $('tab-login').classList.toggle('active', mode === 'login');
@@ -893,14 +1045,48 @@
         $('auth-screen').classList.add('hidden');
         $('app-layout').classList.add('active');
         $('user-email-label').textContent = session.user.email;
-        inicializarApp();
+        carregarTodosOsDados();
       } else {
         $('auth-screen').classList.remove('hidden');
         $('app-layout').classList.remove('active');
       }
     });
 
-    /* Dados & Renderização */
+    /* ========================================================================
+       NAVEGAÇÃO & VISIBILIDADE CONTEXTUAL DO CABEÇALHO
+       ======================================================================== */
+    function atualizarControlesHeader() {
+      const emRegistros = abaAtual === 'financas' && subAbaFinancas === 'registros';
+      $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
+      $('btn-novo-ciclo').classList.toggle('hidden', !emRegistros);
+    }
+
+    function trocarAba(nome) {
+      abaAtual = nome;
+      ['financas', 'notas'].forEach((a) => {
+        $(`aba-${a}`).classList.toggle('active', a === nome);
+        $(`nav-${a}`)?.classList.toggle('active', a === nome);
+        $(`mob-${a}`)?.classList.toggle('active', a === nome);
+      });
+      atualizarControlesHeader();
+    }
+
+    function trocarSubAbaFinancas(subAba) {
+      subAbaFinancas = subAba;
+      const nav = $('financas-subnav');
+      nav.dataset.active = subAba;
+      const btns = nav.querySelectorAll('.subnav-btn');
+      btns[0].classList.toggle('active', subAba === 'visao-geral');
+      btns[1].classList.toggle('active', subAba === 'registros');
+
+      $('subaba-visao-geral').classList.toggle('active', subAba === 'visao-geral');
+      $('subaba-registros').classList.toggle('active', subAba === 'registros');
+      atualizarControlesHeader();
+    }
+
+    /* ========================================================================
+       CARREGAMENTO COMPLETO DO SUPABASE
+       ======================================================================== */
     function renderSkeletonLista() {
       $('lista-despesas').innerHTML = `
         <div class="skeleton" style="height:68px;"></div>
@@ -909,19 +1095,22 @@
       `;
     }
 
-    async function inicializarApp() {
+    async function carregarTodosOsDados(cicloFoco = null) {
       renderSkeletonLista();
-      const [r1, r2, r3] = await Promise.all([
-        sb.from('despesas').select('mes, nome, valor'),
-        sb.from('receitas').select('mes'),
-        sb.from('notas').select('mes')
+      const [resRec, resDesp, resNotas] = await Promise.all([
+        sb.from('receitas').select('*'),
+        sb.from('despesas').select('*').order('created_at', { ascending: true }),
+        sb.from('notas').select('*').order('created_at', { ascending: false })
       ]);
 
-      historicoDespesas = r1.data || [];
+      historicoReceitas = resRec.data || [];
+      historicoDespesas = resDesp.data || [];
+      todasNotas = resNotas.data || [];
 
+      // Ciclos disponíveis (para Registros)
       const setMeses = new Set([mesAtualFormatado()]);
-      [...historicoDespesas, ...(r2.data || []), ...(r3.data || [])].forEach((row) => {
-        if (row.mes) setMeses.add(row.mes);
+      [...historicoReceitas, ...historicoDespesas].forEach((r) => {
+        if (r.mes) setMeses.add(r.mes);
       });
 
       ciclosDisponiveis = Array.from(setMeses).sort((a, b) => {
@@ -930,8 +1119,13 @@
         return new Date(aB, mB - 1) - new Date(aA, mA - 1);
       });
 
-      popularSelectCiclos();
-      await carregarCicloAtual();
+      popularSelectCiclos(cicloFoco);
+      popularSelectAnosGrafico();
+
+      renderizarVisaoGeral();
+      renderizarRegistrosMes();
+      renderizarAnotacoesPorAno();
+      atualizarControlesHeader();
     }
 
     function popularSelectCiclos(selecionar) {
@@ -941,41 +1135,189 @@
       sel.value = ciclosDisponiveis.includes(atual) ? atual : ciclosDisponiveis[0];
     }
 
-    async function carregarCicloAtual() {
-      const mes = $('seletor-mes').value;
-      if (!mes) return;
-      const ano = mes.split('/')[1];
-
-      $('titulo-registros').textContent = `Registros de ${formatarRotuloCiclo(mes)}`;
-      $('titulo-notas').textContent = `Anotações de ${ano}`;
-      renderSkeletonLista();
-
-      const [resRec, resDesp, resNotas, resHist] = await Promise.all([
-        sb.from('receitas').select('*').eq('mes', mes).maybeSingle(),
-        sb.from('despesas').select('*').eq('mes', mes).order('created_at', { ascending: true }),
-        sb.from('notas').select('*').like('mes', `%/${ano}`).order('created_at', { ascending: false }),
-        sb.from('despesas').select('mes, nome, valor')
-      ]);
-
-      historicoDespesas = resHist.data || [];
-      dadosAtuais = {
-        salario: Number(resRec.data?.valor || 0),
-        despesas: resDesp.data || [],
-        notas: resNotas.data || []
-      };
-      renderizarTudo();
+    function popularSelectAnosGrafico() {
+      const sel = $('seletor-ano-grafico');
+      const anoAtual = String(new Date().getFullYear());
+      const anosSet = new Set([anoAtual]);
+      historicoDespesas.forEach((d) => {
+        if (d.mes && d.mes.includes('/')) anosSet.add(d.mes.split('/')[1]);
+      });
+      const anosOrdenados = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
+      const valorAnterior = sel.value;
+      sel.innerHTML = anosOrdenados.map((a) => `<option value="${a}">Ano ${a}</option>`).join('');
+      sel.value = anosOrdenados.includes(valorAnterior) ? valorAnterior : anosOrdenados[0];
     }
 
-    function renderizarTudo() {
-      let totalComum = 0, totalCaju = 0;
-      dadosAtuais.despesas.forEach((d) => {
+    /* ========================================================================
+       VISÃO GERAL (TODO O PERÍODO + GRÁFICOS)
+       ======================================================================== */
+    function renderizarVisaoGeral() {
+      const salarioTotal = historicoReceitas.reduce((s, r) => s + Number(r.valor || 0), 0);
+      let comumTotal = 0, cajuTotal = 0;
+
+      historicoDespesas.forEach((d) => {
         const isCaju = String(d.obs || '').toLowerCase().includes('caju');
-        if (isCaju) totalCaju += Number(d.valor);
-        else totalComum += Number(d.valor);
+        if (isCaju) cajuTotal += Number(d.valor || 0);
+        else comumTotal += Number(d.valor || 0);
       });
 
-      const liquido = dadosAtuais.salario - totalComum;
-      $('kpi-salario').textContent = formatBRL(dadosAtuais.salario);
+      const liquidoTotal = salarioTotal - comumTotal;
+      $('kpi-geral-salario').textContent = formatBRL(salarioTotal);
+      $('kpi-geral-liquido').textContent = formatBRL(liquidoTotal);
+      $('kpi-geral-liquido').className = `kpi-value ${liquidoTotal >= 0 ? 'positive' : 'negative'}`;
+      $('kpi-geral-despesas').textContent = formatBRL(comumTotal + cajuTotal);
+
+      // 1. Rosca: Status das Despesas (todo o período)
+      const pagas = historicoDespesas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+      const pendentes = historicoDespesas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+
+      if (chartStatus) chartStatus.destroy();
+      chartStatus = new Chart($('chart-status'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Pago', 'Pendente'],
+          datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` } }
+          }
+        }
+      });
+
+      // 2. Barras: Despesas por Categoria (todo o período)
+      const mapaCat = {};
+      historicoDespesas.forEach((d) => {
+        mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor || 0);
+      });
+
+      const catsOrdenadas = Object.entries(mapaCat).sort((a, b) => b[1] - a[1]);
+
+      if (chartCategorias) chartCategorias.destroy();
+      chartCategorias = new Chart($('chart-categorias'), {
+        type: 'bar',
+        data: {
+          labels: catsOrdenadas.map((c) => c[0]),
+          datasets: [{ label: 'Total', data: catsOrdenadas.map((c) => c[1]), backgroundColor: '#7c3aed', borderRadius: 10 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` } }
+          }
+        }
+      });
+
+      // 3. Linhas: Evolução Mensal (Jan a Dez do ano selecionado)
+      renderizarGraficoEvolucao();
+    }
+
+    function renderizarGraficoEvolucao() {
+      const anoSel = $('seletor-ano-grafico').value || String(new Date().getFullYear());
+      const despesasDoAno = historicoDespesas.filter((d) => d.mes && d.mes.endsWith('/' + anoSel));
+      const nomesDespesas = Array.from(new Set(despesasDoAno.map((d) => d.nome).filter(Boolean))).sort();
+
+      linhasOcultas = false;
+      $('btn-toggle-linhas').textContent = 'Ocultar todas';
+
+      const datasets = nomesDespesas.map((nome, idx) => {
+        const cor = PALETA_LINHAS[idx % PALETA_LINHAS.length];
+        const valores = CHAVES_12_MESES.map((m) => {
+          const mesChave = `${m}/${anoSel}`;
+          const itens = despesasDoAno.filter((d) => d.mes === mesChave && d.nome === nome);
+          if (itens.length === 0) return null;
+          return itens.reduce((acc, d) => acc + Number(d.valor || 0), 0);
+        });
+
+        return {
+          label: nome,
+          data: valores,
+          borderColor: cor,
+          backgroundColor: cor + '22',
+          pointBackgroundColor: '#ffffff',
+          pointBorderColor: cor,
+          pointBorderWidth: 2.5,
+          pointRadius: 5,
+          pointHoverRadius: 7.5,
+          borderWidth: 2.8,
+          tension: 0.32,
+          spanGaps: true
+        };
+      });
+
+      if (chartEvolucao) chartEvolucao.destroy();
+      chartEvolucao = new Chart($('chart-evolucao'), {
+        type: 'line',
+        data: { labels: LABELS_12_MESES, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                padding: 16,
+                font: { family: 'Nunito Sans', weight: '700', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.parsed.y !== null ? ` ${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` : null
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(124, 108, 246, 0.10)' },
+              ticks: { callback: (val) => formatBRL(val) }
+            },
+            x: {
+              grid: { color: 'rgba(124, 108, 246, 0.05)' }
+            }
+          }
+        }
+      });
+    }
+
+    function alternarTodasLinhas() {
+      if (!chartEvolucao) return;
+      linhasOcultas = !linhasOcultas;
+      chartEvolucao.data.datasets.forEach((ds, i) => {
+        chartEvolucao.setDatasetVisibility(i, !linhasOcultas);
+      });
+      chartEvolucao.update();
+      $('btn-toggle-linhas').textContent = linhasOcultas ? 'Mostrar todas' : 'Ocultar todas';
+    }
+
+    /* ========================================================================
+       REGISTROS (VISÃO MENSAL)
+       ======================================================================== */
+    function renderizarRegistrosMes() {
+      const mes = $('seletor-mes').value;
+      if (!mes) return;
+
+      $('titulo-registros').textContent = `Registros de ${formatarRotuloCiclo(mes)}`;
+      const recMes = historicoReceitas.find((r) => r.mes === mes);
+      const salario = Number(recMes?.valor || 0);
+      const despesasMes = historicoDespesas.filter((d) => d.mes === mes);
+
+      let totalComum = 0, totalCaju = 0;
+      despesasMes.forEach((d) => {
+        const isCaju = String(d.obs || '').toLowerCase().includes('caju');
+        if (isCaju) totalCaju += Number(d.valor || 0);
+        else totalComum += Number(d.valor || 0);
+      });
+
+      const liquido = salario - totalComum;
+      $('kpi-salario').textContent = formatBRL(salario);
       $('kpi-liquido').textContent = formatBRL(liquido);
       $('kpi-liquido').className = `kpi-value ${liquido >= 0 ? 'positive' : 'negative'}`;
       $('kpi-despesas').textContent = formatBRL(totalComum + totalCaju);
@@ -983,14 +1325,14 @@
       const container = $('lista-despesas');
       let html = '';
 
-      if (dadosAtuais.salario > 0) {
+      if (salario > 0) {
         html += `
           <div class="expense-item">
             <div class="expense-left">
               <input type="checkbox" class="chk-select" value="receita" />
               <div>
                 <div class="expense-name">Receita / Salário (Entrada) <span class="badge badge-recebido">Recebido</span></div>
-                <div class="expense-meta">Valor: <strong>${formatBRL(dadosAtuais.salario)}</strong></div>
+                <div class="expense-meta">Valor: <strong>${formatBRL(salario)}</strong></div>
               </div>
             </div>
             <div class="expense-actions">
@@ -999,10 +1341,10 @@
           </div>`;
       }
 
-      if (dadosAtuais.despesas.length === 0 && dadosAtuais.salario === 0) {
+      if (despesasMes.length === 0 && salario === 0) {
         html = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:24px 0;">Nenhum registro neste ciclo. Clique em "+ Novo" para começar.</p>`;
       } else {
-        dadosAtuais.despesas.forEach((d) => {
+        despesasMes.forEach((d) => {
           const isPago = d.status === 'PAGO';
           const isCaju = String(d.obs || '').toLowerCase().includes('caju');
           html += `
@@ -1027,149 +1369,57 @@
         });
       }
       container.innerHTML = html;
-
-      const notasEl = $('lista-notas');
-      notasEl.innerHTML = dadosAtuais.notas.length === 0
-        ? `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:20px 0;">Nenhuma anotação registrada para este ano.</p>`
-        : dadosAtuais.notas.map((n) => `
-            <div class="note-card" onclick='abrirModalNota(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
-              <div><div class="note-title">${n.titulo}</div><div class="note-text">${n.texto || ''}</div></div>
-              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
-            </div>`).join('');
-
-      renderizarGraficos();
     }
 
     /* ========================================================================
-       GRÁFICOS (ROSCA, BARRAS E LINHAS DE EVOLUÇÃO MENSAL)
+       ANOTAÇÕES AGRUPADAS POR ANO (ACORDEÃO)
        ======================================================================== */
-    function renderizarGraficos() {
-      const pagas = dadosAtuais.despesas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
-      const pendentes = dadosAtuais.despesas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
+    function renderizarAnotacoesPorAno() {
+      const container = $('lista-notas');
+      if (todasNotas.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:22px 0;">Nenhuma anotação registrada ainda.</p>`;
+        return;
+      }
 
-      if (chartStatus) chartStatus.destroy();
-      chartStatus = new Chart($('chart-status'), {
-        type: 'doughnut',
-        data: { labels: ['Pago', 'Pendente'], datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }] },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '68%',
-          plugins: {
-            tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` } }
-          }
-        }
+      const grupos = {};
+      todasNotas.forEach((n) => {
+        const ano = (n.mes && n.mes.includes('/')) ? n.mes.split('/')[1] : String(new Date().getFullYear());
+        if (!grupos[ano]) grupos[ano] = [];
+        grupos[ano].push(n);
       });
 
-      const mapaCat = {};
-      dadosAtuais.despesas.forEach((d) => { mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor); });
-
-      if (chartCategorias) chartCategorias.destroy();
-      chartCategorias = new Chart($('chart-categorias'), {
-        type: 'bar',
-        data: {
-          labels: Object.keys(mapaCat),
-          datasets: [{ label: 'Valor', data: Object.values(mapaCat), backgroundColor: '#7c3aed', borderRadius: 10 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` } }
-          }
-        }
-      });
-
-      // Gráfico de Linhas: Evolução de cada despesa por mês (ordem cronológica)
-      const mesesOrdenados = Array.from(new Set(historicoDespesas.map((d) => d.mes).filter(Boolean))).sort((a, b) => {
-        const [mA, aA] = a.split('/');
-        const [mB, aB] = b.split('/');
-        return new Date(aA, mA - 1) - new Date(aB, mB - 1);
-      });
-
-      const nomesDespesas = Array.from(new Set(historicoDespesas.map((d) => d.nome).filter(Boolean))).sort();
-
-      const datasetsLinhas = nomesDespesas.map((nome, idx) => {
-        const cor = PALETA_LINHAS[idx % PALETA_LINHAS.length];
-        const valoresPorMes = mesesOrdenados.map((mes) => {
-          const soma = historicoDespesas
-            .filter((d) => d.mes === mes && d.nome === nome)
-            .reduce((acc, d) => acc + Number(d.valor || 0), 0);
-          return soma > 0 ? soma : null;
-        });
-
-        return {
-          label: nome,
-          data: valoresPorMes,
-          borderColor: cor,
-          backgroundColor: cor + '22',
-          pointBackgroundColor: '#ffffff',
-          pointBorderColor: cor,
-          pointBorderWidth: 2.5,
-          pointRadius: 4.5,
-          pointHoverRadius: 7,
-          borderWidth: 2.8,
-          tension: 0.35,
-          spanGaps: true
-        };
-      });
-
-      if (chartEvolucao) chartEvolucao.destroy();
-      chartEvolucao = new Chart($('chart-evolucao'), {
-        type: 'line',
-        data: {
-          labels: mesesOrdenados.map(formatarMesCurto),
-          datasets: datasetsLinhas
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                usePointStyle: true,
-                padding: 16,
-                font: { family: 'Nunito Sans', weight: '700', size: 12 }
-              }
-            },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}`
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              grid: { color: 'rgba(124, 108, 246, 0.10)' },
-              ticks: { callback: (val) => formatBRL(val) }
-            },
-            x: {
-              grid: { display: false }
-            }
-          }
-        }
-      });
+      const anosOrdenados = Object.keys(grupos).sort((a, b) => Number(b) - Number(a));
+      container.innerHTML = anosOrdenados.map((ano, idx) => `
+        <div class="year-accordion ${idx === 0 ? 'open' : ''}">
+          <button type="button" class="year-acc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span>Anotações ${ano} (${grupos[ano].length})</span>
+            <span class="year-acc-chevron">▼</span>
+          </button>
+          <div class="year-acc-body">
+            ${grupos[ano].map((n) => `
+              <div class="note-card" onclick='abrirModalNota(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
+                <div>
+                  <div class="note-title">${n.titulo}</div>
+                  <div class="note-text">${n.texto || ''}</div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
-    function trocarAba(nome) {
-      abaAtual = nome;
-      ['financas', 'notas', 'graficos'].forEach((a) => {
-        $(`aba-${a}`).classList.toggle('active', a === nome);
-        $(`nav-${a}`)?.classList.toggle('active', a === nome);
-        $(`mob-${a}`)?.classList.toggle('active', a === nome);
-      });
-    }
-
+    /* ========================================================================
+       MODAIS & CRUD
+       ======================================================================== */
     function abrirModalContextual() { abaAtual === 'notas' ? abrirModalNota() : abrirModalNovoRegistro(); }
     function fecharModal(id) { $(id).classList.remove('active'); }
 
     function abrirModalNovoRegistro() {
       $('modal-reg-titulo').textContent = 'Novo Registro';
       $('reg-id').value = '';
+      $('reg-mes').value = mesParaInputMonth($('seletor-mes').value || mesAtualFormatado());
       $('reg-tipo').value = 'despesa';
       $('reg-nome-select').value = 'Financiamento';
       $('reg-nome-texto').classList.add('hidden'); $('reg-nome-texto').value = '';
@@ -1181,26 +1431,36 @@
     }
 
     function editarReceita() {
+      const mes = $('seletor-mes').value;
+      const recMes = historicoReceitas.find((r) => r.mes === mes);
       abrirModalNovoRegistro();
       $('modal-reg-titulo').textContent = 'Editar Salário / Receita';
-      $('reg-id').value = 'receita'; $('reg-tipo').value = 'receita';
-      $('reg-valor').value = dadosAtuais.salario.toFixed(2).replace('.', ',');
+      $('reg-id').value = 'receita';
+      $('reg-mes').value = mesParaInputMonth(mes);
+      $('reg-tipo').value = 'receita';
+      $('reg-valor').value = Number(recMes?.valor || 0).toFixed(2).replace('.', ',');
       alternarCamposTipo();
     }
 
     function abrirModalEdicao(d) {
       abrirModalNovoRegistro();
       $('modal-reg-titulo').textContent = 'Editar Despesa';
-      $('reg-id').value = d.id; $('reg-tipo').value = 'despesa';
-      $('wrap-status').classList.remove('hidden'); $('reg-status').value = d.status || 'PENDENTE';
+      $('reg-id').value = d.id;
+      $('reg-mes').value = mesParaInputMonth(d.mes);
+      $('reg-tipo').value = 'despesa';
+      $('wrap-status').classList.remove('hidden');
+      $('reg-status').value = d.status || 'PENDENTE';
+
       const nomesPadrao = ['Financiamento', 'Energia', 'Água', 'Internet', 'Seguro'];
       if (nomesPadrao.includes(d.nome)) { $('reg-nome-select').value = d.nome; }
       else { $('reg-nome-select').value = 'Outros'; $('reg-nome-texto').classList.remove('hidden'); $('reg-nome-texto').value = d.nome; }
+
       if (d.vencimento && d.vencimento.includes('/')) {
         const [dia, mes, ano] = d.vencimento.split('/');
         $('reg-venc').value = `${ano}-${mes}-${dia}`;
       }
       $('reg-valor').value = Number(d.valor).toFixed(2).replace('.', ',');
+
       const obsPadrao = ['', 'Caju', 'Débito Automático'];
       if (obsPadrao.includes(d.obs || '')) { $('reg-obs-select').value = d.obs || ''; }
       else { $('reg-obs-select').value = 'Outros'; $('reg-obs-texto').classList.remove('hidden'); $('reg-obs-texto').value = d.obs; }
@@ -1229,7 +1489,7 @@
     }
 
     async function salvarRegistro() {
-      const mes = $('seletor-mes').value;
+      const mes = inputMonthParaMes($('reg-mes').value);
       const id = $('reg-id').value;
       const tipo = $('reg-tipo').value;
       const valor = parseFloat($('reg-valor').value.replace(/\./g, '').replace(',', '.')) || 0;
@@ -1248,7 +1508,7 @@
       }
       fecharModal('modal-registro');
       showToast('Registro salvo na nuvem!');
-      await carregarCicloAtual();
+      await carregarTodosOsDados(mes);
     }
 
     async function marcarPago(id) {
@@ -1256,14 +1516,14 @@
       const { error } = await sb.from('despesas').update({ status: 'PAGO', data_pagamento: hoje }).eq('id', id);
       if (error) return showToast('Erro ao atualizar status.');
       showToast('Despesa marcada como paga!');
-      await carregarCicloAtual();
+      await carregarTodosOsDados($('seletor-mes').value);
     }
 
     async function excluirDespesa(id) {
       if (!confirm('Deseja excluir esta despesa?')) return;
       await sb.from('despesas').delete().eq('id', id);
       showToast('Despesa excluída.');
-      await carregarCicloAtual();
+      await carregarTodosOsDados($('seletor-mes').value);
     }
 
     function toggleSelecao(ativar) {
@@ -1283,11 +1543,13 @@
       if (despIds.length > 0) await sb.from('despesas').delete().in('id', despIds);
       toggleSelecao(false);
       showToast('Registros excluídos.');
-      await carregarCicloAtual();
+      await carregarTodosOsDados(mes);
     }
 
     function abrirModalNota(nota = null) {
+      const anoPadrao = nota?.mes?.includes('/') ? nota.mes.split('/')[1] : String(new Date().getFullYear());
       $('nota-id').value = nota ? nota.id : '';
+      $('nota-ano').value = anoPadrao;
       $('nota-titulo').value = nota ? nota.titulo : '';
       $('nota-texto').value = nota ? nota.texto : '';
       $('modal-nota').classList.add('active');
@@ -1295,19 +1557,25 @@
 
     async function salvarNota() {
       const id = $('nota-id').value;
-      const payload = { mes: $('seletor-mes').value, titulo: $('nota-titulo').value.trim() || 'Sem título', texto: $('nota-texto').value.trim() };
+      const ano = $('nota-ano').value || String(new Date().getFullYear());
+      const mesAtual = String(new Date().getMonth() + 1).padStart(2, '0');
+      const payload = {
+        mes: `${mesAtual}/${ano}`,
+        titulo: $('nota-titulo').value.trim() || 'Sem título',
+        texto: $('nota-texto').value.trim()
+      };
       const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
       if (error) return showToast('Erro ao salvar anotação.');
       fecharModal('modal-nota');
       showToast('Anotação salva!');
-      await carregarCicloAtual();
+      await carregarTodosOsDados($('seletor-mes').value);
     }
 
     async function excluirNota(id) {
       if (!confirm('Deseja excluir esta anotação?')) return;
       await sb.from('notas').delete().eq('id', id);
       showToast('Anotação excluída.');
-      await carregarCicloAtual();
+      await carregarTodosOsDados($('seletor-mes').value);
     }
 
     function abrirModalNovoCiclo() {
@@ -1324,7 +1592,7 @@
       if (!ciclosDisponiveis.includes(ciclo)) ciclosDisponiveis.unshift(ciclo);
       popularSelectCiclos(ciclo);
       fecharModal('modal-ciclo');
-      carregarCicloAtual();
+      renderizarRegistrosMes();
     }
   </script>
 </body>
