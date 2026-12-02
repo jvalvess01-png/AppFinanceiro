@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c6cf6" />
+  <title>Visão Financeira • Planejamento</title>
+
+  <!-- Google Fonts: Nunito Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet" />
+
+  <!-- Supabase JS v2 & Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS (SOFT-UI + LIQUID GLASS)
+       ========================================================================== */
+    :root {
+      --font-main: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+      --primary: #6c5ce7;
+      --primary-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%);
+      --blue-grad: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      --dark-grad: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
+      --success: #10b981;
+      --danger: #ef4444;
+      --caju: #f97316;
+
+      --glass-bg: rgba(255, 255, 255, 0.60);
+      --glass-strong: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.80);
+
+      --text-main: #1e1b4b;
+      --text-sec: #4c4a75;
+      --text-muted: #7875a0;
+
+      --shadow-glass:
+        0 18px 40px -14px rgba(88, 72, 196, 0.20),
+        0 4px 12px -2px rgba(88, 72, 196, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+
+      --shadow-inset:
+        inset 3px 3px 8px rgba(114, 102, 204, 0.13),
+        inset -3px -3px 8px rgba(255, 255, 255, 0.85);
+
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --radius-pill: 999px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #e9e6ff;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fundo Liquid Glass */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(145deg, #e0f2fe 0%, #ede9fe 48%, #fce7f3 100%);
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.65;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #93c5fd; top: -100px; left: -100px; }
+    .orb-2 { width: 420px; height: 420px; background: #c4b5fd; top: 30%; right: -120px; animation-delay: -6s; }
+    .orb-3 { width: 360px; height: 360px; background: #f9a8d4; bottom: -100px; left: 15%; animation-delay: -11s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(30px, -24px, 0) scale(1.08); }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1.5px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0) 55%);
+      pointer-events: none;
+    }
+
+    .glass-card > * { position: relative; z-index: 1; }
+
+    /* ==========================================================================
+       2. TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO)
+       ========================================================================== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 24px;
+      text-align: center;
+    }
+
+    .brand-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: var(--primary-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      font-weight: 900;
+      box-shadow: 0 14px 28px -8px rgba(108, 92, 231, 0.5);
+    }
+
+    .auth-title { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
+    .auth-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; font-weight: 600; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(124, 108, 246, 0.11);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-inset);
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 11px;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--primary-grad);
+      color: #fff;
+      box-shadow: 0 6px 14px -4px rgba(108, 92, 231, 0.45);
+    }
+
+    /* ==========================================================================
+       3. LAYOUT PRINCIPAL (SIDEBAR DESKTOP + BOTTOM NAV MOBILE)
+       ========================================================================== */
+    .app-layout {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-layout.active {
+      display: flex;
+    }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        position: sticky;
+        top: 24px;
+        height: calc(100vh - 48px);
+        width: 84px;
+        margin: 24px 0 24px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 0;
+        border-radius: 36px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px);
+        border: 1.5px solid var(--glass-border);
+        box-shadow: var(--shadow-glass);
+        flex-shrink: 0;
+      }
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 18px;
+      border: none;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--text-sec);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 0.95rem;
+      transition: all 0.25s var(--ease);
+    }
+
+    .nav-btn:hover { transform: translateY(-2px); background: #fff; }
+    .nav-btn.active {
+      background: var(--primary-grad);
+      color: #fff;
+      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.5);
+    }
+
+    /* Main Container */
+    .main-area {
+      flex: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    @media (min-width: 900px) {
+      .main-area { padding: 24px 28px 40px; gap: 22px; }
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--primary-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.45);
+    }
+
+    .header-title { font-size: 1.2rem; font-weight: 900; line-height: 1.15; }
+    .header-user { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cycle-select {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.8);
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       4. KPIs, LISTAS, FORMULÁRIOS E BOTÕES
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    }
+
+    .kpi-card { padding: 20px; }
+    .kpi-card.dark {
+      background: var(--dark-grad);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .kpi-label { font-size: 0.8rem; font-weight: 700; opacity: 0.82; }
+    .kpi-value {
+      font-size: clamp(1.5rem, 3.5vw, 1.95rem);
+      font-weight: 900;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-value.primary { color: var(--primary); }
+    .kpi-value.positive { color: var(--success); }
+    .kpi-value.negative { color: var(--danger); }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--primary-grad);
+      color: #fff;
+      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.48);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+    }
+    .btn-success {
+      background: rgba(16, 185, 129, 0.14);
+      color: #047857;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 11px; }
+
+    /* Lista de Despesas */
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title { font-size: 1.12rem; font-weight: 900; }
+
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .expense-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.70);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      transition: transform 0.2s ease;
+    }
+
+    .expense-item:hover { transform: translateY(-2px); }
+
+    .expense-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 200px;
+      flex: 1;
+    }
+
+    .chk-select {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      display: none;
+    }
+
+    .selection-mode .chk-select { display: block; }
+
+    .expense-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .expense-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-pago { background: rgba(16, 185, 129, 0.16); color: #047857; }
+    .badge-pendente { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+    .badge-recebido { background: rgba(99, 102, 241, 0.16); color: #4338ca; }
+    .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
+
+    .expense-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Anotações */
+    .note-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border-left: 4px solid var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .note-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 4px; }
+    .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
+
+    /* Gráficos */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 820px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-box { position: relative; height: 270px; width: 100%; }
+
+    /* Views */
+    .tab-view { display: none; animation: fadeUp 0.35s var(--ease); }
+    .tab-view.active { display: flex; flex-direction: column; gap: 18px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. NAVEGAÇÃO MOBILE (BOTTOM GLASS BAR)
+       ========================================================================== */
+    .mobile-nav {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 10px 12px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 36px -10px rgba(49, 46, 129, 0.28);
+    }
+
+    @media (min-width: 900px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mob-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-main);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 14px;
+    }
+
+    .mob-btn.active {
+      color: var(--primary);
+      background: rgba(108, 92, 231, 0.12);
+    }
+
+    .mob-fab {
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      border: none;
+      background: var(--primary-grad);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.55);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       6. MODAIS & INPUTS SOFT-UI
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(30, 27, 75, 0.42);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.28s ease;
+    }
+
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(248, 247, 255, 0.94);
+      border: 1.5px solid #fff;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(30, 27, 75, 0.28);
+      transform: scale(0.94) translateY(16px);
+      transition: transform 0.3s var(--ease);
+    }
+
+    .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+
+    .field-group { text-align: left; margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+
+    .soft-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-inset);
+      font-family: var(--font-main);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .soft-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.14);
+    }
+
+    /* ==========================================================================
+       7. SKELETON LOADING & TOAST
+       ========================================================================== */
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 14px;
+    }
+
+    .skeleton::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.82), transparent);
+      animation: shimmer 1.3s infinite;
+    }
+
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(80px);
+      z-index: 999;
+      background: rgba(30, 27, 75, 0.92);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      transition: all 0.3s var(--ease);
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ========================================================================
+       TELA DE LOGIN / CADASTRO
+       ======================================================================== -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="glass-card auth-card">
+      <div class="brand-badge">R$</div>
+      <h1 class="auth-title">Visão Financeira</h1>
+      <p class="auth-sub">Seus dados sincronizados na nuvem com segurança</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="setAuthMode('login')">Entrar</button>
+        <button type="button" class="auth-tab" id="tab-signup" onclick="setAuthMode('signup')">Criar Conta</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="field-group">
+          <label class="field-label" for="auth-email">E-mail</label>
+          <input type="email" id="auth-email" class="soft-input" placeholder="seu@email.com" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="auth-password">Senha</label>
+          <input type="password" id="auth-password" class="soft-input" placeholder="Mínimo 6 caracteres" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;" id="auth-submit-btn">
+          Entrar no App
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       APLICATIVO PRINCIPAL
+       ======================================================================== -->
+  <div id="app-layout" class="app-layout">
+
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="nav-group">
+        <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" title="Finanças">R$</button>
+        <button class="nav-btn" id="nav-notas" onclick="trocarAba('notas')" title="Anotações">📝</button>
+        <button class="nav-btn" id="nav-graficos" onclick="trocarAba('graficos')" title="Gráficos">📊</button>
+      </div>
+      <button class="nav-btn" onclick="fazerLogout()" title="Sair">🚪</button>
+    </aside>
+
+    <!-- Conteúdo -->
+    <main class="main-area">
+      <!-- Header -->
+      <header class="glass-card top-header">
+        <div class="header-brand">
+          <div class="header-logo">R$</div>
+          <div>
+            <div class="header-title">Visão Financeira</div>
+            <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <select id="seletor-mes" class="cycle-select" onchange="carregarCicloAtual()"></select>
+          <button type="button" class="btn btn-glass btn-sm" onclick="abrirModalNovoCiclo()" title="Novo ciclo mensal">+ Ciclo</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()">+ Novo</button>
+        </div>
+      </header>
+
+      <!-- ABA 1: FINANÇAS -->
+      <section id="aba-financas" class="tab-view active">
+        <div class="kpi-grid">
+          <div class="glass-card kpi-card">
+            <div class="kpi-label">Salário Base (Entrada)</div>
+            <div class="kpi-value primary" id="kpi-salario">R$ 0,00</div>
+          </div>
+          <div class="glass-card kpi-card">
+            <div class="kpi-label">Líquido Previsto (Livre)</div>
+            <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
+          </div>
+          <div class="glass-card kpi-card dark">
+            <div class="kpi-label">Total de Despesas (Geral)</div>
+            <div class="kpi-value" id="kpi-despesas">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="glass-card" id="registros-card">
+          <div class="section-top">
+            <h2 class="section-title" id="titulo-registros">Registros do Ciclo</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
+              <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
+              <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+            </div>
+          </div>
+
+          <div id="lista-despesas" class="expense-list"></div>
+        </div>
+      </section>
+
+      <!-- ABA 2: ANOTAÇÕES -->
+      <section id="aba-notas" class="tab-view">
+        <div class="glass-card">
+          <div class="section-top">
+            <h2 class="section-title" id="titulo-notas">Anotações do Ano</h2>
+            <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalNota()">+ Anotação</button>
+          </div>
+          <div id="lista-notas"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: GRÁFICOS -->
+      <section id="aba-graficos" class="tab-view">
+        <div class="charts-grid">
+          <div class="glass-card">
+            <h3 class="section-title" style="margin-bottom: 14px;">Status das Despesas</h3>
+            <div class="chart-box"><canvas id="chart-status"></canvas></div>
+          </div>
+          <div class="glass-card">
+            <h3 class="section-title" style="margin-bottom: 14px;">Despesas por Categoria</h3>
+            <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navegação Mobile -->
+    <nav class="mobile-nav">
+      <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')"><span>R$</span>Finanças</button>
+      <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')"><span>📝</span>Notas</button>
+      <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">+</button>
+      <button class="mob-btn" id="mob-graficos" onclick="trocarAba('graficos')"><span>📊</span>Gráficos</button>
+      <button class="mob-btn" onclick="fazerLogout()"><span>🚪</span>Sair</button>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       MODAIS (DESPESA/RECEITA, NOTA, NOVO CICLO)
+       ======================================================================== -->
+  <div id="modal-registro" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
+      <input type="hidden" id="reg-id" />
+
+      <div class="field-group">
+        <label class="field-label" for="reg-tipo">Tipo</label>
+        <select id="reg-tipo" class="soft-input" onchange="alternarCamposTipo()">
+          <option value="despesa">Despesa (Saída)</option>
+          <option value="receita">Receita / Salário (Entrada)</option>
+        </select>
+      </div>
+
+      <div class="field-group" id="wrap-nome">
+        <label class="field-label" for="reg-nome-select">Descrição</label>
+        <select id="reg-nome-select" class="soft-input" onchange="verificarOutros('reg-nome-select','reg-nome-texto')">
+          <option value="Financiamento">Financiamento</option>
+          <option value="Energia">Energia</option>
+          <option value="Água">Água</option>
+          <option value="Internet">Internet</option>
+          <option value="Seguro">Seguro</option>
+          <option value="Outros">Outros (Digitar)</option>
+        </select>
+        <input type="text" id="reg-nome-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite o nome..." />
+      </div>
+
+      <div class="field-group hidden" id="wrap-status">
+        <label class="field-label" for="reg-status">Status</label>
+        <select id="reg-status" class="soft-input">
+          <option value="PENDENTE">Pendente</option>
+          <option value="PAGO">Pago</option>
+        </select>
+      </div>
+
+      <div class="field-group" id="wrap-venc">
+        <label class="field-label" for="reg-venc">Vencimento</label>
+        <input type="date" id="reg-venc" class="soft-input" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="reg-valor">Valor (R$)</label>
+        <input type="text" id="reg-valor" class="soft-input" inputmode="numeric" oninput="formatarMoeda(this)" placeholder="0,00" />
+      </div>
+
+      <div class="field-group" id="wrap-obs">
+        <label class="field-label" for="reg-obs-select">Observações</label>
+        <select id="reg-obs-select" class="soft-input" onchange="verificarOutros('reg-obs-select','reg-obs-texto')">
+          <option value="">Nenhuma</option>
+          <option value="Caju">Caju (Benefício)</option>
+          <option value="Débito Automático">Débito Automático</option>
+          <option value="Outros">Outros (Digitar)</option>
+        </select>
+        <input type="text" id="reg-obs-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite a observação..." />
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-registro')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarRegistro()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-nota" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
+      <input type="hidden" id="nota-id" />
+      <div class="field-group">
+        <label class="field-label" for="nota-titulo">Título</label>
+        <input type="text" id="nota-titulo" class="soft-input" placeholder="Ex: Planejamento de Férias" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nota-texto">Detalhes</label>
+        <textarea id="nota-texto" class="soft-input" rows="5" placeholder="Escreva suas observações..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-nota')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNota()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-ciclo" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom: 14px;">Adicionar Ciclo Mensal</h2>
+      <div class="field-group">
+        <label class="field-label" for="novo-ciclo-input">Selecione Mês e Ano</label>
+        <input type="month" id="novo-ciclo-input" class="soft-input" />
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-ciclo')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="confirmarNovoCiclo()">Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT (SUPABASE + LÓGICA DO APP)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       CONFIGURAÇÃO DO SUPABASE (SUBSTITUA PELAS SUAS CHAVES)
+       ======================================================================== */
+    const SUPABASE_URL = 'https://ptikrowvplbperzoxqxl.supabase.co/rest/v1/';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Vso2AcWP08SWLsV4q3xBAg_-plZNVb3';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const NOMES_MESES = {
+      '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
+      '05': 'Maio', '06': 'Junho', '07': 'Julho', '08': 'Agosto',
+      '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
+    };
+
+    let authMode = 'login';
+    let abaAtual = 'financas';
+    let ciclosDisponiveis = [];
+    let dadosAtuais = { salario: 0, despesas: [], notas: [] };
+    let chartStatus = null;
+    let chartCategorias = null;
+
+    const $ = (id) => document.getElementById(id);
+    const formatBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function mesAtualFormatado() {
+      const d = new Date();
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function formatarRotuloCiclo(mesStr) {
+      const [m, a] = mesStr.split('/');
+      return `${NOMES_MESES[m] || m} / ${a}`;
+    }
+
+    /* ========================================================================
+       AUTENTICAÇÃO
+       ======================================================================== */
+    function setAuthMode(mode) {
+      authMode = mode;
+      $('tab-login').classList.toggle('active', mode === 'login');
+      $('tab-signup').classList.toggle('active', mode === 'signup');
+      $('auth-submit-btn').textContent = mode === 'login' ? 'Entrar no App' : 'Criar Conta Grátis';
+    }
+
+    $('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('auth-email').value.trim();
+      const password = $('auth-password').value;
+      const btn = $('auth-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Aguarde...';
+
+      try {
+        if (authMode === 'login') {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showToast('Bem-vindo de volta!');
+        } else {
+          const { error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          showToast('Conta criada! Verifique seu e-mail ou faça login.');
+          setAuthMode('login');
+        }
+      } catch (err) {
+        showToast(err.message || 'Erro na autenticação.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'login' ? 'Entrar no App' : 'Criar Conta Grátis';
+      }
+    });
+
+    async function fazerLogout() {
+      await sb.auth.signOut();
+      showToast('Sessão encerrada.');
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        $('auth-screen').classList.add('hidden');
+        $('app-layout').classList.add('active');
+        $('user-email-label').textContent = session.user.email;
+        inicializarApp();
+      } else {
+        $('auth-screen').classList.remove('hidden');
+        $('app-layout').classList.remove('active');
+      }
+    });
+
+    /* ========================================================================
+       CARREGAMENTO DE CICLOS E DADOS (COM SKELETON LOADING)
+       ======================================================================== */
+    function renderSkeletonLista() {
+      $('lista-despesas').innerHTML = `
+        <div class="skeleton" style="height:68px;"></div>
+        <div class="skeleton" style="height:68px;"></div>
+        <div class="skeleton" style="height:68px;"></div>
+      `;
+    }
+
+    async function inicializarApp() {
+      renderSkeletonLista();
+      const [r1, r2, r3] = await Promise.all([
+        sb.from('despesas').select('mes'),
+        sb.from('receitas').select('mes'),
+        sb.from('notas').select('mes')
+      ]);
+
+      const setMeses = new Set([mesAtualFormatado()]);
+      [...(r1.data || []), ...(r2.data || []), ...(r3.data || [])].forEach((row) => {
+        if (row.mes) setMeses.add(row.mes);
+      });
+
+      ciclosDisponiveis = Array.from(setMeses).sort((a, b) => {
+        const [mA, aA] = a.split('/');
+        const [mB, aB] = b.split('/');
+        return new Date(aB, mB - 1) - new Date(aA, mA - 1);
+      });
+
+      popularSelectCiclos();
+      await carregarCicloAtual();
+    }
+
+    function popularSelectCiclos(selecionar) {
+      const sel = $('seletor-mes');
+      const atual = selecionar || sel.value || ciclosDisponiveis[0];
+      sel.innerHTML = ciclosDisponiveis
+        .map((c) => `<option value="${c}">${formatarRotuloCiclo(c)}</option>`)
+        .join('');
+      sel.value = ciclosDisponiveis.includes(atual) ? atual : ciclosDisponiveis[0];
+    }
+
+    async function carregarCicloAtual() {
+      const mes = $('seletor-mes').value;
+      if (!mes) return;
+      const ano = mes.split('/')[1];
+
+      $('titulo-registros').textContent = `Registros de ${formatarRotuloCiclo(mes)}`;
+      $('titulo-notas').textContent = `Anotações de ${ano}`;
+      renderSkeletonLista();
+
+      const [resRec, resDesp, resNotas] = await Promise.all([
+        sb.from('receitas').select('*').eq('mes', mes).maybeSingle(),
+        sb.from('despesas').select('*').eq('mes', mes).order('created_at', { ascending: true }),
+        sb.from('notas').select('*').like('mes', `%/${ano}`).order('created_at', { ascending: false })
+      ]);
+
+      dadosAtuais = {
+        salario: Number(resRec.data?.valor || 0),
+        despesas: resDesp.data || [],
+        notas: resNotas.data || []
+      };
+
+      renderizarTudo();
+    }
+
+    function renderizarTudo() {
+      let totalComum = 0;
+      let totalCaju = 0;
+
+      dadosAtuais.despesas.forEach((d) => {
+        const isCaju = String(d.obs || '').toLowerCase().includes('caju');
+        if (isCaju) totalCaju += Number(d.valor);
+        else totalComum += Number(d.valor);
+      });
+
+      const liquido = dadosAtuais.salario - totalComum;
+      const totalGeral = totalComum + totalCaju;
+
+      $('kpi-salario').textContent = formatBRL(dadosAtuais.salario);
+      $('kpi-liquido').textContent = formatBRL(liquido);
+      $('kpi-liquido').className = `kpi-value ${liquido >= 0 ? 'positive' : 'negative'}`;
+      $('kpi-despesas').textContent = formatBRL(totalGeral);
+
+      // Lista de Despesas + Receita
+      const container = $('lista-despesas');
+      let html = '';
+
+      if (dadosAtuais.salario > 0) {
+        html += `
+          <div class="expense-item">
+            <div class="expense-left">
+              <input type="checkbox" class="chk-select" value="receita" />
+              <div>
+                <div class="expense-name">
+                  Receita / Salário (Entrada)
+                  <span class="badge badge-recebido">Recebido</span>
+                </div>
+                <div class="expense-meta">Valor: <strong>${formatBRL(dadosAtuais.salario)}</strong></div>
+              </div>
+            </div>
+            <div class="expense-actions">
+              <button class="btn btn-glass btn-sm" onclick="editarReceita()">Editar</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (dadosAtuais.despesas.length === 0 && dadosAtuais.salario === 0) {
+        html = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:24px 0;">Nenhum registro neste ciclo. Clique em "+ Novo" para começar.</p>`;
+      } else {
+        dadosAtuais.despesas.forEach((d) => {
+          const isPago = d.status === 'PAGO';
+          const isCaju = String(d.obs || '').toLowerCase().includes('caju');
+          html += `
+            <div class="expense-item">
+              <div class="expense-left">
+                <input type="checkbox" class="chk-select" value="${d.id}" />
+                <div>
+                  <div class="expense-name">
+                    ${d.nome}
+                    ${isCaju ? '<span class="badge badge-caju">Caju</span>' : ''}
+                    <span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${isPago ? 'Pago' : 'Pendente'}</span>
+                  </div>
+                  <div class="expense-meta">
+                    Venc: <strong>${d.vencimento || '-'}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong>
+                    ${d.obs && !isCaju ? ` • ${d.obs}` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="expense-actions">
+                ${!isPago ? `<button class="btn btn-success btn-sm" onclick="marcarPago('${d.id}')">Pagar</button>` : ''}
+                <button class="btn btn-glass btn-sm" onclick='abrirModalEdicao(${JSON.stringify(d).replace(/'/g, "&#39;")})'>Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="excluirDespesa('${d.id}')">Excluir</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+      container.innerHTML = html;
+
+      // Notas
+      const notasEl = $('lista-notas');
+      if (dadosAtuais.notas.length === 0) {
+        notasEl.innerHTML = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:20px 0;">Nenhuma anotação registrada para este ano.</p>`;
+      } else {
+        notasEl.innerHTML = dadosAtuais.notas.map((n) => `
+          <div class="note-card" onclick='abrirModalNota(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
+            <div>
+              <div class="note-title">${n.titulo}</div>
+              <div class="note-text">${n.texto || ''}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
+          </div>
+        `).join('');
+      }
+
+      renderizarGraficos();
+    }
+
+    /* ========================================================================
+       GRÁFICOS (CHART.JS)
+       ======================================================================== */
+    function renderizarGraficos() {
+      const pagas = dadosAtuais.despesas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
+      const pendentes = dadosAtuais.despesas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
+
+      if (chartStatus) chartStatus.destroy();
+      chartStatus = new Chart($('chart-status'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Pago', 'Pendente'],
+          datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '68%' }
+      });
+
+      const mapaCat = {};
+      dadosAtuais.despesas.forEach((d) => {
+        mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor);
+      });
+
+      if (chartCategorias) chartCategorias.destroy();
+      chartCategorias = new Chart($('chart-categorias'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(mapaCat),
+          datasets: [{ label: 'Valor (R$)', data: Object.values(mapaCat), backgroundColor: '#7c3aed', borderRadius: 10 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    /* ========================================================================
+       AÇÕES CRUD (DESPESAS, RECEITAS E NOTAS)
+       ======================================================================== */
+    function trocarAba(nome) {
+      abaAtual = nome;
+      ['financas', 'notas', 'graficos'].forEach((a) => {
+        $(`aba-${a}`).classList.toggle('active', a === nome);
+        $(`nav-${a}`)?.classList.toggle('active', a === nome);
+        $(`mob-${a}`)?.classList.toggle('active', a === nome);
+      });
+    }
+
+    function abrirModalContextual() {
+      if (abaAtual === 'notas') abrirModalNota();
+      else abrirModalNovoRegistro();
+    }
+
+    function fecharModal(id) { $(id).classList.remove('active'); }
+
+    function abrirModalNovoRegistro() {
+      $('modal-reg-titulo').textContent = 'Novo Registro';
+      $('reg-id').value = '';
+      $('reg-tipo').value = 'despesa';
+      $('reg-nome-select').value = 'Financiamento';
+      $('reg-nome-texto').classList.add('hidden');
+      $('reg-nome-texto').value = '';
+      $('reg-venc').value = '';
+      $('reg-valor').value = '';
+      $('reg-obs-select').value = '';
+      $('reg-obs-texto').classList.add('hidden');
+      $('reg-obs-texto').value = '';
+      $('wrap-status').classList.add('hidden');
+      alternarCamposTipo();
+      $('modal-registro').classList.add('active');
+    }
+
+    function editarReceita() {
+      abrirModalNovoRegistro();
+      $('modal-reg-titulo').textContent = 'Editar Salário / Receita';
+      $('reg-id').value = 'receita';
+      $('reg-tipo').value = 'receita';
+      $('reg-valor').value = dadosAtuais.salario.toFixed(2).replace('.', ',');
+      alternarCamposTipo();
+    }
+
+    function abrirModalEdicao(d) {
+      abrirModalNovoRegistro();
+      $('modal-reg-titulo').textContent = 'Editar Despesa';
+      $('reg-id').value = d.id;
+      $('reg-tipo').value = 'despesa';
+      $('wrap-status').classList.remove('hidden');
+      $('reg-status').value = d.status || 'PENDENTE';
+
+      const nomesPadrao = ['Financiamento', 'Energia', 'Água', 'Internet', 'Seguro'];
+      if (nomesPadrao.includes(d.nome)) {
+        $('reg-nome-select').value = d.nome;
+      } else {
+        $('reg-nome-select').value = 'Outros';
+        $('reg-nome-texto').classList.remove('hidden');
+        $('reg-nome-texto').value = d.nome;
+      }
+
+      if (d.vencimento && d.vencimento.includes('/')) {
+        const [dia, mes, ano] = d.vencimento.split('/');
+        $('reg-venc').value = `${ano}-${mes}-${dia}`;
+      }
+
+      $('reg-valor').value = Number(d.valor).toFixed(2).replace('.', ',');
+
+      const obsPadrao = ['', 'Caju', 'Débito Automático'];
+      if (obsPadrao.includes(d.obs || '')) {
+        $('reg-obs-select').value = d.obs || '';
+      } else {
+        $('reg-obs-select').value = 'Outros';
+        $('reg-obs-texto').classList.remove('hidden');
+        $('reg-obs-texto').value = d.obs;
+      }
+      alternarCamposTipo();
+    }
+
+    function alternarCamposTipo() {
+      const isRec = $('reg-tipo').value === 'receita';
+      $('wrap-nome').classList.toggle('hidden', isRec);
+      $('wrap-venc').classList.toggle('hidden', isRec);
+      $('wrap-obs').classList.toggle('hidden', isRec);
+      if (isRec) $('wrap-status').classList.add('hidden');
+    }
+
+    function verificarOutros(selId, txtId) {
+      const isOutros = $(selId).value === 'Outros';
+      $(txtId).classList.toggle('hidden', !isOutros);
+      if (isOutros) $(txtId).focus();
+    }
+
+    function formatarMoeda(el) {
+      let v = el.value.replace(/\D/g, '');
+      if (!v) { el.value = ''; return; }
+      v = (parseInt(v, 10) / 100).toFixed(2);
+      el.value = v.replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+    }
+
+    async function salvarRegistro() {
+      const mes = $('seletor-mes').value;
+      const id = $('reg-id').value;
+      const tipo = $('reg-tipo').value;
+      const valor = parseFloat($('reg-valor').value.replace(/\./g, '').replace(',', '.')) || 0;
+
+      if (tipo === 'receita') {
+        const { error } = await sb.from('receitas').upsert({ mes, valor }, { onConflict: 'user_id,mes' });
+        if (error) return showToast('Erro ao salvar receita.');
+      } else {
+        const nome = $('reg-nome-select').value === 'Outros' ? $('reg-nome-texto').value.trim() : $('reg-nome-select').value;
+        const obs = $('reg-obs-select').value === 'Outros' ? $('reg-obs-texto').value.trim() : $('reg-obs-select').value;
+        let vencimento = '';
+        if ($('reg-venc').value) {
+          const [a, m, d] = $('reg-venc').value.split('-');
+          vencimento = `${d}/${m}/${a}`;
+        }
+        const payload = { mes, nome: nome || 'Despesa', vencimento, valor, obs, status: id ? $('reg-status').value : 'PENDENTE' };
+        const { error } = id
+          ? await sb.from('despesas').update(payload).eq('id', id)
+          : await sb.from('despesas').insert(payload);
+        if (error) return showToast('Erro ao salvar despesa.');
+      }
+
+      fecharModal('modal-registro');
+      showToast('Registro salvo na nuvem!');
+      await carregarCicloAtual();
+    }
+
+    async function marcarPago(id) {
+      const hoje = new Date().toLocaleDateString('pt-BR');
+      const { error } = await sb.from('despesas').update({ status: 'PAGO', data_pagamento: hoje }).eq('id', id);
+      if (error) return showToast('Erro ao atualizar status.');
+      showToast('Despesa marcada como paga!');
+      await carregarCicloAtual();
+    }
+
+    async function excluirDespesa(id) {
+      if (!confirm('Deseja excluir esta despesa?')) return;
+      await sb.from('despesas').delete().eq('id', id);
+      showToast('Despesa excluída.');
+      await carregarCicloAtual();
+    }
+
+    function toggleSelecao(ativar) {
+      $('registros-card').classList.toggle('selection-mode', ativar);
+      $('btn-toggle-sel').classList.toggle('hidden', ativar);
+      $('btn-cancel-sel').classList.toggle('hidden', !ativar);
+      $('btn-del-batch').classList.toggle('hidden', !ativar);
+    }
+
+    async function excluirSelecionados() {
+      const ids = Array.from(document.querySelectorAll('.chk-select:checked')).map((c) => c.value);
+      if (ids.length === 0) return showToast('Selecione ao menos um item.');
+      if (!confirm(`Excluir ${ids.length} registro(s)?`)) return;
+
+      const mes = $('seletor-mes').value;
+      if (ids.includes('receita')) {
+        await sb.from('receitas').delete().eq('mes', mes);
+      }
+      const despIds = ids.filter((x) => x !== 'receita');
+      if (despIds.length > 0) {
+        await sb.from('despesas').delete().in('id', despIds);
+      }
+      toggleSelecao(false);
+      showToast('Registros excluídos.');
+      await carregarCicloAtual();
+    }
+
+    function abrirModalNota(nota = null) {
+      $('nota-id').value = nota ? nota.id : '';
+      $('nota-titulo').value = nota ? nota.titulo : '';
+      $('nota-texto').value = nota ? nota.texto : '';
+      $('modal-nota').classList.add('active');
+    }
+
+    async function salvarNota() {
+      const id = $('nota-id').value;
+      const payload = {
+        mes: $('seletor-mes').value,
+        titulo: $('nota-titulo').value.trim() || 'Sem título',
+        texto: $('nota-texto').value.trim()
+      };
+      const { error } = id
+        ? await sb.from('notas').update(payload).eq('id', id)
+        : await sb.from('notas').insert(payload);
+      if (error) return showToast('Erro ao salvar anotação.');
+      fecharModal('modal-nota');
+      showToast('Anotação salva!');
+      await carregarCicloAtual();
+    }
+
+    async function excluirNota(id) {
+      if (!confirm('Deseja excluir esta anotação?')) return;
+      await sb.from('notas').delete().eq('id', id);
+      showToast('Anotação excluída.');
+      await carregarCicloAtual();
+    }
+
+    function abrirModalNovoCiclo() {
+      const d = new Date();
+      $('novo-ciclo-input').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      $('modal-ciclo').classList.add('active');
+    }
+
+    function confirmarNovoCiclo() {
+      const val = $('novo-ciclo-input').value;
+      if (!val) return;
+      const [ano, mes] = val.split('-');
+      const ciclo = `${mes}/${ano}`;
+      if (!ciclosDisponiveis.includes(ciclo)) {
+        ciclosDisponiveis.unshift(ciclo);
+      }
+      popularSelectCiclos(ciclo);
+      fecharModal('modal-ciclo');
+      carregarCicloAtual();
+    }
+  </script>
+</body>
+</html>
