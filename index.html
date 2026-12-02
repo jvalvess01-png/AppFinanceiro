@@ -232,7 +232,6 @@
     .nav-btn.active { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.5); }
     .nav-btn.logout-btn:hover { color: var(--danger); }
 
-    /* Área Principal: full-bleed no mobile para o bloco colorido superior */
     .main-area {
       flex: 1;
       max-width: 1160px;
@@ -244,9 +243,7 @@
     }
 
     @media (min-width: 900px) {
-      .main-area {
-        padding: 24px 28px 44px;
-      }
+      .main-area { padding: 24px 28px 44px; }
     }
 
     /* ==========================================================================
@@ -268,11 +265,8 @@
       overflow: visible;
     }
 
-    .hero-banner.compact-mode {
-      padding-bottom: 26px;
-    }
+    .hero-banner.compact-mode { padding-bottom: 26px; }
 
-    /* Efeito líquido sutil dentro do bloco colorido */
     .hero-banner-bg {
       position: absolute;
       inset: 0;
@@ -301,78 +295,133 @@
       bottom: -100px; left: -50px;
     }
 
-    .hero-banner > *:not(.hero-banner-bg) {
-      position: relative;
-      z-index: 2;
-    }
+    .hero-banner > *:not(.hero-banner-bg) { position: relative; z-index: 2; }
 
     @media (min-width: 900px) {
-      .hero-banner {
-        padding: 24px 28px 72px;
-        border-radius: 32px;
-      }
-      .hero-banner.compact-mode {
-        padding-bottom: 28px;
-      }
+      .hero-banner { padding: 24px 28px 72px; border-radius: 32px; }
+      .hero-banner.compact-mode { padding-bottom: 28px; }
     }
 
-    /* Linha superior do Hero: Logo + Controles */
+    /* Linha superior do Hero: Logo + Controle de Período alinhados horizontalmente */
     .hero-top-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .header-brand { display: flex; align-items: center; gap: 11px; }
+    .header-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .header-logo {
-      width: 42px; height: 42px; border-radius: 15px;
+      width: 42px; height: 42px; border-radius: 15px; flex-shrink: 0;
       background: rgba(255, 255, 255, 0.18);
       border: 1.5px solid rgba(255, 255, 255, 0.34);
       backdrop-filter: blur(10px);
       color: #fff; display: grid; place-items: center;
     }
     .header-title { font-size: 1.15rem; font-weight: 900; line-height: 1.15; color: #fff; }
-    .header-user { font-size: 0.74rem; color: rgba(255, 255, 255, 0.76); font-weight: 600; }
+    .header-user {
+      font-size: 0.74rem; color: rgba(255, 255, 255, 0.76); font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
 
-    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* Seletor de Período: Ícone de Calendário no Celular | Pill com Texto no PC */
+    .period-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-cal-trigger {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .mobile-cal-trigger svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.32);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+
+    .notif-dot.active {
+      opacity: 1;
+      transform: scale(1);
+    }
 
     .hero-select {
-      padding: 8px 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
-      color: #ffffff;
-      font-family: var(--font-main);
-      font-weight: 800;
-      font-size: 0.82rem;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
       cursor: pointer;
-      outline: none;
+      font-family: var(--font-main);
     }
 
-    .hero-select option {
-      color: var(--text-main);
-      background: #ffffff;
+    .hero-select option { color: var(--text-main); background: #ffffff; }
+
+    /* Desktop: restaura o select pill visível e oculta o ícone mobile */
+    @media (min-width: 900px) {
+      .mobile-cal-trigger { display: none; }
+      .hero-select {
+        position: static;
+        width: auto;
+        height: auto;
+        opacity: 1;
+        padding: 8px 14px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(12px);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.84rem;
+        outline: none;
+      }
     }
 
-    .btn-hero-glass {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(10px);
-      border-radius: var(--radius-pill);
-      padding: 8px 14px;
-      font-size: 0.8rem;
+    /* Botões de criação exclusivos do Desktop (ocultos no celular) */
+    .desktop-only-btn { display: none !important; }
+    @media (min-width: 900px) {
+      .desktop-only-btn { display: inline-flex !important; }
     }
-    .btn-hero-glass:hover { background: rgba(255, 255, 255, 0.28); }
 
     .btn-hero-solid {
       background: #ffffff;
       color: #4338ca;
       border-radius: var(--radius-pill);
-      padding: 8px 15px;
+      padding: 8px 16px;
       font-size: 0.82rem;
       box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
     }
@@ -395,7 +444,6 @@
       }
     }
 
-    /* Abas internas dentro do bloco colorido */
     .hero-subnav {
       position: relative;
       display: grid;
@@ -422,9 +470,7 @@
       transition: transform 0.34s var(--ease);
     }
 
-    .hero-subnav[data-active="registros"] .hero-subnav-indicator {
-      transform: translateX(100%);
-    }
+    .hero-subnav[data-active="registros"] .hero-subnav-indicator { transform: translateX(100%); }
 
     .hero-subnav-btn {
       position: relative;
@@ -440,53 +486,27 @@
       cursor: pointer;
       transition: color 0.25s ease;
     }
-
     .hero-subnav-btn.active { color: #4338ca; }
 
     /* Destaque Principal: Líquido Previsto */
-    .hero-balance-block {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
+    .hero-balance-block { display: flex; flex-direction: column; gap: 2px; }
     .hero-balance-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.82);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 0.84rem; font-weight: 700; color: rgba(255, 255, 255, 0.82);
+      display: flex; align-items: center; gap: 8px;
     }
-
     .hero-period-chip {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
+      font-size: 0.7rem; font-weight: 800; padding: 2px 9px;
+      border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.18); color: #ffffff;
     }
-
     .hero-balance-value {
-      font-size: clamp(2rem, 8vw, 2.75rem);
-      font-weight: 900;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
+      font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 900; line-height: 1.08;
+      letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
       text-shadow: 0 4px 18px rgba(15, 23, 42, 0.24);
     }
-
     .hero-balance-value.is-negative { color: #fecaca; }
+    .hero-balance-sub { font-size: 0.76rem; font-weight: 600; color: rgba(255, 255, 255, 0.74); margin-top: 2px; }
 
-    .hero-balance-sub {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.74);
-      margin-top: 2px;
-    }
-
-    /* Card Flutuante sobre a Divisória (3 Indicadores: Salário, Despesas, Caju) */
+    /* Card Flutuante sobre a Divisória */
     .floating-dock-wrap {
       padding: 0 16px;
       margin-top: -44px;
@@ -495,10 +515,7 @@
     }
 
     @media (min-width: 900px) {
-      .floating-dock-wrap {
-        padding: 0 28px;
-        margin-top: -48px;
-      }
+      .floating-dock-wrap { padding: 0 28px; margin-top: -48px; }
     }
 
     .floating-dock {
@@ -515,10 +532,7 @@
     }
 
     @media (min-width: 900px) {
-      .floating-dock {
-        padding: 18px 22px;
-        gap: 16px;
-      }
+      .floating-dock { padding: 18px 22px; gap: 16px; }
     }
 
     .dock-metric {
@@ -534,9 +548,7 @@
     .dock-metric:not(:last-child)::after {
       content: '';
       position: absolute;
-      right: 0;
-      top: 14%;
-      bottom: 14%;
+      right: 0; top: 14%; bottom: 14%;
       width: 1px;
       background: rgba(124, 108, 246, 0.16);
     }
@@ -548,10 +560,17 @@
       line-height: 1.2;
     }
 
+    .dock-sub-text {
+      margin-top: 3px;
+      font-size: clamp(0.62rem, 2vw, 0.71rem);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
     .dock-value {
       font-size: clamp(0.94rem, 3.6vw, 1.38rem);
       font-weight: 900;
-      margin-top: 4px;
+      margin-top: 5px;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
       white-space: nowrap;
@@ -561,45 +580,17 @@
     .dock-value.dark { color: var(--text-main); }
     .dock-value.caju { color: var(--caju); }
 
-    .dock-sub-pill {
-      margin-top: 4px;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: rgba(234, 88, 12, 0.12);
-      color: #c2410c;
-      font-size: clamp(0.62rem, 2vw, 0.72rem);
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .dock-sub-pill.neg { background: rgba(239, 68, 68, 0.13); color: #b91c1c; }
-
-    .dock-sub-text {
-      margin-top: 4px;
-      font-size: clamp(0.62rem, 2vw, 0.71rem);
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
     @media (max-width: 390px) {
       .floating-dock { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px; }
       .dock-metric { flex-direction: row; justify-content: space-between; text-align: left; align-items: center; }
       .dock-metric:not(:last-child)::after { right: 0; left: 0; top: auto; bottom: -6px; width: auto; height: 1px; }
+      .dock-value { margin-top: 0; }
     }
 
-    /* Área Inferior (Gráficos e Registros) */
-    .lower-content {
-      padding: 0 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    /* Área Inferior */
+    .lower-content { padding: 0 16px; display: flex; flex-direction: column; gap: 18px; }
+    @media (min-width: 900px) { .lower-content { padding: 0; gap: 22px; } }
 
-    @media (min-width: 900px) {
-      .lower-content { padding: 0; gap: 22px; }
-    }
-
-    /* Botões Padrão */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       border: none; border-radius: 14px; padding: 11px 16px;
@@ -737,6 +728,7 @@
 
     .field-group { text-align: left; margin-bottom: 14px; }
     .field-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-sec); margin-bottom: 6px; }
+    .field-hint { display: block; font-size: 0.71rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
     .soft-input {
       width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.95);
       background: rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-inset);
@@ -844,14 +836,12 @@
     </aside>
 
     <main class="main-area">
-      <!-- ====================================================================
-           SEÇÃO SUPERIOR: BLOCO COLORIDO + CARD FLUTUANTE SOBRE A DIVISÓRIA
-           ==================================================================== -->
+      <!-- SEÇÃO SUPERIOR: BLOCO COLORIDO + CARD FLUTUANTE -->
       <section class="hero-shell">
         <header class="hero-banner" id="hero-banner">
           <div class="hero-banner-bg" aria-hidden="true"></div>
 
-          <!-- Linha 1: Logo + Controles Contextuais -->
+          <!-- Linha 1: Logo à esquerda + Calendário/Período e + Novo (PC) à direita -->
           <div class="hero-top-row">
             <div class="header-brand">
               <div class="header-logo" aria-hidden="true">
@@ -862,7 +852,7 @@
                   <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
                 </svg>
               </div>
-              <div>
+              <div style="min-width:0;">
                 <div class="header-title">Gestão Pessoal</div>
                 <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
               </div>
@@ -870,20 +860,35 @@
 
             <div class="header-controls">
               <!-- Filtro de Ano (Visão Geral) -->
-              <div id="wrap-seletor-ano" data-tooltip="Filtrar período da Visão Geral" data-tooltip-pos="bottom">
+              <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Filtrar período da Visão Geral" data-tooltip-pos="bottom">
+                <div class="mobile-cal-trigger" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="4.5" width="18" height="16.5" rx="3.5"></rect>
+                    <line x1="8" y1="2.5" x2="8" y2="6.5"></line>
+                    <line x1="16" y1="2.5" x2="16" y2="6.5"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="notif-dot" id="dot-ano-mobile"></span>
+                </div>
                 <select id="seletor-ano-geral" class="hero-select" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
               </div>
 
-              <!-- Filtro de Mês + Novo Ciclo (Registros) -->
-              <div id="wrap-seletor-mes" class="hidden" data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
-                <select id="seletor-mes" class="hero-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar ciclo mensal"></select>
+              <!-- Filtro de Mês (Registros) -->
+              <div id="wrap-seletor-mes" class="period-picker-wrap hidden" data-tooltip="Alternar mês de referência" data-tooltip-pos="bottom">
+                <div class="mobile-cal-trigger" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="4.5" width="18" height="16.5" rx="3.5"></rect>
+                    <line x1="8" y1="2.5" x2="8" y2="6.5"></line>
+                    <line x1="16" y1="2.5" x2="16" y2="6.5"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="notif-dot" id="dot-mes-mobile"></span>
+                </div>
+                <select id="seletor-mes" class="hero-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar mês de referência"></select>
               </div>
 
-              <button type="button" id="btn-novo-ciclo" class="btn btn-hero-glass hidden" onclick="abrirModalNovoCiclo()" data-tooltip="Criar novo ciclo mensal" data-tooltip-pos="bottom">
-                + Ciclo
-              </button>
-
-              <button type="button" class="btn btn-hero-solid" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou anotação" data-tooltip-pos="bottom">
+              <!-- Botão + Novo (Exclusivo para Desktop) -->
+              <button type="button" class="btn btn-hero-solid desktop-only-btn" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou anotação" data-tooltip-pos="bottom">
                 + Novo
               </button>
             </div>
@@ -891,7 +896,6 @@
 
           <!-- Corpo do Bloco Colorido para FINANÇAS -->
           <div class="hero-financas-body" id="financas-hero-body">
-            <!-- Destaque Principal: Líquido Previsto -->
             <div class="hero-balance-block">
               <div class="hero-balance-label">
                 <span>Líquido Previsto</span>
@@ -901,7 +905,6 @@
               <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
             </div>
 
-            <!-- Abas Internas dentro do Bloco Colorido -->
             <div class="hero-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
               <div class="hero-subnav-indicator" aria-hidden="true"></div>
               <button type="button" class="hero-subnav-btn active" role="tab" aria-selected="true" onclick="trocarSubAbaFinancas('visao-geral')">
@@ -936,7 +939,7 @@
             <div class="dock-metric">
               <div>
                 <div class="dock-label">Total Caju</div>
-                <div class="dock-sub-pill" id="dock-caju-saldo">Saldo: R$ 0,00</div>
+                <div class="dock-sub-text">Benefício</div>
               </div>
               <div class="dock-value caju" id="dock-caju-val">R$ 0,00</div>
             </div>
@@ -944,14 +947,11 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           SEÇÃO INFERIOR: GRÁFICOS, REGISTROS E ANOTAÇÕES
-           ==================================================================== -->
+      <!-- SEÇÃO INFERIOR: GRÁFICOS, REGISTROS E ANOTAÇÕES -->
       <div class="lower-content">
         <!-- PÁGINA 1: FINANÇAS -->
         <section id="aba-financas" class="tab-view active">
-
-          <!-- SUB-ABA 1.1: VISÃO GERAL (4 GRÁFICOS) -->
+          <!-- SUB-ABA 1.1: VISÃO GERAL -->
           <div id="subaba-visao-geral" class="subtab-view active">
             <div class="charts-grid">
               <div class="glass-card tilt-card">
@@ -1000,11 +1000,11 @@
             </div>
           </div>
 
-          <!-- SUB-ABA 1.2: REGISTROS (LISTA DO MÊS) -->
+          <!-- SUB-ABA 1.2: REGISTROS -->
           <div id="subaba-registros" class="subtab-view">
             <div class="glass-card" id="registros-card">
               <div class="section-top">
-                <h2 class="section-title" id="titulo-registros">Registros do Ciclo</h2>
+                <h2 class="section-title" id="titulo-registros">Registros do Mês</h2>
                 <div style="display:flex; gap:8px; align-items:center;">
                   <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
                   <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
@@ -1024,7 +1024,7 @@
                 <h2 class="section-title">Anotações Pessoais</h2>
                 <p class="section-sub">Organizadas automaticamente por ano</p>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalNota()">+ Anotação</button>
+              <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNota()">+ Anotação</button>
             </div>
             <div id="lista-notas"></div>
           </div>
@@ -1081,14 +1081,18 @@
     </div>
   </div>
 
+  <!-- MODAL: NOVO / EDITAR REGISTRO (COM MÊS DE REFERÊNCIA OBRIGATÓRIO NO TOPO) -->
   <div id="modal-registro" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
       <input type="hidden" id="reg-id" />
+
       <div class="field-group">
-        <label class="field-label" for="reg-mes">Ciclo (Mês / Ano)</label>
-        <input type="month" id="reg-mes" class="soft-input" />
+        <label class="field-label" for="reg-mes">Mês de referência *</label>
+        <input type="month" id="reg-mes" class="soft-input" required />
+        <span class="field-hint">Define o mês em que este lançamento será contabilizado, independente do vencimento.</span>
       </div>
+
       <div class="field-group">
         <label class="field-label" for="reg-tipo">Tipo</label>
         <select id="reg-tipo" class="soft-input" onchange="alternarCamposTipo()">
@@ -1163,26 +1167,11 @@
     </div>
   </div>
 
-  <div id="modal-ciclo" class="modal-overlay">
-    <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom: 14px;">Adicionar Ciclo Mensal</h2>
-      <div class="field-group">
-        <label class="field-label" for="novo-ciclo-input">Selecione Mês e Ano</label>
-        <input type="month" id="novo-ciclo-input" class="soft-input" />
-      </div>
-      <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-ciclo')">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="confirmarNovoCiclo()">Criar</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
   <script>
     const SUPABASE_URL = 'https://ptikrowvplbperzoxqxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Vso2AcWP08SWLsV4q3xBAg_-plZNVb3';
-    const CREDITO_CAJU_MENSAL = 150;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1287,7 +1276,7 @@
     }
 
     function inputMonthParaMes(val) {
-      if (!val || !val.includes('-')) return mesAtualFormatado();
+      if (!val || !val.includes('-')) return '';
       const [a, m] = val.split('-');
       return `${m}/${a}`;
     }
@@ -1369,21 +1358,25 @@
       }
     });
 
-    /* ========================================================================
-       NAVEGAÇÃO & ESTADO DO BLOCO SUPERIOR
-       ======================================================================== */
+    /* Navegação & Indicadores de Filtro Mobile */
+    function atualizarIndicadoresCalendario() {
+      const anoSel = $('seletor-ano-geral').value || 'todos';
+      const mesSel = $('seletor-mes').value || mesAtualFormatado();
+      $('dot-ano-mobile').classList.toggle('active', anoSel !== 'todos');
+      $('dot-mes-mobile').classList.toggle('active', mesSel !== mesAtualFormatado());
+    }
+
     function atualizarControlesHeader() {
       const emFinancas = abaAtual === 'financas';
       const emRegistros = emFinancas && subAbaFinancas === 'registros';
       const emVisaoGeral = emFinancas && subAbaFinancas === 'visao-geral';
 
       $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
-      $('btn-novo-ciclo').classList.toggle('hidden', !emRegistros);
       $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
-
       $('financas-hero-body').classList.toggle('hidden', !emFinancas);
       $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
       $('hero-banner').classList.toggle('compact-mode', !emFinancas);
+      atualizarIndicadoresCalendario();
     }
 
     function trocarAba(nome) {
@@ -1412,7 +1405,7 @@
       else renderizarRegistrosMes();
     }
 
-    function atualizarHeroCards({ periodoChip, subtitulo, salarioLabel, salarioSub, salario, despesas, caju, saldoCaju, liquido }) {
+    function atualizarHeroCards({ periodoChip, subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
       $('hero-period-chip').textContent = periodoChip;
       $('hero-liquido-sub').textContent = subtitulo;
 
@@ -1425,10 +1418,6 @@
       $('dock-salario-val').textContent = formatBRL(salario);
       $('dock-despesas-val').textContent = formatBRL(despesas);
       $('dock-caju-val').textContent = formatBRL(caju);
-
-      const pill = $('dock-caju-saldo');
-      pill.textContent = `Saldo: ${formatBRL(saldoCaju)}`;
-      pill.classList.toggle('neg', saldoCaju < 0);
     }
 
     /* Carregamento Completo do Supabase */
@@ -1492,33 +1481,11 @@
         : 'todos';
     }
 
-    /* Cálculo do Saldo Acumulado do Caju (R$ 150,00 / mês) */
-    function calcularSaldoCajuAcumuladoAte(mesAlvo) {
-      const alvoNum = mesParaNumero(mesAlvo);
-      const mesesComRegistros = new Set();
-      [...historicoReceitas, ...historicoDespesas].forEach((r) => {
-        if (r.mes && mesParaNumero(r.mes) <= alvoNum) mesesComRegistros.add(r.mes);
-      });
-      mesesComRegistros.add(mesAlvo);
-
-      const mesesOrdenados = Array.from(mesesComRegistros).sort((a, b) => mesParaNumero(a) - mesParaNumero(b));
-      let saldo = 0;
-
-      mesesOrdenados.forEach((m) => {
-        const gastoCajuMes = historicoDespesas
-          .filter((d) => d.mes === m && isDespesaCaju(d))
-          .reduce((s, d) => s + Number(d.valor || 0), 0);
-        saldo += CREDITO_CAJU_MENSAL - gastoCajuMes;
-      });
-      return saldo;
-    }
-
-    /* ========================================================================
-       VISÃO GERAL (RESUMO DO PERÍODO + 4 GRÁFICOS)
-       ======================================================================== */
+    /* VISÃO GERAL */
     function renderizarVisaoGeral() {
       const filtroAno = $('seletor-ano-geral').value || 'todos';
       const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
+      atualizarIndicadoresCalendario();
 
       const receitasFiltradas = filtroAno === 'todos'
         ? historicoReceitas
@@ -1537,9 +1504,6 @@
       });
 
       const liquidoTotal = salarioTotal - (totalDespesas - totalCaju);
-      const mesesPeriodo = new Set();
-      [...receitasFiltradas, ...despesasFiltradas].forEach((r) => { if (r.mes) mesesPeriodo.add(r.mes); });
-      const saldoCajuPeriodo = (mesesPeriodo.size * CREDITO_CAJU_MENSAL) - totalCaju;
 
       if (subAbaFinancas === 'visao-geral') {
         atualizarHeroCards({
@@ -1550,12 +1514,10 @@
           salario: salarioTotal,
           despesas: totalDespesas,
           caju: totalCaju,
-          saldoCaju: saldoCajuPeriodo,
           liquido: liquidoTotal
         });
       }
 
-      // 1. Rosca: Status das Despesas
       const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
       const pendentes = despesasFiltradas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
 
@@ -1581,7 +1543,6 @@
         }
       });
 
-      // 2. Barras: Despesas por Categoria
       const mapaCat = {};
       despesasFiltradas.forEach((d) => {
         mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor || 0);
@@ -1610,7 +1571,6 @@
         }
       });
 
-      // 3 e 4. Gráficos de Consumo (Energia e Água)
       chartEnergia = criarGraficoConsumo({
         canvasId: 'chart-energia',
         instanciaAtual: chartEnergia,
@@ -1727,12 +1687,11 @@
       });
     }
 
-    /* ========================================================================
-       REGISTROS (RESUMO DO MÊS + LISTA DE LANÇAMENTOS)
-       ======================================================================== */
+    /* REGISTROS (FILTRADOS EXCLUSIVAMENTE PELO MÊS DE REFERÊNCIA) */
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
       if (!mes) return;
+      atualizarIndicadoresCalendario();
 
       const rotuloMes = formatarRotuloCiclo(mes);
       $('titulo-registros').textContent = `Registros de ${rotuloMes}`;
@@ -1749,18 +1708,16 @@
       });
 
       const liquido = salario - (totalDespesas - totalCaju);
-      const saldoCajuAcumulado = calcularSaldoCajuAcumuladoAte(mes);
 
       if (subAbaFinancas === 'registros') {
         atualizarHeroCards({
           periodoChip: rotuloMes,
-          subtitulo: 'Sobra prevista do salário no ciclo atual',
+          subtitulo: 'Sobra prevista do salário no mês selecionado',
           salarioLabel: 'Último Salário',
           salarioSub: 'Entrada do mês',
           salario: salario,
           despesas: totalDespesas,
           caju: totalCaju,
-          saldoCaju: saldoCajuAcumulado,
           liquido: liquido
         });
       }
@@ -1785,7 +1742,7 @@
       }
 
       if (despesasMes.length === 0 && salario === 0) {
-        html = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:24px 0;">Nenhum registro neste ciclo. Clique em "+ Novo" para começar.</p>`;
+        html = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:24px 0;">Nenhum registro neste mês. Adicione um novo lançamento para começar.</p>`;
       } else {
         despesasMes.forEach((d) => {
           const isPago = d.status === 'PAGO';
@@ -1814,9 +1771,7 @@
       container.innerHTML = html;
     }
 
-    /* ========================================================================
-       ANOTAÇÕES AGRUPADAS POR ANO
-       ======================================================================== */
+    /* ANOTAÇÕES AGRUPADAS POR ANO */
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
       if (todasNotas.length === 0) {
@@ -1853,9 +1808,7 @@
       `).join('');
     }
 
-    /* ========================================================================
-       MODAIS & CRUD
-       ======================================================================== */
+    /* MODAIS & CRUD */
     function abrirModalContextual() { abaAtual === 'notas' ? abrirModalNota() : abrirModalNovoRegistro(); }
     function fecharModal(id) { $(id).classList.remove('active'); }
 
@@ -1932,7 +1885,13 @@
     }
 
     async function salvarRegistro() {
-      const mes = inputMonthParaMes($('reg-mes').value);
+      const mesRaw = $('reg-mes').value;
+      if (!mesRaw) {
+        $('reg-mes').focus();
+        return showToast('Preencha o Mês de referência.');
+      }
+
+      const mes = inputMonthParaMes(mesRaw);
       const id = $('reg-id').value;
       const tipo = $('reg-tipo').value;
       const valor = parseFloat($('reg-valor').value.replace(/\./g, '').replace(',', '.')) || 0;
@@ -2019,23 +1978,6 @@
       await sb.from('notas').delete().eq('id', id);
       showToast('Anotação excluída.');
       await carregarTodosOsDados($('seletor-mes').value);
-    }
-
-    function abrirModalNovoCiclo() {
-      const d = new Date();
-      $('novo-ciclo-input').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      $('modal-ciclo').classList.add('active');
-    }
-
-    function confirmarNovoCiclo() {
-      const val = $('novo-ciclo-input').value;
-      if (!val) return;
-      const [ano, mes] = val.split('-');
-      const ciclo = `${mes}/${ano}`;
-      if (!ciclosDisponiveis.includes(ciclo)) ciclosDisponiveis.unshift(ciclo);
-      popularSelectCiclos(ciclo);
-      fecharModal('modal-ciclo');
-      renderizarRegistrosMes();
     }
   </script>
 </body>
