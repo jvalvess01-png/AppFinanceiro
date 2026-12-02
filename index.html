@@ -21,6 +21,7 @@
       --dark-grad: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
       --success: #10b981;
       --danger: #ef4444;
+      --caju: #ea580c;
       --glass-bg: rgba(255, 255, 255, 0.60);
       --glass-border: rgba(255, 255, 255, 0.80);
       --text-main: #1e1b4b;
@@ -227,7 +228,7 @@
     .nav-btn.logout-btn:hover { color: var(--danger); }
 
     .main-area {
-      flex: 1; max-width: 1120px; margin: 0 auto; padding: 18px 16px 110px;
+      flex: 1; max-width: 1160px; margin: 0 auto; padding: 18px 16px 110px;
       display: flex; flex-direction: column; gap: 18px; width: 100%;
     }
     @media (min-width: 900px) { .main-area { padding: 24px 28px 40px; gap: 22px; } }
@@ -255,95 +256,62 @@
 
     /* Barra de Abas Internas + Seletor de Ano */
     .subnav-wrapper {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
-      z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; position: relative; z-index: 20;
     }
 
     .segmented-subnav {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: 100%;
-      max-width: 340px;
-      padding: 5px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 255, 255, 0.86);
-      box-shadow: var(--shadow-glass);
+      position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 340px;
+      padding: 5px; border-radius: 18px; background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.86); box-shadow: var(--shadow-glass);
     }
 
     .segmented-indicator {
-      position: absolute;
-      z-index: 1;
-      top: 5px;
-      bottom: 5px;
-      left: 5px;
-      width: calc(50% - 5px);
-      border-radius: 13px;
-      background: var(--primary-grad);
-      box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.5);
-      transition: transform 0.34s var(--ease);
+      position: absolute; z-index: 1; top: 5px; bottom: 5px; left: 5px;
+      width: calc(50% - 5px); border-radius: 13px; background: var(--primary-grad);
+      box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.5); transition: transform 0.34s var(--ease);
     }
 
-    .segmented-subnav[data-active="registros"] .segmented-indicator {
-      transform: translateX(100%);
-    }
+    .segmented-subnav[data-active="registros"] .segmented-indicator { transform: translateX(100%); }
 
     .subnav-btn {
-      position: relative;
-      z-index: 2;
-      border: none;
-      background: transparent;
-      padding: 10px 16px;
-      border-radius: 13px;
-      font-family: var(--font-main);
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text-sec);
-      cursor: pointer;
-      transition: color 0.25s ease;
+      position: relative; z-index: 2; border: none; background: transparent; padding: 10px 16px;
+      border-radius: 13px; font-family: var(--font-main); font-size: 0.88rem; font-weight: 800;
+      color: var(--text-sec); cursor: pointer; transition: color 0.25s ease;
     }
-
     .subnav-btn.active { color: #ffffff; }
 
     .year-filter-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px 5px 14px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 255, 255, 0.88);
-      box-shadow: var(--shadow-glass);
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 14px;
+      border-radius: 18px; background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-glass);
     }
+    .year-filter-label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); }
 
-    .year-filter-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-
-    /* KPIs */
+    /* KPIs (4 Cards Responsivos: 1 -> 2 -> 4 colunas) */
     .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+    @media (min-width: 1040px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
 
-    .kpi-card { padding: 20px; }
+    .kpi-card { padding: 19px 18px; display: flex; flex-direction: column; justify-content: space-between; }
     .kpi-card.dark { background: var(--dark-grad); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
-    .kpi-label { font-size: 0.8rem; font-weight: 700; opacity: 0.84; }
-    .kpi-badge-period { display: inline-block; font-size: 0.7rem; font-weight: 800; opacity: 0.74; margin-top: 2px; }
-    .kpi-value { font-size: clamp(1.48rem, 3.5vw, 1.92rem); font-weight: 900; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 0.8rem; font-weight: 800; opacity: 0.85; }
+    .kpi-badge-period { display: inline-block; font-size: 0.7rem; font-weight: 700; opacity: 0.74; margin-top: 2px; }
+    .kpi-value { font-size: clamp(1.38rem, 2.4vw, 1.72rem); font-weight: 900; margin-top: 8px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .kpi-value.primary { color: var(--primary); }
     .kpi-value.positive { color: var(--success); }
     .kpi-value.negative { color: var(--danger); }
+    .kpi-value.caju { color: var(--caju); }
+
+    .caju-balance-pill {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      background: rgba(234, 88, 12, 0.11); color: #c2410c;
+      font-size: 0.73rem; font-weight: 800; width: fit-content;
+    }
+    .caju-balance-pill.neg { background: rgba(239, 68, 68, 0.13); color: #b91c1c; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -386,75 +354,34 @@
     .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
     .expense-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-    /* Gráficos (2x2 em Desktop) */
+    /* Gráficos (2x2) */
     .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    @media (min-width: 820px) {
-      .charts-grid { grid-template-columns: 1fr 1fr; }
-    }
+    @media (min-width: 820px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
     .chart-box { position: relative; height: 265px; width: 100%; }
 
-    /* Cabeçalho e Legenda Estilo Referência (Energia & Água) */
-    .consumo-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
+    .consumo-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .consumo-title-energia { color: #166534; }
     .consumo-title-agua { color: #1d4ed8; }
 
     .unit-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: #ffffff;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; border-radius: var(--radius-pill);
+      font-size: 0.8rem; font-weight: 900; color: #ffffff; flex-shrink: 0;
       box-shadow: 0 8px 18px -6px rgba(16, 185, 129, 0.45);
     }
     .unit-pill.energia { background: linear-gradient(135deg, #16a34a, #10b981); }
     .unit-pill.agua { background: linear-gradient(135deg, #2563eb, #0ea5e9); box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45); }
 
     .custom-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(124, 108, 246, 0.12);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-sec);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px;
+      margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(124, 108, 246, 0.12);
+      font-size: 0.78rem; font-weight: 700; color: var(--text-sec);
     }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .legend-dash { width: 22px; height: 0; border-top: 3px dashed #d97706; display: inline-block; }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .legend-dash {
-      width: 22px;
-      height: 0;
-      border-top: 3px dashed #d97706;
-      display: inline-block;
-    }
-
-    /* Acordeão de Anotações por Ano */
+    /* Acordeão de Anotações */
     .year-accordion {
       border-radius: 22px; background: rgba(255, 255, 255, 0.55);
       border: 1.5px solid rgba(255, 255, 255, 0.85); margin-bottom: 14px; overflow: hidden;
@@ -665,7 +592,7 @@
       <!-- PÁGINA 1: FINANÇAS -->
       <section id="aba-financas" class="tab-view active">
 
-        <!-- Seletor interno (Visão Geral / Registros) + Filtro de Ano -->
+        <!-- Seletor interno + Filtro de Ano -->
         <div class="subnav-wrapper">
           <div class="segmented-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
             <div class="segmented-indicator" aria-hidden="true"></div>
@@ -677,49 +604,68 @@
             </button>
           </div>
 
-          <!-- Filtro de Ano (exclusivo da Visão Geral) -->
           <div id="wrap-seletor-ano" class="year-filter-pill" data-tooltip="Filtrar KPIs e gráficos por ano" data-tooltip-pos="bottom">
             <span class="year-filter-label">Período:</span>
             <select id="seletor-ano-geral" class="cycle-select" style="padding: 6px 10px; border: none; box-shadow: none;" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
           </div>
         </div>
 
-        <!-- SUB-ABA 1.1: VISÃO GERAL -->
+        <!-- SUB-ABA 1.1: VISÃO GERAL (4 CARDS + 4 GRÁFICOS) -->
         <div id="subaba-visao-geral" class="subtab-view active">
           <div class="kpi-grid">
+            <!-- 1. Salário Acumulado -->
             <div class="glass-card kpi-card tilt-card">
-              <div class="kpi-label">Salário Acumulado</div>
-              <div class="kpi-badge-period" id="badge-periodo-1">Todos os anos</div>
+              <div>
+                <div class="kpi-label">Salário Acumulado</div>
+                <div class="kpi-badge-period" id="badge-periodo-1">Todos os anos</div>
+              </div>
               <div class="kpi-value primary" id="kpi-geral-salario">R$ 0,00</div>
             </div>
-            <div class="glass-card kpi-card tilt-card">
-              <div class="kpi-label">Líquido Acumulado</div>
-              <div class="kpi-badge-period" id="badge-periodo-2">Todos os anos</div>
-              <div class="kpi-value positive" id="kpi-geral-liquido">R$ 0,00</div>
-            </div>
+
+            <!-- 2. Total de Despesas -->
             <div class="glass-card kpi-card dark tilt-card">
-              <div class="kpi-label">Total de Despesas</div>
-              <div class="kpi-badge-period" id="badge-periodo-3">Todos os anos</div>
+              <div>
+                <div class="kpi-label">Total de Despesas</div>
+                <div class="kpi-badge-period" id="badge-periodo-2">Inclui Caju</div>
+              </div>
               <div class="kpi-value" id="kpi-geral-despesas">R$ 0,00</div>
+            </div>
+
+            <!-- 3. Total Caju + Saldo Acumulado -->
+            <div class="glass-card kpi-card tilt-card">
+              <div>
+                <div class="kpi-label">Total Caju</div>
+                <div class="kpi-badge-period">Crédito R$ 150/mês</div>
+              </div>
+              <div>
+                <div class="kpi-value caju" id="kpi-geral-caju">R$ 0,00</div>
+                <div class="caju-balance-pill" id="kpi-geral-caju-saldo">Saldo: R$ 0,00</div>
+              </div>
+            </div>
+
+            <!-- 4. Líquido Previsto -->
+            <div class="glass-card kpi-card tilt-card">
+              <div>
+                <div class="kpi-label">Líquido Previsto</div>
+                <div class="kpi-badge-period" id="badge-periodo-4">Salário − (Desp. − Caju)</div>
+              </div>
+              <div class="kpi-value positive" id="kpi-geral-liquido">R$ 0,00</div>
             </div>
           </div>
 
           <div class="charts-grid">
-            <!-- Gráfico 1: Status -->
             <div class="glass-card tilt-card">
               <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
               <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
               <div class="chart-box"><canvas id="chart-status"></canvas></div>
             </div>
 
-            <!-- Gráfico 2: Categorias -->
             <div class="glass-card tilt-card">
               <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
               <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
               <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
             </div>
 
-            <!-- Gráfico 3: Histórico de Consumo - Energia -->
             <div class="glass-card">
               <div class="consumo-header">
                 <div>
@@ -736,7 +682,6 @@
               </div>
             </div>
 
-            <!-- Gráfico 4: Histórico de Consumo - Água -->
             <div class="glass-card">
               <div class="consumo-header">
                 <div>
@@ -755,20 +700,46 @@
           </div>
         </div>
 
-        <!-- SUB-ABA 1.2: REGISTROS (VISÃO MENSAL) -->
+        <!-- SUB-ABA 1.2: REGISTROS (4 CARDS MENSAIS + LISTA) -->
         <div id="subaba-registros" class="subtab-view">
           <div class="kpi-grid">
+            <!-- 1. Último Salário -->
             <div class="glass-card kpi-card tilt-card">
-              <div class="kpi-label">Salário Base (Entrada)</div>
+              <div>
+                <div class="kpi-label">Último Salário</div>
+                <div class="kpi-badge-period">Entrada do ciclo</div>
+              </div>
               <div class="kpi-value primary" id="kpi-salario">R$ 0,00</div>
             </div>
-            <div class="glass-card kpi-card tilt-card">
-              <div class="kpi-label">Líquido Previsto (Livre)</div>
-              <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
-            </div>
+
+            <!-- 2. Total de Despesas -->
             <div class="glass-card kpi-card dark tilt-card">
-              <div class="kpi-label">Total de Despesas (Geral)</div>
+              <div>
+                <div class="kpi-label">Total de Despesas</div>
+                <div class="kpi-badge-period">Geral (inclui Caju)</div>
+              </div>
               <div class="kpi-value" id="kpi-despesas">R$ 0,00</div>
+            </div>
+
+            <!-- 3. Total Caju + Saldo Acumulado até o mês -->
+            <div class="glass-card kpi-card tilt-card">
+              <div>
+                <div class="kpi-label">Total Caju</div>
+                <div class="kpi-badge-period">Pago no benefício</div>
+              </div>
+              <div>
+                <div class="kpi-value caju" id="kpi-caju">R$ 0,00</div>
+                <div class="caju-balance-pill" id="kpi-caju-saldo">Saldo acum.: R$ 0,00</div>
+              </div>
+            </div>
+
+            <!-- 4. Líquido Previsto -->
+            <div class="glass-card kpi-card tilt-card">
+              <div>
+                <div class="kpi-label">Líquido Previsto</div>
+                <div class="kpi-badge-period">Sobra do salário</div>
+              </div>
+              <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
             </div>
           </div>
 
@@ -951,6 +922,7 @@
   <script>
     const SUPABASE_URL = 'https://ptikrowvplbperzoxqxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Vso2AcWP08SWLsV4q3xBAg_-plZNVb3';
+    const CREDITO_CAJU_MENSAL = 150;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -982,6 +954,13 @@
     const $ = (id) => document.getElementById(id);
     const formatBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
     const normalizarTexto = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const isDespesaCaju = (d) => normalizarTexto(d.obs).includes('caju');
+
+    function mesParaNumero(mesStr) {
+      if (!mesStr || !mesStr.includes('/')) return 0;
+      const [m, a] = mesStr.split('/');
+      return Number(a) * 100 + Number(m);
+    }
 
     let toastTimer;
     function showToast(msg) {
@@ -1187,11 +1166,7 @@
         if (r.mes) setMeses.add(r.mes);
       });
 
-      ciclosDisponiveis = Array.from(setMeses).sort((a, b) => {
-        const [mA, aA] = a.split('/');
-        const [mB, aB] = b.split('/');
-        return new Date(aB, mB - 1) - new Date(aA, mA - 1);
-      });
+      ciclosDisponiveis = Array.from(setMeses).sort((a, b) => mesParaNumero(b) - mesParaNumero(a));
 
       popularSelectCiclos(cicloFoco);
       popularSelectAnosGeral();
@@ -1227,15 +1202,39 @@
     }
 
     /* ========================================================================
-       VISÃO GERAL (KPIs + 4 GRÁFICOS FILTRADOS POR ANO)
+       CÁLCULO DO SALDO ACUMULADO DO CAJU (R$ 150,00 / MÊS)
+       ======================================================================== */
+    function calcularSaldoCajuAcumuladoAte(mesAlvo) {
+      const alvoNum = mesParaNumero(mesAlvo);
+      const mesesComRegistros = new Set();
+      [...historicoReceitas, ...historicoDespesas].forEach((r) => {
+        if (r.mes && mesParaNumero(r.mes) <= alvoNum) mesesComRegistros.add(r.mes);
+      });
+      mesesComRegistros.add(mesAlvo);
+
+      const mesesOrdenados = Array.from(mesesComRegistros).sort((a, b) => mesParaNumero(a) - mesParaNumero(b));
+      let saldo = 0;
+
+      mesesOrdenados.forEach((m) => {
+        const gastoCajuMes = historicoDespesas
+          .filter((d) => d.mes === m && isDespesaCaju(d))
+          .reduce((s, d) => s + Number(d.valor || 0), 0);
+        saldo += CREDITO_CAJU_MENSAL - gastoCajuMes;
+      });
+
+      return saldo;
+    }
+
+    /* ========================================================================
+       VISÃO GERAL (4 CARDS + 4 GRÁFICOS FILTRADOS POR ANO)
        ======================================================================== */
     function renderizarVisaoGeral() {
       const filtroAno = $('seletor-ano-geral').value || 'todos';
       const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
 
       $('badge-periodo-1').textContent = rotuloPeriodo;
-      $('badge-periodo-2').textContent = rotuloPeriodo;
-      $('badge-periodo-3').textContent = rotuloPeriodo;
+      $('badge-periodo-2').textContent = `${rotuloPeriodo} (inclui Caju)`;
+      $('badge-periodo-4').textContent = rotuloPeriodo;
 
       const receitasFiltradas = filtroAno === 'todos'
         ? historicoReceitas
@@ -1245,20 +1244,34 @@
         ? historicoDespesas
         : historicoDespesas.filter((d) => d.mes && d.mes.endsWith('/' + filtroAno));
 
-      // KPIs
+      // KPIs: Salário, Total Despesas, Total Caju (+ Saldo) e Líquido Previsto
       const salarioTotal = receitasFiltradas.reduce((s, r) => s + Number(r.valor || 0), 0);
-      let comumTotal = 0, cajuTotal = 0;
+      let totalDespesas = 0;
+      let totalCaju = 0;
+
       despesasFiltradas.forEach((d) => {
-        const isCaju = String(d.obs || '').toLowerCase().includes('caju');
-        if (isCaju) cajuTotal += Number(d.valor || 0);
-        else comumTotal += Number(d.valor || 0);
+        const val = Number(d.valor || 0);
+        totalDespesas += val;
+        if (isDespesaCaju(d)) totalCaju += val;
       });
 
-      const liquidoTotal = salarioTotal - comumTotal;
+      const liquidoTotal = salarioTotal - (totalDespesas - totalCaju);
+
+      // Meses ativos no período para cálculo do saldo Caju (R$ 150/mês)
+      const mesesPeriodo = new Set();
+      [...receitasFiltradas, ...despesasFiltradas].forEach((r) => { if (r.mes) mesesPeriodo.add(r.mes); });
+      const saldoCajuPeriodo = (mesesPeriodo.size * CREDITO_CAJU_MENSAL) - totalCaju;
+
       $('kpi-geral-salario').textContent = formatBRL(salarioTotal);
+      $('kpi-geral-despesas').textContent = formatBRL(totalDespesas);
+      $('kpi-geral-caju').textContent = formatBRL(totalCaju);
+
+      const pillCajuGeral = $('kpi-geral-caju-saldo');
+      pillCajuGeral.textContent = `Saldo acum.: ${formatBRL(saldoCajuPeriodo)}`;
+      pillCajuGeral.classList.toggle('neg', saldoCajuPeriodo < 0);
+
       $('kpi-geral-liquido').textContent = formatBRL(liquidoTotal);
       $('kpi-geral-liquido').className = `kpi-value ${liquidoTotal >= 0 ? 'positive' : 'negative'}`;
-      $('kpi-geral-despesas').textContent = formatBRL(comumTotal + cajuTotal);
 
       // 1. Rosca: Status das Despesas
       const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
@@ -1340,19 +1353,13 @@
     function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave, corPadrao, mediaLabelId, mostrarAnoNoEixo }) {
       const filtradas = despesas.filter((d) => normalizarTexto(d.nome).includes(palavraChave));
 
-      // Agrupa por mês (MM/yyyy)
       const mapaMes = {};
       filtradas.forEach((d) => {
         if (!d.mes) return;
         mapaMes[d.mes] = (mapaMes[d.mes] || 0) + Number(d.valor || 0);
       });
 
-      const mesesOrdenados = Object.keys(mapaMes).sort((a, b) => {
-        const [mA, aA] = a.split('/');
-        const [mB, aB] = b.split('/');
-        return new Date(aA, mA - 1) - new Date(aB, mB - 1);
-      });
-
+      const mesesOrdenados = Object.keys(mapaMes).sort((a, b) => mesParaNumero(a) - mesParaNumero(b));
       const valores = mesesOrdenados.map((m) => mapaMes[m]);
       const media = valores.length > 0 ? valores.reduce((s, v) => s + v, 0) / valores.length : 0;
       $(mediaLabelId).textContent = formatBRL(media);
@@ -1427,10 +1434,7 @@
             y: {
               beginAtZero: true,
               grid: { color: 'rgba(124, 108, 246, 0.12)' },
-              ticks: {
-                font: { family: 'Nunito Sans', weight: '700', size: 11 },
-                callback: (val) => `R$ ${val}`
-              }
+              ticks: { font: { family: 'Nunito Sans', weight: '700', size: 11 }, callback: (val) => `R$ ${val}` }
             },
             x: {
               grid: { color: 'rgba(124, 108, 246, 0.08)' },
@@ -1442,7 +1446,7 @@
     }
 
     /* ========================================================================
-       REGISTROS (VISÃO MENSAL)
+       REGISTROS (4 CARDS MENSAIS + LISTA)
        ======================================================================== */
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
@@ -1453,18 +1457,28 @@
       const salario = Number(recMes?.valor || 0);
       const despesasMes = historicoDespesas.filter((d) => d.mes === mes);
 
-      let totalComum = 0, totalCaju = 0;
+      let totalDespesas = 0;
+      let totalCaju = 0;
+
       despesasMes.forEach((d) => {
-        const isCaju = String(d.obs || '').toLowerCase().includes('caju');
-        if (isCaju) totalCaju += Number(d.valor || 0);
-        else totalComum += Number(d.valor || 0);
+        const val = Number(d.valor || 0);
+        totalDespesas += val;
+        if (isDespesaCaju(d)) totalCaju += val;
       });
 
-      const liquido = salario - totalComum;
+      const liquido = salario - (totalDespesas - totalCaju);
+      const saldoCajuAcumulado = calcularSaldoCajuAcumuladoAte(mes);
+
       $('kpi-salario').textContent = formatBRL(salario);
+      $('kpi-despesas').textContent = formatBRL(totalDespesas);
+      $('kpi-caju').textContent = formatBRL(totalCaju);
+
+      const pillCajuMes = $('kpi-caju-saldo');
+      pillCajuMes.textContent = `Saldo acum.: ${formatBRL(saldoCajuAcumulado)}`;
+      pillCajuMes.classList.toggle('neg', saldoCajuAcumulado < 0);
+
       $('kpi-liquido').textContent = formatBRL(liquido);
       $('kpi-liquido').className = `kpi-value ${liquido >= 0 ? 'positive' : 'negative'}`;
-      $('kpi-despesas').textContent = formatBRL(totalComum + totalCaju);
 
       const container = $('lista-despesas');
       let html = '';
@@ -1490,7 +1504,7 @@
       } else {
         despesasMes.forEach((d) => {
           const isPago = d.status === 'PAGO';
-          const isCaju = String(d.obs || '').toLowerCase().includes('caju');
+          const isCaju = isDespesaCaju(d);
           html += `
             <div class="expense-item">
               <div class="expense-left">
