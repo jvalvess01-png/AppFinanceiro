@@ -55,13 +55,31 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Card Base Limpo */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 20px;
       box-shadow: var(--shadow-sm);
+    }
+
+    /* Ícones flat nos títulos das seções */
+    .title-with-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--hero-bg);
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     /* Tooltips Desktop */
@@ -215,7 +233,7 @@
     }
 
     .hero-top-row {
-      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
     }
 
     /* Perfil / Menu de Conta */
@@ -223,7 +241,7 @@
 
     .header-brand-btn {
       display: flex; align-items: center; gap: 10px; min-width: 0;
-      background: transparent; border: none; padding: 4px 10px 4px 4px;
+      background: transparent; border: none; padding: 4px 8px 4px 4px;
       margin: -4px 0 -4px -4px; border-radius: 14px; cursor: pointer; text-align: left;
       transition: background 0.18s ease;
     }
@@ -236,13 +254,14 @@
       color: #fff; display: grid; place-items: center;
     }
     .header-title-row { display: flex; align-items: center; gap: 5px; }
-    .header-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
-    .header-chevron { width: 14px; height: 14px; stroke: rgba(255,255,255,0.65); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+    .header-title { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+    .header-chevron { width: 14px; height: 14px; stroke: rgba(255,255,255,0.65); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; flex-shrink: 0; }
     .profile-wrap.open .header-chevron { transform: rotate(180deg); }
     .header-user {
-      font-size: 0.73rem; color: rgba(255, 255, 255, 0.65); font-weight: 500;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;
+      font-size: 0.72rem; color: rgba(255, 255, 255, 0.65); font-weight: 500;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px;
     }
+    @media (min-width: 900px) { .header-user { max-width: 260px; } }
 
     .profile-menu {
       position: absolute; top: calc(100% + 8px); left: 0; width: 210px;
@@ -264,20 +283,33 @@
     .profile-menu-item.danger:hover { background: var(--danger-soft); }
     .profile-menu-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    .header-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    /* Seletor de Período */
-    .period-picker-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    /* Seletor de Período: Rótulo resumido + Ícone de Calendário (Mobile) | Pill (PC) */
+    .period-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .period-short-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      pointer-events: none;
+    }
 
     .mobile-cal-trigger {
-      position: relative; width: 40px; height: 40px; border-radius: 12px;
+      position: relative; width: 38px; height: 38px; border-radius: 11px;
       background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff; display: grid; place-items: center; pointer-events: none;
+      color: #ffffff; display: grid; place-items: center; pointer-events: none; flex-shrink: 0;
     }
-    .mobile-cal-trigger svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .mobile-cal-trigger svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
     .notif-dot {
-      position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
       border-radius: 50%; background: #ef4444; border: 1.5px solid var(--hero-bg);
       opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.18s ease;
     }
@@ -290,7 +322,7 @@
     .hero-select option { color: var(--text-main); background: #ffffff; }
 
     @media (min-width: 900px) {
-      .mobile-cal-trigger { display: none; }
+      .mobile-cal-trigger, .period-short-label { display: none; }
       .hero-select {
         position: static; width: auto; height: auto; opacity: 1;
         padding: 8px 13px; border-radius: 10px;
@@ -396,21 +428,42 @@
     .btn-success { background: var(--success-soft); color: var(--success); }
     .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
 
+    /* Botões de Ícone (Seleção / Lixeira em Registros) */
+    .icon-action-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-sec);
+      display: inline-grid; place-items: center; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .icon-action-btn svg {
+      width: 18px; height: 18px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon-action-btn:hover { background: var(--bg-app); color: var(--text-main); }
+    .icon-action-btn.active {
+      background: var(--primary-soft); color: var(--primary); border-color: rgba(67, 56, 202, 0.35);
+    }
+    .icon-action-btn.danger {
+      background: var(--danger-soft); color: var(--danger); border-color: #fecaca;
+    }
+    .icon-action-btn.danger:hover { background: #fee2e2; }
+
     .section-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .section-title { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text-main); }
     .section-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 
-    /* Lista de Despesas */
+    /* Lista de Despesas (Cards Clicáveis) */
     .expense-list { display: flex; flex-direction: column; gap: 10px; }
     .expense-item {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 13px 14px; border-radius: 14px; background: var(--surface-subtle);
-      border: 1px solid var(--border); transition: border-color 0.18s ease;
+      border: 1px solid var(--border); cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
     }
-    .expense-item:hover { border-color: var(--border-strong); }
+    .expense-item:hover { border-color: var(--border-strong); background: var(--surface); }
 
-    .expense-left { display: flex; align-items: center; gap: 12px; min-width: 200px; flex: 1; }
-    .chk-select { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; display: none; }
+    .expense-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .chk-select { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; display: none; flex-shrink: 0; }
     .selection-mode .chk-select { display: block; }
     .expense-name { font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .expense-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
@@ -420,7 +473,7 @@
     .badge-pendente { background: var(--danger-soft); color: var(--danger); }
     .badge-recebido { background: var(--primary-soft); color: var(--primary); }
     .badge-caju { background: var(--caju-soft); color: var(--caju); }
-    .expense-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .expense-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     /* MÓDULO SAÚDE MINIMALISTA */
     .person-chips {
@@ -453,8 +506,10 @@
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
 
-    /* Kebab Menu */
+    /* Kebab Menu com Abertura Inteligente (Para Baixo ou Para Cima) */
     .kebab-wrap { position: relative; flex-shrink: 0; }
+    .kebab-wrap.open { z-index: 100; }
+
     .kebab-btn {
       width: 34px; height: 34px; border-radius: 9px; border: none;
       background: transparent; color: var(--text-muted);
@@ -467,8 +522,13 @@
       position: absolute; top: calc(100% + 4px); right: 0; width: 160px;
       padding: 5px; border-radius: 12px; background: var(--surface);
       border: 1px solid var(--border); box-shadow: var(--shadow-lg);
-      z-index: 80; opacity: 0; visibility: hidden; transform: translateY(-4px);
+      z-index: 110; opacity: 0; visibility: hidden; transform: translateY(-4px);
       transition: all 0.15s ease;
+    }
+    .kebab-wrap.open-up .kebab-menu {
+      top: auto;
+      bottom: calc(100% + 4px);
+      transform: translateY(4px);
     }
     .kebab-wrap.open .kebab-menu { opacity: 1; visibility: visible; transform: translateY(0); }
 
@@ -589,11 +649,12 @@
     }
     .note-card:hover { border-color: var(--border-strong); }
     .note-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 3px; }
+    .note-dates { font-size: 0.75rem; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
     .note-text { font-size: 0.82rem; color: var(--text-sec); white-space: pre-wrap; }
 
-    .tab-view { display: none; animation: fadeUp 0.24s ease; }
+    .tab-view { display: none; animation: fadeUp 0.22s ease; }
     .tab-view.active { display: flex; flex-direction: column; gap: 16px; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Navegação Mobile Simétrica */
     .mobile-nav {
@@ -754,7 +815,7 @@
       </button>
     </aside>
 
-    <main class="main-area">
+    <main class="main-area" id="swipe-area">
       <!-- SEÇÃO SUPERIOR -->
       <section class="hero-shell">
         <header class="hero-banner" id="hero-banner">
@@ -791,7 +852,9 @@
             </div>
 
             <div class="header-controls">
+              <!-- Filtro de Ano (Visão Geral) com rótulo resumido à esquerda do calendário -->
               <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Filtrar período" data-tooltip-pos="bottom">
+                <span class="period-short-label" id="label-ano-mobile">Todos</span>
                 <div class="mobile-cal-trigger" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <rect x="3" y="4.5" width="18" height="16.5" rx="3.5"></rect>
@@ -804,7 +867,9 @@
                 <select id="seletor-ano-geral" class="hero-select" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
               </div>
 
+              <!-- Filtro de Mês (Registros) com rótulo resumido à esquerda do calendário -->
               <div id="wrap-seletor-mes" class="period-picker-wrap hidden" data-tooltip="Alternar mês de referência" data-tooltip-pos="bottom">
+                <span class="period-short-label" id="label-mes-mobile">Dez/2026</span>
                 <div class="mobile-cal-trigger" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <rect x="3" y="4.5" width="18" height="16.5" rx="3.5"></rect>
@@ -826,7 +891,6 @@
           <div class="hero-financas-body" id="financas-hero-body">
             <div class="hero-balance-label">
               <span>Líquido Previsto</span>
-              <span class="hero-period-chip" id="hero-period-chip">Todos os anos</span>
             </div>
             <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
             <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
@@ -870,21 +934,30 @@
         <section id="aba-visao-geral" class="tab-view active">
           <div class="charts-grid">
             <div class="card">
-              <h3 class="section-title" style="margin-bottom: 2px;">Status das Despesas</h3>
+              <h3 class="section-title title-with-icon" style="margin-bottom: 2px;">
+                <svg class="section-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                Status das Despesas
+              </h3>
               <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
               <div class="chart-box"><canvas id="chart-status"></canvas></div>
             </div>
 
             <div class="card">
-              <h3 class="section-title" style="margin-bottom: 2px;">Despesas por Categoria</h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
+              <h3 class="section-title title-with-icon" style="margin-bottom: 2px;">
+                <svg class="section-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Despesas por Categoria
+              </h3>
+              <p class="section-sub" style="margin-bottom: 14px;">Maior despesa em destaque no período</p>
               <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
             </div>
 
             <div class="card">
               <div class="consumo-header">
                 <div>
-                  <h3 class="section-title">Histórico de consumo • Energia</h3>
+                  <h3 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    Histórico de consumo • Energia
+                  </h3>
                   <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
                 <span class="unit-pill">R$</span>
@@ -900,7 +973,10 @@
             <div class="card">
               <div class="consumo-header">
                 <div>
-                  <h3 class="section-title">Histórico de consumo • Água</h3>
+                  <h3 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                    Histórico de consumo • Água
+                  </h3>
                   <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
                 <span class="unit-pill">R$</span>
@@ -919,11 +995,17 @@
         <section id="aba-registros" class="tab-view">
           <div class="card" id="registros-card">
             <div class="section-top">
-              <h2 class="section-title" id="titulo-registros">Registros do Mês</h2>
+              <h2 class="section-title title-with-icon">
+                <svg class="section-icon" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+                <span id="titulo-registros">Registros do Mês</span>
+              </h2>
               <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
-                <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
-                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+                <button type="button" class="icon-action-btn danger hidden" id="btn-del-batch" onclick="excluirSelecionados()" title="Excluir selecionados" aria-label="Excluir selecionados">
+                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                </button>
+                <button type="button" class="icon-action-btn" id="btn-toggle-sel" onclick="toggleSelecao()" title="Selecionar itens" aria-label="Ativar ou desativar seleção">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"></rect><polyline points="9 12 11 14 15 9.5"></polyline></svg>
+                </button>
               </div>
             </div>
             <div id="lista-despesas" class="expense-list"></div>
@@ -937,7 +1019,10 @@
           <div class="card" style="overflow: visible;">
             <div class="section-top">
               <div>
-                <h2 class="section-title">Próximos Agendamentos</h2>
+                <h2 class="section-title title-with-icon">
+                  <svg class="section-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path></svg>
+                  Próximos Agendamentos
+                </h2>
                 <p class="section-sub">Toque no título para ver detalhes e anexos</p>
               </div>
               <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalSaude()">+ Consulta / Exame</button>
@@ -948,7 +1033,10 @@
           <div class="card" style="overflow: visible;">
             <div class="section-top">
               <div>
-                <h2 class="section-title">Histórico de Saúde</h2>
+                <h2 class="section-title title-with-icon">
+                  <svg class="section-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                  Histórico de Saúde
+                </h2>
                 <p class="section-sub">Consultas e exames concluídos ou anteriores</p>
               </div>
             </div>
@@ -961,7 +1049,10 @@
           <div class="card">
             <div class="section-top">
               <div>
-                <h2 class="section-title">Anotações Pessoais</h2>
+                <h2 class="section-title title-with-icon">
+                  <svg class="section-icon" viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                  Anotações Pessoais
+                </h2>
                 <p class="section-sub">Organizadas automaticamente por ano</p>
               </div>
               <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNota()">+ Anotação</button>
@@ -1095,8 +1186,9 @@
         </select>
         <input type="text" id="reg-obs-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite a observação..." />
       </div>
-      <div style="display:flex; gap:10px; margin-top:18px;">
+      <div style="display:flex; gap:8px; margin-top:18px;">
         <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-registro')">Cancelar</button>
+        <button type="button" class="btn btn-danger hidden" id="btn-excluir-reg-modal" style="flex:1;" onclick="excluirRegistroDoModal()">Excluir</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarRegistro()">Salvar</button>
       </div>
     </div>
@@ -1120,9 +1212,9 @@
         <div class="field-group">
           <label class="field-label" for="saude-pessoa-select">Paciente</label>
           <select id="saude-pessoa-select" class="soft-input" onchange="verificarOutros('saude-pessoa-select','saude-pessoa-texto')">
-            <option value="Eu">Eu</option>
-            <option value="Esposa">Esposa</option>
-            <option value="Filha">Filha</option>
+            <option value="João">João</option>
+            <option value="Ana B.">Ana B.</option>
+            <option value="Melinda">Melinda</option>
             <option value="Outros">Outro (Digitar)</option>
           </select>
         </div>
@@ -1187,7 +1279,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ANOTAÇÃO -->
+  <!-- MODAL: ANOTAÇÃO (COM DATAS OPCIONAIS DE INÍCIO E FIM) -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
@@ -1195,6 +1287,16 @@
       <div class="field-group">
         <label class="field-label" for="nota-ano">Ano de Referência</label>
         <input type="number" id="nota-ano" class="soft-input" min="2020" max="2100" />
+      </div>
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="nota-inicio">Início (opcional)</label>
+          <input type="date" id="nota-inicio" class="soft-input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="nota-fim">Término (opcional)</label>
+          <input type="date" id="nota-fim" class="soft-input" />
+        </div>
       </div>
       <div class="field-group">
         <label class="field-label" for="nota-titulo">Título</label>
@@ -1220,6 +1322,8 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const ORDEM_ABAS = ['visao-geral', 'registros', 'saude', 'notas'];
+
     const NOMES_MESES = {
       '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
       '05': 'Maio', '06': 'Junho', '07': 'Julho', '08': 'Agosto',
@@ -1236,6 +1340,7 @@
     let authMode = 'login';
     let abaAtual = 'visao-geral';
     let filtroPessoaSaude = 'Todos';
+    let modoSelecaoAtivo = false;
 
     let ciclosDisponiveis = [];
     let historicoReceitas = [];
@@ -1274,7 +1379,34 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    /* Fechar popovers ao clicar fora */
+    /* Gesto de Swipe entre páginas (Esquerda / Direita) */
+    (function initSwipeNavigation() {
+      let startX = 0, startY = 0, tracking = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (!currentUser || e.touches.length !== 1) return;
+        if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
+        if (e.target.closest('.person-chips, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!tracking || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const idx = ORDEM_ABAS.indexOf(abaAtual);
+          if (dx < 0 && idx < ORDEM_ABAS.length - 1) trocarAba(ORDEM_ABAS[idx + 1]);
+          else if (dx > 0 && idx > 0) trocarAba(ORDEM_ABAS[idx - 1]);
+        }
+      }, { passive: true });
+    })();
+
+    /* Popovers (Perfil e Kebab com detecção automática de borda inferior) */
     function toggleProfileMenu(e) {
       e.stopPropagation();
       fecharTodosKebabs();
@@ -1282,7 +1414,10 @@
     }
 
     function fecharTodosKebabs() {
-      document.querySelectorAll('.kebab-wrap.open').forEach((el) => el.classList.remove('open'));
+      document.querySelectorAll('.kebab-wrap.open').forEach((el) => {
+        el.classList.remove('open');
+        el.classList.remove('open-up');
+      });
     }
 
     function toggleKebab(e, id) {
@@ -1291,7 +1426,12 @@
       const target = $(`kebab-${id}`);
       const wasOpen = target.classList.contains('open');
       fecharTodosKebabs();
-      if (!wasOpen) target.classList.add('open');
+      if (!wasOpen) {
+        const rect = target.getBoundingClientRect();
+        const espacoAbaixo = window.innerHeight - rect.bottom;
+        if (espacoAbaixo < 230) target.classList.add('open-up');
+        target.classList.add('open');
+      }
     }
 
     document.addEventListener('click', (e) => {
@@ -1314,6 +1454,12 @@
       return `${NOMES_MESES[m] || m} / ${a}`;
     }
 
+    function formatarCicloResumido(mesStr) {
+      if (!mesStr || !mesStr.includes('/')) return mesStr || '';
+      const [m, a] = mesStr.split('/');
+      return `${MESES_CURTOS[m] || m}/${a}`;
+    }
+
     function mesParaInputMonth(mesStr) {
       const [m, a] = (mesStr || mesAtualFormatado()).split('/');
       return `${a}-${m}`;
@@ -1331,7 +1477,7 @@
       return `${d}/${m}/${a}`;
     }
 
-    /* Autenticação (E-mail/Senha + Google OAuth) */
+    /* Autenticação */
     function setAuthMode(mode) {
       authMode = mode;
       $('tab-login').classList.toggle('active', mode === 'login');
@@ -1419,10 +1565,14 @@
       }
     });
 
-    /* Navegação */
+    /* Navegação & Rótulos Resumidos ao lado do Calendário */
     function atualizarIndicadoresCalendario() {
       const anoSel = $('seletor-ano-geral').value || 'todos';
       const mesSel = $('seletor-mes').value || mesAtualFormatado();
+
+      $('label-ano-mobile').textContent = anoSel === 'todos' ? 'Todos' : anoSel;
+      $('label-mes-mobile').textContent = formatarCicloResumido(mesSel);
+
       $('dot-ano-mobile').classList.toggle('active', anoSel !== 'todos');
       $('dot-mes-mobile').classList.toggle('active', mesSel !== mesAtualFormatado());
     }
@@ -1444,8 +1594,10 @@
     }
 
     function trocarAba(nome) {
+      fecharTodosKebabs();
+      if (modoSelecaoAtivo && nome !== 'registros') toggleSelecao(false);
       abaAtual = nome;
-      ['visao-geral', 'registros', 'saude', 'notas'].forEach((a) => {
+      ORDEM_ABAS.forEach((a) => {
         $(`aba-${a}`).classList.toggle('active', a === nome);
         $(`nav-${a}`)?.classList.toggle('active', a === nome);
         $(`mob-${a}`)?.classList.toggle('active', a === nome);
@@ -1457,8 +1609,7 @@
       else if (nome === 'saude') renderizarSaude();
     }
 
-    function atualizarHeroCards({ periodoChip, subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
-      $('hero-period-chip').textContent = periodoChip;
+    function atualizarHeroCards({ subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
       $('hero-liquido-sub').textContent = subtitulo;
 
       const heroVal = $('hero-liquido-val');
@@ -1515,7 +1666,7 @@
     function popularSelectCiclos(selecionar) {
       const sel = $('seletor-mes');
       const atual = selecionar || sel.value || ciclosDisponiveis[0];
-      sel.innerHTML = ciclosDisponiveis.map((c) => `<option value="${c}">${formatarRotuloCiclo(c)}</option>`).join('');
+      sel.innerHTML = ciclosDisponiveis.map((c) => `<option value="${c}">${formatarCicloResumido(c)}</option>`).join('');
       sel.value = ciclosDisponiveis.includes(atual) ? atual : ciclosDisponiveis[0];
     }
 
@@ -1529,7 +1680,7 @@
       const valorAnterior = sel.value;
 
       sel.innerHTML = `<option value="todos">Todos os anos</option>` +
-        anosOrdenados.map((a) => `<option value="${a}">Ano ${a}</option>`).join('');
+        anosOrdenados.map((a) => `<option value="${a}">${a}</option>`).join('');
 
       sel.value = (valorAnterior && (valorAnterior === 'todos' || anosOrdenados.includes(valorAnterior)))
         ? valorAnterior
@@ -1562,7 +1713,6 @@
 
       if (abaAtual === 'visao-geral') {
         atualizarHeroCards({
-          periodoChip: rotuloPeriodo,
           subtitulo: 'Saldo livre acumulado • Salário − (Despesas − Caju)',
           salarioLabel: 'Salário Acumulado',
           salarioSub: rotuloPeriodo,
@@ -1598,18 +1748,28 @@
         }
       });
 
+      // Despesas por Categoria (destacando a barra de maior valor)
       const mapaCat = {};
       despesasFiltradas.forEach((d) => {
         mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor || 0);
       });
       const catsOrdenadas = Object.entries(mapaCat).sort((a, b) => b[1] - a[1]);
+      const valoresCat = catsOrdenadas.map((c) => c[1]);
+      const maiorCat = valoresCat.length > 0 ? Math.max(...valoresCat) : 0;
+      const coresCat = valoresCat.map((v) => (v === maiorCat && v > 0 ? '#1e1b4b' : '#cbd5e1'));
 
       if (chartCategorias) chartCategorias.destroy();
       chartCategorias = new Chart($('chart-categorias'), {
         type: 'bar',
         data: {
           labels: catsOrdenadas.map((c) => c[0]),
-          datasets: [{ label: 'Total', data: catsOrdenadas.map((c) => c[1]), backgroundColor: '#4338ca', borderRadius: 8 }]
+          datasets: [{
+            label: 'Total',
+            data: valoresCat,
+            backgroundColor: coresCat,
+            hoverBackgroundColor: valoresCat.map((v) => (v === maiorCat && v > 0 ? '#312e81' : '#94a3b8')),
+            borderRadius: 8
+          }]
         },
         options: {
           responsive: true,
@@ -1621,6 +1781,17 @@
               cornerRadius: 10,
               padding: 10,
               callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { family: 'Inter', size: 11 }, callback: (val) => `R$ ${val}` }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 } }
             }
           }
         }
@@ -1738,14 +1909,13 @@
       });
     }
 
-    /* REGISTROS MENSAIS */
+    /* REGISTROS MENSAIS (CARDS CLICÁVEIS + APENAS BOTÃO PAGAR) */
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
       if (!mes) return;
       atualizarIndicadoresCalendario();
 
-      const rotuloMes = formatarRotuloCiclo(mes);
-      $('titulo-registros').textContent = `Registros de ${rotuloMes}`;
+      $('titulo-registros').textContent = `Registros de ${formatarCicloResumido(mes)}`;
 
       const recMes = historicoReceitas.find((r) => r.mes === mes);
       const salario = Number(recMes?.valor || 0);
@@ -1762,7 +1932,6 @@
 
       if (abaAtual === 'registros') {
         atualizarHeroCards({
-          periodoChip: rotuloMes,
           subtitulo: 'Sobra prevista do salário no mês selecionado',
           salarioLabel: 'Último Salário',
           salarioSub: 'Entrada do mês',
@@ -1778,16 +1947,13 @@
 
       if (salario > 0) {
         html += `
-          <div class="expense-item">
+          <div class="expense-item" onclick="clicarCardRegistro(event, 'receita')">
             <div class="expense-left">
-              <input type="checkbox" class="chk-select" value="receita" />
+              <input type="checkbox" class="chk-select" value="receita" onclick="event.stopPropagation()" />
               <div>
                 <div class="expense-name">Receita / Salário <span class="badge badge-recebido">Recebido</span></div>
                 <div class="expense-meta">Valor: <strong>${formatBRL(salario)}</strong></div>
               </div>
-            </div>
-            <div class="expense-actions">
-              <button class="btn btn-secondary btn-sm" onclick="editarReceita()">Editar</button>
             </div>
           </div>`;
       }
@@ -1799,9 +1965,9 @@
           const isPago = d.status === 'PAGO';
           const isCaju = isDespesaCaju(d);
           html += `
-            <div class="expense-item">
+            <div class="expense-item" onclick="clicarCardRegistro(event, '${d.id}')">
               <div class="expense-left">
-                <input type="checkbox" class="chk-select" value="${d.id}" />
+                <input type="checkbox" class="chk-select" value="${d.id}" onclick="event.stopPropagation()" />
                 <div>
                   <div class="expense-name">
                     ${escHtml(d.nome)}
@@ -1811,18 +1977,27 @@
                   <div class="expense-meta">Venc: <strong>${escHtml(d.vencimento || '-')}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong> ${d.obs && !isCaju ? `• ${escHtml(d.obs)}` : ''}</div>
                 </div>
               </div>
-              <div class="expense-actions">
-                ${!isPago ? `<button class="btn btn-success btn-sm" onclick="marcarPago('${d.id}')">Pagar</button>` : ''}
-                <button class="btn btn-secondary btn-sm" onclick="abrirModalEdicao('${d.id}')">Editar</button>
-                <button class="btn btn-danger btn-sm" onclick="excluirDespesa('${d.id}')">Excluir</button>
-              </div>
+              ${!isPago ? `
+                <div class="expense-actions">
+                  <button class="btn btn-success btn-sm" onclick="event.stopPropagation(); marcarPago('${d.id}')">Pagar</button>
+                </div>` : ''}
             </div>`;
         });
       }
       container.innerHTML = html;
     }
 
-    /* MÓDULO SAÚDE MINIMALISTA */
+    function clicarCardRegistro(e, id) {
+      if (modoSelecaoAtivo) {
+        const chk = e.currentTarget.querySelector('.chk-select');
+        if (chk) chk.checked = !chk.checked;
+        return;
+      }
+      if (id === 'receita') editarReceita();
+      else abrirModalEdicao(id);
+    }
+
+    /* MÓDULO SAÚDE MINIMALISTA (FILTROS: JOÃO, ANA B., MELINDA) */
     function dataHoraTimestamp(item) {
       if (!item?.data) return 0;
       const hora = item.hora && item.hora.includes(':') ? item.hora : '23:59';
@@ -1830,7 +2005,7 @@
     }
 
     function renderizarSaude() {
-      const pessoasFixas = ['Todos', 'Eu', 'Esposa', 'Filha'];
+      const pessoasFixas = ['Todos', 'João', 'Ana B.', 'Melinda'];
       const pessoasSet = new Set(pessoasFixas);
       historicoSaude.forEach((s) => { if (s.pessoa) pessoasSet.add(s.pessoa); });
       if (!pessoasSet.has(filtroPessoaSaude)) filtroPessoaSaude = 'Todos';
@@ -2047,9 +2222,9 @@
       $('saude-id').value = item ? item.id : '';
       $('saude-tipo').value = item ? item.tipo : 'Consulta';
 
-      const pessoasPadrao = ['Eu', 'Esposa', 'Filha'];
+      const pessoasPadrao = ['João', 'Ana B.', 'Melinda'];
       if (!item || pessoasPadrao.includes(item.pessoa)) {
-        $('saude-pessoa-select').value = item ? item.pessoa : 'Eu';
+        $('saude-pessoa-select').value = item ? item.pessoa : 'João';
         $('wrap-saude-pessoa-texto').classList.add('hidden');
         $('saude-pessoa-texto').value = '';
       } else {
@@ -2196,7 +2371,16 @@
       await carregarTodosOsDados();
     }
 
-    /* ANOTAÇÕES AGRUPADAS POR ANO */
+    /* ANOTAÇÕES AGRUPADAS POR ANO (COM PERÍODO INÍCIO/FIM) */
+    function formatarIntervaloNota(n) {
+      const ini = n.data_inicio ? formatarDataBR(n.data_inicio) : '';
+      const fim = n.data_fim ? formatarDataBR(n.data_fim) : '';
+      if (ini && fim) return `${ini} até ${fim}`;
+      if (ini) return `Início: ${ini}`;
+      if (fim) return `Término: ${fim}`;
+      return '';
+    }
+
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
       if (todasNotas.length === 0) {
@@ -2219,15 +2403,19 @@
             <span class="year-acc-chevron">▼</span>
           </button>
           <div class="year-acc-body">
-            ${grupos[ano].map((n) => `
-              <div class="note-card" onclick="abrirModalNota('${n.id}')">
-                <div>
-                  <div class="note-title">${escHtml(n.titulo)}</div>
-                  <div class="note-text">${escHtml(n.texto || '')}</div>
+            ${grupos[ano].map((n) => {
+              const intervalo = formatarIntervaloNota(n);
+              return `
+                <div class="note-card" onclick="abrirModalNota('${n.id}')">
+                  <div>
+                    <div class="note-title">${escHtml(n.titulo)}</div>
+                    ${intervalo ? `<div class="note-dates">${escHtml(intervalo)}</div>` : ''}
+                    <div class="note-text">${escHtml(n.texto || '')}</div>
+                  </div>
+                  <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">Excluir</button>
                 </div>
-                <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">Excluir</button>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `).join('');
@@ -2252,6 +2440,7 @@
       $('reg-venc').value = ''; $('reg-valor').value = '';
       $('reg-obs-select').value = ''; $('reg-obs-texto').classList.add('hidden'); $('reg-obs-texto').value = '';
       $('wrap-status').classList.add('hidden');
+      $('btn-excluir-reg-modal').classList.add('hidden');
       alternarCamposTipo();
       $('modal-registro').classList.add('active');
     }
@@ -2265,6 +2454,7 @@
       $('reg-mes').value = mesParaInputMonth(mes);
       $('reg-tipo').value = 'receita';
       $('reg-valor').value = Number(recMes?.valor || 0).toFixed(2).replace('.', ',');
+      $('btn-excluir-reg-modal').classList.remove('hidden');
       alternarCamposTipo();
     }
 
@@ -2278,6 +2468,7 @@
       $('reg-tipo').value = 'despesa';
       $('wrap-status').classList.remove('hidden');
       $('reg-status').value = d.status || 'PENDENTE';
+      $('btn-excluir-reg-modal').classList.remove('hidden');
 
       const nomesPadrao = ['Financiamento', 'Energia', 'Água', 'Internet', 'Seguro'];
       if (nomesPadrao.includes(d.nome)) { $('reg-nome-select').value = d.nome; }
@@ -2347,6 +2538,26 @@
       await carregarTodosOsDados(mes);
     }
 
+    async function excluirRegistroDoModal() {
+      const id = $('reg-id').value;
+      if (!id) return;
+      const mes = $('seletor-mes').value;
+
+      if (id === 'receita') {
+        if (!confirm('Deseja excluir o salário/receita deste mês?')) return;
+        await sb.from('receitas').delete().eq('mes', mes);
+        fecharModal('modal-registro');
+        showToast('Receita excluída.');
+        await carregarTodosOsDados(mes);
+      } else {
+        if (!confirm('Deseja excluir esta despesa?')) return;
+        await sb.from('despesas').delete().eq('id', id);
+        fecharModal('modal-registro');
+        showToast('Despesa excluída.');
+        await carregarTodosOsDados(mes);
+      }
+    }
+
     async function marcarPago(id) {
       const hoje = new Date().toLocaleDateString('pt-BR');
       const { error } = await sb.from('despesas').update({ status: 'PAGO', data_pagamento: hoje }).eq('id', id);
@@ -2355,18 +2566,15 @@
       await carregarTodosOsDados($('seletor-mes').value);
     }
 
-    async function excluirDespesa(id) {
-      if (!confirm('Deseja excluir esta despesa?')) return;
-      await sb.from('despesas').delete().eq('id', id);
-      showToast('Despesa excluída.');
-      await carregarTodosOsDados($('seletor-mes').value);
-    }
+    function toggleSelecao(forcarEstado = null) {
+      modoSelecaoAtivo = forcarEstado !== null ? forcarEstado : !modoSelecaoAtivo;
+      $('registros-card').classList.toggle('selection-mode', modoSelecaoAtivo);
+      $('btn-toggle-sel').classList.toggle('active', modoSelecaoAtivo);
+      $('btn-del-batch').classList.toggle('hidden', !modoSelecaoAtivo);
 
-    function toggleSelecao(ativar) {
-      $('registros-card').classList.toggle('selection-mode', ativar);
-      $('btn-toggle-sel').classList.toggle('hidden', ativar);
-      $('btn-cancel-sel').classList.toggle('hidden', !ativar);
-      $('btn-del-batch').classList.toggle('hidden', !ativar);
+      if (!modoSelecaoAtivo) {
+        document.querySelectorAll('.chk-select:checked').forEach((c) => { c.checked = false; });
+      }
     }
 
     async function excluirSelecionados() {
@@ -2387,6 +2595,8 @@
       const anoPadrao = nota?.mes?.includes('/') ? nota.mes.split('/')[1] : String(new Date().getFullYear());
       $('nota-id').value = nota ? nota.id : '';
       $('nota-ano').value = anoPadrao;
+      $('nota-inicio').value = nota ? (nota.data_inicio || '') : '';
+      $('nota-fim').value = nota ? (nota.data_fim || '') : '';
       $('nota-titulo').value = nota ? nota.titulo : '';
       $('nota-texto').value = nota ? nota.texto : '';
       $('modal-nota').classList.add('active');
@@ -2398,6 +2608,8 @@
       const mesAtual = String(new Date().getMonth() + 1).padStart(2, '0');
       const payload = {
         mes: `${mesAtual}/${ano}`,
+        data_inicio: $('nota-inicio').value || '',
+        data_fim: $('nota-fim').value || '',
         titulo: $('nota-titulo').value.trim() || 'Sem título',
         texto: $('nota-texto').value.trim()
       };
