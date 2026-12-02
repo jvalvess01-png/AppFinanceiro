@@ -6,60 +6,39 @@
   <meta name="theme-color" content="#7c6cf6" />
   <title>Visão Financeira • Planejamento</title>
 
-  <!-- Google Fonts: Nunito Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet" />
 
-  <!-- Supabase JS v2 & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
-    /* ==========================================================================
-       1. DESIGN TOKENS (SOFT-UI + LIQUID GLASS)
-       ========================================================================== */
     :root {
       --font-main: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
       --primary: #6c5ce7;
       --primary-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%);
-      --blue-grad: linear-gradient(135deg, #3b82f6, #8b5cf6);
       --dark-grad: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
       --success: #10b981;
       --danger: #ef4444;
-      --caju: #f97316;
-
       --glass-bg: rgba(255, 255, 255, 0.60);
-      --glass-strong: rgba(255, 255, 255, 0.82);
       --glass-border: rgba(255, 255, 255, 0.80);
-
       --text-main: #1e1b4b;
       --text-sec: #4c4a75;
       --text-muted: #7875a0;
-
       --shadow-glass:
         0 18px 40px -14px rgba(88, 72, 196, 0.20),
         0 4px 12px -2px rgba(88, 72, 196, 0.08),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
-
       --shadow-inset:
         inset 3px 3px 8px rgba(114, 102, 204, 0.13),
         inset -3px -3px 8px rgba(255, 255, 255, 0.85);
-
       --radius-xl: 28px;
-      --radius-lg: 20px;
-      --radius-md: 15px;
       --radius-pill: 999px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: var(--font-main);
@@ -71,13 +50,26 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fundo Liquid Glass */
+    /* Fundo Liquid Glass + Aura que acompanha o cursor */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: -2;
       background: linear-gradient(145deg, #e0f2fe 0%, #ede9fe 48%, #fce7f3 100%);
       overflow: hidden;
+    }
+
+    .cursor-aura {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(236, 72, 153, 0.10) 40%, transparent 72%);
+      transform: translate(-50%, -50%);
+      transition: opacity 0.4s ease;
+      will-change: left, top;
     }
 
     .orb {
@@ -96,7 +88,7 @@
       100% { transform: translate3d(30px, -24px, 0) scale(1.08); }
     }
 
-    /* Glass Card */
+    /* Glass Card com brilho especular interativo (Liquid Glass) */
     .glass-card {
       position: relative;
       background: var(--glass-bg);
@@ -107,6 +99,10 @@
       padding: 22px;
       box-shadow: var(--shadow-glass);
       overflow: hidden;
+      transition: transform 0.28s var(--ease), box-shadow 0.32s var(--ease), border-color 0.3s ease;
+      transform-style: preserve-3d;
+      --mx: 50%;
+      --my: 50%;
     }
 
     .glass-card::before {
@@ -114,567 +110,238 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: linear-gradient(135deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0) 55%);
+      background: radial-gradient(360px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.58), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
       pointer-events: none;
+    }
+
+    .glass-card:hover::before { opacity: 1; }
+    .glass-card:hover {
+      box-shadow: 0 24px 48px -14px rgba(88, 72, 196, 0.26), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96);
     }
 
     .glass-card > * { position: relative; z-index: 1; }
 
-    /* ==========================================================================
-       2. TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO)
-       ========================================================================== */
-    .auth-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      padding: 30px 24px;
-      text-align: center;
-    }
+    /* Tela de Login */
+    .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card { width: 100%; max-width: 420px; padding: 30px 24px; text-align: center; }
 
     .brand-badge {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      background: var(--primary-grad);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 1.7rem;
-      font-weight: 900;
-      box-shadow: 0 14px 28px -8px rgba(108, 92, 231, 0.5);
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 22px;
+      background: var(--primary-grad); color: #fff; display: grid; place-items: center;
+      font-size: 1.7rem; font-weight: 900; box-shadow: 0 14px 28px -8px rgba(108, 92, 231, 0.5);
     }
 
     .auth-title { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
     .auth-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; font-weight: 600; }
 
     .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(124, 108, 246, 0.11);
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-inset);
+      display: grid; grid-template-columns: 1fr 1fr; background: rgba(124, 108, 246, 0.11);
+      padding: 4px; border-radius: 14px; margin-bottom: 18px; box-shadow: var(--shadow-inset);
     }
 
     .auth-tab {
-      border: none;
-      background: transparent;
-      padding: 9px;
-      border-radius: 11px;
-      font-family: var(--font-main);
-      font-weight: 800;
-      font-size: 0.86rem;
-      color: var(--text-sec);
-      cursor: pointer;
-      transition: all 0.25s ease;
+      border: none; background: transparent; padding: 9px; border-radius: 11px;
+      font-family: var(--font-main); font-weight: 800; font-size: 0.86rem;
+      color: var(--text-sec); cursor: pointer; transition: all 0.25s ease;
     }
 
     .auth-tab.active {
-      background: var(--primary-grad);
-      color: #fff;
+      background: var(--primary-grad); color: #fff;
       box-shadow: 0 6px 14px -4px rgba(108, 92, 231, 0.45);
     }
 
-    /* ==========================================================================
-       3. LAYOUT PRINCIPAL (SIDEBAR DESKTOP + BOTTOM NAV MOBILE)
-       ========================================================================== */
-    .app-layout {
-      display: none;
-      min-height: 100vh;
+    .forgot-link {
+      display: inline-block;
+      margin-top: 14px;
+      background: none;
+      border: none;
+      font-family: var(--font-main);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
+    .forgot-link:hover { opacity: 0.78; transform: translateY(-1px); }
 
-    .app-layout.active {
-      display: flex;
-    }
+    /* Layout Principal */
+    .app-layout { display: none; min-height: 100vh; }
+    .app-layout.active { display: flex; }
 
-    /* Sidebar Desktop */
-    .sidebar {
-      display: none;
-    }
-
+    .sidebar { display: none; }
     @media (min-width: 900px) {
       .sidebar {
-        position: sticky;
-        top: 24px;
-        height: calc(100vh - 48px);
-        width: 84px;
-        margin: 24px 0 24px 24px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-between;
-        padding: 22px 0;
-        border-radius: 36px;
-        background: var(--glass-bg);
-        backdrop-filter: blur(22px);
-        border: 1.5px solid var(--glass-border);
-        box-shadow: var(--shadow-glass);
-        flex-shrink: 0;
+        position: sticky; top: 24px; height: calc(100vh - 48px); width: 84px;
+        margin: 24px 0 24px 24px; display: flex; flex-direction: column;
+        align-items: center; justify-content: space-between; padding: 22px 0;
+        border-radius: 36px; background: var(--glass-bg); backdrop-filter: blur(22px);
+        border: 1.5px solid var(--glass-border); box-shadow: var(--shadow-glass); flex-shrink: 0;
       }
     }
 
-    .nav-group {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: center;
-    }
+    .nav-group { display: flex; flex-direction: column; gap: 14px; align-items: center; }
 
     .nav-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 18px;
-      border: none;
-      background: rgba(255, 255, 255, 0.55);
-      color: var(--text-sec);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-weight: 900;
-      font-size: 0.95rem;
-      transition: all 0.25s var(--ease);
+      width: 50px; height: 50px; border-radius: 18px; border: none;
+      background: rgba(255, 255, 255, 0.55); color: var(--text-sec);
+      display: grid; place-items: center; cursor: pointer; font-weight: 900; font-size: 0.95rem;
+      transition: transform 0.25s var(--ease), background 0.25s ease, box-shadow 0.25s ease;
     }
+    .nav-btn:hover { transform: translateY(-3px) scale(1.06); background: #fff; box-shadow: 0 10px 20px -6px rgba(108, 92, 231, 0.3); }
+    .nav-btn.active { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.5); }
 
-    .nav-btn:hover { transform: translateY(-2px); background: #fff; }
-    .nav-btn.active {
-      background: var(--primary-grad);
-      color: #fff;
-      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.5);
-    }
-
-    /* Main Container */
     .main-area {
-      flex: 1;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 16px 110px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      width: 100%;
+      flex: 1; max-width: 1120px; margin: 0 auto; padding: 18px 16px 110px;
+      display: flex; flex-direction: column; gap: 18px; width: 100%;
     }
+    @media (min-width: 900px) { .main-area { padding: 24px 28px 40px; gap: 22px; } }
 
-    @media (min-width: 900px) {
-      .main-area { padding: 24px 28px 40px; gap: 22px; }
-    }
-
-    /* Header */
-    .top-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 16px 20px;
-    }
-
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .top-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; }
+    .header-brand { display: flex; align-items: center; gap: 12px; }
     .header-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 16px;
-      background: var(--primary-grad);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 1.2rem;
+      width: 44px; height: 44px; border-radius: 16px; background: var(--primary-grad);
+      color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.2rem;
       box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.45);
     }
-
     .header-title { font-size: 1.2rem; font-weight: 900; line-height: 1.15; }
     .header-user { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .cycle-select {
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.8);
-      font-family: var(--font-main);
-      font-weight: 800;
-      font-size: 0.88rem;
-      color: var(--text-main);
-      cursor: pointer;
-      outline: none;
+      padding: 10px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.8); font-family: var(--font-main); font-weight: 800;
+      font-size: 0.88rem; color: var(--text-main); cursor: pointer; outline: none;
     }
 
-    /* ==========================================================================
-       4. KPIs, LISTAS, FORMULÁRIOS E BOTÕES
-       ========================================================================== */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
 
     .kpi-card { padding: 20px; }
-    .kpi-card.dark {
-      background: var(--dark-grad);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
+    .kpi-card.dark { background: var(--dark-grad); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
     .kpi-label { font-size: 0.8rem; font-weight: 700; opacity: 0.82; }
-    .kpi-value {
-      font-size: clamp(1.5rem, 3.5vw, 1.95rem);
-      font-weight: 900;
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
+    .kpi-value { font-size: clamp(1.5rem, 3.5vw, 1.95rem); font-weight: 900; margin-top: 6px; font-variant-numeric: tabular-nums; }
     .kpi-value.primary { color: var(--primary); }
     .kpi-value.positive { color: var(--success); }
     .kpi-value.negative { color: var(--danger); }
 
-    /* Botões */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-family: var(--font-main);
-      font-weight: 800;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: none; border-radius: 14px; padding: 11px 16px;
+      font-family: var(--font-main); font-weight: 800; font-size: 0.86rem; cursor: pointer;
+      transition: transform 0.22s var(--ease), box-shadow 0.25s ease, background 0.25s ease;
     }
+    .btn:hover { transform: translateY(-2px); }
     .btn:active { transform: scale(0.96); }
-    .btn-primary {
-      background: var(--primary-grad);
-      color: #fff;
-      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.48);
-    }
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.12);
-      color: var(--danger);
-    }
-    .btn-success {
-      background: rgba(16, 185, 129, 0.14);
-      color: #047857;
-    }
+    .btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.48); }
+    .btn-primary:hover { box-shadow: 0 14px 28px -6px rgba(108, 92, 231, 0.62); }
+    .btn-glass { background: rgba(255, 255, 255, 0.78); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.95); }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+    .btn-success { background: rgba(16, 185, 129, 0.14); color: #047857; }
     .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 11px; }
 
-    /* Lista de Despesas */
-    .section-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    .section-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .section-title { font-size: 1.12rem; font-weight: 900; }
-
-    .expense-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .expense-list { display: flex; flex-direction: column; gap: 12px; }
 
     .expense-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 15px 16px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.70);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 15px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.70);
       border: 1px solid rgba(255, 255, 255, 0.92);
-      transition: transform 0.2s ease;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s ease, background 0.25s ease;
     }
+    .expense-item:hover { transform: translateY(-3px) scale(1.008); background: rgba(255, 255, 255, 0.92); box-shadow: 0 14px 26px -10px rgba(88, 72, 196, 0.20); }
 
-    .expense-item:hover { transform: translateY(-2px); }
-
-    .expense-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 200px;
-      flex: 1;
-    }
-
-    .chk-select {
-      width: 19px;
-      height: 19px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      display: none;
-    }
-
+    .expense-left { display: flex; align-items: center; gap: 12px; min-width: 200px; flex: 1; }
+    .chk-select { width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer; display: none; }
     .selection-mode .chk-select { display: block; }
+    .expense-name { font-size: 0.98rem; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .expense-meta { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
-    .expense-name {
-      font-size: 0.98rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .expense-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .badge { font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-pill); text-transform: uppercase; }
     .badge-pago { background: rgba(16, 185, 129, 0.16); color: #047857; }
     .badge-pendente { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
     .badge-recebido { background: rgba(99, 102, 241, 0.16); color: #4338ca; }
     .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
+    .expense-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-    .expense-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    /* Anotações */
     .note-card {
-      padding: 16px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.72);
-      border-left: 4px solid var(--primary);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      cursor: pointer;
+      padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.72);
+      border-left: 4px solid var(--primary); margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; cursor: pointer;
+      transition: transform 0.22s var(--ease), box-shadow 0.22s ease;
     }
-
+    .note-card:hover { transform: translateX(4px); box-shadow: 0 10px 22px -10px rgba(88, 72, 196, 0.22); }
     .note-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 4px; }
     .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
 
-    /* Gráficos */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-    @media (min-width: 820px) {
-      .charts-grid { grid-template-columns: 1fr 1fr; }
-    }
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 820px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
     .chart-box { position: relative; height: 270px; width: 100%; }
 
-    /* Views */
-    .tab-view { display: none; animation: fadeUp 0.35s var(--ease); }
+    .tab-view { display: none; animation: fadeUp 0.4s var(--ease); }
     .tab-view.active { display: flex; flex-direction: column; gap: 18px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ==========================================================================
-       5. NAVEGAÇÃO MOBILE (BOTTOM GLASS BAR)
-       ========================================================================== */
     .mobile-nav {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 16px;
-      z-index: 90;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 10px 12px;
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;
+      display: flex; align-items: center; justify-content: space-around; padding: 10px 12px;
+      border-radius: 26px; background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%); border: 1.5px solid rgba(255, 255, 255, 0.92);
       box-shadow: 0 18px 36px -10px rgba(49, 46, 129, 0.28);
     }
-
-    @media (min-width: 900px) {
-      .mobile-nav { display: none; }
-    }
+    @media (min-width: 900px) { .mobile-nav { display: none; } }
 
     .mob-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-main);
-      font-size: 0.72rem;
-      font-weight: 800;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 14px;
+      border: none; background: transparent; color: var(--text-muted); font-family: var(--font-main);
+      font-size: 0.72rem; font-weight: 800; display: flex; flex-direction: column; align-items: center;
+      gap: 3px; cursor: pointer; padding: 6px 10px; border-radius: 14px;
     }
-
-    .mob-btn.active {
-      color: var(--primary);
-      background: rgba(108, 92, 231, 0.12);
-    }
-
+    .mob-btn.active { color: var(--primary); background: rgba(108, 92, 231, 0.12); }
     .mob-fab {
-      width: 48px;
-      height: 48px;
-      border-radius: 18px;
-      border: none;
-      background: var(--primary-grad);
-      color: #fff;
-      font-size: 1.5rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.55);
-      cursor: pointer;
+      width: 48px; height: 48px; border-radius: 18px; border: none; background: var(--primary-grad);
+      color: #fff; font-size: 1.5rem; font-weight: 800; display: grid; place-items: center;
+      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.55); cursor: pointer;
     }
 
-    /* ==========================================================================
-       6. MODAIS & INPUTS SOFT-UI
-       ========================================================================== */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(30, 27, 75, 0.42);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.28s ease;
+      position: fixed; inset: 0; z-index: 200; background: rgba(30, 27, 75, 0.42);
+      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+      padding: 16px; opacity: 0; visibility: hidden; transition: all 0.28s ease;
     }
-
     .modal-overlay.active { opacity: 1; visibility: visible; }
-
     .modal-box {
-      width: 100%;
-      max-width: 430px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: rgba(248, 247, 255, 0.94);
-      border: 1.5px solid #fff;
-      border-radius: 28px;
-      padding: 24px;
-      box-shadow: 0 24px 48px rgba(30, 27, 75, 0.28);
-      transform: scale(0.94) translateY(16px);
-      transition: transform 0.3s var(--ease);
+      width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+      background: rgba(248, 247, 255, 0.94); border: 1.5px solid #fff; border-radius: 28px;
+      padding: 24px; box-shadow: 0 24px 48px rgba(30, 27, 75, 0.28);
+      transform: scale(0.94) translateY(16px); transition: transform 0.3s var(--ease);
     }
-
     .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
 
     .field-group { text-align: left; margin-bottom: 14px; }
-    .field-label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--text-sec);
-      margin-bottom: 6px;
-    }
-
+    .field-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-sec); margin-bottom: 6px; }
     .soft-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: var(--shadow-inset);
-      font-family: var(--font-main);
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--text-main);
-      outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.85); box-shadow: var(--shadow-inset);
+      font-family: var(--font-main); font-size: 0.94rem; font-weight: 700; color: var(--text-main); outline: none;
     }
+    .soft-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.14); }
 
-    .soft-input:focus {
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.14);
-    }
-
-    /* ==========================================================================
-       7. SKELETON LOADING & TOAST
-       ========================================================================== */
-    .skeleton {
-      position: relative;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.55);
-      border-radius: 14px;
-    }
-
+    .skeleton { position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.55); border-radius: 14px; }
     .skeleton::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
+      content: ''; position: absolute; inset: 0; transform: translateX(-100%);
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.82), transparent);
       animation: shimmer 1.3s infinite;
     }
-
     @keyframes shimmer { 100% { transform: translateX(100%); } }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 86px;
-      transform: translateX(-50%) translateY(80px);
-      z-index: 999;
-      background: rgba(30, 27, 75, 0.92);
-      color: #fff;
-      font-size: 0.84rem;
-      font-weight: 700;
-      padding: 11px 18px;
-      border-radius: var(--radius-pill);
-      opacity: 0;
-      transition: all 0.3s var(--ease);
-      pointer-events: none;
+      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(80px);
+      z-index: 999; background: rgba(30, 27, 75, 0.92); color: #fff; font-size: 0.84rem;
+      font-weight: 700; padding: 11px 18px; border-radius: var(--radius-pill);
+      opacity: 0; transition: all 0.3s var(--ease); pointer-events: none;
     }
-
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     .hidden { display: none !important; }
   </style>
@@ -686,12 +353,11 @@
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
+  <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
 
-  <!-- ========================================================================
-       TELA DE LOGIN / CADASTRO
-       ======================================================================== -->
+  <!-- TELA DE LOGIN / CADASTRO / RECUPERAÇÃO -->
   <section id="auth-screen" class="auth-screen">
-    <div class="glass-card auth-card">
+    <div class="glass-card auth-card tilt-card">
       <div class="brand-badge">R$</div>
       <h1 class="auth-title">Visão Financeira</h1>
       <p class="auth-sub">Seus dados sincronizados na nuvem com segurança</p>
@@ -714,15 +380,15 @@
           Entrar no App
         </button>
       </form>
+
+      <button type="button" class="forgot-link" onclick="abrirModalEsqueciSenha()">
+        Esqueci ou quero alterar minha senha
+      </button>
     </div>
   </section>
 
-  <!-- ========================================================================
-       APLICATIVO PRINCIPAL
-       ======================================================================== -->
+  <!-- APLICATIVO PRINCIPAL -->
   <div id="app-layout" class="app-layout">
-
-    <!-- Sidebar Desktop -->
     <aside class="sidebar">
       <div class="nav-group">
         <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" title="Finanças">R$</button>
@@ -732,9 +398,7 @@
       <button class="nav-btn" onclick="fazerLogout()" title="Sair">🚪</button>
     </aside>
 
-    <!-- Conteúdo -->
     <main class="main-area">
-      <!-- Header -->
       <header class="glass-card top-header">
         <div class="header-brand">
           <div class="header-logo">R$</div>
@@ -746,7 +410,7 @@
 
         <div class="header-controls">
           <select id="seletor-mes" class="cycle-select" onchange="carregarCicloAtual()"></select>
-          <button type="button" class="btn btn-glass btn-sm" onclick="abrirModalNovoCiclo()" title="Novo ciclo mensal">+ Ciclo</button>
+          <button type="button" class="btn btn-glass btn-sm" onclick="abrirModalNovoCiclo()">+ Ciclo</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()">+ Novo</button>
         </div>
       </header>
@@ -754,15 +418,15 @@
       <!-- ABA 1: FINANÇAS -->
       <section id="aba-financas" class="tab-view active">
         <div class="kpi-grid">
-          <div class="glass-card kpi-card">
+          <div class="glass-card kpi-card tilt-card">
             <div class="kpi-label">Salário Base (Entrada)</div>
             <div class="kpi-value primary" id="kpi-salario">R$ 0,00</div>
           </div>
-          <div class="glass-card kpi-card">
+          <div class="glass-card kpi-card tilt-card">
             <div class="kpi-label">Líquido Previsto (Livre)</div>
             <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
           </div>
-          <div class="glass-card kpi-card dark">
+          <div class="glass-card kpi-card dark tilt-card">
             <div class="kpi-label">Total de Despesas (Geral)</div>
             <div class="kpi-value" id="kpi-despesas">R$ 0,00</div>
           </div>
@@ -777,7 +441,6 @@
               <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
             </div>
           </div>
-
           <div id="lista-despesas" class="expense-list"></div>
         </div>
       </section>
@@ -796,11 +459,11 @@
       <!-- ABA 3: GRÁFICOS -->
       <section id="aba-graficos" class="tab-view">
         <div class="charts-grid">
-          <div class="glass-card">
+          <div class="glass-card tilt-card">
             <h3 class="section-title" style="margin-bottom: 14px;">Status das Despesas</h3>
             <div class="chart-box"><canvas id="chart-status"></canvas></div>
           </div>
-          <div class="glass-card">
+          <div class="glass-card tilt-card">
             <h3 class="section-title" style="margin-bottom: 14px;">Despesas por Categoria</h3>
             <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
           </div>
@@ -808,7 +471,6 @@
       </section>
     </main>
 
-    <!-- Navegação Mobile -->
     <nav class="mobile-nav">
       <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')"><span>R$</span>Finanças</button>
       <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')"><span>📝</span>Notas</button>
@@ -818,14 +480,47 @@
     </nav>
   </div>
 
-  <!-- ========================================================================
-       MODAIS (DESPESA/RECEITA, NOTA, NOVO CICLO)
-       ======================================================================== -->
+  <!-- MODAL: ESQUECI MINHA SENHA (ENVIO DE E-MAIL) -->
+  <div id="modal-esqueci" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom: 8px;">Alterar / Recuperar Senha</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+        Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir sua nova senha.
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="reset-email-input">E-mail</label>
+        <input type="email" id="reset-email-input" class="soft-input" placeholder="seu@email.com" />
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-esqueci')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="enviarEmailRecuperacao()">Enviar Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEFINIR NOVA SENHA (ABRE AO CLICAR NO LINK DO E-MAIL) -->
+  <div id="modal-nova-senha" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom: 8px;">Definir Nova Senha</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+        Digite sua nova senha abaixo (mínimo de 6 caracteres).
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="new-password-input">Nova Senha</label>
+        <input type="password" id="new-password-input" class="soft-input" placeholder="••••••••" minlength="6" />
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-nova-senha')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNovaSenha()">Atualizar Senha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRO (DESPESA/RECEITA) -->
   <div id="modal-registro" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
       <input type="hidden" id="reg-id" />
-
       <div class="field-group">
         <label class="field-label" for="reg-tipo">Tipo</label>
         <select id="reg-tipo" class="soft-input" onchange="alternarCamposTipo()">
@@ -833,7 +528,6 @@
           <option value="receita">Receita / Salário (Entrada)</option>
         </select>
       </div>
-
       <div class="field-group" id="wrap-nome">
         <label class="field-label" for="reg-nome-select">Descrição</label>
         <select id="reg-nome-select" class="soft-input" onchange="verificarOutros('reg-nome-select','reg-nome-texto')">
@@ -846,7 +540,6 @@
         </select>
         <input type="text" id="reg-nome-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite o nome..." />
       </div>
-
       <div class="field-group hidden" id="wrap-status">
         <label class="field-label" for="reg-status">Status</label>
         <select id="reg-status" class="soft-input">
@@ -854,17 +547,14 @@
           <option value="PAGO">Pago</option>
         </select>
       </div>
-
       <div class="field-group" id="wrap-venc">
         <label class="field-label" for="reg-venc">Vencimento</label>
         <input type="date" id="reg-venc" class="soft-input" />
       </div>
-
       <div class="field-group">
         <label class="field-label" for="reg-valor">Valor (R$)</label>
         <input type="text" id="reg-valor" class="soft-input" inputmode="numeric" oninput="formatarMoeda(this)" placeholder="0,00" />
       </div>
-
       <div class="field-group" id="wrap-obs">
         <label class="field-label" for="reg-obs-select">Observações</label>
         <select id="reg-obs-select" class="soft-input" onchange="verificarOutros('reg-obs-select','reg-obs-texto')">
@@ -875,7 +565,6 @@
         </select>
         <input type="text" id="reg-obs-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite a observação..." />
       </div>
-
       <div style="display:flex; gap:10px; margin-top:18px;">
         <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-registro')">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarRegistro()">Salvar</button>
@@ -883,6 +572,7 @@
     </div>
   </div>
 
+  <!-- MODAL: NOTA -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
@@ -902,6 +592,7 @@
     </div>
   </div>
 
+  <!-- MODAL: NOVO CICLO -->
   <div id="modal-ciclo" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 14px;">Adicionar Ciclo Mensal</h2>
@@ -918,13 +609,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- ========================================================================
-       JAVASCRIPT (SUPABASE + LÓGICA DO APP)
-       ======================================================================== -->
   <script>
-    /* ========================================================================
-       CONFIGURAÇÃO DO SUPABASE (SUBSTITUA PELAS SUAS CHAVES)
-       ======================================================================== */
     const SUPABASE_URL = 'https://ptikrowvplbperzoxqxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Vso2AcWP08SWLsV4q3xBAg_-plZNVb3';
 
@@ -952,8 +637,58 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
     }
+
+    /* ========================================================================
+       ANIMAÇÕES FLUIDAS INTERATIVAS COM O CURSOR (LIQUID GLASS + 3D TILT)
+       ======================================================================== */
+    (function initCursorEffects() {
+      const aura = $('cursor-aura');
+      if (window.matchMedia('(pointer: fine)').matches) {
+        let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+        let ax = mx, ay = my;
+
+        window.addEventListener('mousemove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+        }, { passive: true });
+
+        function animateAura() {
+          ax += (mx - ax) * 0.12;
+          ay += (my - ay) * 0.12;
+          aura.style.left = ax + 'px';
+          aura.style.top = ay + 'px';
+          requestAnimationFrame(animateAura);
+        }
+        animateAura();
+
+        document.addEventListener('mousemove', (e) => {
+          const card = e.target.closest('.glass-card');
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--mx', `${x}px`);
+          card.style.setProperty('--my', `${y}px`);
+
+          if (card.classList.contains('tilt-card')) {
+            const rx = ((y / rect.height) - 0.5) * -6;
+            const ry = ((x / rect.width) - 0.5) * 6;
+            card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+          }
+        });
+
+        document.addEventListener('mouseout', (e) => {
+          const card = e.target.closest('.tilt-card');
+          if (card && !card.contains(e.relatedTarget)) {
+            card.style.transform = '';
+          }
+        });
+      } else {
+        aura.style.display = 'none';
+      }
+    })();
 
     function mesAtualFormatado() {
       const d = new Date();
@@ -966,13 +701,39 @@
     }
 
     /* ========================================================================
-       AUTENTICAÇÃO
+       AUTENTICAÇÃO + ALTERAÇÃO DE SENHA NO LOGIN
        ======================================================================== */
     function setAuthMode(mode) {
       authMode = mode;
       $('tab-login').classList.toggle('active', mode === 'login');
       $('tab-signup').classList.toggle('active', mode === 'signup');
       $('auth-submit-btn').textContent = mode === 'login' ? 'Entrar no App' : 'Criar Conta Grátis';
+    }
+
+    function abrirModalEsqueciSenha() {
+      $('reset-email-input').value = $('auth-email').value.trim();
+      $('modal-esqueci').classList.add('active');
+    }
+
+    async function enviarEmailRecuperacao() {
+      const email = $('reset-email-input').value.trim();
+      if (!email) return showToast('Digite seu e-mail.');
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
+      if (error) return showToast(error.message || 'Erro ao enviar e-mail.');
+      fecharModal('modal-esqueci');
+      showToast('Link enviado! Confira seu e-mail para alterar a senha.');
+    }
+
+    async function salvarNovaSenha() {
+      const novaSenha = $('new-password-input').value;
+      if (novaSenha.length < 6) return showToast('A senha deve ter no mínimo 6 caracteres.');
+      const { error } = await sb.auth.updateUser({ password: novaSenha });
+      if (error) return showToast(error.message || 'Erro ao atualizar senha.');
+      fecharModal('modal-nova-senha');
+      $('new-password-input').value = '';
+      showToast('Senha atualizada com sucesso!');
     }
 
     $('auth-form').addEventListener('submit', async (e) => {
@@ -991,7 +752,7 @@
         } else {
           const { error } = await sb.auth.signUp({ email, password });
           if (error) throw error;
-          showToast('Conta criada! Verifique seu e-mail ou faça login.');
+          showToast('Conta criada! Faça login para continuar.');
           setAuthMode('login');
         }
       } catch (err) {
@@ -1007,7 +768,10 @@
       showToast('Sessão encerrada.');
     }
 
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        $('modal-nova-senha').classList.add('active');
+      }
       if (session?.user) {
         $('auth-screen').classList.add('hidden');
         $('app-layout').classList.add('active');
@@ -1020,7 +784,7 @@
     });
 
     /* ========================================================================
-       CARREGAMENTO DE CICLOS E DADOS (COM SKELETON LOADING)
+       DADOS & RENDERIZAÇÃO
        ======================================================================== */
     function renderSkeletonLista() {
       $('lista-despesas').innerHTML = `
@@ -1056,9 +820,7 @@
     function popularSelectCiclos(selecionar) {
       const sel = $('seletor-mes');
       const atual = selecionar || sel.value || ciclosDisponiveis[0];
-      sel.innerHTML = ciclosDisponiveis
-        .map((c) => `<option value="${c}">${formatarRotuloCiclo(c)}</option>`)
-        .join('');
+      sel.innerHTML = ciclosDisponiveis.map((c) => `<option value="${c}">${formatarRotuloCiclo(c)}</option>`).join('');
       sel.value = ciclosDisponiveis.includes(atual) ? atual : ciclosDisponiveis[0];
     }
 
@@ -1082,14 +844,11 @@
         despesas: resDesp.data || [],
         notas: resNotas.data || []
       };
-
       renderizarTudo();
     }
 
     function renderizarTudo() {
-      let totalComum = 0;
-      let totalCaju = 0;
-
+      let totalComum = 0, totalCaju = 0;
       dadosAtuais.despesas.forEach((d) => {
         const isCaju = String(d.obs || '').toLowerCase().includes('caju');
         if (isCaju) totalCaju += Number(d.valor);
@@ -1097,14 +856,11 @@
       });
 
       const liquido = dadosAtuais.salario - totalComum;
-      const totalGeral = totalComum + totalCaju;
-
       $('kpi-salario').textContent = formatBRL(dadosAtuais.salario);
       $('kpi-liquido').textContent = formatBRL(liquido);
       $('kpi-liquido').className = `kpi-value ${liquido >= 0 ? 'positive' : 'negative'}`;
-      $('kpi-despesas').textContent = formatBRL(totalGeral);
+      $('kpi-despesas').textContent = formatBRL(totalComum + totalCaju);
 
-      // Lista de Despesas + Receita
       const container = $('lista-despesas');
       let html = '';
 
@@ -1114,18 +870,14 @@
             <div class="expense-left">
               <input type="checkbox" class="chk-select" value="receita" />
               <div>
-                <div class="expense-name">
-                  Receita / Salário (Entrada)
-                  <span class="badge badge-recebido">Recebido</span>
-                </div>
+                <div class="expense-name">Receita / Salário (Entrada) <span class="badge badge-recebido">Recebido</span></div>
                 <div class="expense-meta">Valor: <strong>${formatBRL(dadosAtuais.salario)}</strong></div>
               </div>
             </div>
             <div class="expense-actions">
               <button class="btn btn-glass btn-sm" onclick="editarReceita()">Editar</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }
 
       if (dadosAtuais.despesas.length === 0 && dadosAtuais.salario === 0) {
@@ -1144,10 +896,7 @@
                     ${isCaju ? '<span class="badge badge-caju">Caju</span>' : ''}
                     <span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${isPago ? 'Pago' : 'Pendente'}</span>
                   </div>
-                  <div class="expense-meta">
-                    Venc: <strong>${d.vencimento || '-'}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong>
-                    ${d.obs && !isCaju ? ` • ${d.obs}` : ''}
-                  </div>
+                  <div class="expense-meta">Venc: <strong>${d.vencimento || '-'}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong> ${d.obs && !isCaju ? `• ${d.obs}` : ''}</div>
                 </div>
               </div>
               <div class="expense-actions">
@@ -1155,34 +904,23 @@
                 <button class="btn btn-glass btn-sm" onclick='abrirModalEdicao(${JSON.stringify(d).replace(/'/g, "&#39;")})'>Editar</button>
                 <button class="btn btn-danger btn-sm" onclick="excluirDespesa('${d.id}')">Excluir</button>
               </div>
-            </div>
-          `;
+            </div>`;
         });
       }
       container.innerHTML = html;
 
-      // Notas
       const notasEl = $('lista-notas');
-      if (dadosAtuais.notas.length === 0) {
-        notasEl.innerHTML = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:20px 0;">Nenhuma anotação registrada para este ano.</p>`;
-      } else {
-        notasEl.innerHTML = dadosAtuais.notas.map((n) => `
-          <div class="note-card" onclick='abrirModalNota(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
-            <div>
-              <div class="note-title">${n.titulo}</div>
-              <div class="note-text">${n.texto || ''}</div>
-            </div>
-            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
-          </div>
-        `).join('');
-      }
+      notasEl.innerHTML = dadosAtuais.notas.length === 0
+        ? `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:20px 0;">Nenhuma anotação registrada para este ano.</p>`
+        : dadosAtuais.notas.map((n) => `
+            <div class="note-card" onclick='abrirModalNota(${JSON.stringify(n).replace(/'/g, "&#39;")})'>
+              <div><div class="note-title">${n.titulo}</div><div class="note-text">${n.texto || ''}</div></div>
+              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
+            </div>`).join('');
 
       renderizarGraficos();
     }
 
-    /* ========================================================================
-       GRÁFICOS (CHART.JS)
-       ======================================================================== */
     function renderizarGraficos() {
       const pagas = dadosAtuais.despesas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
       const pendentes = dadosAtuais.despesas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
@@ -1190,32 +928,21 @@
       if (chartStatus) chartStatus.destroy();
       chartStatus = new Chart($('chart-status'), {
         type: 'doughnut',
-        data: {
-          labels: ['Pago', 'Pendente'],
-          datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
-        },
+        data: { labels: ['Pago', 'Pendente'], datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '68%' }
       });
 
       const mapaCat = {};
-      dadosAtuais.despesas.forEach((d) => {
-        mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor);
-      });
+      dadosAtuais.despesas.forEach((d) => { mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor); });
 
       if (chartCategorias) chartCategorias.destroy();
       chartCategorias = new Chart($('chart-categorias'), {
         type: 'bar',
-        data: {
-          labels: Object.keys(mapaCat),
-          datasets: [{ label: 'Valor (R$)', data: Object.values(mapaCat), backgroundColor: '#7c3aed', borderRadius: 10 }]
-        },
+        data: { labels: Object.keys(mapaCat), datasets: [{ label: 'Valor (R$)', data: Object.values(mapaCat), backgroundColor: '#7c3aed', borderRadius: 10 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
     }
 
-    /* ========================================================================
-       AÇÕES CRUD (DESPESAS, RECEITAS E NOTAS)
-       ======================================================================== */
     function trocarAba(nome) {
       abaAtual = nome;
       ['financas', 'notas', 'graficos'].forEach((a) => {
@@ -1225,11 +952,7 @@
       });
     }
 
-    function abrirModalContextual() {
-      if (abaAtual === 'notas') abrirModalNota();
-      else abrirModalNovoRegistro();
-    }
-
+    function abrirModalContextual() { abaAtual === 'notas' ? abrirModalNota() : abrirModalNovoRegistro(); }
     function fecharModal(id) { $(id).classList.remove('active'); }
 
     function abrirModalNovoRegistro() {
@@ -1237,13 +960,9 @@
       $('reg-id').value = '';
       $('reg-tipo').value = 'despesa';
       $('reg-nome-select').value = 'Financiamento';
-      $('reg-nome-texto').classList.add('hidden');
-      $('reg-nome-texto').value = '';
-      $('reg-venc').value = '';
-      $('reg-valor').value = '';
-      $('reg-obs-select').value = '';
-      $('reg-obs-texto').classList.add('hidden');
-      $('reg-obs-texto').value = '';
+      $('reg-nome-texto').classList.add('hidden'); $('reg-nome-texto').value = '';
+      $('reg-venc').value = ''; $('reg-valor').value = '';
+      $('reg-obs-select').value = ''; $('reg-obs-texto').classList.add('hidden'); $('reg-obs-texto').value = '';
       $('wrap-status').classList.add('hidden');
       alternarCamposTipo();
       $('modal-registro').classList.add('active');
@@ -1252,8 +971,7 @@
     function editarReceita() {
       abrirModalNovoRegistro();
       $('modal-reg-titulo').textContent = 'Editar Salário / Receita';
-      $('reg-id').value = 'receita';
-      $('reg-tipo').value = 'receita';
+      $('reg-id').value = 'receita'; $('reg-tipo').value = 'receita';
       $('reg-valor').value = dadosAtuais.salario.toFixed(2).replace('.', ',');
       alternarCamposTipo();
     }
@@ -1261,35 +979,19 @@
     function abrirModalEdicao(d) {
       abrirModalNovoRegistro();
       $('modal-reg-titulo').textContent = 'Editar Despesa';
-      $('reg-id').value = d.id;
-      $('reg-tipo').value = 'despesa';
-      $('wrap-status').classList.remove('hidden');
-      $('reg-status').value = d.status || 'PENDENTE';
-
+      $('reg-id').value = d.id; $('reg-tipo').value = 'despesa';
+      $('wrap-status').classList.remove('hidden'); $('reg-status').value = d.status || 'PENDENTE';
       const nomesPadrao = ['Financiamento', 'Energia', 'Água', 'Internet', 'Seguro'];
-      if (nomesPadrao.includes(d.nome)) {
-        $('reg-nome-select').value = d.nome;
-      } else {
-        $('reg-nome-select').value = 'Outros';
-        $('reg-nome-texto').classList.remove('hidden');
-        $('reg-nome-texto').value = d.nome;
-      }
-
+      if (nomesPadrao.includes(d.nome)) { $('reg-nome-select').value = d.nome; }
+      else { $('reg-nome-select').value = 'Outros'; $('reg-nome-texto').classList.remove('hidden'); $('reg-nome-texto').value = d.nome; }
       if (d.vencimento && d.vencimento.includes('/')) {
         const [dia, mes, ano] = d.vencimento.split('/');
         $('reg-venc').value = `${ano}-${mes}-${dia}`;
       }
-
       $('reg-valor').value = Number(d.valor).toFixed(2).replace('.', ',');
-
       const obsPadrao = ['', 'Caju', 'Débito Automático'];
-      if (obsPadrao.includes(d.obs || '')) {
-        $('reg-obs-select').value = d.obs || '';
-      } else {
-        $('reg-obs-select').value = 'Outros';
-        $('reg-obs-texto').classList.remove('hidden');
-        $('reg-obs-texto').value = d.obs;
-      }
+      if (obsPadrao.includes(d.obs || '')) { $('reg-obs-select').value = d.obs || ''; }
+      else { $('reg-obs-select').value = 'Outros'; $('reg-obs-texto').classList.remove('hidden'); $('reg-obs-texto').value = d.obs; }
       alternarCamposTipo();
     }
 
@@ -1327,17 +1029,11 @@
         const nome = $('reg-nome-select').value === 'Outros' ? $('reg-nome-texto').value.trim() : $('reg-nome-select').value;
         const obs = $('reg-obs-select').value === 'Outros' ? $('reg-obs-texto').value.trim() : $('reg-obs-select').value;
         let vencimento = '';
-        if ($('reg-venc').value) {
-          const [a, m, d] = $('reg-venc').value.split('-');
-          vencimento = `${d}/${m}/${a}`;
-        }
+        if ($('reg-venc').value) { const [a, m, d] = $('reg-venc').value.split('-'); vencimento = `${d}/${m}/${a}`; }
         const payload = { mes, nome: nome || 'Despesa', vencimento, valor, obs, status: id ? $('reg-status').value : 'PENDENTE' };
-        const { error } = id
-          ? await sb.from('despesas').update(payload).eq('id', id)
-          : await sb.from('despesas').insert(payload);
+        const { error } = id ? await sb.from('despesas').update(payload).eq('id', id) : await sb.from('despesas').insert(payload);
         if (error) return showToast('Erro ao salvar despesa.');
       }
-
       fecharModal('modal-registro');
       showToast('Registro salvo na nuvem!');
       await carregarCicloAtual();
@@ -1369,15 +1065,10 @@
       const ids = Array.from(document.querySelectorAll('.chk-select:checked')).map((c) => c.value);
       if (ids.length === 0) return showToast('Selecione ao menos um item.');
       if (!confirm(`Excluir ${ids.length} registro(s)?`)) return;
-
       const mes = $('seletor-mes').value;
-      if (ids.includes('receita')) {
-        await sb.from('receitas').delete().eq('mes', mes);
-      }
+      if (ids.includes('receita')) await sb.from('receitas').delete().eq('mes', mes);
       const despIds = ids.filter((x) => x !== 'receita');
-      if (despIds.length > 0) {
-        await sb.from('despesas').delete().in('id', despIds);
-      }
+      if (despIds.length > 0) await sb.from('despesas').delete().in('id', despIds);
       toggleSelecao(false);
       showToast('Registros excluídos.');
       await carregarCicloAtual();
@@ -1392,14 +1083,8 @@
 
     async function salvarNota() {
       const id = $('nota-id').value;
-      const payload = {
-        mes: $('seletor-mes').value,
-        titulo: $('nota-titulo').value.trim() || 'Sem título',
-        texto: $('nota-texto').value.trim()
-      };
-      const { error } = id
-        ? await sb.from('notas').update(payload).eq('id', id)
-        : await sb.from('notas').insert(payload);
+      const payload = { mes: $('seletor-mes').value, titulo: $('nota-titulo').value.trim() || 'Sem título', texto: $('nota-texto').value.trim() };
+      const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
       if (error) return showToast('Erro ao salvar anotação.');
       fecharModal('modal-nota');
       showToast('Anotação salva!');
@@ -1424,9 +1109,7 @@
       if (!val) return;
       const [ano, mes] = val.split('-');
       const ciclo = `${mes}/${ano}`;
-      if (!ciclosDisponiveis.includes(ciclo)) {
-        ciclosDisponiveis.unshift(ciclo);
-      }
+      if (!ciclosDisponiveis.includes(ciclo)) ciclosDisponiveis.unshift(ciclo);
       popularSelectCiclos(ciclo);
       fecharModal('modal-ciclo');
       carregarCicloAtual();
