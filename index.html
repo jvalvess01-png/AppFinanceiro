@@ -250,12 +250,18 @@
       padding: 9px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.9);
       background: rgba(255, 255, 255, 0.82); font-family: var(--font-main); font-weight: 800;
       font-size: 0.86rem; color: var(--text-main); cursor: pointer; outline: none;
+      box-shadow: 0 8px 20px -10px rgba(88, 72, 196, 0.18);
     }
 
-    /* Abas internas de Finanças (Visão Geral / Registros) */
+    /* Barra de Abas Internas + Seletor de Ano */
     .subnav-wrapper {
       display: flex;
-      justify-content: flex-start;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 20;
     }
 
     .segmented-subnav {
@@ -263,7 +269,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
       padding: 5px;
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.56);
@@ -307,6 +313,25 @@
 
     .subnav-btn.active { color: #ffffff; }
 
+    .year-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px 5px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .year-filter-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
     /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
@@ -314,10 +339,7 @@
     .kpi-card { padding: 20px; }
     .kpi-card.dark { background: var(--dark-grad); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
     .kpi-label { font-size: 0.8rem; font-weight: 700; opacity: 0.84; }
-    .kpi-badge-period {
-      display: inline-block; font-size: 0.68rem; font-weight: 800; opacity: 0.72;
-      margin-top: 2px;
-    }
+    .kpi-badge-period { display: inline-block; font-size: 0.7rem; font-weight: 800; opacity: 0.74; margin-top: 2px; }
     .kpi-value { font-size: clamp(1.48rem, 3.5vw, 1.92rem); font-weight: 900; margin-top: 6px; font-variant-numeric: tabular-nums; }
     .kpi-value.primary { color: var(--primary); }
     .kpi-value.positive { color: var(--success); }
@@ -364,36 +386,85 @@
     .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
     .expense-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
+    /* Gráficos (2x2 em Desktop) */
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 820px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-box { position: relative; height: 265px; width: 100%; }
+
+    /* Cabeçalho e Legenda Estilo Referência (Energia & Água) */
+    .consumo-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .consumo-title-energia { color: #166534; }
+    .consumo-title-agua { color: #1d4ed8; }
+
+    .unit-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px -6px rgba(16, 185, 129, 0.45);
+    }
+    .unit-pill.energia { background: linear-gradient(135deg, #16a34a, #10b981); }
+    .unit-pill.agua { background: linear-gradient(135deg, #2563eb, #0ea5e9); box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45); }
+
+    .custom-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(124, 108, 246, 0.12);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-dash {
+      width: 22px;
+      height: 0;
+      border-top: 3px dashed #d97706;
+      display: inline-block;
+    }
+
     /* Acordeão de Anotações por Ano */
     .year-accordion {
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      margin-bottom: 14px;
-      overflow: hidden;
+      border-radius: 22px; background: rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.85); margin-bottom: 14px; overflow: hidden;
     }
-
     .year-acc-header {
-      width: 100%;
-      border: none;
-      background: rgba(255, 255, 255, 0.45);
-      padding: 15px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-main);
-      font-size: 1rem;
-      font-weight: 900;
-      color: var(--text-main);
-      cursor: pointer;
+      width: 100%; border: none; background: rgba(255, 255, 255, 0.45); padding: 15px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-main); font-size: 1rem; font-weight: 900; color: var(--text-main); cursor: pointer;
     }
-
-    .year-acc-chevron {
-      transition: transform 0.3s var(--ease);
-      font-size: 0.85rem;
-      color: var(--primary);
-    }
-
+    .year-acc-chevron { transition: transform 0.3s var(--ease); font-size: 0.85rem; color: var(--primary); }
     .year-accordion.open .year-acc-chevron { transform: rotate(180deg); }
     .year-acc-body { display: none; padding: 14px 16px 6px; }
     .year-accordion.open .year-acc-body { display: block; }
@@ -407,19 +478,6 @@
     .note-card:hover { transform: translateX(4px); box-shadow: 0 10px 22px -10px rgba(88, 72, 196, 0.22); }
     .note-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; }
     .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
-
-    /* Gráficos */
-    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    @media (min-width: 820px) {
-      .charts-grid { grid-template-columns: 1fr 1fr; }
-      .chart-full { grid-column: 1 / -1; }
-    }
-    .chart-box { position: relative; height: 270px; width: 100%; }
-    .chart-box-tall { position: relative; height: 340px; width: 100%; }
-    .chart-header-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
-    }
-    .chart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .tab-view, .subtab-view { display: none; animation: fadeUp 0.38s var(--ease); }
     .tab-view.active, .subtab-view.active { display: flex; flex-direction: column; gap: 18px; }
@@ -503,7 +561,6 @@
   <section id="auth-screen" class="auth-screen">
     <div class="glass-card auth-card tilt-card">
       <div class="brand-badge" aria-hidden="true">
-        <!-- Nova Logo Minimalista: Gestão Pessoal -->
         <svg viewBox="0 0 28 28" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
           <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
@@ -542,7 +599,7 @@
   <!-- APLICATIVO PRINCIPAL -->
   <div id="app-layout" class="app-layout">
 
-    <!-- Sidebar Desktop (Finanças, Anotações e Sair) -->
+    <!-- Sidebar Desktop -->
     <aside class="sidebar">
       <div class="nav-group">
         <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" data-tooltip="Finanças" data-tooltip-pos="right" aria-label="Finanças">
@@ -577,7 +634,6 @@
       <header class="glass-card top-header">
         <div class="header-brand">
           <div class="header-logo" aria-hidden="true">
-            <!-- Nova Logo Minimalista: Gestão Pessoal -->
             <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
               <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
@@ -592,7 +648,6 @@
         </div>
 
         <div class="header-controls">
-          <!-- Visível apenas em Finanças -> Registros -->
           <div id="wrap-seletor-mes" class="hidden" data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
             <select id="seletor-mes" class="cycle-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar ciclo mensal"></select>
           </div>
@@ -607,10 +662,10 @@
         </div>
       </header>
 
-      <!-- PÁGINA 1: FINANÇAS (COM ABAS INTERNAS: VISÃO GERAL E REGISTROS) -->
+      <!-- PÁGINA 1: FINANÇAS -->
       <section id="aba-financas" class="tab-view active">
 
-        <!-- Seletor interno Liquid Glass -->
+        <!-- Seletor interno (Visão Geral / Registros) + Filtro de Ano -->
         <div class="subnav-wrapper">
           <div class="segmented-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
             <div class="segmented-indicator" aria-hidden="true"></div>
@@ -621,55 +676,81 @@
               Registros
             </button>
           </div>
+
+          <!-- Filtro de Ano (exclusivo da Visão Geral) -->
+          <div id="wrap-seletor-ano" class="year-filter-pill" data-tooltip="Filtrar KPIs e gráficos por ano" data-tooltip-pos="bottom">
+            <span class="year-filter-label">Período:</span>
+            <select id="seletor-ano-geral" class="cycle-select" style="padding: 6px 10px; border: none; box-shadow: none;" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
+          </div>
         </div>
 
-        <!-- SUB-ABA 1.1: VISÃO GERAL (TODO O PERÍODO + GRÁFICOS) -->
+        <!-- SUB-ABA 1.1: VISÃO GERAL -->
         <div id="subaba-visao-geral" class="subtab-view active">
           <div class="kpi-grid">
             <div class="glass-card kpi-card tilt-card">
               <div class="kpi-label">Salário Acumulado</div>
-              <div class="kpi-badge-period">Todo o período registrado</div>
+              <div class="kpi-badge-period" id="badge-periodo-1">Todos os anos</div>
               <div class="kpi-value primary" id="kpi-geral-salario">R$ 0,00</div>
             </div>
             <div class="glass-card kpi-card tilt-card">
               <div class="kpi-label">Líquido Acumulado</div>
-              <div class="kpi-badge-period">Saldo livre (todo o período)</div>
+              <div class="kpi-badge-period" id="badge-periodo-2">Todos os anos</div>
               <div class="kpi-value positive" id="kpi-geral-liquido">R$ 0,00</div>
             </div>
             <div class="glass-card kpi-card dark tilt-card">
               <div class="kpi-label">Total de Despesas</div>
-              <div class="kpi-badge-period">Geral (todo o período)</div>
+              <div class="kpi-badge-period" id="badge-periodo-3">Todos os anos</div>
               <div class="kpi-value" id="kpi-geral-despesas">R$ 0,00</div>
             </div>
           </div>
 
           <div class="charts-grid">
+            <!-- Gráfico 1: Status -->
             <div class="glass-card tilt-card">
               <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Consolidado de todo o período</p>
+              <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
               <div class="chart-box"><canvas id="chart-status"></canvas></div>
             </div>
 
+            <!-- Gráfico 2: Categorias -->
             <div class="glass-card tilt-card">
               <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada de todo o período</p>
+              <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
               <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
             </div>
 
-            <div class="glass-card chart-full">
-              <div class="chart-header-row">
+            <!-- Gráfico 3: Histórico de Consumo - Energia -->
+            <div class="glass-card">
+              <div class="consumo-header">
                 <div>
-                  <h3 class="section-title">Evolução das Despesas por Mês</h3>
-                  <p class="section-sub">Acompanhe o valor de cada despesa de Jan a Dez (clique na legenda para filtrar)</p>
+                  <h3 class="section-title consumo-title-energia">Histórico de consumo • Energia</h3>
+                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
-                <div class="chart-controls">
-                  <select id="seletor-ano-grafico" class="cycle-select" onchange="renderizarGraficoEvolucao()" aria-label="Selecionar ano do gráfico"></select>
-                  <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-linhas" onclick="alternarTodasLinhas()">
-                    Ocultar todas
-                  </button>
-                </div>
+                <span class="unit-pill energia">R$</span>
               </div>
-              <div class="chart-box-tall"><canvas id="chart-evolucao"></canvas></div>
+              <div class="chart-box"><canvas id="chart-energia"></canvas></div>
+              <div class="custom-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
+              </div>
+            </div>
+
+            <!-- Gráfico 4: Histórico de Consumo - Água -->
+            <div class="glass-card">
+              <div class="consumo-header">
+                <div>
+                  <h3 class="section-title consumo-title-agua">Histórico de consumo • Água</h3>
+                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
+                </div>
+                <span class="unit-pill agua">R$</span>
+              </div>
+              <div class="chart-box"><canvas id="chart-agua"></canvas></div>
+              <div class="custom-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
+              </div>
             </div>
           </div>
         </div>
@@ -705,7 +786,7 @@
         </div>
       </section>
 
-      <!-- PÁGINA 2: ANOTAÇÕES (AGRUPADAS POR ANO EM ACORDEÃO) -->
+      <!-- PÁGINA 2: ANOTAÇÕES -->
       <section id="aba-notas" class="tab-view">
         <div class="glass-card">
           <div class="section-top">
@@ -720,7 +801,7 @@
       </section>
     </main>
 
-    <!-- Navegação Mobile (Finanças, +, Anotações e Sair) -->
+    <!-- Navegação Mobile -->
     <nav class="mobile-nav">
       <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')">
         <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
@@ -879,29 +960,28 @@
       '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
     };
 
-    const LABELS_12_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    const CHAVES_12_MESES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-
-    const PALETA_LINHAS = [
-      '#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6',
-      '#8b5cf6', '#ef4444', '#14b8a6', '#f97316', '#06b6d4'
-    ];
+    const MESES_CURTOS = {
+      '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr',
+      '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+      '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
+    };
 
     let authMode = 'login';
     let abaAtual = 'financas';
-    let subAbaFinancas = 'visao-geral'; // Tela inicial padrão: Visão Geral
+    let subAbaFinancas = 'visao-geral';
     let ciclosDisponiveis = [];
     let historicoReceitas = [];
     let historicoDespesas = [];
     let todasNotas = [];
-    let linhasOcultas = false;
 
     let chartStatus = null;
     let chartCategorias = null;
-    let chartEvolucao = null;
+    let chartEnergia = null;
+    let chartAgua = null;
 
     const $ = (id) => document.getElementById(id);
     const formatBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
+    const normalizarTexto = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
     let toastTimer;
     function showToast(msg) {
@@ -973,9 +1053,7 @@
       return `${m}/${a}`;
     }
 
-    /* ========================================================================
-       AUTENTICAÇÃO
-       ======================================================================== */
+    /* Autenticação */
     function setAuthMode(mode) {
       authMode = mode;
       $('tab-login').classList.toggle('active', mode === 'login');
@@ -1052,13 +1130,13 @@
       }
     });
 
-    /* ========================================================================
-       NAVEGAÇÃO & VISIBILIDADE CONTEXTUAL DO CABEÇALHO
-       ======================================================================== */
+    /* Navegação & Controles Contextuais */
     function atualizarControlesHeader() {
       const emRegistros = abaAtual === 'financas' && subAbaFinancas === 'registros';
+      const emVisaoGeral = abaAtual === 'financas' && subAbaFinancas === 'visao-geral';
       $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
       $('btn-novo-ciclo').classList.toggle('hidden', !emRegistros);
+      $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
     }
 
     function trocarAba(nome) {
@@ -1078,15 +1156,12 @@
       const btns = nav.querySelectorAll('.subnav-btn');
       btns[0].classList.toggle('active', subAba === 'visao-geral');
       btns[1].classList.toggle('active', subAba === 'registros');
-
       $('subaba-visao-geral').classList.toggle('active', subAba === 'visao-geral');
       $('subaba-registros').classList.toggle('active', subAba === 'registros');
       atualizarControlesHeader();
     }
 
-    /* ========================================================================
-       CARREGAMENTO COMPLETO DO SUPABASE
-       ======================================================================== */
+    /* Carregamento Completo do Supabase */
     function renderSkeletonLista() {
       $('lista-despesas').innerHTML = `
         <div class="skeleton" style="height:68px;"></div>
@@ -1107,7 +1182,6 @@
       historicoDespesas = resDesp.data || [];
       todasNotas = resNotas.data || [];
 
-      // Ciclos disponíveis (para Registros)
       const setMeses = new Set([mesAtualFormatado()]);
       [...historicoReceitas, ...historicoDespesas].forEach((r) => {
         if (r.mes) setMeses.add(r.mes);
@@ -1120,7 +1194,7 @@
       });
 
       popularSelectCiclos(cicloFoco);
-      popularSelectAnosGrafico();
+      popularSelectAnosGeral();
 
       renderizarVisaoGeral();
       renderizarRegistrosMes();
@@ -1135,27 +1209,46 @@
       sel.value = ciclosDisponiveis.includes(atual) ? atual : ciclosDisponiveis[0];
     }
 
-    function popularSelectAnosGrafico() {
-      const sel = $('seletor-ano-grafico');
-      const anoAtual = String(new Date().getFullYear());
-      const anosSet = new Set([anoAtual]);
-      historicoDespesas.forEach((d) => {
-        if (d.mes && d.mes.includes('/')) anosSet.add(d.mes.split('/')[1]);
+    function popularSelectAnosGeral() {
+      const sel = $('seletor-ano-geral');
+      const anosSet = new Set([String(new Date().getFullYear())]);
+      [...historicoReceitas, ...historicoDespesas].forEach((r) => {
+        if (r.mes && r.mes.includes('/')) anosSet.add(r.mes.split('/')[1]);
       });
       const anosOrdenados = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
       const valorAnterior = sel.value;
-      sel.innerHTML = anosOrdenados.map((a) => `<option value="${a}">Ano ${a}</option>`).join('');
-      sel.value = anosOrdenados.includes(valorAnterior) ? valorAnterior : anosOrdenados[0];
+
+      sel.innerHTML = `<option value="todos">Todos os anos</option>` +
+        anosOrdenados.map((a) => `<option value="${a}">Ano ${a}</option>`).join('');
+
+      sel.value = (valorAnterior && (valorAnterior === 'todos' || anosOrdenados.includes(valorAnterior)))
+        ? valorAnterior
+        : 'todos';
     }
 
     /* ========================================================================
-       VISÃO GERAL (TODO O PERÍODO + GRÁFICOS)
+       VISÃO GERAL (KPIs + 4 GRÁFICOS FILTRADOS POR ANO)
        ======================================================================== */
     function renderizarVisaoGeral() {
-      const salarioTotal = historicoReceitas.reduce((s, r) => s + Number(r.valor || 0), 0);
-      let comumTotal = 0, cajuTotal = 0;
+      const filtroAno = $('seletor-ano-geral').value || 'todos';
+      const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
 
-      historicoDespesas.forEach((d) => {
+      $('badge-periodo-1').textContent = rotuloPeriodo;
+      $('badge-periodo-2').textContent = rotuloPeriodo;
+      $('badge-periodo-3').textContent = rotuloPeriodo;
+
+      const receitasFiltradas = filtroAno === 'todos'
+        ? historicoReceitas
+        : historicoReceitas.filter((r) => r.mes && r.mes.endsWith('/' + filtroAno));
+
+      const despesasFiltradas = filtroAno === 'todos'
+        ? historicoDespesas
+        : historicoDespesas.filter((d) => d.mes && d.mes.endsWith('/' + filtroAno));
+
+      // KPIs
+      const salarioTotal = receitasFiltradas.reduce((s, r) => s + Number(r.valor || 0), 0);
+      let comumTotal = 0, cajuTotal = 0;
+      despesasFiltradas.forEach((d) => {
         const isCaju = String(d.obs || '').toLowerCase().includes('caju');
         if (isCaju) cajuTotal += Number(d.valor || 0);
         else comumTotal += Number(d.valor || 0);
@@ -1167,9 +1260,9 @@
       $('kpi-geral-liquido').className = `kpi-value ${liquidoTotal >= 0 ? 'positive' : 'negative'}`;
       $('kpi-geral-despesas').textContent = formatBRL(comumTotal + cajuTotal);
 
-      // 1. Rosca: Status das Despesas (todo o período)
-      const pagas = historicoDespesas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
-      const pendentes = historicoDespesas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+      // 1. Rosca: Status das Despesas
+      const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+      const pendentes = despesasFiltradas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
 
       if (chartStatus) chartStatus.destroy();
       chartStatus = new Chart($('chart-status'), {
@@ -1183,17 +1276,21 @@
           maintainAspectRatio: false,
           cutout: '68%',
           plugins: {
-            tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` } }
+            tooltip: {
+              backgroundColor: 'rgba(30, 27, 75, 0.92)',
+              cornerRadius: 12,
+              padding: 12,
+              callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` }
+            }
           }
         }
       });
 
-      // 2. Barras: Despesas por Categoria (todo o período)
+      // 2. Barras: Despesas por Categoria
       const mapaCat = {};
-      historicoDespesas.forEach((d) => {
+      despesasFiltradas.forEach((d) => {
         mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor || 0);
       });
-
       const catsOrdenadas = Object.entries(mapaCat).sort((a, b) => b[1] - a[1]);
 
       if (chartCategorias) chartCategorias.destroy();
@@ -1208,93 +1305,140 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` } }
+            tooltip: {
+              backgroundColor: 'rgba(30, 27, 75, 0.92)',
+              cornerRadius: 12,
+              padding: 12,
+              callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` }
+            }
           }
         }
       });
 
-      // 3. Linhas: Evolução Mensal (Jan a Dez do ano selecionado)
-      renderizarGraficoEvolucao();
-    }
-
-    function renderizarGraficoEvolucao() {
-      const anoSel = $('seletor-ano-grafico').value || String(new Date().getFullYear());
-      const despesasDoAno = historicoDespesas.filter((d) => d.mes && d.mes.endsWith('/' + anoSel));
-      const nomesDespesas = Array.from(new Set(despesasDoAno.map((d) => d.nome).filter(Boolean))).sort();
-
-      linhasOcultas = false;
-      $('btn-toggle-linhas').textContent = 'Ocultar todas';
-
-      const datasets = nomesDespesas.map((nome, idx) => {
-        const cor = PALETA_LINHAS[idx % PALETA_LINHAS.length];
-        const valores = CHAVES_12_MESES.map((m) => {
-          const mesChave = `${m}/${anoSel}`;
-          const itens = despesasDoAno.filter((d) => d.mes === mesChave && d.nome === nome);
-          if (itens.length === 0) return null;
-          return itens.reduce((acc, d) => acc + Number(d.valor || 0), 0);
-        });
-
-        return {
-          label: nome,
-          data: valores,
-          borderColor: cor,
-          backgroundColor: cor + '22',
-          pointBackgroundColor: '#ffffff',
-          pointBorderColor: cor,
-          pointBorderWidth: 2.5,
-          pointRadius: 5,
-          pointHoverRadius: 7.5,
-          borderWidth: 2.8,
-          tension: 0.32,
-          spanGaps: true
-        };
+      // 3 e 4. Gráficos de Consumo (Energia e Água)
+      chartEnergia = criarGraficoConsumo({
+        canvasId: 'chart-energia',
+        instanciaAtual: chartEnergia,
+        despesas: despesasFiltradas,
+        palavraChave: 'energia',
+        corPadrao: '#24614b',
+        mediaLabelId: 'media-energia-label',
+        mostrarAnoNoEixo: filtroAno === 'todos'
       });
 
-      if (chartEvolucao) chartEvolucao.destroy();
-      chartEvolucao = new Chart($('chart-evolucao'), {
-        type: 'line',
-        data: { labels: LABELS_12_MESES, datasets },
+      chartAgua = criarGraficoConsumo({
+        canvasId: 'chart-agua',
+        instanciaAtual: chartAgua,
+        despesas: despesasFiltradas,
+        palavraChave: 'agua',
+        corPadrao: '#3730a3',
+        mediaLabelId: 'media-agua-label',
+        mostrarAnoNoEixo: filtroAno === 'todos'
+      });
+    }
+
+    function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave, corPadrao, mediaLabelId, mostrarAnoNoEixo }) {
+      const filtradas = despesas.filter((d) => normalizarTexto(d.nome).includes(palavraChave));
+
+      // Agrupa por mês (MM/yyyy)
+      const mapaMes = {};
+      filtradas.forEach((d) => {
+        if (!d.mes) return;
+        mapaMes[d.mes] = (mapaMes[d.mes] || 0) + Number(d.valor || 0);
+      });
+
+      const mesesOrdenados = Object.keys(mapaMes).sort((a, b) => {
+        const [mA, aA] = a.split('/');
+        const [mB, aB] = b.split('/');
+        return new Date(aA, mA - 1) - new Date(aB, mB - 1);
+      });
+
+      const valores = mesesOrdenados.map((m) => mapaMes[m]);
+      const media = valores.length > 0 ? valores.reduce((s, v) => s + v, 0) / valores.length : 0;
+      $(mediaLabelId).textContent = formatBRL(media);
+
+      const labelsEixo = mesesOrdenados.map((m) => {
+        const [mes, ano] = m.split('/');
+        return mostrarAnoNoEixo ? `${MESES_CURTOS[mes] || mes}/${String(ano).slice(-2)}` : (MESES_CURTOS[mes] || mes);
+      });
+
+      const coresBarras = valores.map((_, idx) => (idx === valores.length - 1 ? '#00a2ff' : corPadrao));
+      const linhaMedia = valores.map(() => media);
+
+      if (instanciaAtual) instanciaAtual.destroy();
+
+      return new Chart($(canvasId), {
+        type: 'bar',
+        data: {
+          labels: labelsEixo,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Média',
+              data: linhaMedia,
+              borderColor: '#d97706',
+              borderWidth: 3,
+              borderDash: [7, 5],
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              fill: false,
+              order: 1
+            },
+            {
+              type: 'bar',
+              label: 'Consumo',
+              data: valores,
+              backgroundColor: coresBarras,
+              hoverBackgroundColor: coresBarras,
+              borderRadius: { topLeft: 8, topRight: 8 },
+              maxBarThickness: 44,
+              order: 2
+            }
+          ]
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
+          events: ['click', 'mousemove', 'touchstart', 'mouseout'],
+          interaction: { mode: 'index', intersect: true },
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                usePointStyle: true,
-                padding: 16,
-                font: { family: 'Nunito Sans', weight: '700', size: 12 }
-              }
-            },
+            legend: { display: false },
             tooltip: {
+              backgroundColor: 'rgba(30, 27, 75, 0.94)',
+              borderColor: 'rgba(255, 255, 255, 0.25)',
+              borderWidth: 1,
+              cornerRadius: 14,
+              padding: 12,
+              displayColors: false,
+              titleFont: { family: 'Nunito Sans', size: 13, weight: '800' },
+              bodyFont: { family: 'Nunito Sans', size: 14, weight: '900' },
+              filter: (item) => item.dataset.type === 'bar',
               callbacks: {
-                label: (ctx) => ctx.parsed.y !== null ? ` ${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` : null
+                title: (items) => {
+                  const idx = items[0]?.dataIndex;
+                  const mesRaw = mesesOrdenados[idx];
+                  return mesRaw ? formatarRotuloCiclo(mesRaw) : '';
+                },
+                label: (ctx) => `Valor: ${formatBRL(ctx.parsed.y)}`
               }
             }
           },
           scales: {
             y: {
               beginAtZero: true,
-              grid: { color: 'rgba(124, 108, 246, 0.10)' },
-              ticks: { callback: (val) => formatBRL(val) }
+              grid: { color: 'rgba(124, 108, 246, 0.12)' },
+              ticks: {
+                font: { family: 'Nunito Sans', weight: '700', size: 11 },
+                callback: (val) => `R$ ${val}`
+              }
             },
             x: {
-              grid: { color: 'rgba(124, 108, 246, 0.05)' }
+              grid: { color: 'rgba(124, 108, 246, 0.08)' },
+              ticks: { font: { family: 'Nunito Sans', weight: '700', size: 12 } }
             }
           }
         }
       });
-    }
-
-    function alternarTodasLinhas() {
-      if (!chartEvolucao) return;
-      linhasOcultas = !linhasOcultas;
-      chartEvolucao.data.datasets.forEach((ds, i) => {
-        chartEvolucao.setDatasetVisibility(i, !linhasOcultas);
-      });
-      chartEvolucao.update();
-      $('btn-toggle-linhas').textContent = linhasOcultas ? 'Mostrar todas' : 'Ocultar todas';
     }
 
     /* ========================================================================
@@ -1372,7 +1516,7 @@
     }
 
     /* ========================================================================
-       ANOTAÇÕES AGRUPADAS POR ANO (ACORDEÃO)
+       ANOTAÇÕES AGRUPADAS POR ANO
        ======================================================================== */
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
