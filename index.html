@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7c6cf6" />
+  <meta name="theme-color" content="#4f46e5" />
   <title>Gestão Pessoal</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,21 +16,26 @@
   <style>
     :root {
       --font-main: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --primary: #6c5ce7;
-      --primary-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%);
-      --dark-grad: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
+      --primary: #5b4df6;
+      --primary-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 56%, #a855f7 100%);
+      --hero-grad: linear-gradient(145deg, #3730a3 0%, #5b21b6 52%, #7c3aed 100%);
       --success: #10b981;
       --danger: #ef4444;
       --caju: #ea580c;
-      --glass-bg: rgba(255, 255, 255, 0.60);
-      --glass-border: rgba(255, 255, 255, 0.80);
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.85);
       --text-main: #1e1b4b;
       --text-sec: #4c4a75;
       --text-muted: #7875a0;
       --shadow-glass:
-        0 18px 40px -14px rgba(88, 72, 196, 0.20),
-        0 4px 12px -2px rgba(88, 72, 196, 0.08),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+        0 18px 40px -14px rgba(79, 70, 229, 0.18),
+        0 4px 12px -2px rgba(79, 70, 229, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.94);
+      --shadow-dock:
+        0 20px 42px -12px rgba(49, 46, 129, 0.24),
+        0 4px 14px -4px rgba(49, 46, 129, 0.10),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
       --shadow-inset:
         inset 3px 3px 8px rgba(114, 102, 204, 0.13),
         inset -3px -3px 8px rgba(255, 255, 255, 0.85);
@@ -46,7 +51,7 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      background: #e9e6ff;
+      background: #eef0fb;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
@@ -56,7 +61,7 @@
       position: fixed;
       inset: 0;
       z-index: -2;
-      background: linear-gradient(145deg, #e0f2fe 0%, #ede9fe 48%, #fce7f3 100%);
+      background: linear-gradient(150deg, #e8f1ff 0%, #f1edff 50%, #fcebf6 100%);
       overflow: hidden;
     }
 
@@ -67,7 +72,7 @@
       border-radius: 50%;
       pointer-events: none;
       z-index: -1;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(236, 72, 153, 0.10) 40%, transparent 72%);
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, rgba(236, 72, 153, 0.08) 40%, transparent 72%);
       transform: translate(-50%, -50%);
       will-change: left, top;
     }
@@ -75,17 +80,17 @@
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(75px);
-      opacity: 0.65;
+      filter: blur(80px);
+      opacity: 0.55;
       animation: floatOrb 18s ease-in-out infinite alternate;
     }
     .orb-1 { width: 380px; height: 380px; background: #93c5fd; top: -100px; left: -100px; }
-    .orb-2 { width: 420px; height: 420px; background: #c4b5fd; top: 30%; right: -120px; animation-delay: -6s; }
+    .orb-2 { width: 420px; height: 420px; background: #c4b5fd; top: 38%; right: -120px; animation-delay: -6s; }
     .orb-3 { width: 360px; height: 360px; background: #f9a8d4; bottom: -100px; left: 15%; animation-delay: -11s; }
 
     @keyframes floatOrb {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(30px, -24px, 0) scale(1.08); }
+      100% { transform: translate3d(28px, -22px, 0) scale(1.07); }
     }
 
     /* Glass Card */
@@ -99,7 +104,7 @@
       padding: 22px;
       box-shadow: var(--shadow-glass);
       overflow: hidden;
-      transition: transform 0.28s var(--ease), box-shadow 0.32s var(--ease), border-color 0.3s ease;
+      transition: transform 0.28s var(--ease), box-shadow 0.32s var(--ease);
       transform-style: preserve-3d;
       --mx: 50%;
       --my: 50%;
@@ -118,7 +123,7 @@
 
     .glass-card:hover::before { opacity: 1; }
     .glass-card:hover {
-      box-shadow: 0 24px 48px -14px rgba(88, 72, 196, 0.26), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96);
+      box-shadow: 0 24px 48px -14px rgba(79, 70, 229, 0.24), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96);
     }
     .glass-card > * { position: relative; z-index: 1; }
 
@@ -130,9 +135,9 @@
       z-index: 500;
       padding: 7px 12px;
       border-radius: 12px;
-      background: rgba(30, 27, 75, 0.88);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      background: rgba(30, 27, 75, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #ffffff;
       font-family: var(--font-main);
@@ -172,7 +177,7 @@
     .brand-badge {
       width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 22px;
       background: var(--primary-grad); color: #fff; display: grid; place-items: center;
-      box-shadow: 0 14px 28px -8px rgba(108, 92, 231, 0.5);
+      box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.5);
     }
 
     .auth-title { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
@@ -189,7 +194,7 @@
       color: var(--text-sec); cursor: pointer; transition: all 0.25s ease;
     }
 
-    .auth-tab.active { background: var(--primary-grad); color: #fff; box-shadow: 0 6px 14px -4px rgba(108, 92, 231, 0.45); }
+    .auth-tab.active { background: var(--primary-grad); color: #fff; box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45); }
 
     .forgot-link {
       display: inline-block; margin-top: 14px; background: none; border: none;
@@ -223,96 +228,378 @@
       transition: transform 0.25s var(--ease), background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
     }
     .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .nav-btn:hover { transform: translateY(-3px) scale(1.06); background: #fff; color: var(--primary); box-shadow: 0 10px 20px -6px rgba(108, 92, 231, 0.3); }
-    .nav-btn.active { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.5); }
+    .nav-btn:hover { transform: translateY(-3px) scale(1.06); background: #fff; color: var(--primary); box-shadow: 0 10px 20px -6px rgba(79, 70, 229, 0.3); }
+    .nav-btn.active { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.5); }
     .nav-btn.logout-btn:hover { color: var(--danger); }
 
+    /* Área Principal: full-bleed no mobile para o bloco colorido superior */
     .main-area {
-      flex: 1; max-width: 1160px; margin: 0 auto; padding: 18px 16px 110px;
-      display: flex; flex-direction: column; gap: 18px; width: 100%;
+      flex: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 0 112px;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
     }
-    @media (min-width: 900px) { .main-area { padding: 24px 28px 40px; gap: 22px; } }
 
-    .top-header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; padding: 16px 20px; overflow: visible; z-index: 30;
+    @media (min-width: 900px) {
+      .main-area {
+        padding: 24px 28px 44px;
+      }
     }
-    .header-brand { display: flex; align-items: center; gap: 12px; }
+
+    /* ==========================================================================
+       BLOCO SUPERIOR COLORIDO (HERO SPLIT) + CARD FLUTUANTE
+       ========================================================================== */
+    .hero-shell {
+      position: relative;
+      z-index: 25;
+      margin-bottom: 20px;
+    }
+
+    .hero-banner {
+      position: relative;
+      background: var(--hero-grad);
+      color: #ffffff;
+      padding: 20px 18px 66px;
+      border-radius: 0 0 34px 34px;
+      box-shadow: 0 22px 44px -16px rgba(55, 48, 163, 0.45);
+      overflow: visible;
+    }
+
+    .hero-banner.compact-mode {
+      padding-bottom: 26px;
+    }
+
+    /* Efeito líquido sutil dentro do bloco colorido */
+    .hero-banner-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-banner-bg::before,
+    .hero-banner-bg::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(42px);
+    }
+
+    .hero-banner-bg::before {
+      width: 260px; height: 260px;
+      background: rgba(236, 72, 153, 0.32);
+      top: -90px; right: -40px;
+    }
+
+    .hero-banner-bg::after {
+      width: 240px; height: 240px;
+      background: rgba(56, 189, 248, 0.25);
+      bottom: -100px; left: -50px;
+    }
+
+    .hero-banner > *:not(.hero-banner-bg) {
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 900px) {
+      .hero-banner {
+        padding: 24px 28px 72px;
+        border-radius: 32px;
+      }
+      .hero-banner.compact-mode {
+        padding-bottom: 28px;
+      }
+    }
+
+    /* Linha superior do Hero: Logo + Controles */
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 11px; }
     .header-logo {
-      width: 46px; height: 46px; border-radius: 16px; background: var(--primary-grad);
+      width: 42px; height: 42px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(10px);
       color: #fff; display: grid; place-items: center;
-      box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.45);
     }
-    .header-title { font-size: 1.22rem; font-weight: 900; line-height: 1.15; }
-    .header-user { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
-    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-title { font-size: 1.15rem; font-weight: 900; line-height: 1.15; color: #fff; }
+    .header-user { font-size: 0.74rem; color: rgba(255, 255, 255, 0.76); font-weight: 600; }
 
-    .cycle-select {
-      padding: 9px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.82); font-family: var(--font-main); font-weight: 800;
-      font-size: 0.86rem; color: var(--text-main); cursor: pointer; outline: none;
-      box-shadow: 0 8px 20px -10px rgba(88, 72, 196, 0.18);
-    }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Barra de Abas Internas + Seletor de Ano */
-    .subnav-wrapper {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; position: relative; z-index: 20;
-    }
-
-    .segmented-subnav {
-      position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 340px;
-      padding: 5px; border-radius: 18px; background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 255, 255, 0.86); box-shadow: var(--shadow-glass);
+    .hero-select {
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
     }
 
-    .segmented-indicator {
-      position: absolute; z-index: 1; top: 5px; bottom: 5px; left: 5px;
-      width: calc(50% - 5px); border-radius: 13px; background: var(--primary-grad);
-      box-shadow: 0 8px 18px -5px rgba(108, 92, 231, 0.5); transition: transform 0.34s var(--ease);
+    .hero-select option {
+      color: var(--text-main);
+      background: #ffffff;
     }
 
-    .segmented-subnav[data-active="registros"] .segmented-indicator { transform: translateX(100%); }
-
-    .subnav-btn {
-      position: relative; z-index: 2; border: none; background: transparent; padding: 10px 16px;
-      border-radius: 13px; font-family: var(--font-main); font-size: 0.88rem; font-weight: 800;
-      color: var(--text-sec); cursor: pointer; transition: color 0.25s ease;
+    .btn-hero-glass {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.8rem;
     }
-    .subnav-btn.active { color: #ffffff; }
+    .btn-hero-glass:hover { background: rgba(255, 255, 255, 0.28); }
 
-    .year-filter-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 14px;
-      border-radius: 18px; background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-glass);
+    .btn-hero-solid {
+      background: #ffffff;
+      color: #4338ca;
+      border-radius: var(--radius-pill);
+      padding: 8px 15px;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
     }
-    .year-filter-label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); }
+    .btn-hero-solid:hover { background: #f8fafc; }
 
-    /* KPIs (4 Cards Responsivos: 1 -> 2 -> 4 colunas) */
-    .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
-    @media (min-width: 1040px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
-
-    .kpi-card { padding: 19px 18px; display: flex; flex-direction: column; justify-content: space-between; }
-    .kpi-card.dark { background: var(--dark-grad); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
-    .kpi-label { font-size: 0.8rem; font-weight: 800; opacity: 0.85; }
-    .kpi-badge-period { display: inline-block; font-size: 0.7rem; font-weight: 700; opacity: 0.74; margin-top: 2px; }
-    .kpi-value { font-size: clamp(1.38rem, 2.4vw, 1.72rem); font-weight: 900; margin-top: 8px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-    .kpi-value.primary { color: var(--primary); }
-    .kpi-value.positive { color: var(--success); }
-    .kpi-value.negative { color: var(--danger); }
-    .kpi-value.caju { color: var(--caju); }
-
-    .caju-balance-pill {
-      display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
-      padding: 4px 10px; border-radius: var(--radius-pill);
-      background: rgba(234, 88, 12, 0.11); color: #c2410c;
-      font-size: 0.73rem; font-weight: 800; width: fit-content;
+    /* Corpo Financeiro dentro do Bloco Colorido */
+    .hero-financas-body {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
-    .caju-balance-pill.neg { background: rgba(239, 68, 68, 0.13); color: #b91c1c; }
 
+    @media (min-width: 900px) {
+      .hero-financas-body {
+        margin-top: 22px;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    /* Abas internas dentro do bloco colorido */
+    .hero-subnav {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      max-width: 310px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-subnav-indicator {
+      position: absolute;
+      z-index: 1;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      box-shadow: 0 6px 16px rgba(30, 27, 75, 0.24);
+      transition: transform 0.34s var(--ease);
+    }
+
+    .hero-subnav[data-active="registros"] .hero-subnav-indicator {
+      transform: translateX(100%);
+    }
+
+    .hero-subnav-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-main);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.82);
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .hero-subnav-btn.active { color: #4338ca; }
+
+    /* Destaque Principal: Líquido Previsto */
+    .hero-balance-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-balance-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.82);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-period-chip {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .hero-balance-value {
+      font-size: clamp(2rem, 8vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 18px rgba(15, 23, 42, 0.24);
+    }
+
+    .hero-balance-value.is-negative { color: #fecaca; }
+
+    .hero-balance-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.74);
+      margin-top: 2px;
+    }
+
+    /* Card Flutuante sobre a Divisória (3 Indicadores: Salário, Despesas, Caju) */
+    .floating-dock-wrap {
+      padding: 0 16px;
+      margin-top: -44px;
+      position: relative;
+      z-index: 30;
+    }
+
+    @media (min-width: 900px) {
+      .floating-dock-wrap {
+        padding: 0 28px;
+        margin-top: -48px;
+      }
+    }
+
+    .floating-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1.5px solid #ffffff;
+      border-radius: 24px;
+      padding: 16px 10px;
+      box-shadow: var(--shadow-dock);
+      gap: 6px;
+    }
+
+    @media (min-width: 900px) {
+      .floating-dock {
+        padding: 18px 22px;
+        gap: 16px;
+      }
+    }
+
+    .dock-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 2px 6px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .dock-metric:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 14%;
+      bottom: 14%;
+      width: 1px;
+      background: rgba(124, 108, 246, 0.16);
+    }
+
+    .dock-label {
+      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .dock-value {
+      font-size: clamp(0.94rem, 3.6vw, 1.38rem);
+      font-weight: 900;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .dock-value.primary { color: var(--primary); }
+    .dock-value.dark { color: var(--text-main); }
+    .dock-value.caju { color: var(--caju); }
+
+    .dock-sub-pill {
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(234, 88, 12, 0.12);
+      color: #c2410c;
+      font-size: clamp(0.62rem, 2vw, 0.72rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .dock-sub-pill.neg { background: rgba(239, 68, 68, 0.13); color: #b91c1c; }
+
+    .dock-sub-text {
+      margin-top: 4px;
+      font-size: clamp(0.62rem, 2vw, 0.71rem);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 390px) {
+      .floating-dock { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px; }
+      .dock-metric { flex-direction: row; justify-content: space-between; text-align: left; align-items: center; }
+      .dock-metric:not(:last-child)::after { right: 0; left: 0; top: auto; bottom: -6px; width: auto; height: 1px; }
+    }
+
+    /* Área Inferior (Gráficos e Registros) */
+    .lower-content {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .lower-content { padding: 0; gap: 22px; }
+    }
+
+    /* Botões Padrão */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       border: none; border-radius: 14px; padding: 11px 16px;
@@ -321,33 +608,33 @@
     }
     .btn:hover { transform: translateY(-2px); }
     .btn:active { transform: scale(0.96); }
-    .btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.48); }
-    .btn-primary:hover { box-shadow: 0 14px 28px -6px rgba(108, 92, 231, 0.62); }
-    .btn-glass { background: rgba(255, 255, 255, 0.78); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.95); }
+    .btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.48); }
+    .btn-glass { background: rgba(255, 255, 255, 0.82); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.95); }
     .btn-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
     .btn-success { background: rgba(16, 185, 129, 0.14); color: #047857; }
     .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 11px; }
 
     .section-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .section-title { font-size: 1.12rem; font-weight: 900; }
-    .section-sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
-    .expense-list { display: flex; flex-direction: column; gap: 12px; }
+    .section-title { font-size: 1.08rem; font-weight: 900; }
+    .section-sub { font-size: 0.79rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
 
+    /* Lista de Despesas */
+    .expense-list { display: flex; flex-direction: column; gap: 12px; }
     .expense-item {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 15px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.70);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      padding: 15px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       transition: transform 0.25s var(--ease), box-shadow 0.25s ease, background 0.25s ease;
     }
-    .expense-item:hover { transform: translateY(-3px) scale(1.008); background: rgba(255, 255, 255, 0.92); box-shadow: 0 14px 26px -10px rgba(88, 72, 196, 0.20); }
+    .expense-item:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.95); box-shadow: 0 14px 26px -10px rgba(79, 70, 229, 0.18); }
 
     .expense-left { display: flex; align-items: center; gap: 12px; min-width: 200px; flex: 1; }
     .chk-select { width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer; display: none; }
     .selection-mode .chk-select { display: block; }
-    .expense-name { font-size: 0.98rem; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .expense-name { font-size: 0.96rem; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .expense-meta { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
-    .badge { font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-pill); text-transform: uppercase; }
+    .badge { font-size: 0.67rem; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-pill); text-transform: uppercase; }
     .badge-pago { background: rgba(16, 185, 129, 0.16); color: #047857; }
     .badge-pendente { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
     .badge-recebido { background: rgba(99, 102, 241, 0.16); color: #4338ca; }
@@ -357,7 +644,7 @@
     /* Gráficos (2x2) */
     .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
     @media (min-width: 820px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
-    .chart-box { position: relative; height: 265px; width: 100%; }
+    .chart-box { position: relative; height: 260px; width: 100%; }
 
     .consumo-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .consumo-title-energia { color: #166534; }
@@ -373,9 +660,9 @@
     .unit-pill.agua { background: linear-gradient(135deg, #2563eb, #0ea5e9); box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45); }
 
     .custom-legend {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
       margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(124, 108, 246, 0.12);
-      font-size: 0.78rem; font-weight: 700; color: var(--text-sec);
+      font-size: 0.77rem; font-weight: 700; color: var(--text-sec);
     }
     .legend-item { display: inline-flex; align-items: center; gap: 7px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -383,11 +670,11 @@
 
     /* Acordeão de Anotações */
     .year-accordion {
-      border-radius: 22px; background: rgba(255, 255, 255, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.85); margin-bottom: 14px; overflow: hidden;
+      border-radius: 22px; background: rgba(255, 255, 255, 0.58);
+      border: 1.5px solid rgba(255, 255, 255, 0.88); margin-bottom: 14px; overflow: hidden;
     }
     .year-acc-header {
-      width: 100%; border: none; background: rgba(255, 255, 255, 0.45); padding: 15px 18px;
+      width: 100%; border: none; background: rgba(255, 255, 255, 0.48); padding: 15px 18px;
       display: flex; align-items: center; justify-content: space-between;
       font-family: var(--font-main); font-size: 1rem; font-weight: 900; color: var(--text-main); cursor: pointer;
     }
@@ -397,12 +684,12 @@
     .year-accordion.open .year-acc-body { display: block; }
 
     .note-card {
-      padding: 15px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.78);
+      padding: 15px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.82);
       border-left: 4px solid var(--primary); margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; cursor: pointer;
-      transition: transform 0.22s var(--ease), box-shadow 0.22s ease;
+      transition: transform 0.22s var(--ease);
     }
-    .note-card:hover { transform: translateX(4px); box-shadow: 0 10px 22px -10px rgba(88, 72, 196, 0.22); }
+    .note-card:hover { transform: translateX(4px); }
     .note-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; }
     .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
 
@@ -414,8 +701,8 @@
     .mobile-nav {
       position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;
       display: flex; align-items: center; justify-content: space-around; padding: 10px 12px;
-      border-radius: 26px; background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(22px) saturate(180%); border: 1.5px solid rgba(255, 255, 255, 0.92);
+      border-radius: 26px; background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(22px) saturate(180%); border: 1.5px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 18px 36px -10px rgba(49, 46, 129, 0.28);
     }
     @media (min-width: 900px) { .mobile-nav { display: none; } }
@@ -426,23 +713,23 @@
       gap: 4px; cursor: pointer; padding: 6px 12px; border-radius: 14px;
     }
     .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .mob-btn.active { color: var(--primary); background: rgba(108, 92, 231, 0.12); }
+    .mob-btn.active { color: var(--primary); background: rgba(79, 70, 229, 0.12); }
     .mob-fab {
       width: 48px; height: 48px; border-radius: 18px; border: none; background: var(--primary-grad);
       color: #fff; font-size: 1.5rem; font-weight: 800; display: grid; place-items: center;
-      box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.55); cursor: pointer;
+      box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.55); cursor: pointer;
     }
 
     /* Modais */
     .modal-overlay {
-      position: fixed; inset: 0; z-index: 200; background: rgba(30, 27, 75, 0.42);
+      position: fixed; inset: 0; z-index: 200; background: rgba(30, 27, 75, 0.44);
       backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
       padding: 16px; opacity: 0; visibility: hidden; transition: all 0.28s ease;
     }
     .modal-overlay.active { opacity: 1; visibility: visible; }
     .modal-box {
       width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
-      background: rgba(248, 247, 255, 0.94); border: 1.5px solid #fff; border-radius: 28px;
+      background: rgba(248, 247, 255, 0.96); border: 1.5px solid #fff; border-radius: 28px;
       padding: 24px; box-shadow: 0 24px 48px rgba(30, 27, 75, 0.28);
       transform: scale(0.94) translateY(16px); transition: transform 0.3s var(--ease);
     }
@@ -452,15 +739,15 @@
     .field-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-sec); margin-bottom: 6px; }
     .soft-input {
       width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.95);
-      background: rgba(255, 255, 255, 0.85); box-shadow: var(--shadow-inset);
+      background: rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-inset);
       font-family: var(--font-main); font-size: 0.94rem; font-weight: 700; color: var(--text-main); outline: none;
     }
-    .soft-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.14); }
+    .soft-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14); }
 
-    .skeleton { position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.55); border-radius: 14px; }
+    .skeleton { position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.58); border-radius: 14px; }
     .skeleton::after {
       content: ''; position: absolute; inset: 0; transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.82), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
       animation: shimmer 1.3s infinite;
     }
     @keyframes shimmer { 100% { transform: translateX(100%); } }
@@ -557,219 +844,192 @@
     </aside>
 
     <main class="main-area">
-      <!-- Header -->
-      <header class="glass-card top-header">
-        <div class="header-brand">
-          <div class="header-logo" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
-              <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
-              <circle cx="14" cy="10.4" r="3"></circle>
-              <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
-            </svg>
+      <!-- ====================================================================
+           SEÇÃO SUPERIOR: BLOCO COLORIDO + CARD FLUTUANTE SOBRE A DIVISÓRIA
+           ==================================================================== -->
+      <section class="hero-shell">
+        <header class="hero-banner" id="hero-banner">
+          <div class="hero-banner-bg" aria-hidden="true"></div>
+
+          <!-- Linha 1: Logo + Controles Contextuais -->
+          <div class="hero-top-row">
+            <div class="header-brand">
+              <div class="header-logo" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
+                  <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
+                  <circle cx="14" cy="10.4" r="3"></circle>
+                  <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="header-title">Gestão Pessoal</div>
+                <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
+              </div>
+            </div>
+
+            <div class="header-controls">
+              <!-- Filtro de Ano (Visão Geral) -->
+              <div id="wrap-seletor-ano" data-tooltip="Filtrar período da Visão Geral" data-tooltip-pos="bottom">
+                <select id="seletor-ano-geral" class="hero-select" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
+              </div>
+
+              <!-- Filtro de Mês + Novo Ciclo (Registros) -->
+              <div id="wrap-seletor-mes" class="hidden" data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
+                <select id="seletor-mes" class="hero-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar ciclo mensal"></select>
+              </div>
+
+              <button type="button" id="btn-novo-ciclo" class="btn btn-hero-glass hidden" onclick="abrirModalNovoCiclo()" data-tooltip="Criar novo ciclo mensal" data-tooltip-pos="bottom">
+                + Ciclo
+              </button>
+
+              <button type="button" class="btn btn-hero-solid" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou anotação" data-tooltip-pos="bottom">
+                + Novo
+              </button>
+            </div>
           </div>
-          <div>
-            <div class="header-title">Gestão Pessoal</div>
-            <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
+
+          <!-- Corpo do Bloco Colorido para FINANÇAS -->
+          <div class="hero-financas-body" id="financas-hero-body">
+            <!-- Destaque Principal: Líquido Previsto -->
+            <div class="hero-balance-block">
+              <div class="hero-balance-label">
+                <span>Líquido Previsto</span>
+                <span class="hero-period-chip" id="hero-period-chip">Todos os anos</span>
+              </div>
+              <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
+              <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
+            </div>
+
+            <!-- Abas Internas dentro do Bloco Colorido -->
+            <div class="hero-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
+              <div class="hero-subnav-indicator" aria-hidden="true"></div>
+              <button type="button" class="hero-subnav-btn active" role="tab" aria-selected="true" onclick="trocarSubAbaFinancas('visao-geral')">
+                Visão Geral
+              </button>
+              <button type="button" class="hero-subnav-btn" role="tab" aria-selected="false" onclick="trocarSubAbaFinancas('registros')">
+                Registros
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Card Flutuante sobre a Divisória (Salário | Despesas | Caju) -->
+        <div class="floating-dock-wrap" id="financas-floating-dock">
+          <div class="floating-dock">
+            <div class="dock-metric">
+              <div>
+                <div class="dock-label" id="dock-salario-label">Salário Acumulado</div>
+                <div class="dock-sub-text" id="dock-salario-sub">Entrada</div>
+              </div>
+              <div class="dock-value primary" id="dock-salario-val">R$ 0,00</div>
+            </div>
+
+            <div class="dock-metric">
+              <div>
+                <div class="dock-label">Total de Despesas</div>
+                <div class="dock-sub-text">Inclui Caju</div>
+              </div>
+              <div class="dock-value dark" id="dock-despesas-val">R$ 0,00</div>
+            </div>
+
+            <div class="dock-metric">
+              <div>
+                <div class="dock-label">Total Caju</div>
+                <div class="dock-sub-pill" id="dock-caju-saldo">Saldo: R$ 0,00</div>
+              </div>
+              <div class="dock-value caju" id="dock-caju-val">R$ 0,00</div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="header-controls">
-          <div id="wrap-seletor-mes" class="hidden" data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
-            <select id="seletor-mes" class="cycle-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar ciclo mensal"></select>
-          </div>
+      <!-- ====================================================================
+           SEÇÃO INFERIOR: GRÁFICOS, REGISTROS E ANOTAÇÕES
+           ==================================================================== -->
+      <div class="lower-content">
+        <!-- PÁGINA 1: FINANÇAS -->
+        <section id="aba-financas" class="tab-view active">
 
-          <button type="button" id="btn-novo-ciclo" class="btn btn-glass btn-sm hidden" onclick="abrirModalNovoCiclo()" data-tooltip="Criar novo ciclo mensal" data-tooltip-pos="bottom">
-            + Ciclo
-          </button>
-
-          <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou anotação" data-tooltip-pos="bottom">
-            + Novo
-          </button>
-        </div>
-      </header>
-
-      <!-- PÁGINA 1: FINANÇAS -->
-      <section id="aba-financas" class="tab-view active">
-
-        <!-- Seletor interno + Filtro de Ano -->
-        <div class="subnav-wrapper">
-          <div class="segmented-subnav" id="financas-subnav" data-active="visao-geral" role="tablist">
-            <div class="segmented-indicator" aria-hidden="true"></div>
-            <button type="button" class="subnav-btn active" role="tab" aria-selected="true" onclick="trocarSubAbaFinancas('visao-geral')">
-              Visão Geral
-            </button>
-            <button type="button" class="subnav-btn" role="tab" aria-selected="false" onclick="trocarSubAbaFinancas('registros')">
-              Registros
-            </button>
-          </div>
-
-          <div id="wrap-seletor-ano" class="year-filter-pill" data-tooltip="Filtrar KPIs e gráficos por ano" data-tooltip-pos="bottom">
-            <span class="year-filter-label">Período:</span>
-            <select id="seletor-ano-geral" class="cycle-select" style="padding: 6px 10px; border: none; box-shadow: none;" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
-          </div>
-        </div>
-
-        <!-- SUB-ABA 1.1: VISÃO GERAL (4 CARDS + 4 GRÁFICOS) -->
-        <div id="subaba-visao-geral" class="subtab-view active">
-          <div class="kpi-grid">
-            <!-- 1. Salário Acumulado -->
-            <div class="glass-card kpi-card tilt-card">
-              <div>
-                <div class="kpi-label">Salário Acumulado</div>
-                <div class="kpi-badge-period" id="badge-periodo-1">Todos os anos</div>
+          <!-- SUB-ABA 1.1: VISÃO GERAL (4 GRÁFICOS) -->
+          <div id="subaba-visao-geral" class="subtab-view active">
+            <div class="charts-grid">
+              <div class="glass-card tilt-card">
+                <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
+                <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
+                <div class="chart-box"><canvas id="chart-status"></canvas></div>
               </div>
-              <div class="kpi-value primary" id="kpi-geral-salario">R$ 0,00</div>
-            </div>
 
-            <!-- 2. Total de Despesas -->
-            <div class="glass-card kpi-card dark tilt-card">
-              <div>
-                <div class="kpi-label">Total de Despesas</div>
-                <div class="kpi-badge-period" id="badge-periodo-2">Inclui Caju</div>
+              <div class="glass-card tilt-card">
+                <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
+                <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
+                <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
               </div>
-              <div class="kpi-value" id="kpi-geral-despesas">R$ 0,00</div>
-            </div>
 
-            <!-- 3. Total Caju + Saldo Acumulado -->
-            <div class="glass-card kpi-card tilt-card">
-              <div>
-                <div class="kpi-label">Total Caju</div>
-                <div class="kpi-badge-period">Crédito R$ 150/mês</div>
-              </div>
-              <div>
-                <div class="kpi-value caju" id="kpi-geral-caju">R$ 0,00</div>
-                <div class="caju-balance-pill" id="kpi-geral-caju-saldo">Saldo: R$ 0,00</div>
-              </div>
-            </div>
-
-            <!-- 4. Líquido Previsto -->
-            <div class="glass-card kpi-card tilt-card">
-              <div>
-                <div class="kpi-label">Líquido Previsto</div>
-                <div class="kpi-badge-period" id="badge-periodo-4">Salário − (Desp. − Caju)</div>
-              </div>
-              <div class="kpi-value positive" id="kpi-geral-liquido">R$ 0,00</div>
-            </div>
-          </div>
-
-          <div class="charts-grid">
-            <div class="glass-card tilt-card">
-              <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
-              <div class="chart-box"><canvas id="chart-status"></canvas></div>
-            </div>
-
-            <div class="glass-card tilt-card">
-              <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
-              <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
-            </div>
-
-            <div class="glass-card">
-              <div class="consumo-header">
-                <div>
-                  <h3 class="section-title consumo-title-energia">Histórico de consumo • Energia</h3>
-                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
+              <div class="glass-card">
+                <div class="consumo-header">
+                  <div>
+                    <h3 class="section-title consumo-title-energia">Histórico de consumo • Energia</h3>
+                    <p class="section-sub">Toque nas barras para mais detalhes.</p>
+                  </div>
+                  <span class="unit-pill energia">R$</span>
                 </div>
-                <span class="unit-pill energia">R$</span>
-              </div>
-              <div class="chart-box"><canvas id="chart-energia"></canvas></div>
-              <div class="custom-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
-                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
-              </div>
-            </div>
-
-            <div class="glass-card">
-              <div class="consumo-header">
-                <div>
-                  <h3 class="section-title consumo-title-agua">Histórico de consumo • Água</h3>
-                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
+                <div class="chart-box"><canvas id="chart-energia"></canvas></div>
+                <div class="custom-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                  <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
                 </div>
-                <span class="unit-pill agua">R$</span>
               </div>
-              <div class="chart-box"><canvas id="chart-agua"></canvas></div>
-              <div class="custom-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
-                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
+
+              <div class="glass-card">
+                <div class="consumo-header">
+                  <div>
+                    <h3 class="section-title consumo-title-agua">Histórico de consumo • Água</h3>
+                    <p class="section-sub">Toque nas barras para mais detalhes.</p>
+                  </div>
+                  <span class="unit-pill agua">R$</span>
+                </div>
+                <div class="chart-box"><canvas id="chart-agua"></canvas></div>
+                <div class="custom-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                  <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- SUB-ABA 1.2: REGISTROS (4 CARDS MENSAIS + LISTA) -->
-        <div id="subaba-registros" class="subtab-view">
-          <div class="kpi-grid">
-            <!-- 1. Último Salário -->
-            <div class="glass-card kpi-card tilt-card">
-              <div>
-                <div class="kpi-label">Último Salário</div>
-                <div class="kpi-badge-period">Entrada do ciclo</div>
+          <!-- SUB-ABA 1.2: REGISTROS (LISTA DO MÊS) -->
+          <div id="subaba-registros" class="subtab-view">
+            <div class="glass-card" id="registros-card">
+              <div class="section-top">
+                <h2 class="section-title" id="titulo-registros">Registros do Ciclo</h2>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
+                  <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
+                  <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+                </div>
               </div>
-              <div class="kpi-value primary" id="kpi-salario">R$ 0,00</div>
-            </div>
-
-            <!-- 2. Total de Despesas -->
-            <div class="glass-card kpi-card dark tilt-card">
-              <div>
-                <div class="kpi-label">Total de Despesas</div>
-                <div class="kpi-badge-period">Geral (inclui Caju)</div>
-              </div>
-              <div class="kpi-value" id="kpi-despesas">R$ 0,00</div>
-            </div>
-
-            <!-- 3. Total Caju + Saldo Acumulado até o mês -->
-            <div class="glass-card kpi-card tilt-card">
-              <div>
-                <div class="kpi-label">Total Caju</div>
-                <div class="kpi-badge-period">Pago no benefício</div>
-              </div>
-              <div>
-                <div class="kpi-value caju" id="kpi-caju">R$ 0,00</div>
-                <div class="caju-balance-pill" id="kpi-caju-saldo">Saldo acum.: R$ 0,00</div>
-              </div>
-            </div>
-
-            <!-- 4. Líquido Previsto -->
-            <div class="glass-card kpi-card tilt-card">
-              <div>
-                <div class="kpi-label">Líquido Previsto</div>
-                <div class="kpi-badge-period">Sobra do salário</div>
-              </div>
-              <div class="kpi-value positive" id="kpi-liquido">R$ 0,00</div>
+              <div id="lista-despesas" class="expense-list"></div>
             </div>
           </div>
+        </section>
 
-          <div class="glass-card" id="registros-card">
+        <!-- PÁGINA 2: ANOTAÇÕES -->
+        <section id="aba-notas" class="tab-view">
+          <div class="glass-card">
             <div class="section-top">
-              <h2 class="section-title" id="titulo-registros">Registros do Ciclo</h2>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
-                <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
-                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
+              <div>
+                <h2 class="section-title">Anotações Pessoais</h2>
+                <p class="section-sub">Organizadas automaticamente por ano</p>
               </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalNota()">+ Anotação</button>
             </div>
-            <div id="lista-despesas" class="expense-list"></div>
+            <div id="lista-notas"></div>
           </div>
-        </div>
-      </section>
-
-      <!-- PÁGINA 2: ANOTAÇÕES -->
-      <section id="aba-notas" class="tab-view">
-        <div class="glass-card">
-          <div class="section-top">
-            <div>
-              <h2 class="section-title">Anotações Pessoais</h2>
-              <p class="section-sub">Organizadas automaticamente por ano</p>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalNota()">+ Anotação</button>
-          </div>
-          <div id="lista-notas"></div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
 
     <!-- Navegação Mobile -->
@@ -996,8 +1256,8 @@
           card.style.setProperty('--mx', `${x}px`);
           card.style.setProperty('--my', `${y}px`);
           if (card.classList.contains('tilt-card')) {
-            const rx = ((y / rect.height) - 0.5) * -6;
-            const ry = ((x / rect.width) - 0.5) * 6;
+            const rx = ((y / rect.height) - 0.5) * -5;
+            const ry = ((x / rect.width) - 0.5) * 5;
             card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
           }
         });
@@ -1109,13 +1369,21 @@
       }
     });
 
-    /* Navegação & Controles Contextuais */
+    /* ========================================================================
+       NAVEGAÇÃO & ESTADO DO BLOCO SUPERIOR
+       ======================================================================== */
     function atualizarControlesHeader() {
-      const emRegistros = abaAtual === 'financas' && subAbaFinancas === 'registros';
-      const emVisaoGeral = abaAtual === 'financas' && subAbaFinancas === 'visao-geral';
+      const emFinancas = abaAtual === 'financas';
+      const emRegistros = emFinancas && subAbaFinancas === 'registros';
+      const emVisaoGeral = emFinancas && subAbaFinancas === 'visao-geral';
+
       $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
       $('btn-novo-ciclo').classList.toggle('hidden', !emRegistros);
       $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
+
+      $('financas-hero-body').classList.toggle('hidden', !emFinancas);
+      $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
+      $('hero-banner').classList.toggle('compact-mode', !emFinancas);
     }
 
     function trocarAba(nome) {
@@ -1132,12 +1400,35 @@
       subAbaFinancas = subAba;
       const nav = $('financas-subnav');
       nav.dataset.active = subAba;
-      const btns = nav.querySelectorAll('.subnav-btn');
+      const btns = nav.querySelectorAll('.hero-subnav-btn');
       btns[0].classList.toggle('active', subAba === 'visao-geral');
       btns[1].classList.toggle('active', subAba === 'registros');
+
       $('subaba-visao-geral').classList.toggle('active', subAba === 'visao-geral');
       $('subaba-registros').classList.toggle('active', subAba === 'registros');
+
       atualizarControlesHeader();
+      if (subAba === 'visao-geral') renderizarVisaoGeral();
+      else renderizarRegistrosMes();
+    }
+
+    function atualizarHeroCards({ periodoChip, subtitulo, salarioLabel, salarioSub, salario, despesas, caju, saldoCaju, liquido }) {
+      $('hero-period-chip').textContent = periodoChip;
+      $('hero-liquido-sub').textContent = subtitulo;
+
+      const heroVal = $('hero-liquido-val');
+      heroVal.textContent = formatBRL(liquido);
+      heroVal.classList.toggle('is-negative', liquido < 0);
+
+      $('dock-salario-label').textContent = salarioLabel;
+      $('dock-salario-sub').textContent = salarioSub;
+      $('dock-salario-val').textContent = formatBRL(salario);
+      $('dock-despesas-val').textContent = formatBRL(despesas);
+      $('dock-caju-val').textContent = formatBRL(caju);
+
+      const pill = $('dock-caju-saldo');
+      pill.textContent = `Saldo: ${formatBRL(saldoCaju)}`;
+      pill.classList.toggle('neg', saldoCaju < 0);
     }
 
     /* Carregamento Completo do Supabase */
@@ -1171,9 +1462,9 @@
       popularSelectCiclos(cicloFoco);
       popularSelectAnosGeral();
 
-      renderizarVisaoGeral();
-      renderizarRegistrosMes();
       renderizarAnotacoesPorAno();
+      if (subAbaFinancas === 'visao-geral') renderizarVisaoGeral();
+      else renderizarRegistrosMes();
       atualizarControlesHeader();
     }
 
@@ -1201,9 +1492,7 @@
         : 'todos';
     }
 
-    /* ========================================================================
-       CÁLCULO DO SALDO ACUMULADO DO CAJU (R$ 150,00 / MÊS)
-       ======================================================================== */
+    /* Cálculo do Saldo Acumulado do Caju (R$ 150,00 / mês) */
     function calcularSaldoCajuAcumuladoAte(mesAlvo) {
       const alvoNum = mesParaNumero(mesAlvo);
       const mesesComRegistros = new Set();
@@ -1221,20 +1510,15 @@
           .reduce((s, d) => s + Number(d.valor || 0), 0);
         saldo += CREDITO_CAJU_MENSAL - gastoCajuMes;
       });
-
       return saldo;
     }
 
     /* ========================================================================
-       VISÃO GERAL (4 CARDS + 4 GRÁFICOS FILTRADOS POR ANO)
+       VISÃO GERAL (RESUMO DO PERÍODO + 4 GRÁFICOS)
        ======================================================================== */
     function renderizarVisaoGeral() {
       const filtroAno = $('seletor-ano-geral').value || 'todos';
       const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
-
-      $('badge-periodo-1').textContent = rotuloPeriodo;
-      $('badge-periodo-2').textContent = `${rotuloPeriodo} (inclui Caju)`;
-      $('badge-periodo-4').textContent = rotuloPeriodo;
 
       const receitasFiltradas = filtroAno === 'todos'
         ? historicoReceitas
@@ -1244,11 +1528,8 @@
         ? historicoDespesas
         : historicoDespesas.filter((d) => d.mes && d.mes.endsWith('/' + filtroAno));
 
-      // KPIs: Salário, Total Despesas, Total Caju (+ Saldo) e Líquido Previsto
       const salarioTotal = receitasFiltradas.reduce((s, r) => s + Number(r.valor || 0), 0);
-      let totalDespesas = 0;
-      let totalCaju = 0;
-
+      let totalDespesas = 0, totalCaju = 0;
       despesasFiltradas.forEach((d) => {
         const val = Number(d.valor || 0);
         totalDespesas += val;
@@ -1256,22 +1537,23 @@
       });
 
       const liquidoTotal = salarioTotal - (totalDespesas - totalCaju);
-
-      // Meses ativos no período para cálculo do saldo Caju (R$ 150/mês)
       const mesesPeriodo = new Set();
       [...receitasFiltradas, ...despesasFiltradas].forEach((r) => { if (r.mes) mesesPeriodo.add(r.mes); });
       const saldoCajuPeriodo = (mesesPeriodo.size * CREDITO_CAJU_MENSAL) - totalCaju;
 
-      $('kpi-geral-salario').textContent = formatBRL(salarioTotal);
-      $('kpi-geral-despesas').textContent = formatBRL(totalDespesas);
-      $('kpi-geral-caju').textContent = formatBRL(totalCaju);
-
-      const pillCajuGeral = $('kpi-geral-caju-saldo');
-      pillCajuGeral.textContent = `Saldo acum.: ${formatBRL(saldoCajuPeriodo)}`;
-      pillCajuGeral.classList.toggle('neg', saldoCajuPeriodo < 0);
-
-      $('kpi-geral-liquido').textContent = formatBRL(liquidoTotal);
-      $('kpi-geral-liquido').className = `kpi-value ${liquidoTotal >= 0 ? 'positive' : 'negative'}`;
+      if (subAbaFinancas === 'visao-geral') {
+        atualizarHeroCards({
+          periodoChip: rotuloPeriodo,
+          subtitulo: 'Saldo livre acumulado • Salário − (Despesas − Caju)',
+          salarioLabel: 'Salário Acumulado',
+          salarioSub: rotuloPeriodo,
+          salario: salarioTotal,
+          despesas: totalDespesas,
+          caju: totalCaju,
+          saldoCaju: saldoCajuPeriodo,
+          liquido: liquidoTotal
+        });
+      }
 
       // 1. Rosca: Status das Despesas
       const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
@@ -1311,7 +1593,7 @@
         type: 'bar',
         data: {
           labels: catsOrdenadas.map((c) => c[0]),
-          datasets: [{ label: 'Total', data: catsOrdenadas.map((c) => c[1]), backgroundColor: '#7c3aed', borderRadius: 10 }]
+          datasets: [{ label: 'Total', data: catsOrdenadas.map((c) => c[1]), backgroundColor: '#6d28d9', borderRadius: 10 }]
         },
         options: {
           responsive: true,
@@ -1446,20 +1728,20 @@
     }
 
     /* ========================================================================
-       REGISTROS (4 CARDS MENSAIS + LISTA)
+       REGISTROS (RESUMO DO MÊS + LISTA DE LANÇAMENTOS)
        ======================================================================== */
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
       if (!mes) return;
 
-      $('titulo-registros').textContent = `Registros de ${formatarRotuloCiclo(mes)}`;
+      const rotuloMes = formatarRotuloCiclo(mes);
+      $('titulo-registros').textContent = `Registros de ${rotuloMes}`;
+
       const recMes = historicoReceitas.find((r) => r.mes === mes);
       const salario = Number(recMes?.valor || 0);
       const despesasMes = historicoDespesas.filter((d) => d.mes === mes);
 
-      let totalDespesas = 0;
-      let totalCaju = 0;
-
+      let totalDespesas = 0, totalCaju = 0;
       despesasMes.forEach((d) => {
         const val = Number(d.valor || 0);
         totalDespesas += val;
@@ -1469,16 +1751,19 @@
       const liquido = salario - (totalDespesas - totalCaju);
       const saldoCajuAcumulado = calcularSaldoCajuAcumuladoAte(mes);
 
-      $('kpi-salario').textContent = formatBRL(salario);
-      $('kpi-despesas').textContent = formatBRL(totalDespesas);
-      $('kpi-caju').textContent = formatBRL(totalCaju);
-
-      const pillCajuMes = $('kpi-caju-saldo');
-      pillCajuMes.textContent = `Saldo acum.: ${formatBRL(saldoCajuAcumulado)}`;
-      pillCajuMes.classList.toggle('neg', saldoCajuAcumulado < 0);
-
-      $('kpi-liquido').textContent = formatBRL(liquido);
-      $('kpi-liquido').className = `kpi-value ${liquido >= 0 ? 'positive' : 'negative'}`;
+      if (subAbaFinancas === 'registros') {
+        atualizarHeroCards({
+          periodoChip: rotuloMes,
+          subtitulo: 'Sobra prevista do salário no ciclo atual',
+          salarioLabel: 'Último Salário',
+          salarioSub: 'Entrada do mês',
+          salario: salario,
+          despesas: totalDespesas,
+          caju: totalCaju,
+          saldoCaju: saldoCajuAcumulado,
+          liquido: liquido
+        });
+      }
 
       const container = $('lista-despesas');
       let html = '';
