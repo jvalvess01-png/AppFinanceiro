@@ -3,44 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#1e1b4b" />
   <title>Gestão Pessoal</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
-      --font-main: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --primary: #5b4df6;
-      --primary-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 56%, #a855f7 100%);
-      --hero-grad: linear-gradient(145deg, #3730a3 0%, #5b21b6 52%, #7c3aed 100%);
-      --success: #10b981;
-      --danger: #ef4444;
-      --caju: #ea580c;
-      --teal: #0d9488;
-      --glass-bg: rgba(255, 255, 255, 0.68);
-      --glass-strong: rgba(255, 255, 255, 0.88);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --text-main: #1e1b4b;
-      --text-sec: #4c4a75;
-      --text-muted: #7875a0;
-      --shadow-glass:
-        0 18px 40px -14px rgba(79, 70, 229, 0.18),
-        0 4px 12px -2px rgba(79, 70, 229, 0.08),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.94);
-      --shadow-dock:
-        0 20px 42px -12px rgba(49, 46, 129, 0.24),
-        0 4px 14px -4px rgba(49, 46, 129, 0.10),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
-      --shadow-inset:
-        inset 3px 3px 8px rgba(114, 102, 204, 0.13),
-        inset -3px -3px 8px rgba(255, 255, 255, 0.85);
-      --radius-xl: 28px;
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --bg-app: #f4f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --hero-bg: #1e1b4b;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --caju: #c2410c;
+      --caju-soft: #fff7ed;
+      --text-main: #0f172a;
+      --text-sec: #475569;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
       --radius-pill: 999px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -52,157 +50,91 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      background: #eef0fb;
+      background: var(--bg-app);
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fundo Liquid Glass + Aura interativa */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background: linear-gradient(150deg, #e8f1ff 0%, #f1edff 50%, #fcebf6 100%);
-      overflow: hidden;
+    /* Card Base Limpo */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .cursor-aura {
-      position: fixed;
-      width: 420px;
-      height: 420px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: -1;
-      background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, rgba(236, 72, 153, 0.08) 40%, transparent 72%);
-      transform: translate(-50%, -50%);
-      will-change: left, top;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.55;
-      animation: floatOrb 18s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 380px; height: 380px; background: #93c5fd; top: -100px; left: -100px; }
-    .orb-2 { width: 420px; height: 420px; background: #c4b5fd; top: 38%; right: -120px; animation-delay: -6s; }
-    .orb-3 { width: 360px; height: 360px; background: #f9a8d4; bottom: -100px; left: 15%; animation-delay: -11s; }
-
-    @keyframes floatOrb {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(28px, -22px, 0) scale(1.07); }
-    }
-
-    /* Glass Card */
-    .glass-card {
-      position: relative;
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1.5px solid var(--glass-border);
-      border-radius: var(--radius-xl);
-      padding: 22px;
-      box-shadow: var(--shadow-glass);
-      overflow: hidden;
-      transition: transform 0.28s var(--ease), box-shadow 0.32s var(--ease);
-      transform-style: preserve-3d;
-      --mx: 50%;
-      --my: 50%;
-    }
-
-    .glass-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(360px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.58), transparent 65%);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-
-    .glass-card:hover::before { opacity: 1; }
-    .glass-card:hover {
-      box-shadow: 0 24px 48px -14px rgba(79, 70, 229, 0.24), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96);
-    }
-    .glass-card > * { position: relative; z-index: 1; }
-
-    /* Tooltips Liquid Glass */
+    /* Tooltips Desktop */
     [data-tooltip] { position: relative; }
     [data-tooltip]::after {
       content: attr(data-tooltip);
       position: absolute;
       z-index: 500;
-      padding: 7px 12px;
-      border-radius: 12px;
-      background: rgba(30, 27, 75, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #0f172a;
       color: #ffffff;
       font-family: var(--font-main);
-      font-size: 0.76rem;
-      font-weight: 800;
+      font-size: 0.74rem;
+      font-weight: 600;
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
-      box-shadow: 0 12px 26px -6px rgba(30, 27, 75, 0.38);
-      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
     [data-tooltip][data-tooltip-pos="right"]::after {
-      left: calc(100% + 14px); top: 50%;
-      transform: translateY(-50%) translateX(-6px) scale(0.95);
+      left: calc(100% + 12px); top: 50%;
+      transform: translateY(-50%) translateX(-4px);
     }
     [data-tooltip][data-tooltip-pos="right"]:hover::after,
     [data-tooltip][data-tooltip-pos="right"]:focus-visible::after {
-      opacity: 1; transform: translateY(-50%) translateX(0) scale(1);
+      opacity: 1; transform: translateY(-50%) translateX(0);
     }
 
     [data-tooltip][data-tooltip-pos="bottom"]::after {
-      top: calc(100% + 10px); left: 50%;
-      transform: translateX(-50%) translateY(-6px) scale(0.95);
+      top: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%) translateY(-4px);
     }
     [data-tooltip][data-tooltip-pos="bottom"]:hover::after,
     [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after {
-      opacity: 1; transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1; transform: translateX(-50%) translateY(0);
     }
 
     @media (hover: none) { [data-tooltip]::after { display: none; } }
 
     /* Tela de Login */
     .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .auth-card { width: 100%; max-width: 420px; padding: 30px 24px; text-align: center; }
+    .auth-card { width: 100%; max-width: 400px; padding: 32px 26px; text-align: center; box-shadow: var(--shadow-md); }
 
     .brand-badge {
-      width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 22px;
-      background: var(--primary-grad); color: #fff; display: grid; place-items: center;
-      box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.5);
+      width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px;
+      background: var(--hero-bg); color: #fff; display: grid; place-items: center;
     }
 
-    .auth-title { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
-    .auth-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; font-weight: 600; }
+    .auth-title { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .auth-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 22px; }
 
     .auth-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; background: rgba(124, 108, 246, 0.11);
-      padding: 4px; border-radius: 14px; margin-bottom: 18px; box-shadow: var(--shadow-inset);
+      display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-app);
+      padding: 4px; border-radius: 12px; margin-bottom: 18px; border: 1px solid var(--border);
     }
 
     .auth-tab {
-      border: none; background: transparent; padding: 9px; border-radius: 11px;
-      font-family: var(--font-main); font-weight: 800; font-size: 0.86rem;
-      color: var(--text-sec); cursor: pointer; transition: all 0.25s ease;
+      border: none; background: transparent; padding: 8px; border-radius: 9px;
+      font-family: var(--font-main); font-weight: 600; font-size: 0.84rem;
+      color: var(--text-sec); cursor: pointer; transition: all 0.2s ease;
     }
 
-    .auth-tab.active { background: var(--primary-grad); color: #fff; box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45); }
+    .auth-tab.active { background: var(--surface); color: var(--text-main); box-shadow: var(--shadow-sm); }
 
     .forgot-link {
       display: inline-block; margin-top: 14px; background: none; border: none;
-      font-family: var(--font-main); font-size: 0.84rem; font-weight: 800;
-      color: var(--primary); cursor: pointer; transition: opacity 0.2s ease;
+      font-family: var(--font-main); font-size: 0.82rem; font-weight: 600;
+      color: var(--primary); cursor: pointer;
     }
-    .forgot-link:hover { opacity: 0.78; }
+    .forgot-link:hover { text-decoration: underline; }
 
     /* Layout Principal */
     .app-layout { display: none; min-height: 100vh; }
@@ -211,33 +143,33 @@
     .sidebar { display: none; }
     @media (min-width: 900px) {
       .sidebar {
-        position: sticky; top: 24px; height: calc(100vh - 48px); width: 84px;
+        position: sticky; top: 24px; height: calc(100vh - 48px); width: 76px;
         margin: 24px 0 24px 24px; display: flex; flex-direction: column;
-        align-items: center; justify-content: space-between; padding: 22px 0;
-        border-radius: 36px; background: var(--glass-bg); backdrop-filter: blur(22px);
-        border: 1.5px solid var(--glass-border); box-shadow: var(--shadow-glass);
-        flex-shrink: 0; z-index: 40; overflow: visible;
+        align-items: center; justify-content: space-between; padding: 18px 0;
+        border-radius: 24px; background: var(--surface);
+        border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+        flex-shrink: 0; z-index: 40;
       }
     }
 
-    .nav-group { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .nav-group { display: flex; flex-direction: column; gap: 10px; align-items: center; }
 
     .nav-btn {
-      width: 50px; height: 50px; border-radius: 18px; border: none;
-      background: rgba(255, 255, 255, 0.55); color: var(--text-sec);
+      width: 46px; height: 46px; border-radius: 14px; border: none;
+      background: transparent; color: var(--text-muted);
       display: grid; place-items: center; cursor: pointer;
-      transition: transform 0.25s var(--ease), background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+      transition: background 0.18s ease, color 0.18s ease;
     }
-    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .nav-btn:hover { transform: translateY(-3px) scale(1.06); background: #fff; color: var(--primary); box-shadow: 0 10px 20px -6px rgba(79, 70, 229, 0.3); }
-    .nav-btn.active { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.5); }
-    .nav-btn.logout-btn:hover { color: var(--danger); }
+    .nav-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn:hover { background: var(--bg-app); color: var(--text-main); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn.logout-btn:hover { background: var(--danger-soft); color: var(--danger); }
 
     .main-area {
       flex: 1;
-      max-width: 1160px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 0 112px;
+      padding: 0 0 104px;
       display: flex;
       flex-direction: column;
       width: 100%;
@@ -248,190 +180,90 @@
     }
 
     /* ==========================================================================
-       BLOCO SUPERIOR COLORIDO (HERO SPLIT) + MENU DE CONTA + CARD FLUTUANTE
+       SEÇÃO SUPERIOR (BLOCO SÓBRIO + CARD FLUTUANTE)
        ========================================================================== */
-    .hero-shell {
-      position: relative;
-      z-index: 35;
-      margin-bottom: 20px;
-    }
+    .hero-shell { position: relative; z-index: 35; margin-bottom: 18px; }
 
     .hero-banner {
       position: relative;
-      background: var(--hero-grad);
+      background: var(--hero-bg);
       color: #ffffff;
-      padding: 18px 18px 64px;
-      border-radius: 0 0 34px 34px;
-      box-shadow: 0 22px 44px -16px rgba(55, 48, 163, 0.45);
-      overflow: visible;
+      padding: 18px 18px 60px;
+      border-radius: 0 0 28px 28px;
     }
-
-    .hero-banner.no-dock { padding-bottom: 24px; }
-
-    .hero-banner-bg {
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .hero-banner-bg::before,
-    .hero-banner-bg::after {
-      content: '';
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(42px);
-    }
-
-    .hero-banner-bg::before {
-      width: 260px; height: 260px;
-      background: rgba(236, 72, 153, 0.32);
-      top: -90px; right: -40px;
-    }
-
-    .hero-banner-bg::after {
-      width: 240px; height: 240px;
-      background: rgba(56, 189, 248, 0.25);
-      bottom: -100px; left: -50px;
-    }
-
-    .hero-banner > *:not(.hero-banner-bg) { position: relative; z-index: 2; }
+    .hero-banner.no-dock { padding-bottom: 22px; }
 
     @media (min-width: 900px) {
-      .hero-banner { padding: 24px 28px 70px; border-radius: 32px; }
-      .hero-banner.no-dock { padding-bottom: 28px; }
+      .hero-banner { padding: 24px 28px 66px; border-radius: 24px; }
+      .hero-banner.no-dock { padding-bottom: 24px; }
     }
 
     .hero-top-row {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px;
     }
 
-    /* Botão de Perfil / Conta no Canto Superior Esquerdo */
+    /* Perfil / Menu de Conta */
     .profile-wrap { position: relative; min-width: 0; }
 
     .header-brand-btn {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      padding: 4px 10px 4px 4px;
-      margin: -4px 0 -4px -4px;
-      border-radius: 18px;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.22s ease;
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+      background: transparent; border: none; padding: 4px 10px 4px 4px;
+      margin: -4px 0 -4px -4px; border-radius: 14px; cursor: pointer; text-align: left;
+      transition: background 0.18s ease;
     }
-    .header-brand-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .header-brand-btn:hover { background: rgba(255, 255, 255, 0.08); }
 
     .header-logo {
-      width: 42px; height: 42px; border-radius: 15px; flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1.5px solid rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(10px);
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff; display: grid; place-items: center;
     }
-    .header-title-row { display: flex; align-items: center; gap: 6px; }
-    .header-title { font-size: 1.12rem; font-weight: 900; line-height: 1.15; color: #fff; }
-    .header-chevron { width: 14px; height: 14px; stroke: rgba(255,255,255,0.75); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease); }
+    .header-title-row { display: flex; align-items: center; gap: 5px; }
+    .header-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+    .header-chevron { width: 14px; height: 14px; stroke: rgba(255,255,255,0.65); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
     .profile-wrap.open .header-chevron { transform: rotate(180deg); }
     .header-user {
-      font-size: 0.73rem; color: rgba(255, 255, 255, 0.76); font-weight: 600;
+      font-size: 0.73rem; color: rgba(255, 255, 255, 0.65); font-weight: 500;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;
     }
 
-    /* Popover Menu de Conta */
     .profile-menu {
-      position: absolute;
-      top: calc(100% + 10px);
-      left: 0;
-      width: 230px;
-      padding: 8px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(22px);
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 22px 44px -10px rgba(30, 27, 75, 0.34);
-      z-index: 120;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-8px) scale(0.96);
-      transition: all 0.22s var(--ease);
+      position: absolute; top: calc(100% + 8px); left: 0; width: 210px;
+      padding: 6px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      z-index: 120; opacity: 0; visibility: hidden; transform: translateY(-6px);
+      transition: all 0.18s ease;
     }
-
-    .profile-wrap.open .profile-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-    }
+    .profile-wrap.open .profile-menu { opacity: 1; visibility: visible; transform: translateY(0); }
 
     .profile-menu-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border: none;
-      background: transparent;
-      border-radius: 13px;
-      font-family: var(--font-main);
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: background 0.18s ease;
+      width: 100%; display: flex; align-items: center; gap: 9px;
+      padding: 9px 11px; border: none; background: transparent; border-radius: 10px;
+      font-family: var(--font-main); font-size: 0.84rem; font-weight: 600;
+      color: var(--text-main); cursor: pointer;
     }
-    .profile-menu-item:hover { background: rgba(79, 70, 229, 0.08); }
+    .profile-menu-item:hover { background: var(--bg-app); }
     .profile-menu-item.danger { color: var(--danger); }
-    .profile-menu-item.danger:hover { background: rgba(239, 68, 68, 0.09); }
-    .profile-menu-item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .profile-menu-item.danger:hover { background: var(--danger-soft); }
+    .profile-menu-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .header-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-    /* Seletor de Período: Ícone de Calendário no Celular | Pill no PC */
-    .period-picker-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    /* Seletor de Período (Calendário no Celular | Pill no PC) */
+    .period-picker-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
 
     .mobile-cal-trigger {
-      position: relative;
-      width: 42px;
-      height: 42px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1.5px solid rgba(255, 255, 255, 0.36);
-      backdrop-filter: blur(10px);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      pointer-events: none;
+      position: relative; width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff; display: grid; place-items: center; pointer-events: none;
     }
-
-    .mobile-cal-trigger svg {
-      width: 20px; height: 20px; stroke: currentColor; fill: none;
-      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-    }
+    .mobile-cal-trigger svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
     .notif-dot {
-      position: absolute;
-      top: 7px; right: 7px;
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      background: #ef4444;
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.32);
-      opacity: 0;
-      transform: scale(0.5);
-      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+      position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+      border-radius: 50%; background: #ef4444; border: 1.5px solid var(--hero-bg);
+      opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.18s ease;
     }
     .notif-dot.active { opacity: 1; transform: scale(1); }
 
@@ -445,11 +277,10 @@
       .mobile-cal-trigger { display: none; }
       .hero-select {
         position: static; width: auto; height: auto; opacity: 1;
-        padding: 8px 14px; border-radius: var(--radius-pill);
-        border: 1px solid rgba(255, 255, 255, 0.34);
-        background: rgba(255, 255, 255, 0.16);
-        backdrop-filter: blur(12px); color: #ffffff;
-        font-weight: 800; font-size: 0.84rem; outline: none;
+        padding: 8px 13px; border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.10); color: #ffffff;
+        font-weight: 600; font-size: 0.83rem; outline: none;
       }
     }
 
@@ -457,70 +288,52 @@
     @media (min-width: 900px) { .desktop-only-btn { display: inline-flex !important; } }
 
     .btn-hero-solid {
-      background: #ffffff; color: #4338ca; border-radius: var(--radius-pill);
-      padding: 8px 16px; font-size: 0.82rem;
-      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+      background: #ffffff; color: var(--hero-bg); border-radius: 10px;
+      padding: 8px 14px; font-size: 0.83rem; font-weight: 700;
     }
-    .btn-hero-solid:hover { background: #f8fafc; }
+    .btn-hero-solid:hover { background: #f1f5f9; }
 
-    /* Corpo Financeiro dentro do Bloco Colorido (agora bem mais limpo!) */
+    /* Corpo Financeiro no Bloco Superior */
     .hero-financas-body { margin-top: 18px; }
-
-    .hero-balance-block { display: flex; flex-direction: column; gap: 2px; }
     .hero-balance-label {
-      font-size: 0.84rem; font-weight: 700; color: rgba(255, 255, 255, 0.82);
+      font-size: 0.82rem; font-weight: 500; color: rgba(255, 255, 255, 0.72);
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .hero-period-chip {
-      font-size: 0.7rem; font-weight: 800; padding: 2px 10px;
-      border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.18); color: #ffffff;
+      font-size: 0.7rem; font-weight: 600; padding: 2px 9px;
+      border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.14); color: #ffffff;
     }
     .hero-balance-value {
-      font-size: clamp(2.1rem, 8.2vw, 2.8rem); font-weight: 900; line-height: 1.08;
-      letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
-      text-shadow: 0 4px 18px rgba(15, 23, 42, 0.24);
+      font-size: clamp(1.95rem, 7.5vw, 2.55rem); font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px;
     }
-    .hero-balance-value.is-negative { color: #fecaca; }
-    .hero-balance-sub { font-size: 0.77rem; font-weight: 600; color: rgba(255, 255, 255, 0.76); margin-top: 3px; }
+    .hero-balance-value.is-negative { color: #fca5a5; }
+    .hero-balance-sub { font-size: 0.75rem; color: rgba(255, 255, 255, 0.62); margin-top: 4px; }
 
-    /* Corpo Contextual de SAÚDE dentro do Bloco Colorido */
+    /* Corpo Saúde no Bloco Superior */
     .hero-saude-body {
-      margin-top: 18px;
-      padding: 15px 16px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(14px);
+      margin-top: 16px; padding: 14px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
     }
-
-    .hero-saude-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .hero-saude-kicker { font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255,255,255,0.8); }
-    .hero-saude-title { font-size: 1.18rem; font-weight: 900; line-height: 1.2; }
+    .hero-saude-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .hero-saude-kicker { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255,255,255,0.68); }
+    .hero-saude-title { font-size: 1.08rem; font-weight: 700; }
     .hero-saude-meta {
-      margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      font-size: 0.8rem; font-weight: 700; color: rgba(255, 255, 255, 0.9);
+      margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      font-size: 0.79rem; color: rgba(255, 255, 255, 0.84);
     }
     .hero-maps-link {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 10px; border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.22); color: #fff;
-      text-decoration: none; font-size: 0.74rem; font-weight: 800;
+      color: #ffffff; text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
     }
-    .hero-maps-link:hover { background: rgba(255, 255, 255, 0.32); }
 
     /* Card Flutuante sobre a Divisória */
-    .floating-dock-wrap { padding: 0 16px; margin-top: -44px; position: relative; z-index: 30; }
-    @media (min-width: 900px) { .floating-dock-wrap { padding: 0 28px; margin-top: -48px; } }
+    .floating-dock-wrap { padding: 0 16px; margin-top: -40px; position: relative; z-index: 30; }
+    @media (min-width: 900px) { .floating-dock-wrap { padding: 0 28px; margin-top: -44px; } }
 
     .floating-dock {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      background: var(--glass-strong); backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1.5px solid #ffffff; border-radius: 24px;
-      padding: 16px 10px; box-shadow: var(--shadow-dock); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px 10px; box-shadow: var(--shadow-md); gap: 6px;
     }
     @media (min-width: 900px) { .floating-dock { padding: 18px 22px; gap: 16px; } }
 
@@ -530,16 +343,15 @@
     }
     .dock-metric:not(:last-child)::after {
       content: ''; position: absolute; right: 0; top: 14%; bottom: 14%;
-      width: 1px; background: rgba(124, 108, 246, 0.16);
+      width: 1px; background: var(--border);
     }
-    .dock-label { font-size: clamp(0.68rem, 2.2vw, 0.78rem); font-weight: 800; color: var(--text-muted); line-height: 1.2; }
-    .dock-sub-text { margin-top: 3px; font-size: clamp(0.62rem, 2vw, 0.71rem); font-weight: 700; color: var(--text-muted); }
+    .dock-label { font-size: clamp(0.68rem, 2.2vw, 0.76rem); font-weight: 600; color: var(--text-muted); }
+    .dock-sub-text { margin-top: 2px; font-size: clamp(0.62rem, 2vw, 0.7rem); color: var(--text-muted); opacity: 0.85; }
     .dock-value {
-      font-size: clamp(0.94rem, 3.6vw, 1.38rem); font-weight: 900; margin-top: 5px;
-      font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
+      font-size: clamp(0.92rem, 3.5vw, 1.3rem); font-weight: 800; margin-top: 4px;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; color: var(--text-main);
     }
     .dock-value.primary { color: var(--primary); }
-    .dock-value.dark { color: var(--text-main); }
     .dock-value.caju { color: var(--caju); }
 
     @media (max-width: 390px) {
@@ -550,313 +362,319 @@
     }
 
     /* Área Inferior */
-    .lower-content { padding: 0 16px; display: flex; flex-direction: column; gap: 18px; }
-    @media (min-width: 900px) { .lower-content { padding: 0; gap: 22px; } }
+    .lower-content { padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 900px) { .lower-content { padding: 0; gap: 20px; } }
 
+    /* Botões */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      border: none; border-radius: 14px; padding: 11px 16px;
-      font-family: var(--font-main); font-weight: 800; font-size: 0.86rem; cursor: pointer;
-      transition: transform 0.22s var(--ease), box-shadow 0.25s ease, background 0.25s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 15px;
+      font-family: var(--font-main); font-weight: 600; font-size: 0.84rem; cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
     }
-    .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.48); }
-    .btn-glass { background: rgba(255, 255, 255, 0.82); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.95); }
-    .btn-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
-    .btn-success { background: rgba(16, 185, 129, 0.14); color: #047857; }
-    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 11px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text-main); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { background: var(--surface-subtle); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-success { background: var(--success-soft); color: var(--success); }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
 
-    .section-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .section-title { font-size: 1.08rem; font-weight: 900; }
-    .section-sub { font-size: 0.79rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+    .section-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .section-title { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text-main); }
+    .section-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 
     /* Lista de Despesas */
-    .expense-list { display: flex; flex-direction: column; gap: 12px; }
+    .expense-list { display: flex; flex-direction: column; gap: 10px; }
     .expense-item {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 15px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      transition: transform 0.25s var(--ease), box-shadow 0.25s ease, background 0.25s ease;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 14px; border-radius: 14px; background: var(--surface-subtle);
+      border: 1px solid var(--border); transition: border-color 0.18s ease;
     }
-    .expense-item:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.95); box-shadow: 0 14px 26px -10px rgba(79, 70, 229, 0.18); }
+    .expense-item:hover { border-color: var(--border-strong); }
 
     .expense-left { display: flex; align-items: center; gap: 12px; min-width: 200px; flex: 1; }
-    .chk-select { width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer; display: none; }
+    .chk-select { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; display: none; }
     .selection-mode .chk-select { display: block; }
-    .expense-name { font-size: 0.96rem; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .expense-meta { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .expense-name { font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .expense-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 
-    .badge { font-size: 0.67rem; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-pill); text-transform: uppercase; }
-    .badge-pago { background: rgba(16, 185, 129, 0.16); color: #047857; }
-    .badge-pendente { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
-    .badge-recebido { background: rgba(99, 102, 241, 0.16); color: #4338ca; }
-    .badge-caju { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
-    .badge-consulta { background: rgba(99, 102, 241, 0.14); color: #4338ca; }
-    .badge-exame { background: rgba(13, 148, 136, 0.15); color: #0f766e; }
-    .badge-pessoa { background: rgba(236, 72, 153, 0.13); color: #be185d; }
-
-    .expense-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .badge { font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.02em; }
+    .badge-pago { background: var(--success-soft); color: var(--success); }
+    .badge-pendente { background: var(--danger-soft); color: var(--danger); }
+    .badge-recebido { background: var(--primary-soft); color: var(--primary); }
+    .badge-caju { background: var(--caju-soft); color: var(--caju); }
+    .expense-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     /* ==========================================================================
-       MÓDULO SAÚDE (CHIPS, CARDS E GALERIA DE ANEXOS)
+       MÓDULO SAÚDE MINIMALISTA (CARDS ENXUTOS + KEBAB MENU ⋮ + MODAL DETALHES)
        ========================================================================== */
     .person-chips {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 2px 6px;
-      scrollbar-width: none;
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none;
     }
     .person-chips::-webkit-scrollbar { display: none; }
 
     .person-chip {
-      flex-shrink: 0;
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(14px);
-      color: var(--text-sec);
-      font-family: var(--font-main);
-      font-size: 0.82rem;
-      font-weight: 800;
-      padding: 7px 15px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.22s var(--ease);
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-sec); font-family: var(--font-main); font-size: 0.8rem; font-weight: 600;
+      padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; transition: all 0.18s ease;
     }
-    .person-chip.active {
-      background: var(--primary-grad);
-      color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.5);
-    }
+    .person-chip.active { background: var(--hero-bg); color: #ffffff; border-color: var(--hero-bg); }
 
-    .health-list { display: flex; flex-direction: column; gap: 12px; }
+    .health-list { display: flex; flex-direction: column; gap: 8px; }
 
-    .health-card {
-      padding: 16px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+    .health-row {
+      position: relative;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform 0.24s var(--ease), box-shadow 0.24s ease;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, background 0.18s ease;
     }
-    .health-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -12px rgba(79, 70, 229, 0.2); }
-    .health-card.upcoming { border-left: 4px solid var(--primary); }
-    .health-card.past { opacity: 0.88; border-left: 4px solid #cbd5e1; }
+    .health-row:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .health-row.is-past { background: var(--surface-subtle); }
 
-    .health-card-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    .health-row-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
     }
-    .health-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
-    .health-title { font-size: 1rem; font-weight: 900; color: var(--text-main); }
-    .health-datetime { font-size: 0.82rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
 
-    .health-details {
-      display: flex; flex-direction: column; gap: 4px;
-      font-size: 0.82rem; font-weight: 600; color: var(--text-sec);
+    .health-row-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
     }
-    .health-detail-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .health-detail-row svg { width: 15px; height: 15px; stroke: var(--text-muted); fill: none; stroke-width: 2; flex-shrink: 0; }
 
-    .maps-chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 9px; border-radius: var(--radius-pill);
-      background: rgba(79, 70, 229, 0.10); color: var(--primary);
-      text-decoration: none; font-size: 0.73rem; font-weight: 800;
-    }
-    .maps-chip:hover { background: rgba(79, 70, 229, 0.18); }
+    .health-row.is-past .health-row-title { color: var(--text-sec); }
 
-    .health-obs {
-      font-size: 0.81rem; color: var(--text-sec);
-      background: rgba(124, 108, 246, 0.06);
-      padding: 9px 12px; border-radius: 13px; white-space: pre-wrap;
+    .health-row-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
+
+    /* Kebab Menu (3 pontinhos) */
+    .kebab-wrap { position: relative; flex-shrink: 0; }
+
+    .kebab-btn {
+      width: 34px; height: 34px; border-radius: 9px; border: none;
+      background: transparent; color: var(--text-muted);
+      display: grid; place-items: center; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .kebab-btn:hover { background: var(--bg-app); color: var(--text-main); }
+    .kebab-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .kebab-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      width: 160px;
+      padding: 5px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: all 0.15s ease;
+    }
+
+    .kebab-wrap.open .kebab-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+
+    .kebab-item {
+      width: 100%; display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border: none; background: transparent; border-radius: 8px;
+      font-family: var(--font-main); font-size: 0.82rem; font-weight: 600;
+      color: var(--text-main); cursor: pointer; text-align: left;
+    }
+    .kebab-item:hover { background: var(--bg-app); }
+    .kebab-item.danger { color: var(--danger); }
+    .kebab-item.danger:hover { background: var(--danger-soft); }
+    .kebab-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Modal de Detalhes de Saúde */
+    .detail-header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .detail-kicker { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .detail-title { font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-top: 2px; }
+    .detail-list { display: flex; flex-direction: column; gap: 12px; }
+    .detail-row { display: flex; flex-direction: column; gap: 2px; }
+    .detail-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .detail-val { font-size: 0.9rem; font-weight: 500; color: var(--text-main); white-space: pre-wrap; }
+    .maps-link {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
+      font-size: 0.8rem; font-weight: 600; color: var(--primary); text-decoration: none;
+    }
+    .maps-link:hover { text-decoration: underline; }
 
     /* Miniaturas de Anexos */
-    .attachments-strip {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;
-    }
+    .attachments-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .att-thumb {
-      width: 62px; height: 62px; border-radius: 14px; overflow: hidden;
-      border: 2px solid #ffffff; box-shadow: 0 6px 14px -4px rgba(30, 27, 75, 0.22);
-      cursor: pointer; background: rgba(124, 108, 246, 0.12);
-      position: relative; flex-shrink: 0; transition: transform 0.2s var(--ease);
+      width: 68px; height: 68px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); cursor: pointer; background: var(--bg-app);
     }
-    .att-thumb:hover { transform: scale(1.06); }
     .att-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* Upload no Modal de Saúde */
     .upload-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
     .upload-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 11px 12px; border-radius: 14px; border: 1.5px dashed rgba(91, 77, 246, 0.42);
-      background: rgba(91, 77, 246, 0.06); color: var(--primary);
-      font-family: var(--font-main); font-size: 0.82rem; font-weight: 800; cursor: pointer;
+      padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--border-strong);
+      background: var(--surface-subtle); color: var(--text-main);
+      font-family: var(--font-main); font-size: 0.81rem; font-weight: 600; cursor: pointer;
     }
-    .upload-btn:hover { background: rgba(91, 77, 246, 0.12); }
-    .upload-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .upload-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .upload-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    .preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
     .preview-item {
-      position: relative; width: 68px; height: 68px; border-radius: 14px;
-      overflow: hidden; border: 2px solid #fff; box-shadow: 0 6px 14px rgba(30,27,75,0.16);
-      background: #e2e8f0;
+      position: relative; width: 64px; height: 64px; border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--border); background: var(--bg-app);
     }
     .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .preview-remove {
-      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
-      border-radius: 50%; border: none; background: rgba(239, 68, 68, 0.92); color: #fff;
-      font-size: 0.72rem; font-weight: 900; display: grid; place-items: center; cursor: pointer;
+      position: absolute; top: 3px; right: 3px; width: 19px; height: 19px;
+      border-radius: 50%; border: none; background: rgba(15, 23, 42, 0.8); color: #fff;
+      font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; cursor: pointer;
     }
 
     .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Lightbox Tela Cheia para Receitas/Guias */
+    /* Lightbox Tela Cheia */
     .lightbox-overlay {
-      position: fixed; inset: 0; z-index: 400; background: rgba(15, 13, 38, 0.92);
-      backdrop-filter: blur(12px); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 20px;
-      opacity: 0; visibility: hidden; transition: all 0.25s ease;
+      position: fixed; inset: 0; z-index: 400; background: rgba(15, 23, 42, 0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; visibility: hidden; transition: all 0.2s ease;
     }
     .lightbox-overlay.active { opacity: 1; visibility: visible; }
-    .lightbox-img {
-      max-width: 96vw; max-height: 80vh; border-radius: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); object-fit: contain;
-    }
-    .lightbox-bar {
-      margin-top: 16px; display: flex; align-items: center; gap: 12px;
-    }
+    .lightbox-img { max-width: 96vw; max-height: 80vh; border-radius: 12px; object-fit: contain; }
+    .lightbox-bar { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
     .lightbox-btn {
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
-      color: #fff; border-radius: var(--radius-pill); padding: 9px 18px;
-      font-family: var(--font-main); font-size: 0.84rem; font-weight: 800; cursor: pointer;
-      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
+      color: #fff; border-radius: 10px; padding: 8px 16px;
+      font-family: var(--font-main); font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: none;
     }
-    .lightbox-btn:hover { background: rgba(255,255,255,0.25); }
 
-    /* Gráficos (2x2) */
-    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    /* Gráficos */
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 820px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
-    .chart-box { position: relative; height: 260px; width: 100%; }
+    .chart-box { position: relative; height: 255px; width: 100%; }
 
     .consumo-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .consumo-title-energia { color: #166534; }
-    .consumo-title-agua { color: #1d4ed8; }
-
     .unit-pill {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 6px 14px; border-radius: var(--radius-pill);
-      font-size: 0.8rem; font-weight: 900; color: #ffffff; flex-shrink: 0;
-      box-shadow: 0 8px 18px -6px rgba(16, 185, 129, 0.45);
+      padding: 4px 11px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      background: var(--bg-app); color: var(--text-sec); border: 1px solid var(--border);
     }
-    .unit-pill.energia { background: linear-gradient(135deg, #16a34a, #10b981); }
-    .unit-pill.agua { background: linear-gradient(135deg, #2563eb, #0ea5e9); box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45); }
 
     .custom-legend {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
-      margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(124, 108, 246, 0.12);
-      font-size: 0.77rem; font-weight: 700; color: var(--text-sec);
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 0.76rem; font-weight: 500; color: var(--text-sec);
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .legend-dash { width: 22px; height: 0; border-top: 3px dashed #d97706; display: inline-block; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .legend-dash { width: 20px; height: 0; border-top: 2.5px dashed #d97706; display: inline-block; }
 
     /* Acordeão de Anotações */
     .year-accordion {
-      border-radius: 22px; background: rgba(255, 255, 255, 0.58);
-      border: 1.5px solid rgba(255, 255, 255, 0.88); margin-bottom: 14px; overflow: hidden;
+      border-radius: 14px; background: var(--surface-subtle);
+      border: 1px solid var(--border); margin-bottom: 12px; overflow: hidden;
     }
     .year-acc-header {
-      width: 100%; border: none; background: rgba(255, 255, 255, 0.48); padding: 15px 18px;
+      width: 100%; border: none; background: transparent; padding: 13px 16px;
       display: flex; align-items: center; justify-content: space-between;
-      font-family: var(--font-main); font-size: 1rem; font-weight: 900; color: var(--text-main); cursor: pointer;
+      font-family: var(--font-main); font-size: 0.92rem; font-weight: 700; color: var(--text-main); cursor: pointer;
     }
-    .year-acc-chevron { transition: transform 0.3s var(--ease); font-size: 0.85rem; color: var(--primary); }
+    .year-acc-chevron { transition: transform 0.25s ease; font-size: 0.75rem; color: var(--text-muted); }
     .year-accordion.open .year-acc-chevron { transform: rotate(180deg); }
-    .year-acc-body { display: none; padding: 14px 16px 6px; }
+    .year-acc-body { display: none; padding: 4px 12px 10px; }
     .year-accordion.open .year-acc-body { display: block; }
 
     .note-card {
-      padding: 15px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.82);
-      border-left: 4px solid var(--primary); margin-bottom: 10px;
+      padding: 13px 14px; border-radius: 12px; background: var(--surface);
+      border: 1px solid var(--border); margin-bottom: 8px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; cursor: pointer;
-      transition: transform 0.22s var(--ease);
     }
-    .note-card:hover { transform: translateX(4px); }
-    .note-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; }
-    .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
+    .note-card:hover { border-color: var(--border-strong); }
+    .note-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 3px; }
+    .note-text { font-size: 0.82rem; color: var(--text-sec); white-space: pre-wrap; }
 
-    .tab-view { display: none; animation: fadeUp 0.38s var(--ease); }
-    .tab-view.active { display: flex; flex-direction: column; gap: 18px; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-view { display: none; animation: fadeUp 0.24s ease; }
+    .tab-view.active { display: flex; flex-direction: column; gap: 16px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Navegação Mobile Simétrica (5 Itens) */
     .mobile-nav {
-      position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 90;
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90;
       display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center;
-      padding: 8px 6px; gap: 2px;
-      border-radius: 26px; background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(22px) saturate(180%); border: 1.5px solid rgba(255, 255, 255, 0.96);
-      box-shadow: 0 18px 36px -10px rgba(49, 46, 129, 0.28);
+      padding: 7px 6px; gap: 2px; border-radius: 20px; background: var(--surface);
+      border: 1px solid var(--border); box-shadow: var(--shadow-lg);
     }
     @media (min-width: 900px) { .mobile-nav { display: none; } }
 
     .mob-btn {
       border: none; background: transparent; color: var(--text-muted); font-family: var(--font-main);
-      font-size: 0.67rem; font-weight: 800; display: flex; flex-direction: column; align-items: center;
-      gap: 3px; cursor: pointer; padding: 6px 4px; border-radius: 14px;
+      font-size: 0.66rem; font-weight: 600; display: flex; flex-direction: column; align-items: center;
+      gap: 3px; cursor: pointer; padding: 6px 4px; border-radius: 12px;
     }
-    .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .mob-btn.active { color: var(--primary); background: rgba(79, 70, 229, 0.11); }
+    .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .mob-btn.active { color: var(--primary); background: var(--primary-soft); }
     .mob-fab {
-      width: 48px; height: 48px; margin: 0 4px; border-radius: 18px; border: none;
-      background: var(--primary-grad); color: #fff; font-size: 1.55rem; font-weight: 800;
-      display: grid; place-items: center;
-      box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.55); cursor: pointer;
+      width: 44px; height: 44px; margin: 0 4px; border-radius: 14px; border: none;
+      background: var(--hero-bg); color: #fff; font-size: 1.45rem; font-weight: 600;
+      display: grid; place-items: center; cursor: pointer;
     }
 
     /* Modais */
     .modal-overlay {
-      position: fixed; inset: 0; z-index: 200; background: rgba(30, 27, 75, 0.44);
-      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
-      padding: 16px; opacity: 0; visibility: hidden; transition: all 0.28s ease;
+      position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; opacity: 0; visibility: hidden; transition: all 0.2s ease;
     }
     .modal-overlay.active { opacity: 1; visibility: visible; }
     .modal-box {
-      width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto;
-      background: rgba(248, 247, 255, 0.97); border: 1.5px solid #fff; border-radius: 28px;
-      padding: 24px; box-shadow: 0 24px 48px rgba(30, 27, 75, 0.28);
-      transform: scale(0.94) translateY(16px); transition: transform 0.3s var(--ease);
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 22px; box-shadow: var(--shadow-lg);
+      transform: scale(0.96) translateY(10px); transition: transform 0.22s var(--ease);
     }
     .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
 
     .field-group { text-align: left; margin-bottom: 13px; }
-    .field-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-sec); margin-bottom: 5px; }
-    .field-hint { display: block; font-size: 0.71rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+    .field-label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--text-sec); margin-bottom: 5px; }
+    .field-hint { display: block; font-size: 0.71rem; color: var(--text-muted); margin-top: 4px; }
     .soft-input {
-      width: 100%; padding: 11px 13px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.95);
-      background: rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-inset);
-      font-family: var(--font-main); font-size: 0.92rem; font-weight: 700; color: var(--text-main); outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--surface); font-family: var(--font-main); font-size: 0.9rem; font-weight: 500;
+      color: var(--text-main); outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .soft-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14); }
+    .soft-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12); }
 
-    .skeleton { position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.58); border-radius: 14px; }
-    .skeleton::after {
-      content: ''; position: absolute; inset: 0; transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
-      animation: shimmer 1.3s infinite;
-    }
-    @keyframes shimmer { 100% { transform: translateX(100%); } }
+    .skeleton { background: #e2e8f0; border-radius: 12px; animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
     .toast {
-      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(80px);
-      z-index: 999; background: rgba(30, 27, 75, 0.94); color: #fff; font-size: 0.84rem;
-      font-weight: 700; padding: 11px 18px; border-radius: var(--radius-pill);
-      opacity: 0; transition: all 0.3s var(--ease); pointer-events: none;
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(70px);
+      z-index: 999; background: #0f172a; color: #fff; font-size: 0.82rem; font-weight: 600;
+      padding: 10px 16px; border-radius: 10px; opacity: 0; transition: all 0.22s ease; pointer-events: none;
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     .hidden { display: none !important; }
@@ -864,18 +682,11 @@
 </head>
 <body>
 
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-  <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
-
   <!-- TELA DE LOGIN / CADASTRO -->
   <section id="auth-screen" class="auth-screen">
-    <div class="glass-card auth-card tilt-card">
+    <div class="card auth-card">
       <div class="brand-badge" aria-hidden="true">
-        <svg viewBox="0 0 28 28" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
           <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
           <circle cx="14" cy="10.4" r="3"></circle>
@@ -913,7 +724,7 @@
   <!-- APLICATIVO PRINCIPAL -->
   <div id="app-layout" class="app-layout">
 
-    <!-- Sidebar Desktop (Visão Geral, Registros, Saúde, Notas + Sair) -->
+    <!-- Sidebar Desktop -->
     <aside class="sidebar">
       <div class="nav-group">
         <button class="nav-btn active" id="nav-visao-geral" onclick="trocarAba('visao-geral')" data-tooltip="Visão Geral" data-tooltip-pos="right" aria-label="Visão Geral">
@@ -958,17 +769,14 @@
     </aside>
 
     <main class="main-area">
-      <!-- SEÇÃO SUPERIOR: BLOCO COLORIDO + CARD FLUTUANTE -->
+      <!-- SEÇÃO SUPERIOR -->
       <section class="hero-shell">
         <header class="hero-banner" id="hero-banner">
-          <div class="hero-banner-bg" aria-hidden="true"></div>
-
-          <!-- Linha 1: Perfil/Conta à esquerda + Calendário e + Novo (PC) à direita -->
           <div class="hero-top-row">
             <div class="profile-wrap" id="profile-wrap">
               <button type="button" class="header-brand-btn" onclick="toggleProfileMenu(event)" aria-label="Menu da conta">
                 <div class="header-logo" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
                     <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
                     <circle cx="14" cy="10.4" r="3"></circle>
@@ -984,7 +792,6 @@
                 </div>
               </button>
 
-              <!-- Menu Rápido da Conta (Alterar Senha / Sair) -->
               <div class="profile-menu" id="profile-menu">
                 <button type="button" class="profile-menu-item" onclick="abrirAlterarSenhaLogado()">
                   <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -998,8 +805,7 @@
             </div>
 
             <div class="header-controls">
-              <!-- Filtro de Ano (Visão Geral) -->
-              <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Filtrar período da Visão Geral" data-tooltip-pos="bottom">
+              <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Filtrar período" data-tooltip-pos="bottom">
                 <div class="mobile-cal-trigger" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <rect x="3" y="4.5" width="18" height="16.5" rx="3.5"></rect>
@@ -1012,7 +818,6 @@
                 <select id="seletor-ano-geral" class="hero-select" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
               </div>
 
-              <!-- Filtro de Mês (Registros) -->
               <div id="wrap-seletor-mes" class="period-picker-wrap hidden" data-tooltip="Alternar mês de referência" data-tooltip-pos="bottom">
                 <div class="mobile-cal-trigger" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
@@ -1026,30 +831,24 @@
                 <select id="seletor-mes" class="hero-select" onchange="renderizarRegistrosMes()" aria-label="Selecionar mês de referência"></select>
               </div>
 
-              <!-- Botão + Novo (Exclusivo Desktop) -->
               <button type="button" class="btn btn-hero-solid desktop-only-btn" onclick="abrirModalContextual()" data-tooltip="Adicionar novo item" data-tooltip-pos="bottom">
                 + Novo
               </button>
             </div>
           </div>
 
-          <!-- Corpo Financeiro (Visão Geral e Registros) -->
           <div class="hero-financas-body" id="financas-hero-body">
-            <div class="hero-balance-block">
-              <div class="hero-balance-label">
-                <span>Líquido Previsto</span>
-                <span class="hero-period-chip" id="hero-period-chip">Todos os anos</span>
-              </div>
-              <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
-              <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
+            <div class="hero-balance-label">
+              <span>Líquido Previsto</span>
+              <span class="hero-period-chip" id="hero-period-chip">Todos os anos</span>
             </div>
+            <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
+            <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
           </div>
 
-          <!-- Corpo Contextual de Saúde (Próximo Compromisso) -->
           <div class="hero-saude-body hidden" id="saude-hero-body"></div>
         </header>
 
-        <!-- Card Flutuante sobre a Divisória (Visão Geral e Registros) -->
         <div class="floating-dock-wrap" id="financas-floating-dock">
           <div class="floating-dock">
             <div class="dock-metric">
@@ -1065,7 +864,7 @@
                 <div class="dock-label">Total de Despesas</div>
                 <div class="dock-sub-text">Inclui Caju</div>
               </div>
-              <div class="dock-value dark" id="dock-despesas-val">R$ 0,00</div>
+              <div class="dock-value" id="dock-despesas-val">R$ 0,00</div>
             </div>
 
             <div class="dock-metric">
@@ -1079,51 +878,51 @@
         </div>
       </section>
 
-      <!-- SEÇÃO INFERIOR: CONTEÚDO DAS 4 PÁGINAS -->
+      <!-- SEÇÃO INFERIOR -->
       <div class="lower-content">
         <!-- PÁGINA 1: VISÃO GERAL -->
         <section id="aba-visao-geral" class="tab-view active">
           <div class="charts-grid">
-            <div class="glass-card tilt-card">
-              <h3 class="section-title" style="margin-bottom: 4px;">Status das Despesas</h3>
+            <div class="card">
+              <h3 class="section-title" style="margin-bottom: 2px;">Status das Despesas</h3>
               <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
               <div class="chart-box"><canvas id="chart-status"></canvas></div>
             </div>
 
-            <div class="glass-card tilt-card">
-              <h3 class="section-title" style="margin-bottom: 4px;">Despesas por Categoria</h3>
+            <div class="card">
+              <h3 class="section-title" style="margin-bottom: 2px;">Despesas por Categoria</h3>
               <p class="section-sub" style="margin-bottom: 14px;">Soma acumulada no período</p>
               <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
             </div>
 
-            <div class="glass-card">
+            <div class="card">
               <div class="consumo-header">
                 <div>
-                  <h3 class="section-title consumo-title-energia">Histórico de consumo • Energia</h3>
+                  <h3 class="section-title">Histórico de consumo • Energia</h3>
                   <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
-                <span class="unit-pill energia">R$</span>
+                <span class="unit-pill">R$</span>
               </div>
               <div class="chart-box"><canvas id="chart-energia"></canvas></div>
               <div class="custom-legend">
                 <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
                 <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
               </div>
             </div>
 
-            <div class="glass-card">
+            <div class="card">
               <div class="consumo-header">
                 <div>
-                  <h3 class="section-title consumo-title-agua">Histórico de consumo • Água</h3>
+                  <h3 class="section-title">Histórico de consumo • Água</h3>
                   <p class="section-sub">Toque nas barras para mais detalhes.</p>
                 </div>
-                <span class="unit-pill agua">R$</span>
+                <span class="unit-pill">R$</span>
               </div>
               <div class="chart-box"><canvas id="chart-agua"></canvas></div>
               <div class="custom-legend">
                 <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#00a2ff;"></span>Último Consumo</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
                 <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
               </div>
             </div>
@@ -1132,12 +931,12 @@
 
         <!-- PÁGINA 2: REGISTROS MENSAIS -->
         <section id="aba-registros" class="tab-view">
-          <div class="glass-card" id="registros-card">
+          <div class="card" id="registros-card">
             <div class="section-top">
               <h2 class="section-title" id="titulo-registros">Registros do Mês</h2>
               <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="btn btn-glass btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
-                <button type="button" class="btn btn-glass btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-sel" onclick="toggleSelecao(true)">Selecionar</button>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-cancel-sel" onclick="toggleSelecao(false)">Cancelar</button>
                 <button type="button" class="btn btn-danger btn-sm hidden" id="btn-del-batch" onclick="excluirSelecionados()">Excluir</button>
               </div>
             </div>
@@ -1145,29 +944,26 @@
           </div>
         </section>
 
-        <!-- PÁGINA 3: ACOMPANHAMENTO DE SAÚDE -->
+        <!-- PÁGINA 3: SAÚDE (MINIMALISTA) -->
         <section id="aba-saude" class="tab-view">
-          <!-- Filtro rápido por pessoa -->
           <div class="person-chips" id="saude-person-chips"></div>
 
-          <!-- Próximos Agendamentos -->
-          <div class="glass-card">
+          <div class="card" style="overflow: visible;">
             <div class="section-top">
               <div>
                 <h2 class="section-title">Próximos Agendamentos</h2>
-                <p class="section-sub">Consultas e exames futuros</p>
+                <p class="section-sub">Toque no título para ver detalhes e anexos</p>
               </div>
               <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalSaude()">+ Consulta / Exame</button>
             </div>
             <div id="lista-saude-proximos" class="health-list"></div>
           </div>
 
-          <!-- Histórico -->
-          <div class="glass-card">
+          <div class="card" style="overflow: visible;">
             <div class="section-top">
               <div>
                 <h2 class="section-title">Histórico de Saúde</h2>
-                <p class="section-sub">Consultas, exames e receitas anteriores</p>
+                <p class="section-sub">Consultas e exames concluídos ou anteriores</p>
               </div>
             </div>
             <div id="lista-saude-historico" class="health-list"></div>
@@ -1176,7 +972,7 @@
 
         <!-- PÁGINA 4: ANOTAÇÕES -->
         <section id="aba-notas" class="tab-view">
-          <div class="glass-card">
+          <div class="card">
             <div class="section-top">
               <div>
                 <h2 class="section-title">Anotações Pessoais</h2>
@@ -1190,7 +986,7 @@
       </div>
     </main>
 
-    <!-- Navegação Mobile Simétrica (5 itens: Visão | Registros | + | Saúde | Notas) -->
+    <!-- Navegação Mobile Simétrica -->
     <nav class="mobile-nav">
       <button class="mob-btn active" id="mob-visao-geral" onclick="trocarAba('visao-geral')">
         <svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 11.2 3.04"></path><path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path></svg>
@@ -1212,7 +1008,7 @@
     </nav>
   </div>
 
-  <!-- LIGHTBOX TELA CHEIA (RECEITAS / GUIAS) -->
+  <!-- LIGHTBOX TELA CHEIA -->
   <div id="lightbox" class="lightbox-overlay" onclick="fecharLightbox(event)">
     <img id="lightbox-img" class="lightbox-img" src="" alt="Anexo de saúde" />
     <div class="lightbox-bar">
@@ -1221,17 +1017,22 @@
     </div>
   </div>
 
-  <!-- MODAIS -->
+  <!-- MODAL: DETALHES DE SAÚDE -->
+  <div id="modal-saude-detalhes" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-saude-detalhes')">
+    <div class="modal-box" id="modal-saude-detalhes-body"></div>
+  </div>
+
+  <!-- MODAIS DE CONTA -->
   <div id="modal-esqueci" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom: 8px;">Alterar / Recuperar Senha</h2>
+      <h2 class="section-title" style="margin-bottom: 6px;">Alterar / Recuperar Senha</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir sua nova senha.</p>
       <div class="field-group">
         <label class="field-label" for="reset-email-input">E-mail</label>
         <input type="email" id="reset-email-input" class="soft-input" placeholder="seu@email.com" />
       </div>
       <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-esqueci')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-esqueci')">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="enviarEmailRecuperacao()">Enviar Link</button>
       </div>
     </div>
@@ -1239,14 +1040,14 @@
 
   <div id="modal-nova-senha" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom: 8px;">Definir Nova Senha</h2>
+      <h2 class="section-title" style="margin-bottom: 6px;">Definir Nova Senha</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Digite sua nova senha abaixo (mínimo de 6 caracteres).</p>
       <div class="field-group">
         <label class="field-label" for="new-password-input">Nova Senha</label>
         <input type="password" id="new-password-input" class="soft-input" placeholder="••••••••" minlength="6" />
       </div>
       <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-nova-senha')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-nova-senha')">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNovaSenha()">Atualizar Senha</button>
       </div>
     </div>
@@ -1309,13 +1110,13 @@
         <input type="text" id="reg-obs-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite a observação..." />
       </div>
       <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-registro')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-registro')">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarRegistro()">Salvar</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SAÚDE (CONSULTA / EXAME + MÚLTIPLOS ANEXOS) -->
+  <!-- MODAL: CADASTRO / EDIÇÃO SAÚDE -->
   <div id="modal-saude" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" id="modal-saude-titulo" style="margin-bottom: 16px;">Novo Registro de Saúde</h2>
@@ -1394,7 +1195,7 @@
       </div>
 
       <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-saude')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-saude')">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" id="btn-salvar-saude" onclick="salvarSaude()">Salvar</button>
       </div>
     </div>
@@ -1418,7 +1219,7 @@
         <textarea id="nota-texto" class="soft-input" rows="5" placeholder="Escreva suas observações..."></textarea>
       </div>
       <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-glass" style="flex:1;" onclick="fecharModal('modal-nota')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-nota')">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNota()">Salvar</button>
       </div>
     </div>
@@ -1456,7 +1257,6 @@
     let todasNotas = [];
     let historicoSaude = [];
 
-    // Controle de anexos no modal de Saúde
     let anexosExistentesModal = [];
     let anexosRemovidosModal = [];
     let novosArquivosModal = [];
@@ -1488,54 +1288,29 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    /* Animações fluidas com o cursor */
-    (function initCursorEffects() {
-      const aura = $('cursor-aura');
-      if (window.matchMedia('(pointer: fine)').matches) {
-        let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-        let ax = mx, ay = my;
-        window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-        function animateAura() {
-          ax += (mx - ax) * 0.12;
-          ay += (my - ay) * 0.12;
-          aura.style.left = ax + 'px';
-          aura.style.top = ay + 'px';
-          requestAnimationFrame(animateAura);
-        }
-        animateAura();
-
-        document.addEventListener('mousemove', (e) => {
-          const card = e.target.closest('.glass-card');
-          if (!card) return;
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          card.style.setProperty('--mx', `${x}px`);
-          card.style.setProperty('--my', `${y}px`);
-          if (card.classList.contains('tilt-card')) {
-            const rx = ((y / rect.height) - 0.5) * -5;
-            const ry = ((x / rect.width) - 0.5) * 5;
-            card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-          }
-        });
-
-        document.addEventListener('mouseout', (e) => {
-          const card = e.target.closest('.tilt-card');
-          if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
-        });
-      } else {
-        aura.style.display = 'none';
-      }
-    })();
-
-    /* Menu de Conta (Popover) */
+    /* Fechar popovers (Perfil e Kebab) ao clicar fora */
     function toggleProfileMenu(e) {
       e.stopPropagation();
+      fecharTodosKebabs();
       $('profile-wrap').classList.toggle('open');
+    }
+
+    function fecharTodosKebabs() {
+      document.querySelectorAll('.kebab-wrap.open').forEach((el) => el.classList.remove('open'));
+    }
+
+    function toggleKebab(e, id) {
+      e.stopPropagation();
+      $('profile-wrap')?.classList.remove('open');
+      const target = $(`kebab-${id}`);
+      const wasOpen = target.classList.contains('open');
+      fecharTodosKebabs();
+      if (!wasOpen) target.classList.add('open');
     }
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#profile-wrap')) $('profile-wrap')?.classList.remove('open');
+      if (!e.target.closest('.kebab-wrap')) fecharTodosKebabs();
     });
 
     function abrirAlterarSenhaLogado() {
@@ -1650,7 +1425,7 @@
       }
     });
 
-    /* Navegação Principal (4 Páginas) */
+    /* Navegação */
     function atualizarIndicadoresCalendario() {
       const anoSel = $('seletor-ano-geral').value || 'todos';
       const mesSel = $('seletor-mes').value || mesAtualFormatado();
@@ -1666,7 +1441,6 @@
 
       $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
       $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
-
       $('financas-hero-body').classList.toggle('hidden', !emFinancas);
       $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
       $('saude-hero-body').classList.toggle('hidden', !emSaude);
@@ -1704,11 +1478,11 @@
       $('dock-caju-val').textContent = formatBRL(caju);
     }
 
-    /* Carregamento Completo do Supabase */
+    /* Carregamento Supabase */
     function renderSkeletonLista() {
       $('lista-despesas').innerHTML = `
-        <div class="skeleton" style="height:68px;"></div>
-        <div class="skeleton" style="height:68px;"></div>
+        <div class="skeleton" style="height:64px;"></div>
+        <div class="skeleton" style="height:64px;"></div>
       `;
     }
 
@@ -1768,9 +1542,7 @@
         : 'todos';
     }
 
-    /* ========================================================================
-       VISÃO GERAL (KPIs + 4 GRÁFICOS)
-       ======================================================================== */
+    /* VISÃO GERAL */
     function renderizarVisaoGeral() {
       const filtroAno = $('seletor-ano-geral').value || 'todos';
       const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
@@ -1815,17 +1587,17 @@
         type: 'doughnut',
         data: {
           labels: ['Pago', 'Pendente'],
-          datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
+          datasets: [{ data: [pagas, pendentes], backgroundColor: ['#059669', '#dc2626'], borderWidth: 0 }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '68%',
+          cutout: '70%',
           plugins: {
             tooltip: {
-              backgroundColor: 'rgba(30, 27, 75, 0.92)',
-              cornerRadius: 12,
-              padding: 12,
+              backgroundColor: '#0f172a',
+              cornerRadius: 10,
+              padding: 10,
               callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` }
             }
           }
@@ -1843,7 +1615,7 @@
         type: 'bar',
         data: {
           labels: catsOrdenadas.map((c) => c[0]),
-          datasets: [{ label: 'Total', data: catsOrdenadas.map((c) => c[1]), backgroundColor: '#6d28d9', borderRadius: 10 }]
+          datasets: [{ label: 'Total', data: catsOrdenadas.map((c) => c[1]), backgroundColor: '#4338ca', borderRadius: 8 }]
         },
         options: {
           responsive: true,
@@ -1851,9 +1623,9 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: 'rgba(30, 27, 75, 0.92)',
-              cornerRadius: 12,
-              padding: 12,
+              backgroundColor: '#0f172a',
+              cornerRadius: 10,
+              padding: 10,
               callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` }
             }
           }
@@ -1900,7 +1672,7 @@
         return mostrarAnoNoEixo ? `${MESES_CURTOS[mes] || mes}/${String(ano).slice(-2)}` : (MESES_CURTOS[mes] || mes);
       });
 
-      const coresBarras = valores.map((_, idx) => (idx === valores.length - 1 ? '#00a2ff' : corPadrao));
+      const coresBarras = valores.map((_, idx) => (idx === valores.length - 1 ? '#0284c7' : corPadrao));
       const linhaMedia = valores.map(() => media);
 
       if (instanciaAtual) instanciaAtual.destroy();
@@ -1915,8 +1687,8 @@
               label: 'Média',
               data: linhaMedia,
               borderColor: '#d97706',
-              borderWidth: 3,
-              borderDash: [7, 5],
+              borderWidth: 2.5,
+              borderDash: [6, 5],
               pointRadius: 0,
               pointHoverRadius: 0,
               fill: false,
@@ -1928,8 +1700,8 @@
               data: valores,
               backgroundColor: coresBarras,
               hoverBackgroundColor: coresBarras,
-              borderRadius: { topLeft: 8, topRight: 8 },
-              maxBarThickness: 44,
+              borderRadius: { topLeft: 6, topRight: 6 },
+              maxBarThickness: 40,
               order: 2
             }
           ]
@@ -1942,14 +1714,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: 'rgba(30, 27, 75, 0.94)',
-              borderColor: 'rgba(255, 255, 255, 0.25)',
-              borderWidth: 1,
-              cornerRadius: 14,
-              padding: 12,
+              backgroundColor: '#0f172a',
+              cornerRadius: 10,
+              padding: 10,
               displayColors: false,
-              titleFont: { family: 'Nunito Sans', size: 13, weight: '800' },
-              bodyFont: { family: 'Nunito Sans', size: 14, weight: '900' },
               filter: (item) => item.dataset.type === 'bar',
               callbacks: {
                 title: (items) => {
@@ -1964,21 +1732,19 @@
           scales: {
             y: {
               beginAtZero: true,
-              grid: { color: 'rgba(124, 108, 246, 0.12)' },
-              ticks: { font: { family: 'Nunito Sans', weight: '700', size: 11 }, callback: (val) => `R$ ${val}` }
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { family: 'Inter', size: 11 }, callback: (val) => `R$ ${val}` }
             },
             x: {
-              grid: { color: 'rgba(124, 108, 246, 0.08)' },
-              ticks: { font: { family: 'Nunito Sans', weight: '700', size: 12 } }
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 } }
             }
           }
         }
       });
     }
 
-    /* ========================================================================
-       REGISTROS MENSAIS
-       ======================================================================== */
+    /* REGISTROS MENSAIS */
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
       if (!mes) return;
@@ -2022,18 +1788,18 @@
             <div class="expense-left">
               <input type="checkbox" class="chk-select" value="receita" />
               <div>
-                <div class="expense-name">Receita / Salário (Entrada) <span class="badge badge-recebido">Recebido</span></div>
+                <div class="expense-name">Receita / Salário <span class="badge badge-recebido">Recebido</span></div>
                 <div class="expense-meta">Valor: <strong>${formatBRL(salario)}</strong></div>
               </div>
             </div>
             <div class="expense-actions">
-              <button class="btn btn-glass btn-sm" onclick="editarReceita()">Editar</button>
+              <button class="btn btn-secondary btn-sm" onclick="editarReceita()">Editar</button>
             </div>
           </div>`;
       }
 
       if (despesasMes.length === 0 && salario === 0) {
-        html = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:24px 0;">Nenhum registro neste mês. Adicione um novo lançamento para começar.</p>`;
+        html = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:24px 0;">Nenhum registro neste mês.</p>`;
       } else {
         despesasMes.forEach((d) => {
           const isPago = d.status === 'PAGO';
@@ -2053,7 +1819,7 @@
               </div>
               <div class="expense-actions">
                 ${!isPago ? `<button class="btn btn-success btn-sm" onclick="marcarPago('${d.id}')">Pagar</button>` : ''}
-                <button class="btn btn-glass btn-sm" onclick="abrirModalEdicao('${d.id}')">Editar</button>
+                <button class="btn btn-secondary btn-sm" onclick="abrirModalEdicao('${d.id}')">Editar</button>
                 <button class="btn btn-danger btn-sm" onclick="excluirDespesa('${d.id}')">Excluir</button>
               </div>
             </div>`;
@@ -2063,7 +1829,7 @@
     }
 
     /* ========================================================================
-       MÓDULO SAÚDE (CONSULTAS, EXAMES, FILTRO POR PESSOA E MÚLTIPLOS ANEXOS)
+       MÓDULO SAÚDE MINIMALISTA (TÍTULO + DATA/PACIENTE + KEBAB ⋮ + MODAL DETALHES)
        ======================================================================== */
     function dataHoraTimestamp(item) {
       if (!item?.data) return 0;
@@ -2072,11 +1838,9 @@
     }
 
     function renderizarSaude() {
-      // 1. Chips de pessoas
       const pessoasFixas = ['Todos', 'Eu', 'Esposa', 'Filha'];
       const pessoasSet = new Set(pessoasFixas);
       historicoSaude.forEach((s) => { if (s.pessoa) pessoasSet.add(s.pessoa); });
-
       if (!pessoasSet.has(filtroPessoaSaude)) filtroPessoaSaude = 'Todos';
 
       $('saude-person-chips').innerHTML = Array.from(pessoasSet).map((p) => `
@@ -2085,21 +1849,20 @@
         </button>
       `).join('');
 
-      // 2. Separa Próximos vs. Histórico
       const agora = Date.now();
       const filtrados = filtroPessoaSaude === 'Todos'
         ? historicoSaude
         : historicoSaude.filter((s) => s.pessoa === filtroPessoaSaude);
 
       const proximos = filtrados
-        .filter((s) => dataHoraTimestamp(s) >= agora)
+        .filter((s) => !s.concluido && dataHoraTimestamp(s) >= agora)
         .sort((a, b) => dataHoraTimestamp(a) - dataHoraTimestamp(b));
 
       const historico = filtrados
-        .filter((s) => dataHoraTimestamp(s) < agora)
+        .filter((s) => Boolean(s.concluido) || dataHoraTimestamp(s) < agora)
         .sort((a, b) => dataHoraTimestamp(b) - dataHoraTimestamp(a));
 
-      // 3. Hero Contextual (Próximo compromisso geral ou filtrado)
+      // Hero Contextual
       const heroSaude = $('saude-hero-body');
       const prox = proximos[0];
       if (prox) {
@@ -2107,13 +1870,13 @@
         heroSaude.innerHTML = `
           <div class="hero-saude-top">
             <span class="hero-saude-kicker">Próximo Compromisso</span>
-            <span class="hero-period-chip">${escHtml(prox.tipo)} • ${escHtml(prox.pessoa)}</span>
+            <span class="hero-period-chip">${escHtml(prox.pessoa)}</span>
           </div>
           <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
           <div class="hero-saude-meta">
-            <span>📅 ${formatarDataBR(prox.data)}${prox.hora ? ` às ${escHtml(prox.hora)}` : ''}</span>
-            ${prox.medico ? `<span>🩺 ${escHtml(prox.medico)}</span>` : ''}
-            ${mapsUrl ? `<a class="hero-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">📍 Ver rota</a>` : ''}
+            <span>${formatarDataBR(prox.data)}${prox.hora ? ` às ${escHtml(prox.hora)}` : ''}</span>
+            ${prox.medico ? `<span>• ${escHtml(prox.medico)}</span>` : ''}
+            ${mapsUrl ? `<a class="hero-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Ver rota</a>` : ''}
           </div>
         `;
       } else {
@@ -2123,21 +1886,17 @@
             <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
           </div>
           <div class="hero-saude-title">Nenhum agendamento futuro</div>
-          <div class="hero-saude-meta"><span>Toque em "+" para registrar consultas, exames ou guardar receitas.</span></div>
+          <div class="hero-saude-meta"><span>Toque em "+" para registrar consultas, exames ou anexar receitas.</span></div>
         `;
       }
 
-      // 4. Renderiza listas
       $('lista-saude-proximos').innerHTML = proximos.length === 0
-        ? `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:18px 0;">Nenhuma consulta ou exame agendado.</p>`
-        : proximos.map((s) => montarCardSaudeHTML(s, true)).join('');
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma consulta ou exame agendado.</p>`
+        : proximos.map((s) => montarLinhaSaudeHTML(s, false)).join('');
 
       $('lista-saude-historico').innerHTML = historico.length === 0
-        ? `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:18px 0;">Nenhum registro anterior encontrado.</p>`
-        : historico.map((s) => montarCardSaudeHTML(s, false)).join('');
-
-      // 5. Carrega URLs assinadas das miniaturas visíveis
-      carregarMiniaturasSaude();
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum registro anterior encontrado.</p>`
+        : historico.map((s) => montarLinhaSaudeHTML(s, true)).join('');
     }
 
     function filtrarPessoaSaude(pessoa) {
@@ -2145,53 +1904,127 @@
       renderizarSaude();
     }
 
-    function montarCardSaudeHTML(s, isUpcoming) {
+    function montarLinhaSaudeHTML(s, isPast) {
+      const dataStr = `${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}`;
+      const acaoStatusLabel = s.concluido ? 'Reabrir' : 'Concluído';
+      const proximoEstado = !s.concluido;
+
+      return `
+        <div class="health-row ${isPast ? 'is-past' : ''}">
+          <div class="health-row-main" onclick="abrirModalDetalhesSaude('${s.id}')">
+            <div class="health-row-title">${escHtml(s.titulo)}</div>
+            <div class="health-row-sub">
+              <span>${dataStr}</span>
+              <span>•</span>
+              <span>${escHtml(s.pessoa)}</span>
+            </div>
+          </div>
+
+          <div class="kebab-wrap" id="kebab-${s.id}">
+            <button type="button" class="kebab-btn" onclick="toggleKebab(event, '${s.id}')" aria-label="Mais opções">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="5" r="1.8"></circle>
+                <circle cx="12" cy="12" r="1.8"></circle>
+                <circle cx="12" cy="19" r="1.8"></circle>
+              </svg>
+            </button>
+
+            <div class="kebab-menu">
+              <button type="button" class="kebab-item" onclick="alternarConcluidoSaude('${s.id}', ${proximoEstado})">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                ${acaoStatusLabel}
+              </button>
+              <button type="button" class="kebab-item" onclick="fecharTodosKebabs(); abrirModalSaude('${s.id}')">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Editar
+              </button>
+              <button type="button" class="kebab-item danger" onclick="fecharTodosKebabs(); excluirSaude('${s.id}')">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+                Excluir
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function alternarConcluidoSaude(id, concluir) {
+      fecharTodosKebabs();
+      const { error } = await sb.from('saude').update({ concluido: concluir }).eq('id', id);
+      if (error) return showToast('Erro ao atualizar status. Verifique o SQL da coluna concluido.');
+      showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.');
+      await carregarTodosOsDados();
+    }
+
+    async function abrirModalDetalhesSaude(id) {
+      const s = historicoSaude.find((item) => item.id === id);
+      if (!s) return;
+
       const anexos = Array.isArray(s.anexos) ? s.anexos : [];
       const mapsUrl = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
 
-      return `
-        <div class="health-card ${isUpcoming ? 'upcoming' : 'past'}">
-          <div class="health-card-top">
-            <div>
-              <div class="health-badges">
-                <span class="badge ${s.tipo === 'Exame' ? 'badge-exame' : 'badge-consulta'}">${escHtml(s.tipo)}</span>
-                <span class="badge badge-pessoa">${escHtml(s.pessoa)}</span>
-              </div>
-              <div class="health-title">${escHtml(s.titulo)}</div>
-              <div class="health-datetime">${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}</div>
-            </div>
-            <div class="expense-actions">
-              <button class="btn btn-glass btn-sm" onclick="abrirModalSaude('${s.id}')">Editar</button>
-              <button class="btn btn-danger btn-sm" onclick="excluirSaude('${s.id}')">Excluir</button>
-            </div>
-          </div>
-
-          <div class="health-details">
-            ${s.medico ? `
-              <div class="health-detail-row">
-                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                <span>${escHtml(s.medico)}</span>
-              </div>` : ''}
-            ${s.endereco ? `
-              <div class="health-detail-row">
-                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span>${escHtml(s.endereco)}</span>
-                <a class="maps-chip" href="${mapsUrl}" target="_blank" rel="noopener">Abrir no Maps</a>
-              </div>` : ''}
-          </div>
-
-          ${s.obs ? `<div class="health-obs">${escHtml(s.obs)}</div>` : ''}
-
-          ${anexos.length > 0 ? `
+      let anexosHtml = '';
+      if (anexos.length > 0) {
+        const urls = await Promise.all(anexos.map((p) => obterSignedUrl(p)));
+        anexosHtml = `
+          <div class="detail-row">
+            <span class="detail-label">Anexos (${anexos.length})</span>
             <div class="attachments-strip">
-              ${anexos.map((path) => `
-                <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(path)}')" title="Toque para ampliar">
-                  <img data-storage-path="${escHtml(path)}" src="" alt="Anexo" />
+              ${anexos.map((p, idx) => urls[idx] ? `
+                <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(p)}')" title="Toque para ampliar">
+                  <img src="${urls[idx]}" alt="Anexo" />
                 </div>
-              `).join('')}
+              ` : '').join('')}
+            </div>
+          </div>`;
+      }
+
+      $('modal-saude-detalhes-body').innerHTML = `
+        <div class="detail-header">
+          <div>
+            <div class="detail-kicker">${escHtml(s.tipo)} • ${escHtml(s.pessoa)}</div>
+            <h2 class="detail-title">${escHtml(s.titulo)}</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal('modal-saude-detalhes')">Fechar</button>
+        </div>
+
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-label">Data e Horário</span>
+            <span class="detail-val">${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}</span>
+          </div>
+
+          ${s.medico ? `
+            <div class="detail-row">
+              <span class="detail-label">Médico(a) / Clínica</span>
+              <span class="detail-val">${escHtml(s.medico)}</span>
             </div>` : ''}
+
+          ${s.endereco ? `
+            <div class="detail-row">
+              <span class="detail-label">Endereço</span>
+              <span class="detail-val">${escHtml(s.endereco)}</span>
+              <a class="maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Abrir rota no Google Maps →</a>
+            </div>` : ''}
+
+          ${s.obs ? `
+            <div class="detail-row">
+              <span class="detail-label">Observações</span>
+              <span class="detail-val">${escHtml(s.obs)}</span>
+            </div>` : ''}
+
+          ${anexosHtml}
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-saude-detalhes'); abrirModalSaude('${s.id}')">Editar</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="fecharModal('modal-saude-detalhes'); alternarConcluidoSaude('${s.id}', ${!s.concluido})">
+            ${s.concluido ? 'Reabrir' : 'Marcar Concluído'}
+          </button>
         </div>
       `;
+
+      $('modal-saude-detalhes').classList.add('active');
     }
 
     async function obterSignedUrl(path) {
@@ -2200,16 +2033,6 @@
       if (error || !data?.signedUrl) return '';
       signedUrlCache[path] = data.signedUrl;
       return data.signedUrl;
-    }
-
-    async function carregarMiniaturasSaude() {
-      const imgs = document.querySelectorAll('img[data-storage-path]');
-      for (const img of imgs) {
-        const path = img.dataset.storagePath;
-        if (!path || img.src.startsWith('http')) continue;
-        const url = await obterSignedUrl(path);
-        if (url) img.src = url;
-      }
     }
 
     async function abrirLightboxPorPath(path) {
@@ -2226,7 +2049,7 @@
       $('lightbox-img').src = '';
     }
 
-    /* Modal Saúde + Upload de Múltiplas Imagens */
+    /* Modal Saúde (Cadastro / Edição) */
     async function abrirModalSaude(id = null) {
       const item = id ? historicoSaude.find((s) => s.id === id) : null;
       $('modal-saude-titulo').textContent = item ? 'Editar Registro de Saúde' : 'Novo Registro de Saúde';
@@ -2326,7 +2149,6 @@
           ? ($('saude-pessoa-texto').value.trim() || 'Outro')
           : $('saude-pessoa-select').value;
 
-        // 1. Upload de novas imagens
         const pathsFinais = [...anexosExistentesModal];
         for (const item of novosArquivosModal) {
           const ext = (item.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
@@ -2335,16 +2157,14 @@
             cacheControl: '3600',
             upsert: false
           });
-          if (upErr) throw new Error('Falha ao enviar imagem. Verifique se o SQL do bucket foi executado.');
+          if (upErr) throw new Error('Falha ao enviar imagem.');
           pathsFinais.push(path);
         }
 
-        // 2. Remove do Storage arquivos excluídos na edição
         if (anexosRemovidosModal.length > 0) {
           await sb.storage.from(BUCKET_SAUDE).remove(anexosRemovidosModal);
         }
 
-        // 3. Salva no banco
         const payload = {
           tipo: $('saude-tipo').value,
           titulo,
@@ -2385,13 +2205,11 @@
       await carregarTodosOsDados();
     }
 
-    /* ========================================================================
-       ANOTAÇÕES AGRUPADAS POR ANO
-       ======================================================================== */
+    /* ANOTAÇÕES AGRUPADAS POR ANO */
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
       if (todasNotas.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted); font-weight:700; text-align:center; padding:22px 0;">Nenhuma anotação registrada ainda.</p>`;
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação registrada ainda.</p>`;
         return;
       }
 
@@ -2416,7 +2234,7 @@
                   <div class="note-title">${escHtml(n.titulo)}</div>
                   <div class="note-text">${escHtml(n.texto || '')}</div>
                 </div>
-                <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">X</button>
+                <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">Excluir</button>
               </div>
             `).join('')}
           </div>
@@ -2424,9 +2242,7 @@
       `).join('');
     }
 
-    /* ========================================================================
-       MODAIS & CRUD FINANCEIRO + NOTAS
-       ======================================================================== */
+    /* MODAIS & CRUD FINANCEIRO + NOTAS */
     function abrirModalContextual() {
       if (abaAtual === 'notas') abrirModalNota();
       else if (abaAtual === 'saude') abrirModalSaude();
