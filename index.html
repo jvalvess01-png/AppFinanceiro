@@ -129,8 +129,26 @@
 
     .auth-tab.active { background: var(--surface); color: var(--text-main); box-shadow: var(--shadow-sm); }
 
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px; margin: 16px 0;
+      font-size: 0.75rem; font-weight: 600; color: var(--text-muted);
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .btn-google {
+      width: 100%; background: var(--surface); color: var(--text-main);
+      border: 1px solid var(--border-strong); padding: 10px 14px;
+      border-radius: 10px; font-family: var(--font-main); font-weight: 600; font-size: 0.85rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-google:hover { background: var(--surface-subtle); border-color: #9ca3af; }
+    .btn-google:active { transform: scale(0.99); }
+
     .forgot-link {
-      display: inline-block; margin-top: 14px; background: none; border: none;
+      display: inline-block; margin-top: 16px; background: none; border: none;
       font-family: var(--font-main); font-size: 0.82rem; font-weight: 600;
       color: var(--primary); cursor: pointer;
     }
@@ -179,9 +197,7 @@
       .main-area { padding: 24px 28px 44px; }
     }
 
-    /* ==========================================================================
-       SEÇÃO SUPERIOR (BLOCO SÓBRIO + CARD FLUTUANTE)
-       ========================================================================== */
+    /* SEÇÃO SUPERIOR */
     .hero-shell { position: relative; z-index: 35; margin-bottom: 18px; }
 
     .hero-banner {
@@ -250,7 +266,7 @@
 
     .header-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-    /* Seletor de Período (Calendário no Celular | Pill no PC) */
+    /* Seletor de Período */
     .period-picker-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
 
     .mobile-cal-trigger {
@@ -293,7 +309,7 @@
     }
     .btn-hero-solid:hover { background: #f1f5f9; }
 
-    /* Corpo Financeiro no Bloco Superior */
+    /* Corpo Financeiro */
     .hero-financas-body { margin-top: 18px; }
     .hero-balance-label {
       font-size: 0.82rem; font-weight: 500; color: rgba(255, 255, 255, 0.72);
@@ -310,7 +326,7 @@
     .hero-balance-value.is-negative { color: #fca5a5; }
     .hero-balance-sub { font-size: 0.75rem; color: rgba(255, 255, 255, 0.62); margin-top: 4px; }
 
-    /* Corpo Saúde no Bloco Superior */
+    /* Corpo Saúde */
     .hero-saude-body {
       margin-top: 16px; padding: 14px 16px; border-radius: 16px;
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -322,11 +338,9 @@
       margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       font-size: 0.79rem; color: rgba(255, 255, 255, 0.84);
     }
-    .hero-maps-link {
-      color: #ffffff; text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
-    }
+    .hero-maps-link { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 
-    /* Card Flutuante sobre a Divisória */
+    /* Card Flutuante */
     .floating-dock-wrap { padding: 0 16px; margin-top: -40px; position: relative; z-index: 30; }
     @media (min-width: 900px) { .floating-dock-wrap { padding: 0 28px; margin-top: -44px; } }
 
@@ -408,9 +422,7 @@
     .badge-caju { background: var(--caju-soft); color: var(--caju); }
     .expense-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* ==========================================================================
-       MÓDULO SAÚDE MINIMALISTA (CARDS ENXUTOS + KEBAB MENU ⋮ + MODAL DETALHES)
-       ========================================================================== */
+    /* MÓDULO SAÚDE MINIMALISTA */
     .person-chips {
       display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none;
     }
@@ -426,74 +438,38 @@
     .health-list { display: flex; flex-direction: column; gap: 8px; }
 
     .health-row {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 14px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      transition: border-color 0.18s ease, background 0.18s ease;
+      position: relative; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 13px 14px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); transition: border-color 0.18s ease, background 0.18s ease;
     }
     .health-row:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
     .health-row.is-past { background: var(--surface-subtle); }
 
-    .health-row-main {
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
-
-    .health-row-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
-
+    .health-row-main { flex: 1; min-width: 0; cursor: pointer; }
+    .health-row-title { font-size: 0.94rem; font-weight: 600; color: var(--text-main); line-height: 1.3; }
     .health-row.is-past .health-row-title { color: var(--text-sec); }
-
     .health-row-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
 
-    /* Kebab Menu (3 pontinhos) */
+    /* Kebab Menu */
     .kebab-wrap { position: relative; flex-shrink: 0; }
-
     .kebab-btn {
       width: 34px; height: 34px; border-radius: 9px; border: none;
       background: transparent; color: var(--text-muted);
       display: grid; place-items: center; cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
     .kebab-btn:hover { background: var(--bg-app); color: var(--text-main); }
     .kebab-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
     .kebab-menu {
-      position: absolute;
-      top: calc(100% + 4px);
-      right: 0;
-      width: 160px;
-      padding: 5px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-lg);
-      z-index: 80;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-4px);
+      position: absolute; top: calc(100% + 4px); right: 0; width: 160px;
+      padding: 5px; border-radius: 12px; background: var(--surface);
+      border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      z-index: 80; opacity: 0; visibility: hidden; transform: translateY(-4px);
       transition: all 0.15s ease;
     }
-
     .kebab-wrap.open .kebab-menu { opacity: 1; visibility: visible; transform: translateY(0); }
 
     .kebab-item {
@@ -524,7 +500,6 @@
     }
     .maps-link:hover { text-decoration: underline; }
 
-    /* Miniaturas de Anexos */
     .attachments-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .att-thumb {
       width: 68px; height: 68px; border-radius: 12px; overflow: hidden;
@@ -532,7 +507,6 @@
     }
     .att-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Upload no Modal de Saúde */
     .upload-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
     .upload-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -557,7 +531,7 @@
 
     .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Lightbox Tela Cheia */
+    /* Lightbox */
     .lightbox-overlay {
       position: fixed; inset: 0; z-index: 400; background: rgba(15, 23, 42, 0.92);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -621,7 +595,7 @@
     .tab-view.active { display: flex; flex-direction: column; gap: 16px; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Navegação Mobile Simétrica (5 Itens) */
+    /* Navegação Mobile Simétrica */
     .mobile-nav {
       position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90;
       display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center;
@@ -714,6 +688,18 @@
           Entrar no App
         </button>
       </form>
+
+      <div class="auth-divider">ou</div>
+
+      <button type="button" class="btn-google" onclick="entrarComGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+        </svg>
+        Continuar com o Google
+      </button>
 
       <button type="button" class="forgot-link" onclick="abrirModalEsqueciSenha()">
         Esqueci ou quero alterar minha senha
@@ -944,7 +930,7 @@
           </div>
         </section>
 
-        <!-- PÁGINA 3: SAÚDE (MINIMALISTA) -->
+        <!-- PÁGINA 3: SAÚDE -->
         <section id="aba-saude" class="tab-view">
           <div class="person-chips" id="saude-person-chips"></div>
 
@@ -1288,7 +1274,7 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    /* Fechar popovers (Perfil e Kebab) ao clicar fora */
+    /* Fechar popovers ao clicar fora */
     function toggleProfileMenu(e) {
       e.stopPropagation();
       fecharTodosKebabs();
@@ -1345,12 +1331,20 @@
       return `${d}/${m}/${a}`;
     }
 
-    /* Autenticação */
+    /* Autenticação (E-mail/Senha + Google OAuth) */
     function setAuthMode(mode) {
       authMode = mode;
       $('tab-login').classList.toggle('active', mode === 'login');
       $('tab-signup').classList.toggle('active', mode === 'signup');
       $('auth-submit-btn').textContent = mode === 'login' ? 'Entrar no App' : 'Criar Conta Grátis';
+    }
+
+    async function entrarComGoogle() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) showToast(error.message || 'Erro ao conectar com o Google.');
     }
 
     function abrirModalEsqueciSenha() {
@@ -1828,9 +1822,7 @@
       container.innerHTML = html;
     }
 
-    /* ========================================================================
-       MÓDULO SAÚDE MINIMALISTA (TÍTULO + DATA/PACIENTE + KEBAB ⋮ + MODAL DETALHES)
-       ======================================================================== */
+    /* MÓDULO SAÚDE MINIMALISTA */
     function dataHoraTimestamp(item) {
       if (!item?.data) return 0;
       const hora = item.hora && item.hora.includes(':') ? item.hora : '23:59';
@@ -1862,7 +1854,6 @@
         .filter((s) => Boolean(s.concluido) || dataHoraTimestamp(s) < agora)
         .sort((a, b) => dataHoraTimestamp(b) - dataHoraTimestamp(a));
 
-      // Hero Contextual
       const heroSaude = $('saude-hero-body');
       const prox = proximos[0];
       if (prox) {
@@ -1951,7 +1942,7 @@
     async function alternarConcluidoSaude(id, concluir) {
       fecharTodosKebabs();
       const { error } = await sb.from('saude').update({ concluido: concluir }).eq('id', id);
-      if (error) return showToast('Erro ao atualizar status. Verifique o SQL da coluna concluido.');
+      if (error) return showToast('Erro ao atualizar status.');
       showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.');
       await carregarTodosOsDados();
     }
