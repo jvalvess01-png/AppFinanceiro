@@ -88,7 +88,7 @@
       100% { transform: translate3d(30px, -24px, 0) scale(1.08); }
     }
 
-    /* Glass Card com brilho especular interativo (Liquid Glass) */
+    /* Glass Card com brilho especular interativo */
     .glass-card {
       position: relative;
       background: var(--glass-bg);
@@ -123,6 +123,63 @@
 
     .glass-card > * { position: relative; z-index: 1; }
 
+    /* ==========================================================================
+       TOOLTIPS PERSONALIZADOS (LIQUID GLASS)
+       ========================================================================== */
+    [data-tooltip] {
+      position: relative;
+    }
+
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      z-index: 500;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(30, 27, 75, 0.88);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 12px 26px -6px rgba(30, 27, 75, 0.38);
+      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+
+    /* Posição: Direita (Menu Lateral) */
+    [data-tooltip][data-tooltip-pos="right"]::after {
+      left: calc(100% + 14px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px) scale(0.95);
+    }
+    [data-tooltip][data-tooltip-pos="right"]:hover::after,
+    [data-tooltip][data-tooltip-pos="right"]:focus-visible::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0) scale(1);
+    }
+
+    /* Posição: Abaixo (Menu Superior) */
+    [data-tooltip][data-tooltip-pos="bottom"]::after {
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px) scale(0.95);
+    }
+    [data-tooltip][data-tooltip-pos="bottom"]:hover::after,
+    [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    @media (hover: none) {
+      [data-tooltip]::after { display: none; }
+    }
+
     /* Tela de Login */
     .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .auth-card { width: 100%; max-width: 420px; padding: 30px 24px; text-align: center; }
@@ -153,16 +210,9 @@
     }
 
     .forgot-link {
-      display: inline-block;
-      margin-top: 14px;
-      background: none;
-      border: none;
-      font-family: var(--font-main);
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--primary);
-      cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      display: inline-block; margin-top: 14px; background: none; border: none;
+      font-family: var(--font-main); font-size: 0.84rem; font-weight: 800;
+      color: var(--primary); cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .forgot-link:hover { opacity: 0.78; transform: translateY(-1px); }
 
@@ -177,7 +227,8 @@
         margin: 24px 0 24px 24px; display: flex; flex-direction: column;
         align-items: center; justify-content: space-between; padding: 22px 0;
         border-radius: 36px; background: var(--glass-bg); backdrop-filter: blur(22px);
-        border: 1.5px solid var(--glass-border); box-shadow: var(--shadow-glass); flex-shrink: 0;
+        border: 1.5px solid var(--glass-border); box-shadow: var(--shadow-glass);
+        flex-shrink: 0; z-index: 40; overflow: visible;
       }
     }
 
@@ -186,11 +237,13 @@
     .nav-btn {
       width: 50px; height: 50px; border-radius: 18px; border: none;
       background: rgba(255, 255, 255, 0.55); color: var(--text-sec);
-      display: grid; place-items: center; cursor: pointer; font-weight: 900; font-size: 0.95rem;
-      transition: transform 0.25s var(--ease), background 0.25s ease, box-shadow 0.25s ease;
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform 0.25s var(--ease), background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
     }
-    .nav-btn:hover { transform: translateY(-3px) scale(1.06); background: #fff; box-shadow: 0 10px 20px -6px rgba(108, 92, 231, 0.3); }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn:hover { transform: translateY(-3px) scale(1.06); background: #fff; color: var(--primary); box-shadow: 0 10px 20px -6px rgba(108, 92, 231, 0.3); }
     .nav-btn.active { background: var(--primary-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(108, 92, 231, 0.5); }
+    .nav-btn.logout-btn:hover { color: var(--danger); }
 
     .main-area {
       flex: 1; max-width: 1120px; margin: 0 auto; padding: 18px 16px 110px;
@@ -198,7 +251,10 @@
     }
     @media (min-width: 900px) { .main-area { padding: 24px 28px 40px; gap: 22px; } }
 
-    .top-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; }
+    .top-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 16px 20px; overflow: visible; z-index: 30;
+    }
     .header-brand { display: flex; align-items: center; gap: 12px; }
     .header-logo {
       width: 44px; height: 44px; border-radius: 16px; background: var(--primary-grad);
@@ -243,6 +299,7 @@
 
     .section-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .section-title { font-size: 1.12rem; font-weight: 900; }
+    .section-sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
     .expense-list { display: flex; flex-direction: column; gap: 12px; }
 
     .expense-item {
@@ -276,9 +333,14 @@
     .note-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 4px; }
     .note-text { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; }
 
+    /* Gráficos */
     .charts-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    @media (min-width: 820px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 820px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+      .chart-full { grid-column: 1 / -1; }
+    }
     .chart-box { position: relative; height: 270px; width: 100%; }
+    .chart-box-tall { position: relative; height: 330px; width: 100%; }
 
     .tab-view { display: none; animation: fadeUp 0.4s var(--ease); }
     .tab-view.active { display: flex; flex-direction: column; gap: 18px; }
@@ -296,8 +358,9 @@
     .mob-btn {
       border: none; background: transparent; color: var(--text-muted); font-family: var(--font-main);
       font-size: 0.72rem; font-weight: 800; display: flex; flex-direction: column; align-items: center;
-      gap: 3px; cursor: pointer; padding: 6px 10px; border-radius: 14px;
+      gap: 4px; cursor: pointer; padding: 6px 10px; border-radius: 14px;
     }
+    .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .mob-btn.active { color: var(--primary); background: rgba(108, 92, 231, 0.12); }
     .mob-fab {
       width: 48px; height: 48px; border-radius: 18px; border: none; background: var(--primary-grad);
@@ -389,16 +452,45 @@
 
   <!-- APLICATIVO PRINCIPAL -->
   <div id="app-layout" class="app-layout">
+    <!-- Sidebar Desktop com Ícones SVG Minimalistas + Tooltips Liquid Glass -->
     <aside class="sidebar">
       <div class="nav-group">
-        <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" title="Finanças">R$</button>
-        <button class="nav-btn" id="nav-notas" onclick="trocarAba('notas')" title="Anotações">📝</button>
-        <button class="nav-btn" id="nav-graficos" onclick="trocarAba('graficos')" title="Gráficos">📊</button>
+        <button class="nav-btn active" id="nav-financas" onclick="trocarAba('financas')" data-tooltip="Finanças" data-tooltip-pos="right" aria-label="Finanças">
+          <svg viewBox="0 0 24 24">
+            <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
+            <path d="M16 12h.01"></path>
+            <path d="M2.5 10h19"></path>
+          </svg>
+        </button>
+
+        <button class="nav-btn" id="nav-notas" onclick="trocarAba('notas')" data-tooltip="Anotações Anuais" data-tooltip-pos="right" aria-label="Anotações">
+          <svg viewBox="0 0 24 24">
+            <path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path>
+            <polyline points="14 3 14 9 20 9"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </button>
+
+        <button class="nav-btn" id="nav-graficos" onclick="trocarAba('graficos')" data-tooltip="Painel Analítico" data-tooltip-pos="right" aria-label="Gráficos">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12A9 9 0 1 1 11.2 3.04"></path>
+            <path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path>
+          </svg>
+        </button>
       </div>
-      <button class="nav-btn" onclick="fazerLogout()" title="Sair">🚪</button>
+
+      <button class="nav-btn logout-btn" onclick="fazerLogout()" data-tooltip="Sair da Conta" data-tooltip-pos="right" aria-label="Sair">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
     </aside>
 
     <main class="main-area">
+      <!-- Header com Tooltips Liquid Glass -->
       <header class="glass-card top-header">
         <div class="header-brand">
           <div class="header-logo">R$</div>
@@ -409,9 +501,15 @@
         </div>
 
         <div class="header-controls">
-          <select id="seletor-mes" class="cycle-select" onchange="carregarCicloAtual()"></select>
-          <button type="button" class="btn btn-glass btn-sm" onclick="abrirModalNovoCiclo()">+ Ciclo</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()">+ Novo</button>
+          <div data-tooltip="Alternar mês do ciclo" data-tooltip-pos="bottom">
+            <select id="seletor-mes" class="cycle-select" onchange="carregarCicloAtual()" aria-label="Selecionar ciclo mensal"></select>
+          </div>
+          <button type="button" class="btn btn-glass btn-sm" onclick="abrirModalNovoCiclo()" data-tooltip="Criar novo mês" data-tooltip-pos="bottom">
+            + Ciclo
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalContextual()" data-tooltip="Adicionar registro ou nota" data-tooltip-pos="bottom">
+            + Novo
+          </button>
         </div>
       </header>
 
@@ -460,33 +558,53 @@
       <section id="aba-graficos" class="tab-view">
         <div class="charts-grid">
           <div class="glass-card tilt-card">
-            <h3 class="section-title" style="margin-bottom: 14px;">Status das Despesas</h3>
+            <h3 class="section-title" style="margin-bottom: 14px;">Status das Despesas (Ciclo)</h3>
             <div class="chart-box"><canvas id="chart-status"></canvas></div>
           </div>
           <div class="glass-card tilt-card">
-            <h3 class="section-title" style="margin-bottom: 14px;">Despesas por Categoria</h3>
+            <h3 class="section-title" style="margin-bottom: 14px;">Despesas por Categoria (Ciclo)</h3>
             <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
+          </div>
+
+          <!-- NOVO: Gráfico de Linhas - Evolução por Despesa / Mês -->
+          <div class="glass-card chart-full">
+            <div style="margin-bottom: 14px;">
+              <h3 class="section-title">Evolução das Despesas por Mês</h3>
+              <p class="section-sub">Acompanhe a variação de cada despesa ao longo dos ciclos (clique na legenda para filtrar)</p>
+            </div>
+            <div class="chart-box-tall"><canvas id="chart-evolucao"></canvas></div>
           </div>
         </div>
       </section>
     </main>
 
+    <!-- Navegação Mobile com os mesmos Ícones SVG Minimalistas -->
     <nav class="mobile-nav">
-      <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')"><span>R$</span>Finanças</button>
-      <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')"><span>📝</span>Notas</button>
+      <button class="mob-btn active" id="mob-financas" onclick="trocarAba('financas')">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
+        Finanças
+      </button>
+      <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')">
+        <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+        Notas
+      </button>
       <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">+</button>
-      <button class="mob-btn" id="mob-graficos" onclick="trocarAba('graficos')"><span>📊</span>Gráficos</button>
-      <button class="mob-btn" onclick="fazerLogout()"><span>🚪</span>Sair</button>
+      <button class="mob-btn" id="mob-graficos" onclick="trocarAba('graficos')">
+        <svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 11.2 3.04"></path><path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path></svg>
+        Gráficos
+      </button>
+      <button class="mob-btn" onclick="fazerLogout()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Sair
+      </button>
     </nav>
   </div>
 
-  <!-- MODAL: ESQUECI MINHA SENHA (ENVIO DE E-MAIL) -->
+  <!-- MODAIS -->
   <div id="modal-esqueci" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 8px;">Alterar / Recuperar Senha</h2>
-      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
-        Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir sua nova senha.
-      </p>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir sua nova senha.</p>
       <div class="field-group">
         <label class="field-label" for="reset-email-input">E-mail</label>
         <input type="email" id="reset-email-input" class="soft-input" placeholder="seu@email.com" />
@@ -498,13 +616,10 @@
     </div>
   </div>
 
-  <!-- MODAL: DEFINIR NOVA SENHA (ABRE AO CLICAR NO LINK DO E-MAIL) -->
   <div id="modal-nova-senha" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 8px;">Definir Nova Senha</h2>
-      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
-        Digite sua nova senha abaixo (mínimo de 6 caracteres).
-      </p>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Digite sua nova senha abaixo (mínimo de 6 caracteres).</p>
       <div class="field-group">
         <label class="field-label" for="new-password-input">Nova Senha</label>
         <input type="password" id="new-password-input" class="soft-input" placeholder="••••••••" minlength="6" />
@@ -516,7 +631,6 @@
     </div>
   </div>
 
-  <!-- MODAL: REGISTRO (DESPESA/RECEITA) -->
   <div id="modal-registro" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
@@ -572,7 +686,6 @@
     </div>
   </div>
 
-  <!-- MODAL: NOTA -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
@@ -592,7 +705,6 @@
     </div>
   </div>
 
-  <!-- MODAL: NOVO CICLO -->
   <div id="modal-ciclo" class="modal-overlay">
     <div class="modal-box">
       <h2 class="section-title" style="margin-bottom: 14px;">Adicionar Ciclo Mensal</h2>
@@ -621,12 +733,25 @@
       '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
     };
 
+    const MESES_CURTOS = {
+      '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr',
+      '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+      '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
+    };
+
+    const PALETA_LINHAS = [
+      '#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6',
+      '#8b5cf6', '#ef4444', '#14b8a6', '#f97316', '#06b6d4'
+    ];
+
     let authMode = 'login';
     let abaAtual = 'financas';
     let ciclosDisponiveis = [];
     let dadosAtuais = { salario: 0, despesas: [], notas: [] };
+    let historicoDespesas = [];
     let chartStatus = null;
     let chartCategorias = null;
+    let chartEvolucao = null;
 
     const $ = (id) => document.getElementById(id);
     const formatBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
@@ -640,19 +765,14 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
     }
 
-    /* ========================================================================
-       ANIMAÇÕES FLUIDAS INTERATIVAS COM O CURSOR (LIQUID GLASS + 3D TILT)
-       ======================================================================== */
+    /* Animações fluidas com o cursor */
     (function initCursorEffects() {
       const aura = $('cursor-aura');
       if (window.matchMedia('(pointer: fine)').matches) {
         let mx = window.innerWidth / 2, my = window.innerHeight / 2;
         let ax = mx, ay = my;
 
-        window.addEventListener('mousemove', (e) => {
-          mx = e.clientX;
-          my = e.clientY;
-        }, { passive: true });
+        window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
 
         function animateAura() {
           ax += (mx - ax) * 0.12;
@@ -681,9 +801,7 @@
 
         document.addEventListener('mouseout', (e) => {
           const card = e.target.closest('.tilt-card');
-          if (card && !card.contains(e.relatedTarget)) {
-            card.style.transform = '';
-          }
+          if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
         });
       } else {
         aura.style.display = 'none';
@@ -700,9 +818,12 @@
       return `${NOMES_MESES[m] || m} / ${a}`;
     }
 
-    /* ========================================================================
-       AUTENTICAÇÃO + ALTERAÇÃO DE SENHA NO LOGIN
-       ======================================================================== */
+    function formatarMesCurto(mesStr) {
+      const [m, a] = mesStr.split('/');
+      return `${MESES_CURTOS[m] || m}/${String(a || '').slice(-2)}`;
+    }
+
+    /* Autenticação */
     function setAuthMode(mode) {
       authMode = mode;
       $('tab-login').classList.toggle('active', mode === 'login');
@@ -718,9 +839,7 @@
     async function enviarEmailRecuperacao() {
       const email = $('reset-email-input').value.trim();
       if (!email) return showToast('Digite seu e-mail.');
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin
-      });
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
       if (error) return showToast(error.message || 'Erro ao enviar e-mail.');
       fecharModal('modal-esqueci');
       showToast('Link enviado! Confira seu e-mail para alterar a senha.');
@@ -769,9 +888,7 @@
     }
 
     sb.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        $('modal-nova-senha').classList.add('active');
-      }
+      if (event === 'PASSWORD_RECOVERY') $('modal-nova-senha').classList.add('active');
       if (session?.user) {
         $('auth-screen').classList.add('hidden');
         $('app-layout').classList.add('active');
@@ -783,9 +900,7 @@
       }
     });
 
-    /* ========================================================================
-       DADOS & RENDERIZAÇÃO
-       ======================================================================== */
+    /* Dados & Renderização */
     function renderSkeletonLista() {
       $('lista-despesas').innerHTML = `
         <div class="skeleton" style="height:68px;"></div>
@@ -797,13 +912,15 @@
     async function inicializarApp() {
       renderSkeletonLista();
       const [r1, r2, r3] = await Promise.all([
-        sb.from('despesas').select('mes'),
+        sb.from('despesas').select('mes, nome, valor'),
         sb.from('receitas').select('mes'),
         sb.from('notas').select('mes')
       ]);
 
+      historicoDespesas = r1.data || [];
+
       const setMeses = new Set([mesAtualFormatado()]);
-      [...(r1.data || []), ...(r2.data || []), ...(r3.data || [])].forEach((row) => {
+      [...historicoDespesas, ...(r2.data || []), ...(r3.data || [])].forEach((row) => {
         if (row.mes) setMeses.add(row.mes);
       });
 
@@ -833,12 +950,14 @@
       $('titulo-notas').textContent = `Anotações de ${ano}`;
       renderSkeletonLista();
 
-      const [resRec, resDesp, resNotas] = await Promise.all([
+      const [resRec, resDesp, resNotas, resHist] = await Promise.all([
         sb.from('receitas').select('*').eq('mes', mes).maybeSingle(),
         sb.from('despesas').select('*').eq('mes', mes).order('created_at', { ascending: true }),
-        sb.from('notas').select('*').like('mes', `%/${ano}`).order('created_at', { ascending: false })
+        sb.from('notas').select('*').like('mes', `%/${ano}`).order('created_at', { ascending: false }),
+        sb.from('despesas').select('mes, nome, valor')
       ]);
 
+      historicoDespesas = resHist.data || [];
       dadosAtuais = {
         salario: Number(resRec.data?.valor || 0),
         despesas: resDesp.data || [],
@@ -921,6 +1040,9 @@
       renderizarGraficos();
     }
 
+    /* ========================================================================
+       GRÁFICOS (ROSCA, BARRAS E LINHAS DE EVOLUÇÃO MENSAL)
+       ======================================================================== */
     function renderizarGraficos() {
       const pagas = dadosAtuais.despesas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
       const pendentes = dadosAtuais.despesas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor), 0);
@@ -929,7 +1051,14 @@
       chartStatus = new Chart($('chart-status'), {
         type: 'doughnut',
         data: { labels: ['Pago', 'Pendente'], datasets: [{ data: [pagas, pendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '68%' }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` } }
+          }
+        }
       });
 
       const mapaCat = {};
@@ -938,8 +1067,91 @@
       if (chartCategorias) chartCategorias.destroy();
       chartCategorias = new Chart($('chart-categorias'), {
         type: 'bar',
-        data: { labels: Object.keys(mapaCat), datasets: [{ label: 'Valor (R$)', data: Object.values(mapaCat), backgroundColor: '#7c3aed', borderRadius: 10 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        data: {
+          labels: Object.keys(mapaCat),
+          datasets: [{ label: 'Valor', data: Object.values(mapaCat), backgroundColor: '#7c3aed', borderRadius: 10 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` } }
+          }
+        }
+      });
+
+      // Gráfico de Linhas: Evolução de cada despesa por mês (ordem cronológica)
+      const mesesOrdenados = Array.from(new Set(historicoDespesas.map((d) => d.mes).filter(Boolean))).sort((a, b) => {
+        const [mA, aA] = a.split('/');
+        const [mB, aB] = b.split('/');
+        return new Date(aA, mA - 1) - new Date(aB, mB - 1);
+      });
+
+      const nomesDespesas = Array.from(new Set(historicoDespesas.map((d) => d.nome).filter(Boolean))).sort();
+
+      const datasetsLinhas = nomesDespesas.map((nome, idx) => {
+        const cor = PALETA_LINHAS[idx % PALETA_LINHAS.length];
+        const valoresPorMes = mesesOrdenados.map((mes) => {
+          const soma = historicoDespesas
+            .filter((d) => d.mes === mes && d.nome === nome)
+            .reduce((acc, d) => acc + Number(d.valor || 0), 0);
+          return soma > 0 ? soma : null;
+        });
+
+        return {
+          label: nome,
+          data: valoresPorMes,
+          borderColor: cor,
+          backgroundColor: cor + '22',
+          pointBackgroundColor: '#ffffff',
+          pointBorderColor: cor,
+          pointBorderWidth: 2.5,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          borderWidth: 2.8,
+          tension: 0.35,
+          spanGaps: true
+        };
+      });
+
+      if (chartEvolucao) chartEvolucao.destroy();
+      chartEvolucao = new Chart($('chart-evolucao'), {
+        type: 'line',
+        data: {
+          labels: mesesOrdenados.map(formatarMesCurto),
+          datasets: datasetsLinhas
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                padding: 16,
+                font: { family: 'Nunito Sans', weight: '700', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(124, 108, 246, 0.10)' },
+              ticks: { callback: (val) => formatBRL(val) }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
       });
     }
 
