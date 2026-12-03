@@ -1883,7 +1883,7 @@
         $('app-layout').classList.add('active');
         $('user-email-label').textContent = session.user.email;
 
-        if (!jaLogadoMesmoUsuario || event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
+        if (!jaLogadoMesmoUsuario) {
           iniciarLoader(88);
           await carregarTodosOsDados();
           await finalizarLoader();
