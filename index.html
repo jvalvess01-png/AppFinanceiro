@@ -12,6 +12,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
@@ -205,7 +206,6 @@
       stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
     }
 
-    /* Tooltips Desktop */
     [data-tooltip] { position: relative; }
     [data-tooltip]::after {
       content: attr(data-tooltip);
@@ -222,7 +222,6 @@
     [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after { opacity: 1; transform: translateX(-50%) translateY(0); }
     @media (hover: none) { [data-tooltip]::after { display: none; } }
 
-    /* Layout Principal */
     .app-layout { display: none; min-height: 100vh; }
     .app-layout.active { display: flex; }
 
@@ -318,12 +317,10 @@
     .profile-menu-item.danger { color: var(--danger); }
     .profile-menu-item.danger:hover { background: var(--danger-soft); }
     .profile-menu-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-
     .profile-menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
 
     .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    /* Seletor de Período */
     .period-picker-wrap { position: relative; display: inline-flex; align-items: center; gap: 7px; }
     .period-short-label { font-size: 0.78rem; font-weight: 600; color: rgba(255, 255, 255, 0.88); white-space: nowrap; pointer-events: none; }
 
@@ -358,13 +355,9 @@
     .desktop-only-btn { display: none !important; }
     @media (min-width: 900px) { .desktop-only-btn { display: inline-flex !important; } }
 
-    .btn-hero-solid {
-      background: #ffffff; color: var(--hero-bg); border-radius: 10px;
-      padding: 8px 14px; font-size: 0.83rem; font-weight: 700;
-    }
+    .btn-hero-solid { background: #ffffff; color: var(--hero-bg); border-radius: 10px; padding: 8px 14px; font-size: 0.83rem; font-weight: 700; }
     .btn-hero-solid:hover { background: #f1f5f9; }
 
-    /* Corpo Financeiro */
     .hero-financas-body { margin-top: 18px; }
     .hero-balance-label { font-size: 0.82rem; font-weight: 500; color: rgba(255, 255, 255, 0.72); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .hero-period-chip { font-size: 0.7rem; font-weight: 600; padding: 2px 9px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.14); color: #ffffff; }
@@ -372,7 +365,6 @@
     .hero-balance-value.is-negative { color: #fca5a5; }
     .hero-balance-sub { font-size: 0.75rem; color: rgba(255, 255, 255, 0.62); margin-top: 4px; }
 
-    /* Corpo Saúde */
     .hero-saude-body { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
     .hero-saude-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .hero-saude-kicker { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255,255,255,0.68); }
@@ -380,7 +372,6 @@
     .hero-saude-meta { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.79rem; color: rgba(255, 255, 255, 0.84); }
     .hero-maps-link { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 
-    /* Card Flutuante */
     .floating-dock-wrap { padding: 0 16px; margin-top: -40px; position: relative; z-index: 30; }
     @media (min-width: 900px) { .floating-dock-wrap { padding: 0 28px; margin-top: -44px; } }
 
@@ -406,11 +397,9 @@
       .dock-value { margin-top: 0; }
     }
 
-    /* Área Inferior */
     .lower-content { padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
     @media (min-width: 900px) { .lower-content { padding: 0; gap: 20px; } }
 
-    /* Botões */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: none; border-radius: 10px; padding: 10px 15px;
@@ -467,7 +456,6 @@
     /* MÓDULO SAÚDE */
     .person-chips { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
     .person-chips::-webkit-scrollbar { display: none; }
-
     .person-chip {
       flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
       color: var(--text-sec); font-family: var(--font-main); font-size: 0.8rem; font-weight: 600;
@@ -492,7 +480,6 @@
     /* Kebab Menu */
     .kebab-wrap { position: relative; flex-shrink: 0; }
     .kebab-wrap.open { z-index: 100; }
-
     .kebab-btn { width: 34px; height: 34px; border-radius: 9px; border: none; background: transparent; color: var(--text-muted); display: grid; place-items: center; cursor: pointer; }
     .kebab-btn:hover { background: var(--bg-app); color: var(--text-main); }
     .kebab-btn svg { width: 18px; height: 18px; fill: currentColor; }
@@ -517,11 +504,9 @@
     .kebab-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     /* ==========================================================================
-       PÁGINA: PLANO DE SAÚDE (CARTEIRINHA EM FORMATO DE CARTÃO)
+       PÁGINA: PLANO DE SAÚDE (CARTÃO DESENHADO + OCR)
        ========================================================================== */
-    .plano-header-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
+    .plano-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .plano-header-left { display: flex; align-items: center; gap: 10px; }
 
     .plano-back-btn {
@@ -533,68 +518,78 @@
     .plano-back-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
     .plano-carousel {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      padding: 4px 2px 10px;
-      scrollbar-width: none;
+      display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth; padding: 4px 2px 10px; scrollbar-width: none;
     }
     .plano-carousel::-webkit-scrollbar { display: none; }
 
     .plano-card-slide {
-      flex: 0 0 100%;
-      scroll-snap-align: center;
-      aspect-ratio: 1.586 / 1;
-      max-width: 440px;
-      border-radius: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-md);
+      flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 1.586 / 1;
+      max-width: 440px; border-radius: 20px; background: #ffffff;
+      border: 1px solid var(--border); box-shadow: var(--shadow-md);
+      overflow: hidden; position: relative; margin: 0 auto;
+    }
+    @media (min-width: 700px) { .plano-card-slide { flex: 0 0 410px; margin: 0; } }
+
+    /* Cartão Desenhado (Referência SulAmérica) */
+    .health-id-card {
+      width: 100%; height: 100%; background: #ffffff;
+      padding: 22px 24px 36px; display: flex; flex-direction: column;
+      justify-content: space-between; position: relative; overflow: hidden;
+      cursor: pointer;
+    }
+
+    .health-id-brand {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      position: relative; z-index: 2;
+    }
+
+    .health-id-top-wave {
+      width: 136px; height: 18px; display: block;
+    }
+
+    .health-id-operadora {
+      font-size: clamp(1.3rem, 5vw, 1.55rem);
+      font-weight: 800;
+      color: #0b2563;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .health-id-body {
+      position: relative; z-index: 2; margin-top: auto; padding-bottom: 12px;
+    }
+
+    .health-id-name {
+      font-size: clamp(0.84rem, 3.2vw, 0.94rem);
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 6px;
+      white-space: nowrap;
       overflow: hidden;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      margin: 0 auto;
+      text-overflow: ellipsis;
     }
 
-    @media (min-width: 700px) {
-      .plano-card-slide { flex: 0 0 400px; margin: 0; }
+    .health-id-code {
+      font-size: clamp(0.98rem, 4vw, 1.18rem);
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: 0.015em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .plano-card-img-wrap {
-      width: 100%; height: 100%; position: relative; cursor: pointer; background: #ffffff;
-    }
-    .plano-card-img-wrap img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .plano-card-zoom-tag {
-      position: absolute; right: 10px; bottom: 10px;
-      background: rgba(15, 23, 42, 0.72); color: #ffffff;
-      font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-pill);
-      backdrop-filter: blur(6px);
-    }
-
-    .plano-card-doc {
-      width: 100%; height: 100%; padding: 20px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
-      position: relative;
-    }
-    .plano-card-doc-bar {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--hero-bg);
-    }
-    .plano-card-doc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .plano-card-operadora { font-size: 1.05rem; font-weight: 800; color: var(--hero-bg); letter-spacing: -0.01em; }
-    .plano-card-person { font-size: 0.84rem; font-weight: 600; color: var(--text-sec); margin-top: 8px; }
-    .plano-card-number { font-size: 1.02rem; font-weight: 700; color: var(--text-main); letter-spacing: 0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .plano-card-file-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 10px; background: var(--primary-soft); color: var(--primary);
-      font-size: 0.76rem; font-weight: 600; text-decoration: none; width: fit-content; margin-bottom: 6px;
+    .health-id-bottom-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 36px;
+      display: block;
+      pointer-events: none;
     }
 
     .plano-card-empty {
@@ -607,18 +602,11 @@
     .plano-card-empty-name { font-size: 0.98rem; font-weight: 700; color: var(--text-main); }
     .plano-card-empty-sub { font-size: 0.78rem; color: var(--text-muted); }
 
-    .plano-dots {
-      display: flex; align-items: center; justify-content: center; gap: 7px; margin: 2px 0 4px;
-    }
-    .plano-dot {
-      width: 7px; height: 7px; border-radius: var(--radius-pill); border: none;
-      background: #cbd5e1; cursor: pointer; transition: all 0.22s var(--ease); padding: 0;
-    }
-    .plano-dot.active { width: 22px; background: var(--hero-bg); }
+    .plano-dots { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 2px 0 4px; }
+    .plano-dot { width: 7px; height: 7px; border-radius: var(--radius-pill); border: none; background: #cbd5e1; cursor: pointer; transition: all 0.22s var(--ease); padding: 0; }
+    .plano-dot.active { width: 22px; background: #ea580c; }
 
-    .plano-actions-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 440px; margin: 0 auto; width: 100%;
-    }
+    .plano-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 440px; margin: 0 auto; width: 100%; }
     .plano-pill-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       padding: 10px 14px; border-radius: var(--radius-pill);
@@ -630,10 +618,7 @@
     .plano-pill-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .plano-info-card { max-width: 560px; width: 100%; margin: 0 auto; }
-    .plano-info-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-    }
+    .plano-info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .plano-info-row:first-child { padding-top: 2px; }
     .plano-info-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .plano-info-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
@@ -646,6 +631,23 @@
     }
     .copy-icon-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: rgba(67, 56, 202, 0.3); }
     .copy-icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Caixa de OCR no Modal do Plano */
+    .ocr-box {
+      padding: 12px 14px; border-radius: 14px; background: var(--primary-soft);
+      border: 1px dashed rgba(67, 56, 202, 0.35); margin-bottom: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .ocr-trigger {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface); border: 1px solid rgba(67, 56, 202, 0.25);
+      color: var(--primary); font-family: var(--font-main); font-size: 0.83rem; font-weight: 700;
+      cursor: pointer; transition: background 0.16s ease;
+    }
+    .ocr-trigger:hover { background: #ffffff; }
+    .ocr-trigger svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ocr-status { font-size: 0.74rem; font-weight: 600; color: var(--primary); text-align: center; }
 
     /* Modal Detalhes Saúde */
     .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
@@ -676,15 +678,6 @@
     .preview-item { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-app); }
     .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .preview-remove { position: absolute; top: 3px; right: 3px; width: 19px; height: 19px; border-radius: 50%; border: none; background: rgba(15, 23, 42, 0.8); color: #fff; font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
-
-    .plano-file-preview {
-      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      background: var(--surface-subtle); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .plano-file-preview-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .plano-file-preview-thumb { width: 46px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex-shrink: 0; }
-    .plano-file-preview-name { font-size: 0.8rem; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -752,14 +745,14 @@
     }
     .modal-overlay.active { opacity: 1; visibility: visible; }
     .modal-box {
-      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
       padding: 22px; box-shadow: var(--shadow-lg);
       transform: scale(0.96) translateY(10px); transition: transform 0.22s var(--ease);
     }
     .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
 
-    .field-group { text-align: left; margin-bottom: 13px; }
+    .field-group { text-align: left; margin-bottom: 12px; }
     .field-label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--text-sec); margin-bottom: 5px; }
     .field-hint { display: block; font-size: 0.71rem; color: var(--text-muted); margin-top: 4px; }
     .soft-input {
@@ -948,7 +941,6 @@
                 </div>
               </button>
 
-              <!-- Menu do Perfil (com Plano de Saúde) -->
               <div class="profile-menu" id="profile-menu">
                 <button type="button" class="profile-menu-item" onclick="abrirPaginaPlanoSaude()">
                   <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M7.5 12h4"></path><path d="M9.5 10v4"></path><line x1="14.5" y1="10.5" x2="18" y2="10.5"></line><line x1="14.5" y1="13.5" x2="17" y2="13.5"></line></svg>
@@ -1002,9 +994,7 @@
           </div>
 
           <div class="hero-financas-body" id="financas-hero-body">
-            <div class="hero-balance-label">
-              <span>Líquido Previsto</span>
-            </div>
+            <div class="hero-balance-label"><span>Líquido Previsto</span></div>
             <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
             <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
           </div>
@@ -1191,22 +1181,15 @@
             </div>
           </div>
 
-          <!-- Carrossel de Cartões -->
           <div class="plano-carousel" id="plano-carousel"></div>
-
-          <!-- Indicadores (bolinhas) -->
           <div class="plano-dots" id="plano-dots"></div>
-
-          <!-- Ações rápidas da carteirinha ativa -->
           <div class="plano-actions-row" id="plano-actions-row"></div>
-
-          <!-- Card de Detalhes da Carteirinha Ativa -->
           <div class="card plano-info-card" id="plano-info-card"></div>
         </section>
       </div>
     </main>
 
-    <!-- Navegação Mobile Simétrica -->
+    <!-- Navegação Mobile -->
     <nav class="mobile-nav">
       <button class="mob-btn active" id="mob-visao-geral" onclick="trocarAba('visao-geral')">
         <svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 11.2 3.04"></path><path d="M21.8 10A10 10 0 0 0 14 2.2V10h7.8z"></path></svg>
@@ -1242,62 +1225,88 @@
     <div class="modal-box" id="modal-saude-detalhes-body"></div>
   </div>
 
-  <!-- MODAL: ANEXAR / EDITAR CARTEIRINHA DO PLANO DE SAÚDE -->
+  <!-- MODAL: CADASTRO / EDIÇÃO CARTEIRINHA (COM LEITURA OCR) -->
   <div id="modal-plano-saude" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" id="modal-plano-titulo" style="margin-bottom: 16px;">Carteirinha do Plano</h2>
+      <h2 class="section-title" id="modal-plano-titulo" style="margin-bottom: 14px;">Carteirinha do Plano</h2>
       <input type="hidden" id="plano-id" />
 
-      <div class="field-group">
-        <label class="field-label" for="plano-pessoa">Beneficiário</label>
-        <select id="plano-pessoa" class="soft-input">
-          <option value="João">João</option>
-          <option value="Ana B.">Ana B.</option>
-          <option value="Melinda">Melinda</option>
-        </select>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">Imagem ou documento da carteirinha</label>
-        <div class="upload-actions">
-          <label class="upload-btn">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            Arquivo / Foto
-            <input type="file" id="plano-input-arquivo" accept="image/*,.pdf,.doc,.docx" class="hidden" onchange="selecionarArquivoPlano(this.files)" />
-          </label>
-          <label class="upload-btn">
-            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-            Tirar Foto
-            <input type="file" id="plano-input-camera" accept="image/*" capture="environment" class="hidden" onchange="selecionarArquivoPlano(this.files)" />
-          </label>
-        </div>
-        <div id="plano-file-preview-wrap"></div>
+      <!-- Leitor Automático de Imagem (Tesseract.js) -->
+      <div class="ocr-box">
+        <label class="ocr-trigger">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          Ler dados de uma imagem (OCR)
+          <input type="file" id="plano-ocr-input" accept="image/*" class="hidden" onchange="lerDadosCarteirinhaOCR(this.files)" />
+        </label>
+        <div id="ocr-status" class="ocr-status hidden">Lendo imagem...</div>
       </div>
 
       <div class="row-2col">
         <div class="field-group">
-          <label class="field-label" for="plano-operadora">Operadora (opcional)</label>
-          <input type="text" id="plano-operadora" class="soft-input" placeholder="Ex: SulAmérica" />
+          <label class="field-label" for="plano-pessoa">Beneficiário</label>
+          <select id="plano-pessoa" class="soft-input">
+            <option value="João">João</option>
+            <option value="Ana B.">Ana B.</option>
+            <option value="Melinda">Melinda</option>
+          </select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="plano-nome">Plano (opcional)</label>
-          <input type="text" id="plano-nome" class="soft-input" placeholder="Ex: GB Especial" />
+          <label class="field-label" for="plano-operadora">Operadora</label>
+          <input type="text" id="plano-operadora" class="soft-input" placeholder="Ex: SulAmérica" />
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="plano-numero">Código de identificação (opcional)</label>
+        <label class="field-label" for="plano-nome-completo">Nome</label>
+        <input type="text" id="plano-nome-completo" class="soft-input" placeholder="Ex: Joao Vitor Alves Silva" />
+      </div>
+
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="plano-nome">Plano</label>
+          <input type="text" id="plano-nome" class="soft-input" placeholder="Ex: GB ESPECIAL" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="plano-produto">Produto</label>
+          <input type="text" id="plano-produto" class="soft-input" placeholder="Ex: 582" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="plano-numero">Código de identificação</label>
         <input type="text" id="plano-numero" class="soft-input" placeholder="Ex: 01333 0002 6405 0014" />
       </div>
 
-      <div class="field-group">
-        <label class="field-label" for="plano-cns">CNS (opcional)</label>
-        <input type="text" id="plano-cns" class="soft-input" placeholder="Cartão Nacional de Saúde" />
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="plano-acomodacao">Acomodação</label>
+          <input type="text" id="plano-acomodacao" class="soft-input" placeholder="Ex: Apartamento" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="plano-nascimento">Data de nascimento</label>
+          <input type="text" id="plano-nascimento" class="soft-input" placeholder="Ex: 05/07/2000" />
+        </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="plano-obs">Observações (opcional)</label>
-        <textarea id="plano-obs" class="soft-input" rows="2" placeholder="Acomodação, cobertura, empresa..."></textarea>
+        <label class="field-label" for="plano-cobertura">Cobertura</label>
+        <input type="text" id="plano-cobertura" class="soft-input" placeholder="Ex: Ambulatorial + Hospitalar + Obstetricia" />
+      </div>
+
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="plano-cod-empresa">Código da empresa</label>
+          <input type="text" id="plano-cod-empresa" class="soft-input" placeholder="Ex: 01333" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="plano-nome-empresa">Nome da empresa</label>
+          <input type="text" id="plano-nome-empresa" class="soft-input" placeholder="Ex: Grupo Boticario" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="plano-cns">CNS</label>
+        <input type="text" id="plano-cns" class="soft-input" placeholder="Ex: 700608952330462" />
       </div>
 
       <div style="display:flex; gap:8px; margin-top:18px;">
@@ -1560,12 +1569,7 @@
     let todasNotas = [];
     let historicoSaude = [];
     let planosSaude = [];
-
-    // Estado do módulo Plano de Saúde
     let indicePlanoAtual = 0;
-    let novoArquivoPlano = null;
-    let removerArquivoPlanoFlag = false;
-    let arquivoExistentePlano = null;
 
     let anexosExistentesModal = [];
     let anexosRemovidosModal = [];
@@ -1655,7 +1659,7 @@
       $('app-loader').classList.remove('active', 'exiting');
     }
 
-    /* Gesto de Swipe entre páginas (ignora carrossel de carteirinhas) */
+    /* Gesto de Swipe entre páginas */
     (function initSwipeNavigation() {
       let startX = 0, startY = 0, tracking = false;
 
@@ -1727,9 +1731,7 @@
       trocarAba('plano-saude');
     }
 
-    function voltarDePlanoSaude() {
-      trocarAba(abaAnterior || 'visao-geral');
-    }
+    function voltarDePlanoSaude() { trocarAba(abaAnterior || 'visao-geral'); }
 
     function mesAtualFormatado() {
       const d = new Date();
@@ -1764,9 +1766,7 @@
       return `${d}/${m}/${a}`;
     }
 
-    /* ========================================================================
-       LOGIN / CADASTRO
-       ======================================================================== */
+    /* LOGIN / CADASTRO */
     function setAuthMode(mode) {
       authMode = mode;
       const isSignup = mode === 'signup';
@@ -1898,7 +1898,7 @@
       }
     });
 
-    /* Navegação & Controles do Cabeçalho */
+    /* Navegação & Cabeçalho */
     function atualizarIndicadoresCalendario() {
       const anoSel = $('seletor-ano-geral').value || 'todos';
       const mesSel = $('seletor-mes').value || mesAtualFormatado();
@@ -1995,7 +1995,7 @@
 
       renderizarAnotacoesPorAno();
       renderizarSaude();
-      if (abaAtual === 'plano-saude') await renderizarPlanosSaude();
+      if (abaAtual === 'plano-saude') renderizarPlanosSaude();
 
       if (abaAtual === 'visao-geral') renderizarVisaoGeral();
       else if (abaAtual === 'registros') renderizarRegistrosMes();
@@ -2027,59 +2027,62 @@
     }
 
     /* ========================================================================
-       MÓDULO: PLANO DE SAÚDE (CARTEIRINHAS EM FORMATO DE CARTÃO)
+       MÓDULO: PLANO DE SAÚDE (CARTÃO DESENHADO + OCR TESSERACT.JS)
        ======================================================================== */
     function obterPlanoPorPessoa(pessoa) {
       return planosSaude.find((p) => p.pessoa === pessoa) || null;
     }
 
-    async function renderizarPlanosSaude() {
+    function renderizarPlanosSaude() {
       const carousel = $('plano-carousel');
       const dots = $('plano-dots');
 
-      // Carrega URLs assinadas dos arquivos existentes
-      const urls = {};
-      for (const pessoa of BENEFICIARIOS_PLANO) {
-        const reg = obterPlanoPorPessoa(pessoa);
-        if (reg?.arquivo_path) {
-          urls[pessoa] = await obterSignedUrl(reg.arquivo_path);
-        }
-      }
-
       carousel.innerHTML = BENEFICIARIOS_PLANO.map((pessoa, idx) => {
         const reg = obterPlanoPorPessoa(pessoa);
-        const url = urls[pessoa] || '';
-        const isImg = reg?.arquivo_tipo && reg.arquivo_tipo.startsWith('image/') && url;
-        const hasDoc = reg?.arquivo_path && !isImg && url;
+        const temDados = reg && (reg.nome_completo || reg.numero_carteirinha || reg.operadora || reg.plano);
 
-        if (isImg) {
+        if (temDados) {
+          const operadora = reg.operadora || 'SulAmérica';
+          const nomeExibicao = reg.nome_completo || pessoa;
+          const codigoLinha = [reg.produto, reg.numero_carteirinha].filter(Boolean).join(' • ') || 'Sem código informado';
+
           return `
             <div class="plano-card-slide" data-idx="${idx}">
-              <div class="plano-card-img-wrap" onclick="abrirLightboxPorPath('${escHtml(reg.arquivo_path)}')">
-                <img src="${url}" alt="Carteirinha de ${escHtml(pessoa)}" />
-                <span class="plano-card-zoom-tag">${escHtml(pessoa)} • Ampliar</span>
-              </div>
-            </div>`;
-        }
+              <div class="health-id-card" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
+                <div class="health-id-brand">
+                  <svg class="health-id-top-wave" viewBox="0 0 180 24" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="topWaveGrad-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#f97316"></stop>
+                        <stop offset="50%" stop-color="#ea580c"></stop>
+                        <stop offset="100%" stop-color="#fb923c"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M2 14 C 24 18, 44 4, 68 11 C 92 18, 114 21, 134 11 C 150 4, 166 10, 178 13 C 164 13, 150 9, 134 16 C 114 24, 90 21, 66 14 C 44 8, 24 20, 2 14 Z" fill="url(#topWaveGrad-${idx})"></path>
+                  </svg>
+                  <div class="health-id-operadora">${escHtml(operadora)}</div>
+                </div>
 
-        if (hasDoc) {
-          return `
-            <div class="plano-card-slide" data-idx="${idx}">
-              <div class="plano-card-doc">
-                <div>
-                  <div class="plano-card-doc-top">
-                    <span class="plano-card-operadora">${escHtml(reg.operadora || 'Plano de Saúde')}</span>
-                    <span class="badge badge-recebido">Documento</span>
-                  </div>
-                  <div class="plano-card-person">${escHtml(pessoa)}</div>
-                  ${reg.numero_carteirinha ? `<div class="plano-card-number">${escHtml(reg.numero_carteirinha)}</div>` : ''}
+                <div class="health-id-body">
+                  <div class="health-id-name">${escHtml(nomeExibicao)}</div>
+                  <div class="health-id-code">${escHtml(codigoLinha)}</div>
                 </div>
-                <div>
-                  <a class="plano-card-file-pill" href="${url}" target="_blank" rel="noopener">
-                    Abrir ${escHtml(reg.arquivo_nome || 'arquivo')} →
-                  </a>
-                </div>
-                <div class="plano-card-doc-bar"></div>
+
+                <svg class="health-id-bottom-wave" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="botWave1-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#fb923c"></stop>
+                      <stop offset="55%" stop-color="#f97316"></stop>
+                      <stop offset="100%" stop-color="#ea580c"></stop>
+                    </linearGradient>
+                    <linearGradient id="botWave2-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#f97316"></stop>
+                      <stop offset="100%" stop-color="#c2410c"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 24 Q 110 8, 225 24 T 400 8 L 400 44 L 0 44 Z" fill="url(#botWave1-${idx})"></path>
+                  <path d="M0 32 Q 130 22, 260 30 T 400 16 L 400 44 L 0 44 Z" fill="url(#botWave2-${idx})" opacity="0.72"></path>
+                </svg>
               </div>
             </div>`;
         }
@@ -2089,7 +2092,7 @@
             <div class="plano-card-empty" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
               <svg class="section-icon" style="width:28px;height:28px;" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><line x1="12" y1="9" x2="12" y2="15"></line><line x1="9" y1="12" x2="15" y2="12"></line></svg>
               <div class="plano-card-empty-name">${escHtml(pessoa)}</div>
-              <div class="plano-card-empty-sub">Toque para anexar a carteirinha</div>
+              <div class="plano-card-empty-sub">Toque para preencher ou ler foto da carteirinha</div>
             </div>
           </div>`;
       }).join('');
@@ -2098,14 +2101,12 @@
         <button type="button" class="plano-dot ${idx === indicePlanoAtual ? 'active' : ''}" onclick="irParaSlidePlano(${idx})" aria-label="Ver carteirinha de ${escHtml(pessoa)}"></button>
       `).join('');
 
-      atualizarDetalhesPlanoAtivo(urls);
+      atualizarDetalhesPlanoAtivo();
 
-      // Posiciona no slide ativo sem saltar
       const slideAlvo = carousel.children[indicePlanoAtual];
       if (slideAlvo) carousel.scrollLeft = slideAlvo.offsetLeft - carousel.offsetLeft;
     }
 
-    // Detecta troca de card ao deslizar o carrossel
     (function initCarouselListener() {
       let scrollTimer;
       const carousel = $('plano-carousel');
@@ -2140,105 +2141,72 @@
       atualizarDetalhesPlanoAtivo();
     }
 
-    async function atualizarDetalhesPlanoAtivo(urlsCache = null) {
+    function atualizarDetalhesPlanoAtivo() {
       const pessoa = BENEFICIARIOS_PLANO[indicePlanoAtual] || 'João';
       const reg = obterPlanoPorPessoa(pessoa);
-      const url = reg?.arquivo_path ? (urlsCache?.[pessoa] || await obterSignedUrl(reg.arquivo_path)) : '';
-      const isImg = reg?.arquivo_tipo && reg.arquivo_tipo.startsWith('image/') && url;
 
-      // Botões de ação rápida
       $('plano-actions-row').innerHTML = `
         <button type="button" class="plano-pill-btn" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
           <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-          ${reg ? 'Editar / Trocar' : 'Anexar'}
+          ${reg ? 'Editar dados' : 'Cadastrar'}
         </button>
-        ${url ? `
-          <button type="button" class="plano-pill-btn" onclick="${isImg ? `abrirLightboxPorPath('${escHtml(reg.arquivo_path)}')` : `window.open('${url}', '_blank')`}">
-            <svg viewBox="0 0 24 24"><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-            ${isImg ? 'Tela cheia' : 'Abrir arquivo'}
-          </button>` : `
-          <button type="button" class="plano-pill-btn" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            Enviar foto
-          </button>`}
+        <button type="button" class="plano-pill-btn" onclick="copiarResumoPlano('${escHtml(pessoa)}')">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copiar dados
+        </button>
       `;
 
-      // Card de informações abaixo do carrossel
       const infoCard = $('plano-info-card');
-      let rows = `
+      if (!reg) {
+        infoCard.innerHTML = `
+          <div class="plano-info-row">
+            <div style="font-size:0.84rem; color:var(--text-muted);">
+              Nenhuma carteirinha cadastrada para <strong>${escHtml(pessoa)}</strong>. Toque no cartão acima para preencher ou ler os dados de uma imagem.
+            </div>
+          </div>`;
+        return;
+      }
+
+      const campos = [
+        { label: 'Nome', val: reg.nome_completo || pessoa },
+        { label: 'Plano', val: reg.plano },
+        { label: 'Produto', val: reg.produto },
+        { label: 'Código de identificação', val: reg.numero_carteirinha, copy: 'Código copiado!' },
+        { label: 'Acomodação', val: reg.acomodacao },
+        { label: 'Cobertura', val: reg.cobertura },
+        { label: 'Data de nascimento', val: reg.data_nascimento },
+        { label: 'Código da empresa', val: reg.codigo_empresa },
+        { label: 'Nome da empresa', val: reg.nome_empresa },
+        { label: 'CNS', val: reg.cns, copy: 'CNS copiado!' }
+      ];
+
+      infoCard.innerHTML = campos.filter((c) => c.val).map((c) => `
         <div class="plano-info-row">
           <div>
-            <div class="plano-info-label">Beneficiário</div>
-            <div class="plano-info-val">${escHtml(pessoa)}</div>
+            <div class="plano-info-label">${escHtml(c.label)}</div>
+            <div class="plano-info-val">${escHtml(c.val)}</div>
           </div>
-        </div>`;
-
-      if (reg?.operadora) {
-        rows += `
-          <div class="plano-info-row">
-            <div>
-              <div class="plano-info-label">Operadora</div>
-              <div class="plano-info-val">${escHtml(reg.operadora)}</div>
-            </div>
-          </div>`;
-      }
-
-      if (reg?.plano) {
-        rows += `
-          <div class="plano-info-row">
-            <div>
-              <div class="plano-info-label">Plano</div>
-              <div class="plano-info-val">${escHtml(reg.plano)}</div>
-            </div>
-          </div>`;
-      }
-
-      if (reg?.numero_carteirinha) {
-        rows += `
-          <div class="plano-info-row">
-            <div>
-              <div class="plano-info-label">Código de identificação</div>
-              <div class="plano-info-val">${escHtml(reg.numero_carteirinha)}</div>
-            </div>
-            <button type="button" class="copy-icon-btn" onclick="copiarTexto('${escHtml(reg.numero_carteirinha)}', 'Código copiado!')" title="Copiar código">
+          ${c.copy ? `
+            <button type="button" class="copy-icon-btn" onclick="copiarTexto('${escHtml(c.val)}', '${c.copy}')" title="Copiar ${escHtml(c.label)}">
               <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            </button>
-          </div>`;
-      }
+            </button>` : ''}
+        </div>
+      `).join('');
+    }
 
-      if (reg?.cns) {
-        rows += `
-          <div class="plano-info-row">
-            <div>
-              <div class="plano-info-label">CNS</div>
-              <div class="plano-info-val">${escHtml(reg.cns)}</div>
-            </div>
-            <button type="button" class="copy-icon-btn" onclick="copiarTexto('${escHtml(reg.cns)}', 'CNS copiado!')" title="Copiar CNS">
-              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            </button>
-          </div>`;
-      }
-
-      if (reg?.obs) {
-        rows += `
-          <div class="plano-info-row">
-            <div>
-              <div class="plano-info-label">Observações</div>
-              <div class="plano-info-val" style="font-weight:500; white-space:pre-wrap;">${escHtml(reg.obs)}</div>
-            </div>
-          </div>`;
-      }
-
-      if (!reg) {
-        rows += `
-          <div class="plano-info-row">
-            <div style="font-size:0.82rem; color:var(--text-muted);">
-              Nenhuma carteirinha cadastrada para ${escHtml(pessoa)}. Toque em <strong>Anexar</strong> acima para salvar a foto ou documento.
-            </div>
-          </div>`;
-      }
-
-      infoCard.innerHTML = rows;
+    async function copiarResumoPlano(pessoa) {
+      const reg = obterPlanoPorPessoa(pessoa);
+      if (!reg) return showToast('Cadastre os dados da carteirinha primeiro.');
+      const linhas = [
+        `*Plano de Saúde (${reg.operadora || 'SulAmérica'})*`,
+        reg.nome_completo ? `Nome: ${reg.nome_completo}` : `Nome: ${pessoa}`,
+        reg.plano ? `Plano: ${reg.plano}` : '',
+        reg.produto ? `Produto: ${reg.produto}` : '',
+        reg.numero_carteirinha ? `Carteirinha: ${reg.numero_carteirinha}` : '',
+        reg.data_nascimento ? `Nascimento: ${reg.data_nascimento}` : '',
+        reg.cns ? `CNS: ${reg.cns}` : ''
+      ].filter(Boolean).join('\n');
+      await copiarTexto(linhas, 'Dados copiados para enviar!');
     }
 
     async function copiarTexto(texto, msg) {
@@ -2250,89 +2218,115 @@
       }
     }
 
-    async function abrirModalPlanoSaude(pessoa = null) {
+    function abrirModalPlanoSaude(pessoa = null) {
       const pessoaAlvo = pessoa || BENEFICIARIOS_PLANO[indicePlanoAtual] || 'João';
       const reg = obterPlanoPorPessoa(pessoaAlvo);
 
       $('modal-plano-titulo').textContent = `Carteirinha • ${pessoaAlvo}`;
       $('plano-id').value = reg ? reg.id : '';
       $('plano-pessoa').value = pessoaAlvo;
-      $('plano-operadora').value = reg ? (reg.operadora || '') : '';
+      $('plano-operadora').value = reg ? (reg.operadora || 'SulAmérica') : 'SulAmérica';
+      $('plano-nome-completo').value = reg ? (reg.nome_completo || '') : '';
       $('plano-nome').value = reg ? (reg.plano || '') : '';
+      $('plano-produto').value = reg ? (reg.produto || '') : '';
       $('plano-numero').value = reg ? (reg.numero_carteirinha || '') : '';
+      $('plano-acomodacao').value = reg ? (reg.acomodacao || '') : '';
+      $('plano-cobertura').value = reg ? (reg.cobertura || '') : '';
+      $('plano-nascimento').value = reg ? (reg.data_nascimento || '') : '';
+      $('plano-cod-empresa').value = reg ? (reg.codigo_empresa || '') : '';
+      $('plano-nome-empresa').value = reg ? (reg.nome_empresa || '') : '';
       $('plano-cns').value = reg ? (reg.cns || '') : '';
-      $('plano-obs').value = reg ? (reg.obs || '') : '';
 
       $('btn-excluir-plano').classList.toggle('hidden', !reg);
-
-      novoArquivoPlano = null;
-      removerArquivoPlanoFlag = false;
-      arquivoExistentePlano = reg?.arquivo_path ? {
-        path: reg.arquivo_path,
-        tipo: reg.arquivo_tipo || '',
-        nome: reg.arquivo_nome || 'Carteirinha salva'
-      } : null;
-
-      $('plano-input-arquivo').value = '';
-      $('plano-input-camera').value = '';
-
-      await renderizarPreviewArquivoPlano();
+      $('ocr-status').classList.add('hidden');
+      $('plano-ocr-input').value = '';
       $('modal-plano-saude').classList.add('active');
     }
 
-    function selecionarArquivoPlano(fileList) {
+    /* Leitura de Imagem via Tesseract.js (OCR 100% no navegador) */
+    async function lerDadosCarteirinhaOCR(fileList) {
       if (!fileList || fileList.length === 0) return;
       const file = fileList[0];
-      novoArquivoPlano = {
-        file,
-        previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : ''
+      const statusEl = $('ocr-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'Preparando leitura da imagem...';
+
+      try {
+        const res = await Tesseract.recognize(file, 'por', {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              statusEl.textContent = `Lendo informações... ${Math.round((m.progress || 0) * 100)}%`;
+            }
+          }
+        });
+
+        const texto = res?.data?.text || '';
+        const preenchidos = aplicarTextoOCRnosCampos(texto);
+        statusEl.textContent = preenchidos > 0
+          ? `${preenchidos} campo(s) preenchido(s). Revise antes de salvar.`
+          : 'Não foi possível identificar os campos. Preencha manualmente.';
+      } catch (err) {
+        statusEl.textContent = 'Erro ao ler a imagem. Tente um print mais nítido.';
+      } finally {
+        $('plano-ocr-input').value = '';
+      }
+    }
+
+    function aplicarTextoOCRnosCampos(textoBruto) {
+      const linhas = textoBruto
+        .split('\n')
+        .map((l) => l.replace(/[|©®]/g, '').trim())
+        .filter((l) => l.length > 0);
+
+      const buscarValorApos = (padroes) => {
+        for (let i = 0; i < linhas.length; i++) {
+          const norm = normalizarTexto(linhas[i]);
+          if (padroes.some((p) => norm === p || norm.startsWith(p))) {
+            // Se o valor estiver na mesma linha após ':'
+            const partes = linhas[i].split(':');
+            if (partes.length > 1 && partes[1].trim().length > 1) return partes[1].trim();
+            // Caso contrário, pega a próxima linha válida
+            if (linhas[i + 1]) return linhas[i + 1].trim();
+          }
+        }
+        return '';
       };
-      removerArquivoPlanoFlag = false;
-      $('plano-input-arquivo').value = '';
-      $('plano-input-camera').value = '';
-      renderizarPreviewArquivoPlano();
-    }
 
-    function removerArquivoPlanoModal() {
-      if (novoArquivoPlano?.previewUrl) URL.revokeObjectURL(novoArquivoPlano.previewUrl);
-      novoArquivoPlano = null;
-      if (arquivoExistentePlano) removerArquivoPlanoFlag = true;
-      renderizarPreviewArquivoPlano();
-    }
+      const mapa = [
+        { id: 'plano-nome-completo', val: buscarValorApos(['nome']) },
+        { id: 'plano-nome', val: buscarValorApos(['plano']) },
+        { id: 'plano-produto', val: buscarValorApos(['produto']) },
+        { id: 'plano-numero', val: buscarValorApos(['codigo de identificacao', 'identificacao', 'carteirinha']) },
+        { id: 'plano-acomodacao', val: buscarValorApos(['acomodacao']) },
+        { id: 'plano-cobertura', val: buscarValorApos(['cobertura']) },
+        { id: 'plano-nascimento', val: buscarValorApos(['data de nascimento', 'nascimento']) },
+        { id: 'plano-cod-empresa', val: buscarValorApos(['codigo da empresa']) },
+        { id: 'plano-nome-empresa', val: buscarValorApos(['nome da empresa', 'empresa']) },
+        { id: 'plano-cns', val: buscarValorApos(['cns']) }
+      ];
 
-    async function renderizarPreviewArquivoPlano() {
-      const wrap = $('plano-file-preview-wrap');
-      if (novoArquivoPlano) {
-        wrap.innerHTML = `
-          <div class="plano-file-preview">
-            <div class="plano-file-preview-left">
-              ${novoArquivoPlano.previewUrl
-                ? `<img class="plano-file-preview-thumb" src="${novoArquivoPlano.previewUrl}" alt="Prévia" />`
-                : `<svg class="section-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`}
-              <span class="plano-file-preview-name">${escHtml(novoArquivoPlano.file.name)}</span>
-            </div>
-            <button type="button" class="btn btn-danger btn-sm" onclick="removerArquivoPlanoModal()">Remover</button>
-          </div>`;
-        return;
+      // Fallbacks por regex para data de nascimento e CNS caso o rótulo falhe
+      if (!mapa.find((m) => m.id === 'plano-nascimento').val) {
+        const mData = textoBruto.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
+        if (mData) mapa.find((m) => m.id === 'plano-nascimento').val = mData[0];
+      }
+      if (!mapa.find((m) => m.id === 'plano-cns').val) {
+        const mCns = textoBruto.match(/\b\d{15}\b/);
+        if (mCns) mapa.find((m) => m.id === 'plano-cns').val = mCns[0];
       }
 
-      if (arquivoExistentePlano && !removerArquivoPlanoFlag) {
-        const url = await obterSignedUrl(arquivoExistentePlano.path);
-        const isImg = arquivoExistentePlano.tipo.startsWith('image/') && url;
-        wrap.innerHTML = `
-          <div class="plano-file-preview">
-            <div class="plano-file-preview-left">
-              ${isImg
-                ? `<img class="plano-file-preview-thumb" src="${url}" alt="Carteirinha salva" />`
-                : `<svg class="section-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`}
-              <span class="plano-file-preview-name">${escHtml(arquivoExistentePlano.nome)}</span>
-            </div>
-            <button type="button" class="btn btn-danger btn-sm" onclick="removerArquivoPlanoModal()">Remover</button>
-          </div>`;
-        return;
+      if (normalizarTexto(textoBruto).includes('sulamerica')) {
+        $('plano-operadora').value = 'SulAmérica';
       }
 
-      wrap.innerHTML = '';
+      let count = 0;
+      mapa.forEach((item) => {
+        if (item.val) {
+          $(item.id).value = item.val;
+          count++;
+        }
+      });
+      return count;
     }
 
     async function salvarPlanoSaude() {
@@ -2345,38 +2339,19 @@
       btn.textContent = 'Salvando...';
 
       try {
-        let arquivo_path = (arquivoExistentePlano && !removerArquivoPlanoFlag) ? arquivoExistentePlano.path : '';
-        let arquivo_tipo = (arquivoExistentePlano && !removerArquivoPlanoFlag) ? arquivoExistentePlano.tipo : '';
-        let arquivo_nome = (arquivoExistentePlano && !removerArquivoPlanoFlag) ? arquivoExistentePlano.nome : '';
-
-        // Se substituiu ou removeu o arquivo anterior, apaga do Storage
-        if ((novoArquivoPlano || removerArquivoPlanoFlag) && arquivoExistentePlano?.path) {
-          await sb.storage.from(BUCKET_SAUDE).remove([arquivoExistentePlano.path]);
-        }
-
-        if (novoArquivoPlano) {
-          const ext = (novoArquivoPlano.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-          const path = `${currentUser.id}/plano_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-          const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, novoArquivoPlano.file, {
-            cacheControl: '3600',
-            upsert: false
-          });
-          if (upErr) throw new Error('Falha ao enviar arquivo da carteirinha.');
-          arquivo_path = path;
-          arquivo_tipo = novoArquivoPlano.file.type || 'application/octet-stream';
-          arquivo_nome = novoArquivoPlano.file.name;
-        }
-
         const payload = {
           pessoa,
-          operadora: $('plano-operadora').value.trim(),
+          operadora: $('plano-operadora').value.trim() || 'SulAmérica',
+          nome_completo: $('plano-nome-completo').value.trim(),
           plano: $('plano-nome').value.trim(),
+          produto: $('plano-produto').value.trim(),
           numero_carteirinha: $('plano-numero').value.trim(),
-          cns: $('plano-cns').value.trim(),
-          obs: $('plano-obs').value.trim(),
-          arquivo_path,
-          arquivo_tipo,
-          arquivo_nome
+          acomodacao: $('plano-acomodacao').value.trim(),
+          cobertura: $('plano-cobertura').value.trim(),
+          data_nascimento: $('plano-nascimento').value.trim(),
+          codigo_empresa: $('plano-cod-empresa').value.trim(),
+          nome_empresa: $('plano-nome-empresa').value.trim(),
+          cns: $('plano-cns').value.trim()
         };
 
         const { error } = id
@@ -2402,10 +2377,7 @@
     async function excluirPlanoSaude() {
       const id = $('plano-id').value;
       if (!id) return;
-      if (!confirm('Deseja excluir esta carteirinha e o arquivo anexado?')) return;
-      if (arquivoExistentePlano?.path) {
-        await sb.storage.from(BUCKET_SAUDE).remove([arquivoExistentePlano.path]);
-      }
+      if (!confirm('Deseja excluir esta carteirinha?')) return;
       await sb.from('planos_saude').delete().eq('id', id);
       fecharModal('modal-plano-saude');
       showToast('Carteirinha excluída.');
