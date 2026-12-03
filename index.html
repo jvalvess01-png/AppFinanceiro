@@ -697,6 +697,20 @@
     @media (min-width: 820px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
     .chart-box { position: relative; height: 255px; width: 100%; }
 
+    .donut-soft-wrap { position: relative; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .donut-center-pct {
+      font-size: 1.85rem; font-weight: 800; color: var(--text-main);
+      letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums;
+    }
+    .donut-center-sub {
+      font-size: 0.74rem; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;
+    }
+
     .consumo-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .unit-pill { display: inline-flex; align-items: center; justify-content: center; padding: 4px 11px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; background: var(--bg-app); color: var(--text-sec); border: 1px solid var(--border); }
 
@@ -1042,7 +1056,13 @@
                 Status das Despesas
               </h3>
               <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
-              <div class="chart-box"><canvas id="chart-status"></canvas></div>
+              <div class="chart-box donut-soft-wrap">
+                <canvas id="chart-status"></canvas>
+                <div class="donut-center">
+                  <span class="donut-center-pct" id="status-pct-label">0%</span>
+                  <span class="donut-center-sub">Pago</span>
+                </div>
+              </div>
             </div>
 
             <div class="card">
@@ -2422,20 +2442,36 @@
 
       const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
       const pendentes = despesasFiltradas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+      const totalStatus = pagas + pendentes;
+      const pctPago = totalStatus > 0 ? Math.round((pagas / totalStatus) * 100) : 0;
+      $('status-pct-label').textContent = `${pctPago}%`;
+
+      const temAmbas = pagas > 0 && pendentes > 0;
 
       if (chartStatus) chartStatus.destroy();
       chartStatus = new Chart($('chart-status'), {
         type: 'doughnut',
         data: {
           labels: ['Pago', 'Pendente'],
-          datasets: [{ data: [pagas, pendentes], backgroundColor: ['#059669', '#dc2626'], borderWidth: 0 }]
+          datasets: [{
+            data: totalStatus > 0 ? [pagas, pendentes] : [1, 0],
+            backgroundColor: totalStatus > 0 ? ['#10b981', '#f43f5e'] : ['#e2e8f0', '#e2e8f0'],
+            hoverBackgroundColor: totalStatus > 0 ? ['#059669', '#e11d48'] : ['#e2e8f0', '#e2e8f0'],
+            borderWidth: 0,
+            borderRadius: temAmbas ? 10 : 0,
+            spacing: temAmbas ? 5 : 0,
+            offset: temAmbas ? [0, 12] : [0, 0]
+          }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '70%',
+          cutout: '72%',
+          layout: { padding: 10 },
           plugins: {
+            legend: { display: false },
             tooltip: {
+              enabled: totalStatus > 0,
               backgroundColor: '#0f172a',
               cornerRadius: 10,
               padding: 10,
