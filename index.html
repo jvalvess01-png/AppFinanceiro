@@ -801,6 +801,70 @@
     .prio-media { background: #fffbeb; color: #b45309; }
     .prio-baixa { background: #f1f5f9; color: #475569; }
 
+    /* ==========================================================================
+       MÓDULO MELINDA (NASCIMENTO, VACINAS, CRESCIMENTO E ANOTAÇÕES)
+       ========================================================================== */
+    .melinda-hero-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff; border-radius: 20px; padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .melinda-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .melinda-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .melinda-age { font-size: 0.8rem; color: rgba(255,255,255,0.78); margin-top: 2px; font-weight: 500; }
+    .melinda-edit-btn {
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12);
+      color: #fff; border-radius: 10px; padding: 6px 12px; font-family: var(--font-main);
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .melinda-edit-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .melinda-birth-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .melinda-birth-item { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 10px; }
+    .melinda-birth-label { font-size: 0.66rem; color: rgba(255,255,255,0.68); text-transform: uppercase; font-weight: 600; }
+    .melinda-birth-val { font-size: 0.86rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .melinda-birth-extra { font-size: 0.75rem; color: rgba(255,255,255,0.75); margin-top: 10px; }
+
+    .sub-tabs-3 { grid-template-columns: repeat(3, 1fr); }
+
+    /* Vacinas */
+    .vac-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .vac-search { flex: 1; min-width: 180px; }
+
+    .vac-list { display: flex; flex-direction: column; gap: 8px; }
+    .vac-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 14px; border-radius: 14px; background: var(--surface-subtle);
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.16s ease;
+    }
+    .vac-card:hover { border-color: var(--border-strong); background: var(--surface); }
+    .vac-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .vac-color-bar { width: 5px; height: 34px; border-radius: 99px; flex-shrink: 0; }
+    .vac-name { font-size: 0.92rem; font-weight: 700; color: var(--text-main); }
+    .vac-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dose-card {
+      padding: 12px 13px; border-radius: 12px; background: var(--surface-subtle);
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .dose-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .dose-card-title { font-size: 0.88rem; font-weight: 700; color: var(--text-main); }
+    .dose-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.77rem; color: var(--text-sec); }
+
+    /* Crescimento */
+    .growth-charts-stack { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .growth-charts-stack { grid-template-columns: 1fr 1fr; } }
+    .growth-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface-subtle);
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .growth-row:hover { border-color: var(--border-strong); background: var(--surface); }
+    .growth-metrics { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-sec); margin-top: 3px; }
+
     .tab-view { display: none; animation: fadeUp 0.22s ease; }
     .tab-view.active { display: flex; flex-direction: column; gap: 16px; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -1325,11 +1389,104 @@
           </div>
         </section>
 
-        <!-- PÁGINA MELINDA (será ativada na Etapa 3) -->
+        <!-- PÁGINA MELINDA: CADERNETA E EVOLUÇÃO -->
         <section id="aba-melinda" class="tab-view">
-          <div class="card">
-            <h2 class="section-title">Melinda</h2>
-            <p class="section-sub">Módulo de acompanhamento e vacinas será ativado na Etapa 3.</p>
+          <!-- Cartão de Nascimento + Idade -->
+          <div class="melinda-hero-card" id="melinda-hero-card"></div>
+
+          <!-- Sub-abas: Vacinas | Crescimento | Anotações -->
+          <div class="sub-tabs sub-tabs-3">
+            <button type="button" class="sub-tab-btn active" id="mel-tab-vacinas" onclick="trocarSubAbaMelinda('vacinas')">Vacinas</button>
+            <button type="button" class="sub-tab-btn" id="mel-tab-crescimento" onclick="trocarSubAbaMelinda('crescimento')">Crescimento</button>
+            <button type="button" class="sub-tab-btn" id="mel-tab-notas" onclick="trocarSubAbaMelinda('notas')">Anotações</button>
+          </div>
+
+          <!-- Sub-aba 1: Caderneta de Vacinas -->
+          <div id="mel-painel-vacinas">
+            <div class="card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M18 2l4 4"></path><path d="M17 7l3-3"></path><path d="M19 9L8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"></path><path d="M9 11l4 4"></path><path d="M5 19l-3 3"></path><path d="M14 4l6 6"></path></svg>
+                    Caderneta de Vacinas
+                  </h2>
+                  <p class="section-sub">Toque na vacina para registrar ou ver as doses</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="baixarCarteiraVacinasPNG()" title="Baixar carteira em imagem HD">
+                    ⬇ Baixar Carteira
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNovaVacina()">+ Vacina</button>
+                </div>
+              </div>
+
+              <div class="vac-toolbar">
+                <input type="text" id="vac-search-input" class="soft-input vac-search" placeholder="Pesquisar vacina pelo nome..." oninput="renderizarVacinasMelinda()" />
+              </div>
+
+              <div id="lista-vacinas-melinda" class="vac-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-aba 2: Evolução de Crescimento -->
+          <div id="mel-painel-crescimento" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div class="section-top" style="margin-bottom:0;">
+                <div>
+                  <h2 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Evolução Mensal
+                  </h2>
+                  <p class="section-sub">Comprimento, Peso e Perímetro Cefálico</p>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <select id="mel-filtro-ano" class="soft-input" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="renderizarCrescimentoMelinda()"></select>
+                  <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalCrescimento()">+ Medição</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="growth-charts-stack">
+              <div class="card">
+                <h3 class="section-title" style="margin-bottom:2px;">Comprimento (cm)</h3>
+                <p class="section-sub" style="margin-bottom:12px;">Evolução mensal em centímetros</p>
+                <div class="chart-box"><canvas id="chart-mel-comp"></canvas></div>
+              </div>
+              <div class="card">
+                <h3 class="section-title" style="margin-bottom:2px;">Peso (kg)</h3>
+                <p class="section-sub" style="margin-bottom:12px;">Evolução mensal em quilogramas</p>
+                <div class="chart-box"><canvas id="chart-mel-peso"></canvas></div>
+              </div>
+              <div class="card">
+                <h3 class="section-title" style="margin-bottom:2px;">Perímetro Cefálico (cm)</h3>
+                <p class="section-sub" style="margin-bottom:12px;">Evolução mensal do PC</p>
+                <div class="chart-box"><canvas id="chart-mel-pc"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-top">
+                <h3 class="section-title">Registros Mensais</h3>
+              </div>
+              <div id="lista-crescimento-melinda" class="vac-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-aba 3: Anotações da Melinda -->
+          <div id="mel-painel-notas" class="hidden">
+            <div class="card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                    Anotações Importantes
+                  </h2>
+                  <p class="section-sub">Marcos, alergias, pediatra e lembretes</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNotaMelinda()">+ Anotação</button>
+              </div>
+              <div id="lista-notas-melinda" class="vac-list"></div>
+            </div>
           </div>
         </section>
 
@@ -1744,6 +1901,192 @@
     </div>
   </div>
 
+  <!-- MODAL: DADOS DO NASCIMENTO DA MELINDA -->
+  <div id="modal-melinda-perfil" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom:16px;">Dados do Nascimento</h2>
+      <div class="field-group">
+        <label class="field-label" for="mel-p-nome">Nome</label>
+        <input type="text" id="mel-p-nome" class="soft-input" placeholder="Melinda" />
+      </div>
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="mel-p-data">Data de nascimento</label>
+          <input type="date" id="mel-p-data" class="soft-input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="mel-p-hora">Horário</label>
+          <input type="time" id="mel-p-hora" class="soft-input" />
+        </div>
+      </div>
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="mel-p-altura">Altura (cm)</label>
+          <input type="text" id="mel-p-altura" class="soft-input" placeholder="Ex: 49,5" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="mel-p-peso">Peso (kg)</label>
+          <input type="text" id="mel-p-peso" class="soft-input" placeholder="Ex: 3,250" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="mel-p-hospital">Hospital / Maternidade</label>
+        <input type="text" id="mel-p-hospital" class="soft-input" placeholder="Nome do hospital" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="mel-p-medica">Médica / Obstetra (opcional)</label>
+        <input type="text" id="mel-p-medica" class="soft-input" placeholder="Ex: Dra. Maria..." />
+      </div>
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-perfil')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarPerfilMelinda()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA VACINA -->
+  <div id="modal-melinda-vacina" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom:16px;">Nova Vacina</h2>
+      <div class="field-group">
+        <label class="field-label" for="vac-novo-nome">Nome da vacina *</label>
+        <input type="text" id="vac-novo-nome" class="soft-input" placeholder="Ex: Meningocócica B, Dengue..." />
+      </div>
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="vac-novo-faixa">Categoria</label>
+          <select id="vac-novo-faixa" class="soft-input">
+            <option value="Até 12 meses">Até 12 meses</option>
+            <option value="A partir de 12 meses">A partir de 12 meses</option>
+            <option value="Outras Vacinas" selected>Outras Vacinas</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="vac-novo-cor">Cor na carteira</label>
+          <input type="color" id="vac-novo-cor" class="soft-input" value="#4338ca" style="height:42px; padding:4px;" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-vacina')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNovaVacina()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR DOSES DA VACINA -->
+  <div id="modal-melinda-doses" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-melinda-doses')">
+    <div class="modal-box">
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker" id="doses-modal-faixa">Vacina</div>
+          <h2 class="detail-title" id="doses-modal-titulo">Doses</h2>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal('modal-melinda-doses')">Fechar</button>
+      </div>
+
+      <div id="doses-modal-lista"></div>
+
+      <!-- Formulário rápido para adicionar/editar dose -->
+      <div id="dose-form-wrap" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+        <h3 class="section-title" style="font-size:0.9rem; margin-bottom:10px;" id="dose-form-titulo">Editar Dose</h3>
+        <input type="hidden" id="dose-edit-idx" />
+        <div class="field-group">
+          <label class="field-label" for="dose-nome">Nome da dose *</label>
+          <input type="text" id="dose-nome" class="soft-input" placeholder="Ex: 1ª Dose, Reforço, Dose Única" />
+        </div>
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="dose-data-aplic">Data Aplicação</label>
+            <input type="date" id="dose-data-aplic" class="soft-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="dose-data-prox">Data Próx. Aplicação</label>
+            <input type="date" id="dose-data-prox" class="soft-input" />
+          </div>
+        </div>
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="dose-lote">Lote</label>
+            <input type="text" id="dose-lote" class="soft-input" placeholder="Ex: 2401A8" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="dose-unidade">Unidade</label>
+            <input type="text" id="dose-unidade" class="soft-input" placeholder="Ex: UBS / Clínica" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="cancelarFormDose()">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="salvarDoseVacina()">Salvar Dose</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="abrirFormDose(-1)">+ Nova Dose</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="excluirVacinaAtual()">Excluir Vacina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MEDIÇÃO DE CRESCIMENTO -->
+  <div id="modal-melinda-crescimento" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" id="modal-cresc-titulo" style="margin-bottom:16px;">Nova Medição</h2>
+      <input type="hidden" id="cresc-id" />
+      <div class="field-group">
+        <label class="field-label" for="cresc-mes">Mês de referência *</label>
+        <input type="month" id="cresc-mes" class="soft-input" required />
+      </div>
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="cresc-comp">Comprimento (cm)</label>
+          <input type="number" step="0.1" id="cresc-comp" class="soft-input" placeholder="Ex: 72.5" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cresc-peso">Peso (kg)</label>
+          <input type="number" step="0.01" id="cresc-peso" class="soft-input" placeholder="Ex: 8.65" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="cresc-pc">Perímetro Cefálico / PC (cm)</label>
+        <input type="number" step="0.1" id="cresc-pc" class="soft-input" placeholder="Ex: 44.5" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="cresc-obs">Observações (opcional)</label>
+        <input type="text" id="cresc-obs" class="soft-input" placeholder="Ex: Consulta de 10 meses" />
+      </div>
+      <div style="display:flex; gap:8px; margin-top:18px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-crescimento')">Cancelar</button>
+        <button type="button" class="btn btn-danger hidden" id="btn-excluir-cresc" style="flex:1;" onclick="excluirCrescimentoModal()">Excluir</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarCrescimento()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ANOTAÇÃO DA MELINDA -->
+  <div id="modal-melinda-nota" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" style="margin-bottom:16px;">Anotação • Melinda</h2>
+      <input type="hidden" id="mel-nota-id" />
+      <div class="field-group">
+        <label class="field-label" for="mel-nota-titulo">Título *</label>
+        <input type="text" id="mel-nota-titulo" class="soft-input" placeholder="Ex: Primeiro dentinho, Alergia..." />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="mel-nota-data">Data (opcional)</label>
+        <input type="date" id="mel-nota-data" class="soft-input" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="mel-nota-texto">Detalhes</label>
+        <textarea id="mel-nota-texto" class="soft-input" rows="4" placeholder="Escreva os detalhes..."></textarea>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-nota')">Cancelar</button>
+        <button type="button" class="btn btn-danger hidden" id="btn-excluir-mel-nota" style="flex:1;" onclick="excluirNotaMelindaModal()">Excluir</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNotaMelinda()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1757,6 +2100,14 @@
     let subAbaNotas = 'pessoais';
     let filtroPrioCompra = 'Todas';
     let listaCompras = [];
+    let subAbaMelinda = 'vacinas';
+    let melindaPerfil = null;
+    let melindaVacinas = [];
+    let melindaCrescimento = [];
+    let melindaNotas = [];
+    let vacinaAbertaId = null;
+    let vacinasJaInicializadas = false;
+    let chartMelComp = null, chartMelPeso = null, chartMelPc = null;
     const BENEFICIARIOS_PLANO = ['João', 'Ana B.', 'Melinda'];
 
     const NOMES_MESES = {
@@ -2169,6 +2520,7 @@
       else if (nome === 'registros') renderizarRegistrosMes();
       else if (nome === 'saude') renderizarSaude();
       else if (nome === 'plano-saude') renderizarPlanosSaude();
+      else if (nome === 'melinda') renderizarMelinda();
     }
 
     function atualizarHeroCards({ subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
@@ -2195,13 +2547,17 @@
 
     async function carregarTodosOsDados(cicloFoco = null) {
       renderSkeletonLista();
-      const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras] = await Promise.all([
+      const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras, resMelPerfil, resMelVac, resMelCresc, resMelNotas] = await Promise.all([
         sb.from('receitas').select('*'),
         sb.from('despesas').select('*').order('created_at', { ascending: true }),
         sb.from('notas').select('*').order('created_at', { ascending: false }),
         sb.from('saude').select('*').order('data', { ascending: true }),
         sb.from('planos_saude').select('*'),
-        sb.from('compras_desejos').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: false })
+        sb.from('compras_desejos').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: false }),
+        sb.from('melinda_perfil').select('*').limit(1),
+        sb.from('melinda_vacinas').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: true }),
+        sb.from('melinda_crescimento').select('*').order('mes_ref', { ascending: true }),
+        sb.from('melinda_notas').select('*').order('created_at', { ascending: false })
       ]);
 
       historicoReceitas = resRec.data || [];
@@ -2210,6 +2566,15 @@
       historicoSaude = resSaude.data || [];
       planosSaude = resPlanos.data || [];
       listaCompras = resCompras.data || [];
+      melindaPerfil = (resMelPerfil.data && resMelPerfil.data[0]) || null;
+      melindaVacinas = resMelVac.data || [];
+      melindaCrescimento = resMelCresc.data || [];
+      melindaNotas = resMelNotas.data || [];
+
+      if (melindaVacinas.length === 0 && !vacinasJaInicializadas) {
+        vacinasJaInicializadas = true;
+        await inicializarCalendarioVacinasPadrao();
+      }
 
       const setMeses = new Set([mesAtualFormatado()]);
       [...historicoReceitas, ...historicoDespesas].forEach((r) => {
@@ -3370,6 +3735,11 @@
       else if (abaAtual === 'saude') abrirModalSaude();
       else if (abaAtual === 'plano-saude') abrirModalPlanoSaude(BENEFICIARIOS_PLANO[indicePlanoAtual]);
       else abrirModalNovoRegistro();
+      else if (abaAtual === 'melinda') {
+        if (subAbaMelinda === 'vacinas') abrirModalNovaVacina();
+        else if (subAbaMelinda === 'crescimento') abrirModalCrescimento();
+        else abrirModalNotaMelinda();
+      }
     }
 
     function fecharModal(id) { $(id).classList.remove('active'); }
@@ -3581,6 +3951,7 @@
       $('painel-notas-pessoais').classList.toggle('hidden', sub !== 'pessoais');
       $('painel-notas-compras').classList.toggle('hidden', sub !== 'compras');
       if (sub === 'compras') renderizarCompras();
+      if (abaAtual === 'melinda') renderizarMelinda();
     }
 
     function filtrarPrioCompra(prio) {
@@ -3734,6 +4105,580 @@
       await sb.from('compras_desejos').delete().eq('id', id);
       fecharModal('modal-compra');
       showToast('Item excluído.');
+      await carregarTodosOsDados();
+    }
+
+    /* ========================================================================
+       MÓDULO MELINDA: NASCIMENTO, VACINAS (+ PNG HD), CRESCIMENTO E ANOTAÇÕES
+       ======================================================================== */
+    const VACINAS_CALENDARIO_NACIONAL = [
+      { nome: 'BCG', faixa: 'Até 12 meses', cor: '#2563eb', doses: [{ nome: 'Dose única' }] },
+      { nome: 'Hepatite B', faixa: 'Até 12 meses', cor: '#ea580c', doses: [{ nome: 'Dose ao nascer' }] },
+      { nome: 'Penta', faixa: 'Até 12 meses', cor: '#f59e0b', doses: [{ nome: '1ª Dose' }, { nome: '2ª Dose' }, { nome: '3ª Dose' }] },
+      { nome: 'VIP (Poliomielite)', faixa: 'Até 12 meses', cor: '#0284c7', doses: [{ nome: '1ª Dose' }, { nome: '2ª Dose' }, { nome: '3ª Dose' }] },
+      { nome: 'Rotavírus humano', faixa: 'Até 12 meses', cor: '#e11d48', doses: [{ nome: '1ª Dose' }, { nome: '2ª Dose' }] },
+      { nome: 'Pneumocócica 10V', faixa: 'Até 12 meses', cor: '#eab308', doses: [{ nome: '1ª Dose' }, { nome: '2ª Dose' }, { nome: 'Reforço (12m)' }] },
+      { nome: 'Meningocócica C', faixa: 'Até 12 meses', cor: '#0ea5e9', doses: [{ nome: '1ª Dose' }, { nome: '2ª Dose' }, { nome: 'Reforço (12m)' }] },
+      { nome: 'Febre Amarela', faixa: 'Até 12 meses', cor: '#06b6d4', doses: [{ nome: 'Dose inicial (9m)' }, { nome: 'Reforço (4 anos)' }] },
+      { nome: 'Tríplice Viral', faixa: 'A partir de 12 meses', cor: '#f97316', doses: [{ nome: '1ª Dose (12m)' }] },
+      { nome: 'Hepatite A', faixa: 'A partir de 12 meses', cor: '#84cc16', doses: [{ nome: 'Dose única (15m)' }] },
+      { nome: 'DTP', faixa: 'A partir de 12 meses', cor: '#64748b', doses: [{ nome: '1º Reforço (15m)' }, { nome: '2º Reforço (4 anos)' }] },
+      { nome: 'VOP', faixa: 'A partir de 12 meses', cor: '#0284c7', doses: [{ nome: '1º Reforço (15m)' }, { nome: '2º Reforço (4 anos)' }] },
+      { nome: 'Tetra Viral', faixa: 'A partir de 12 meses', cor: '#fb7185', doses: [{ nome: 'Dose única (15m)' }] },
+      { nome: 'Varicela', faixa: 'A partir de 12 meses', cor: '#f43f5e', doses: [{ nome: '1ª Dose (4 anos)' }] },
+      { nome: 'Influenza', faixa: 'Outras Vacinas', cor: '#10b981', doses: [{ nome: '1ª Dose' }, { nome: '2ª Dose' }] }
+    ];
+
+    async function inicializarCalendarioVacinasPadrao() {
+      const registros = VACINAS_CALENDARIO_NACIONAL.map((v, idx) => ({
+        nome: v.nome,
+        faixa: v.faixa,
+        cor: v.cor,
+        ordem: idx,
+        doses: v.doses.map((d) => ({
+          nome: d.nome,
+          data_aplicacao: '',
+          lote: '',
+          unidade: '',
+          data_proxima: ''
+        }))
+      }));
+      const { data } = await sb.from('melinda_vacinas').insert(registros).select();
+      if (data) melindaVacinas = data;
+    }
+
+    function calcularIdadeMelinda(dataISO) {
+      const nasc = new Date((dataISO || '2026-01-29') + 'T00:00:00');
+      const hoje = new Date();
+      let anos = hoje.getFullYear() - nasc.getFullYear();
+      let meses = hoje.getMonth() - nasc.getMonth();
+      if (hoje.getDate() < nasc.getDate()) meses--;
+      if (meses < 0) { anos--; meses += 12; }
+      if (anos <= 0) return `${Math.max(0, meses)} ${meses === 1 ? 'mês' : 'meses'}`;
+      return `${anos} ${anos === 1 ? 'ano' : 'anos'}${meses > 0 ? ` e ${meses} ${meses === 1 ? 'mês' : 'meses'}` : ''}`;
+    }
+
+    function trocarSubAbaMelinda(sub) {
+      subAbaMelinda = sub;
+      ['vacinas', 'crescimento', 'notas'].forEach((t) => {
+        $(`mel-tab-${t}`).classList.toggle('active', t === sub);
+        $(`mel-painel-${t}`).classList.toggle('hidden', t !== sub);
+      });
+      if (sub === 'vacinas') renderizarVacinasMelinda();
+      else if (sub === 'crescimento') renderizarCrescimentoMelinda();
+      else renderizarNotasMelinda();
+    }
+
+    function renderizarMelinda() {
+      const p = melindaPerfil || {
+        nome: 'Melinda', data_nascimento: '2026-01-29', hora_nascimento: '',
+        altura_cm: '', peso_kg: '', hospital: '', medica: ''
+      };
+
+      const extras = [p.hospital ? `Hospital: ${p.hospital}` : '', p.medica ? `Médica: ${p.medica}` : ''].filter(Boolean).join(' • ');
+
+      $('melinda-hero-card').innerHTML = `
+        <div class="melinda-hero-top">
+          <div>
+            <div class="melinda-name">${escHtml(p.nome || 'Melinda')}</div>
+            <div class="melinda-age">${calcularIdadeMelinda(p.data_nascimento)} • Nascida em ${formatarDataBR(p.data_nascimento)}${p.hora_nascimento ? ` às ${escHtml(p.hora_nascimento)}` : ''}</div>
+          </div>
+          <button type="button" class="melinda-edit-btn" onclick="abrirModalPerfilMelinda()">Editar</button>
+        </div>
+        <div class="melinda-birth-grid">
+          <div class="melinda-birth-item">
+            <div class="melinda-birth-label">Altura</div>
+            <div class="melinda-birth-val">${p.altura_cm ? `${escHtml(p.altura_cm)} cm` : '—'}</div>
+          </div>
+          <div class="melinda-birth-item">
+            <div class="melinda-birth-label">Peso</div>
+            <div class="melinda-birth-val">${p.peso_kg ? `${escHtml(p.peso_kg)} kg` : '—'}</div>
+          </div>
+          <div class="melinda-birth-item">
+            <div class="melinda-birth-label">Horário</div>
+            <div class="melinda-birth-val">${p.hora_nascimento ? escHtml(p.hora_nascimento) : '—'}</div>
+          </div>
+        </div>
+        ${extras ? `<div class="melinda-birth-extra">${escHtml(extras)}</div>` : ''}
+      `;
+
+      if (subAbaMelinda === 'vacinas') renderizarVacinasMelinda();
+      else if (subAbaMelinda === 'crescimento') renderizarCrescimentoMelinda();
+      else renderizarNotasMelinda();
+    }
+
+    function abrirModalPerfilMelinda() {
+      const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '2026-01-29' };
+      $('mel-p-nome').value = p.nome || 'Melinda';
+      $('mel-p-data').value = p.data_nascimento || '2026-01-29';
+      $('mel-p-hora').value = p.hora_nascimento || '';
+      $('mel-p-altura').value = p.altura_cm || '';
+      $('mel-p-peso').value = p.peso_kg || '';
+      $('mel-p-hospital').value = p.hospital || '';
+      $('mel-p-medica').value = p.medica || '';
+      $('modal-melinda-perfil').classList.add('active');
+    }
+
+    async function salvarPerfilMelinda() {
+      const payload = {
+        nome: $('mel-p-nome').value.trim() || 'Melinda',
+        data_nascimento: $('mel-p-data').value || '2026-01-29',
+        hora_nascimento: $('mel-p-hora').value || '',
+        altura_cm: $('mel-p-altura').value.trim(),
+        peso_kg: $('mel-p-peso').value.trim(),
+        hospital: $('mel-p-hospital').value.trim(),
+        medica: $('mel-p-medica').value.trim()
+      };
+      const { error } = melindaPerfil?.id
+        ? await sb.from('melinda_perfil').update(payload).eq('id', melindaPerfil.id)
+        : await sb.from('melinda_perfil').insert(payload);
+
+      if (error) return showToast('Erro ao salvar dados do nascimento.');
+      fecharModal('modal-melinda-perfil');
+      showToast('Dados do nascimento atualizados!');
+      await carregarTodosOsDados();
+    }
+
+    /* VACINAS */
+    function renderizarVacinasMelinda() {
+      const busca = normalizarTexto($('vac-search-input')?.value || '');
+      const filtradas = busca
+        ? melindaVacinas.filter((v) => normalizarTexto(v.nome).includes(busca) || normalizarTexto(v.faixa).includes(busca))
+        : melindaVacinas;
+
+      const el = $('lista-vacinas-melinda');
+      if (filtradas.length === 0) {
+        el.innerHTML = `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:18px 0;">Nenhuma vacina encontrada.</p>`;
+        return;
+      }
+
+      el.innerHTML = filtradas.map((v) => {
+        const doses = Array.isArray(v.doses) ? v.doses : [];
+        const aplicadas = doses.filter((d) => d.data_aplicacao).length;
+        const completa = doses.length > 0 && aplicadas === doses.length;
+        return `
+          <div class="vac-card" onclick="abrirModalDoses('${v.id}')">
+            <div class="vac-left">
+              <div class="vac-color-bar" style="background:${escHtml(v.cor || '#4338ca')};"></div>
+              <div style="min-width:0;">
+                <div class="vac-name">${escHtml(v.nome)}</div>
+                <div class="vac-meta">${escHtml(v.faixa || 'Calendário Nacional')} • ${aplicadas}/${doses.length} dose(s)</div>
+              </div>
+            </div>
+            <span class="badge ${completa ? 'badge-pago' : (aplicadas > 0 ? 'badge-recebido' : 'prio-baixa')}">
+              ${completa ? 'Completa' : `${aplicadas}/${doses.length}`}
+            </span>
+          </div>`;
+      }).join('');
+    }
+
+    function abrirModalNovaVacina() {
+      $('vac-novo-nome').value = '';
+      $('vac-novo-faixa').value = 'Outras Vacinas';
+      $('vac-novo-cor').value = '#4338ca';
+      $('modal-melinda-vacina').classList.add('active');
+    }
+
+    async function salvarNovaVacina() {
+      const nome = $('vac-novo-nome').value.trim();
+      if (!nome) { $('vac-novo-nome').focus(); return showToast('Informe o nome da vacina.'); }
+      const { error } = await sb.from('melinda_vacinas').insert({
+        nome,
+        faixa: $('vac-novo-faixa').value,
+        cor: $('vac-novo-cor').value,
+        ordem: melindaVacinas.length,
+        doses: [{ nome: '1ª Dose', data_aplicacao: '', lote: '', unidade: '', data_proxima: '' }]
+      });
+      if (error) return showToast('Erro ao adicionar vacina.');
+      fecharModal('modal-melinda-vacina');
+      showToast('Vacina adicionada à caderneta!');
+      await carregarTodosOsDados();
+    }
+
+    function abrirModalDoses(vacId) {
+      vacinaAbertaId = vacId;
+      const v = melindaVacinas.find((item) => item.id === vacId);
+      if (!v) return;
+      $('doses-modal-faixa').textContent = v.faixa || 'Calendário Nacional';
+      $('doses-modal-titulo').textContent = v.nome;
+      $('dose-form-wrap').classList.add('hidden');
+      renderizarListaDosesModal(v);
+      $('modal-melinda-doses').classList.add('active');
+    }
+
+    function renderizarListaDosesModal(v) {
+      const doses = Array.isArray(v.doses) ? v.doses : [];
+      $('doses-modal-lista').innerHTML = doses.length === 0
+        ? `<p style="color:var(--text-muted); font-size:0.83rem; text-align:center; padding:12px 0;">Nenhuma dose cadastrada.</p>`
+        : doses.map((d, idx) => `
+          <div class="dose-card">
+            <div class="dose-card-top">
+              <div class="dose-card-title">
+                ${escHtml(d.nome)}
+                <span class="badge ${d.data_aplicacao ? 'badge-pago' : 'prio-baixa'}" style="margin-left:6px;">
+                  ${d.data_aplicacao ? 'Aplicada' : 'Pendente'}
+                </span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="abrirFormDose(${idx})">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="excluirDoseVacina(${idx})">×</button>
+              </div>
+            </div>
+            <div class="dose-card-grid">
+              <div><strong>Aplicação:</strong> ${d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '—'}</div>
+              <div><strong>Lote:</strong> ${escHtml(d.lote || '—')}</div>
+              <div><strong>Unidade:</strong> ${escHtml(d.unidade || '—')}</div>
+              <div><strong>Próx. Aplic.:</strong> ${d.data_proxima ? formatarDataBR(d.data_proxima) : '—'}</div>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function abrirFormDose(idx) {
+      const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
+      if (!v) return;
+      const d = idx >= 0 && v.doses[idx] ? v.doses[idx] : null;
+      $('dose-edit-idx').value = idx;
+      $('dose-form-titulo').textContent = d ? `Editar • ${d.nome}` : 'Nova Dose';
+      $('dose-nome').value = d ? d.nome : `${(v.doses?.length || 0) + 1}ª Dose`;
+      $('dose-data-aplic').value = d?.data_aplicacao || '';
+      $('dose-data-prox').value = d?.data_proxima || '';
+      $('dose-lote').value = d?.lote || '';
+      $('dose-unidade').value = d?.unidade || '';
+      $('dose-form-wrap').classList.remove('hidden');
+      $('dose-nome').focus();
+    }
+
+    function cancelarFormDose() { $('dose-form-wrap').classList.add('hidden'); }
+
+    async function salvarDoseVacina() {
+      const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
+      if (!v) return;
+      const idx = parseInt($('dose-edit-idx').value, 10);
+      const nome = $('dose-nome').value.trim();
+      if (!nome) return showToast('Informe o nome da dose.');
+
+      const novaDose = {
+        nome,
+        data_aplicacao: $('dose-data-aplic').value || '',
+        lote: $('dose-lote').value.trim(),
+        unidade: $('dose-unidade').value.trim(),
+        data_proxima: $('dose-data-prox').value || ''
+      };
+
+      const dosesAtualizadas = Array.isArray(v.doses) ? [...v.doses] : [];
+      if (idx >= 0) dosesAtualizadas[idx] = novaDose;
+      else dosesAtualizadas.push(novaDose);
+
+      const { error } = await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
+      if (error) return showToast('Erro ao salvar dose.');
+      v.doses = dosesAtualizadas;
+      $('dose-form-wrap').classList.add('hidden');
+      renderizarListaDosesModal(v);
+      renderizarVacinasMelinda();
+      showToast('Dose salva!');
+    }
+
+    async function excluirDoseVacina(idx) {
+      const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
+      if (!v || !confirm('Excluir esta dose?')) return;
+      const dosesAtualizadas = v.doses.filter((_, i) => i !== idx);
+      await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
+      v.doses = dosesAtualizadas;
+      renderizarListaDosesModal(v);
+      renderizarVacinasMelinda();
+      showToast('Dose removida.');
+    }
+
+    async function excluirVacinaAtual() {
+      if (!vacinaAbertaId || !confirm('Deseja excluir esta vacina e todas as suas doses?')) return;
+      await sb.from('melinda_vacinas').delete().eq('id', vacinaAbertaId);
+      fecharModal('modal-melinda-doses');
+      showToast('Vacina excluída.');
+      await carregarTodosOsDados();
+    }
+
+    /* DOWNLOAD DA CARTEIRA DE VACINAÇÃO EM PNG DE ALTA DEFINIÇÃO */
+    function baixarCarteiraVacinasPNG() {
+      const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '2026-01-29' };
+      const cols = 4;
+      const cardW = 540, cardH = 310, gap = 24, padX = 56, headerH = 155;
+      const rows = Math.max(1, Math.ceil(melindaVacinas.length / cols));
+      const width = padX * 2 + cols * cardW + (cols - 1) * gap;
+      const height = headerH + rows * cardH + (rows - 1) * gap + 70;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // Fundo limpo
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+
+      // Faixa superior
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(0, 0, width, 118);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 36px Inter, sans-serif';
+      ctx.fillText('Registro da Aplicação das Vacinas — Calendário Nacional', padX, 56);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.fillText(`Nome: ${p.nome || 'Melinda'}   •   Data de Nascimento: ${formatarDataBR(p.data_nascimento)}`, padX, 94);
+
+      // Grade de Vacinas
+      melindaVacinas.forEach((v, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = padX + col * (cardW + gap);
+        const y = headerH + row * (cardH + gap);
+
+        // Cartão branco com borda
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, cardW, cardH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cabeçalho colorido da vacina
+        ctx.fillStyle = v.cor || '#4338ca';
+        ctx.beginPath();
+        ctx.roundRect(x, y, cardW, 54, [16, 16, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText(v.nome, x + 18, y + 35);
+
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        const faixaText = v.faixa || '';
+        ctx.fillText(faixaText, x + cardW - ctx.measureText(faixaText).width - 18, y + 34);
+
+        // Doses
+        const doses = (Array.isArray(v.doses) ? v.doses : []).slice(0, 3);
+        const doseW = (cardW - 24) / Math.max(1, doses.length);
+
+        doses.forEach((d, dIdx) => {
+          const dx = x + 12 + dIdx * doseW;
+          const dy = y + 66;
+          if (dIdx > 0) {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(dx - 4, dy);
+            ctx.lineTo(dx - 4, y + cardH - 14);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 16px Inter, sans-serif';
+          ctx.fillText(d.nome.slice(0, 18), dx + 6, dy + 18);
+
+          ctx.font = '500 14px Inter, sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.fillText(`Aplic.: ${d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '___/___/___'}`, dx + 6, dy + 54);
+          ctx.fillText(`Lote: ${d.lote ? d.lote.slice(0, 14) : '__________'}`, dx + 6, dy + 88);
+          ctx.fillText(`Unid.: ${d.unidade ? d.unidade.slice(0, 13) : '_________'}`, dx + 6, dy + 122);
+          ctx.fillText(`Próx.: ${d.data_proxima ? formatarDataBR(d.data_proxima) : '___/___/___'}`, dx + 6, dy + 156);
+
+          ctx.font = '700 13px Inter, sans-serif';
+          ctx.fillStyle = d.data_aplicacao ? '#059669' : '#94a3b8';
+          ctx.fillText(d.data_aplicacao ? '✓ APLICADA' : '• PENDENTE', dx + 6, dy + 194);
+        });
+      });
+
+      const link = document.createElement('a');
+      link.download = `carteira-vacinacao-${(p.nome || 'melinda').toLowerCase()}.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+      showToast('Carteira de vacinação baixada em HD!');
+    }
+
+    /* CRESCIMENTO MENSAL (COMPRIMENTO, PESO E PC) */
+    function renderizarCrescimentoMelinda() {
+      const selAno = $('mel-filtro-ano');
+      const anosSet = new Set([String(new Date().getFullYear())]);
+      melindaCrescimento.forEach((c) => { if (c.mes_ref) anosSet.add(c.mes_ref.split('-')[0]); });
+      const anos = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
+      const valAnt = selAno.value;
+      selAno.innerHTML = `<option value="todos">Todos os anos</option>` + anos.map((a) => `<option value="${a}">${a}</option>`).join('');
+      selAno.value = valAnt && (valAnt === 'todos' || anos.includes(valAnt)) ? valAnt : 'todos';
+
+      const filtro = selAno.value;
+      const dados = (filtro === 'todos'
+        ? melindaCrescimento
+        : melindaCrescimento.filter((c) => c.mes_ref && c.mes_ref.startsWith(filtro + '-'))
+      ).sort((a, b) => (a.mes_ref || '').localeCompare(b.mes_ref || ''));
+
+      const labels = dados.map((d) => {
+        const [a, m] = (d.mes_ref || '').split('-');
+        return `${MESES_CURTOS[m] || m}/${String(a || '').slice(-2)}`;
+      });
+
+      chartMelComp = criarGraficoLinhaMelinda('chart-mel-comp', chartMelComp, labels, dados.map((d) => d.comprimento), '#4338ca', 'cm');
+      chartMelPeso = criarGraficoLinhaMelinda('chart-mel-peso', chartMelPeso, labels, dados.map((d) => d.peso), '#059669', 'kg');
+      chartMelPc = criarGraficoLinhaMelinda('chart-mel-pc', chartMelPc, labels, dados.map((d) => d.pc), '#ea580c', 'cm');
+
+      const listaEl = $('lista-crescimento-melinda');
+      const inverso = [...dados].reverse();
+      listaEl.innerHTML = inverso.length === 0
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma medição registrada ainda.</p>`
+        : inverso.map((c) => {
+          const [a, m] = (c.mes_ref || '').split('-');
+          return `
+            <div class="growth-row" onclick="abrirModalCrescimento('${c.id}')">
+              <div>
+                <div class="vac-name">${MESES_CURTOS[m] || m}/${a} ${c.obs ? `• <span style="font-weight:500;color:var(--text-muted);">${escHtml(c.obs)}</span>` : ''}</div>
+                <div class="growth-metrics">
+                  ${c.comprimento ? `<span>Comp.: <strong>${c.comprimento} cm</strong></span>` : ''}
+                  ${c.peso ? `<span>Peso: <strong>${c.peso} kg</strong></span>` : ''}
+                  ${c.pc ? `<span>PC: <strong>${c.pc} cm</strong></span>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+    }
+
+    function criarGraficoLinhaMelinda(canvasId, instancia, labels, valores, cor, unidade) {
+      if (instancia) instancia.destroy();
+      return new Chart($(canvasId), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data: valores,
+            borderColor: cor,
+            backgroundColor: cor + '1a',
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: cor,
+            tension: 0.35,
+            fill: true,
+            spanGaps: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              cornerRadius: 10,
+              padding: 10,
+              callbacks: { label: (ctx) => ` ${ctx.parsed.y} ${unidade}` }
+            }
+          },
+          scales: {
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function abrirModalCrescimento(id = null) {
+      const item = id ? melindaCrescimento.find((c) => c.id === id) : null;
+      const mesPadrao = new Date().toISOString().slice(0, 7);
+      $('modal-cresc-titulo').textContent = item ? 'Editar Medição' : 'Nova Medição';
+      $('cresc-id').value = item ? item.id : '';
+      $('cresc-mes').value = item ? item.mes_ref : mesPadrao;
+      $('cresc-comp').value = item?.comprimento ?? '';
+      $('cresc-peso').value = item?.peso ?? '';
+      $('cresc-pc').value = item?.pc ?? '';
+      $('cresc-obs').value = item?.obs || '';
+      $('btn-excluir-cresc').classList.toggle('hidden', !item);
+      $('modal-melinda-crescimento').classList.add('active');
+    }
+
+    async function salvarCrescimento() {
+      const mes_ref = $('cresc-mes').value;
+      if (!mes_ref) return showToast('Informe o mês de referência.');
+      const id = $('cresc-id').value;
+      const payload = {
+        mes_ref,
+        comprimento: $('cresc-comp').value ? parseFloat($('cresc-comp').value) : null,
+        peso: $('cresc-peso').value ? parseFloat($('cresc-peso').value) : null,
+        pc: $('cresc-pc').value ? parseFloat($('cresc-pc').value) : null,
+        obs: $('cresc-obs').value.trim()
+      };
+      const { error } = id
+        ? await sb.from('melinda_crescimento').update(payload).eq('id', id)
+        : await sb.from('melinda_crescimento').insert(payload);
+
+      if (error) return showToast('Erro ao salvar medição.');
+      fecharModal('modal-melinda-crescimento');
+      showToast('Medição salva!');
+      await carregarTodosOsDados();
+    }
+
+    async function excluirCrescimentoModal() {
+      const id = $('cresc-id').value;
+      if (!id || !confirm('Excluir esta medição?')) return;
+      await sb.from('melinda_crescimento').delete().eq('id', id);
+      fecharModal('modal-melinda-crescimento');
+      showToast('Medição excluída.');
+      await carregarTodosOsDados();
+    }
+
+    /* ANOTAÇÕES DA MELINDA */
+    function renderizarNotasMelinda() {
+      const el = $('lista-notas-melinda');
+      if (melindaNotas.length === 0) {
+        el.innerHTML = `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma anotação registrada ainda.</p>`;
+        return;
+      }
+      el.innerHTML = melindaNotas.map((n) => `
+        <div class="note-card" onclick="abrirModalNotaMelinda('${n.id}')">
+          <div>
+            <div class="note-title">${escHtml(n.titulo)}</div>
+            ${n.data ? `<div class="note-dates">${formatarDataBR(n.data)}</div>` : ''}
+            <div class="note-text">${escHtml(n.texto || '')}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function abrirModalNotaMelinda(id = null) {
+      const item = id ? melindaNotas.find((n) => n.id === id) : null;
+      $('mel-nota-id').value = item ? item.id : '';
+      $('mel-nota-titulo').value = item ? item.titulo : '';
+      $('mel-nota-data').value = item ? (item.data || '') : '';
+      $('mel-nota-texto').value = item ? (item.texto || '') : '';
+      $('btn-excluir-mel-nota').classList.toggle('hidden', !item);
+      $('modal-melinda-nota').classList.add('active');
+    }
+
+    async function salvarNotaMelinda() {
+      const titulo = $('mel-nota-titulo').value.trim();
+      if (!titulo) return showToast('Informe o título da anotação.');
+      const id = $('mel-nota-id').value;
+      const payload = {
+        titulo,
+        data: $('mel-nota-data').value || '',
+        texto: $('mel-nota-texto').value.trim()
+      };
+      const { error } = id
+        ? await sb.from('melinda_notas').update(payload).eq('id', id)
+        : await sb.from('melinda_notas').insert(payload);
+
+      if (error) return showToast('Erro ao salvar anotação.');
+      fecharModal('modal-melinda-nota');
+      showToast('Anotação salva!');
+      await carregarTodosOsDados();
+    }
+
+    async function excluirNotaMelindaModal() {
+      const id = $('mel-nota-id').value;
+      if (!id || !confirm('Excluir esta anotação?')) return;
+      await sb.from('melinda_notas').delete().eq('id', id);
+      fecharModal('modal-melinda-nota');
+      showToast('Anotação excluída.');
       await carregarTodosOsDados();
     }
   </script>
