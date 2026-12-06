@@ -2588,6 +2588,7 @@
 
       renderizarAnotacoesPorAno();
       renderizarCompras();
+      if (abaAtual === 'melinda') renderizarMelinda();
       renderizarSaude();
       if (abaAtual === 'plano-saude') renderizarPlanosSaude();
 
@@ -3728,19 +3729,19 @@
 
     /* MODAIS & CRUD FINANCEIRO + NOTAS */
     function abrirModalContextual() {
-      if (abaAtual === 'notas') {
-        if (subAbaNotas === 'compras') abrirModalCompra();
-        else abrirModalNota();
-      }
-      else if (abaAtual === 'saude') abrirModalSaude();
-      else if (abaAtual === 'plano-saude') abrirModalPlanoSaude(BENEFICIARIOS_PLANO[indicePlanoAtual]);
-      else abrirModalNovoRegistro();
-      else if (abaAtual === 'melinda') {
-        if (subAbaMelinda === 'vacinas') abrirModalNovaVacina();
-        else if (subAbaMelinda === 'crescimento') abrirModalCrescimento();
-        else abrirModalNotaMelinda();
-      }
-    }
+     if (abaAtual === 'notas') {
+       if (subAbaNotas === 'compras') abrirModalCompra();
+       else abrirModalNota();
+     }
+     else if (abaAtual === 'saude') abrirModalSaude();
+     else if (abaAtual === 'plano-saude') abrirModalPlanoSaude(BENEFICIARIOS_PLANO[indicePlanoAtual]);
+     else if (abaAtual === 'melinda') {
+       if (subAbaMelinda === 'vacinas') abrirModalNovaVacina();
+       else if (subAbaMelinda === 'crescimento') abrirModalCrescimento();
+       else abrirModalNotaMelinda();
+     }
+     else abrirModalNovoRegistro();
+   }
 
     function fecharModal(id) { $(id).classList.remove('active'); }
 
@@ -3951,7 +3952,6 @@
       $('painel-notas-pessoais').classList.toggle('hidden', sub !== 'pessoais');
       $('painel-notas-compras').classList.toggle('hidden', sub !== 'compras');
       if (sub === 'compras') renderizarCompras();
-      if (abaAtual === 'melinda') renderizarMelinda();
     }
 
     function filtrarPrioCompra(prio) {
