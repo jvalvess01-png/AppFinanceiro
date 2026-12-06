@@ -1,0 +1,19 @@
+{
+  "name": "Gestão Pessoal",
+  "short_name": "Gestão Pessoal",
+  "description": "Finanças, saúde, plano de saúde, anotações e caderneta da Melinda.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e1b4b",
+  "theme_color": "#1e1b4b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
