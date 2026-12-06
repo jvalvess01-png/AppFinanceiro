@@ -2010,9 +2010,17 @@
             <input type="text" id="dose-lote" class="soft-input" placeholder="Ex: 2401A8" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="dose-unidade">Unidade</label>
-            <input type="text" id="dose-unidade" class="soft-input" placeholder="Ex: UBS / Clínica" />
+            <label class="field-label" for="dose-unidade-select">Unidade</label>
+            <select id="dose-unidade-select" class="soft-input" onchange="verificarOutros('dose-unidade-select','dose-unidade-texto')">
+              <option value="">Selecione...</option>
+              <option value="UBS">UBS</option>
+              <option value="Clínica">Clínica</option>
+              <option value="Outros">Outros (Digitar)</option>
+            </select>
           </div>
+        </div>
+        <div class="field-group hidden" id="wrap-dose-unidade-texto">
+          <input type="text" id="dose-unidade-texto" class="soft-input" placeholder="Digite o nome da unidade..." />
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="cancelarFormDose()">Cancelar</button>
@@ -2226,7 +2234,7 @@
       $('app-loader').classList.remove('active', 'exiting');
     }
 
-    /* Gesto de Swipe entre páginas */
+    /* Gesto de Swipe entre páginas e sub-abas */
     (function initSwipeNavigation() {
       let startX = 0, startY = 0, tracking = false;
 
@@ -2234,7 +2242,7 @@
         if (!currentUser || e.touches.length !== 1) return;
         if (abaAtual === 'plano-saude') return;
         if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
-        if (e.target.closest('.person-chips, .plano-carousel, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
+        if (e.target.closest('.person-chips, .plano-carousel, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         tracking = true;
@@ -2247,8 +2255,26 @@
         const dy = e.changedTouches[0].clientY - startY;
 
         if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          // 1. Sub-abas de Melinda (Vacinas <-> Crescimento <-> Anotações)
+          if (abaAtual === 'melinda') {
+            const subMel = ['vacinas', 'crescimento', 'notas'];
+            const sIdx = subMel.indexOf(subAbaMelinda);
+            if (dx < 0 && sIdx < subMel.length - 1) return trocarSubAbaMelinda(subMel[sIdx + 1]);
+            if (dx > 0 && sIdx > 0) return trocarSubAbaMelinda(subMel[sIdx - 1]);
+          }
+
+          // 2. Sub-abas de Anotações (Anotações Pessoais <-> Compras / Desejos)
+          if (abaAtual === 'notas') {
+            const subNotas = ['pessoais', 'compras'];
+            const sIdx = subNotas.indexOf(subAbaNotas);
+            if (dx < 0 && sIdx < subNotas.length - 1) return trocarSubAbaNotas(subNotas[sIdx + 1]);
+            if (dx > 0 && sIdx > 0) return trocarSubAbaNotas(subNotas[sIdx - 1]);
+            return;
+          }
+
+          // 3. Abas principais do rodapé
           const idx = ORDEM_ABAS.indexOf(abaAtual);
-          if (dx < 0 && idx < ORDEM_ABAS.length - 1) trocarAba(ORDEM_ABAS[idx + 1]);
+          if (dx < 0 && idx >= 0 && idx < ORDEM_ABAS.length - 1) trocarAba(ORDEM_ABAS[idx + 1]);
           else if (dx > 0 && idx > 0) trocarAba(ORDEM_ABAS[idx - 1]);
         }
       }, { passive: true });
@@ -4344,7 +4370,17 @@
       $('dose-data-aplic').value = d?.data_aplicacao || '';
       $('dose-data-prox').value = d?.data_proxima || '';
       $('dose-lote').value = d?.lote || '';
-      $('dose-unidade').value = d?.unidade || '';
+      const unidadesPadrao = ['', 'UBS', 'Clínica'];
+      const unidVal = d?.unidade || '';
+      if (unidadesPadrao.includes(unidVal)) {
+        $('dose-unidade-select').value = unidVal;
+        $('wrap-dose-unidade-texto').classList.add('hidden');
+        $('dose-unidade-texto').value = '';
+      } else {
+        $('dose-unidade-select').value = 'Outros';
+        $('wrap-dose-unidade-texto').classList.remove('hidden');
+        $('dose-unidade-texto').value = unidVal;
+      }
       $('dose-form-wrap').classList.remove('hidden');
       $('dose-nome').focus();
     }
@@ -4362,7 +4398,9 @@
         nome,
         data_aplicacao: $('dose-data-aplic').value || '',
         lote: $('dose-lote').value.trim(),
-        unidade: $('dose-unidade').value.trim(),
+        unidade: $('dose-unidade-select').value === 'Outros'
+          ? $('dose-unidade-texto').value.trim()
+          : $('dose-unidade-select').value,
         data_proxima: $('dose-data-prox').value || ''
       };
 
