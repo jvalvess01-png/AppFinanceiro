@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="theme-color" content="#003842" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon.svg" />
@@ -22,28 +22,31 @@
   <style>
     :root {
       --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --bg-app: #f4f5f7;
+      --bg-app: #f3f8f9;
       --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --hero-bg: #1e1b4b;
-      --primary: #4338ca;
-      --primary-hover: #3730a3;
-      --primary-soft: #eef2ff;
+      --surface-subtle: #f8fbfc;
+      --border: #e2edf0;
+      --border-strong: #cbdbe0;
+      --hero-bg: #003842;
+      --hero-mid: #005867;
+      --primary: #007E94;
+      --primary-hover: #005867;
+      --primary-soft: #e6f6f9;
+      --accent: #00A0BD;
+      --accent-bright: #00C3E6;
       --success: #059669;
       --success-soft: #ecfdf5;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
-      --caju: #c2410c;
+      --caju: #d97706;
       --caju-soft: #fff7ed;
-      --text-main: #0f172a;
-      --text-sec: #475569;
-      --text-muted: #64748b;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
-      --radius-lg: 20px;
+      --text-main: #002a32;
+      --text-sec: #3b5860;
+      --text-muted: #64828a;
+      --shadow-sm: 0 2px 8px rgba(0, 56, 66, 0.04), 0 1px 2px rgba(0, 56, 66, 0.03);
+      --shadow-md: 0 12px 28px -6px rgba(0, 56, 66, 0.09), 0 4px 10px -4px rgba(0, 56, 66, 0.04);
+      --shadow-lg: 0 22px 44px -12px rgba(0, 56, 66, 0.2);
+      --radius-lg: 22px;
       --radius-md: 14px;
       --radius-pill: 999px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1029,6 +1032,169 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     .hidden { display: none !important; }
+
+    /* ==========================================================================
+       ETAPA 1: REDESIGN MOBILE-FIRST (PALETA PETRÓLEO + TEMA MELINDA + PWA)
+       ========================================================================== */
+
+    /* Gradiente do Hero e Safe-Area (iPhone / Android PWA) */
+    .hero-banner {
+      background: linear-gradient(145deg, #003842 0%, #005867 52%, #007E94 100%);
+      padding: calc(18px + env(safe-area-inset-top)) 18px 116px;
+      border-radius: 0 0 32px 32px;
+      box-shadow: 0 14px 32px -12px rgba(0, 56, 66, 0.35);
+    }
+    .hero-banner.no-dock {
+      padding-bottom: 24px;
+    }
+    @media (min-width: 900px) {
+      .hero-banner {
+        padding: 26px 30px 124px;
+        border-radius: 26px;
+      }
+      .hero-banner.no-dock {
+        padding-bottom: 26px;
+      }
+    }
+
+    /* Bloco Translúcido (Glassmorphism) integrado ao Hero */
+    .floating-dock-wrap {
+      padding: 0 18px;
+      margin-top: -98px;
+      position: relative;
+      z-index: 30;
+    }
+    @media (min-width: 900px) {
+      .floating-dock-wrap {
+        padding: 0 30px;
+        margin-top: -104px;
+      }
+    }
+    .floating-dock {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px -8px rgba(0, 30, 36, 0.25);
+    }
+    .dock-metric:not(:last-child)::after {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .dock-label {
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .dock-sub-text {
+      color: rgba(255, 255, 255, 0.62);
+    }
+    .dock-value,
+    .dock-value.primary {
+      color: #ffffff;
+    }
+    .dock-value.caju {
+      color: #fde68a;
+    }
+
+    /* Cartão de Login / Tela de Carregamento com a nova paleta */
+    .loader-overlay,
+    .auth-screen,
+    .auth-shell {
+      background: linear-gradient(155deg, #003842 0%, #005867 100%);
+    }
+    @media (min-width: 700px) {
+      .auth-screen { background: var(--bg-app); }
+    }
+    .btn-auth-primary {
+      background: linear-gradient(135deg, #005867 0%, #007E94 100%);
+      box-shadow: 0 10px 20px -8px rgba(0, 88, 103, 0.5);
+    }
+    .btn-auth-primary:hover {
+      background: linear-gradient(135deg, #003842 0%, #005867 100%);
+    }
+
+    /* Cards Soft-UI mais limpos */
+    .card {
+      border: 1px solid rgba(0, 88, 103, 0.07);
+      box-shadow: var(--shadow-sm);
+    }
+    .quick-note-card.accent {
+      background: linear-gradient(135deg, #005867 0%, #00A0BD 100%);
+      box-shadow: 0 12px 24px -8px rgba(0, 126, 148, 0.45);
+    }
+
+    /* Rodapé Mobile Refinado + Botão "+" Circular Elevado + Safe-Area */
+    .mobile-nav {
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      padding: 6px 8px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 88, 103, 0.08);
+      box-shadow: 0 16px 36px -10px rgba(0, 56, 66, 0.22);
+    }
+    .mob-fab {
+      width: 52px;
+      height: 52px;
+      margin: -22px 4px 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #007E94 0%, #00A0BD 100%);
+      box-shadow: 0 10px 22px -4px rgba(0, 126, 148, 0.55);
+      border: 3px solid var(--bg-app);
+      font-size: 1.55rem;
+      transition: transform 0.16s var(--ease), box-shadow 0.16s ease;
+    }
+    .mob-fab:active {
+      transform: scale(0.94);
+    }
+    .main-area {
+      padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    }
+
+    /* ==========================================================================
+       PALETA EXCLUSIVA DA ABA MELINDA (#330A21, #660038, #CC5295, #FF99D1, #FFCCE8)
+       ========================================================================== */
+    .melinda-hero-card {
+      background: linear-gradient(135deg, #330A21 0%, #660038 58%, #991f62 100%);
+      box-shadow: 0 14px 30px -10px rgba(102, 0, 56, 0.42);
+    }
+    .melinda-birth-item {
+      background: rgba(255, 204, 232, 0.12);
+      border: 1px solid rgba(255, 153, 209, 0.2);
+    }
+    .melinda-birth-label {
+      color: #FFCCE8;
+    }
+    .melinda-edit-btn {
+      background: rgba(255, 204, 232, 0.16);
+      border-color: rgba(255, 153, 209, 0.35);
+    }
+    #aba-melinda .sub-tabs {
+      background: #fff0f7;
+      border-color: #FFCCE8;
+    }
+    #aba-melinda .sub-tab-btn {
+      color: #660038;
+    }
+    #aba-melinda .sub-tab-btn.active {
+      background: #ffffff;
+      color: #660038;
+      box-shadow: 0 4px 12px -2px rgba(102, 0, 56, 0.14);
+    }
+    #aba-melinda .section-icon {
+      color: #CC5295;
+    }
+    #aba-melinda .btn-primary {
+      background: #CC5295;
+    }
+    #aba-melinda .btn-primary:hover {
+      background: #660038;
+    }
+    #mob-melinda.active,
+    #nav-melinda.active {
+      color: #CC5295;
+      background: #fff0f7;
+    }
   </style>
 </head>
 <body>
