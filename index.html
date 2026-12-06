@@ -1315,6 +1315,83 @@
       padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease;
     }
     .obs-chip.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    /* ==========================================================================
+       MURAL DE ANOTAÇÕES (2 COLUNAS + BARRA COMPACTA + FIXAR 📌)
+       ========================================================================== */
+    .notes-quick-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .quick-mini-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      box-shadow: var(--shadow-sm); color: var(--text-main);
+      font-family: var(--font-main); font-size: 0.72rem; font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .quick-mini-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+    .quick-mini-btn:active { transform: scale(0.96); }
+    .quick-mini-btn.accent {
+      background: linear-gradient(135deg, #005867 0%, #00A0BD 100%);
+      border-color: transparent; color: #ffffff;
+    }
+    .quick-mini-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center;
+    }
+    .quick-mini-btn.accent .quick-mini-icon {
+      background: rgba(255, 255, 255, 0.18); color: #ffffff;
+    }
+    .quick-mini-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Grade de 2 colunas estilo mural */
+    .recent-notes-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      align-items: start;
+    }
+    @media (min-width: 760px) {
+      .recent-notes-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    }
+
+    .recent-note-card {
+      border-radius: 18px; padding: 13px 13px 12px;
+      display: flex; flex-direction: column; min-height: 138px;
+    }
+    .note-bg-rosa { background: #fce4ec; }
+    .note-bg-pessego { background: #ffe8d6; }
+
+    .recent-note-top { gap: 6px; margin-bottom: 6px; }
+    .recent-note-title {
+      font-size: 0.9rem; font-weight: 800; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .note-pin-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: none;
+      background: rgba(255, 255, 255, 0.55); color: var(--text-muted);
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .note-pin-btn:hover { background: #ffffff; color: var(--text-main); }
+    .note-pin-btn.pinned { background: var(--hero-bg); color: #ffffff; }
+    .note-pin-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .note-pin-btn.pinned svg { fill: currentColor; }
+
+    .recent-note-body {
+      font-size: 0.78rem; line-height: 1.4; margin-bottom: 8px;
+      display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .note-checklist { gap: 4px; margin-bottom: 8px; }
+    .note-chk-item { font-size: 0.77rem; align-items: flex-start; gap: 6px; }
+    .note-chk-box { width: 15px; height: 15px; font-size: 0.65rem; margin-top: 1px; }
+
+    .recent-note-footer { margin-top: auto; padding-top: 6px; gap: 4px; }
+    .note-tag-pill { font-size: 0.65rem; padding: 2px 7px; }
+    .note-date-label { font-size: 0.66rem; }
   </style>
 </head>
 <body>
@@ -1728,57 +1805,42 @@
               </button>
             </div>
 
-            <!-- Grid 2x2 de Ações Rápidas -->
-            <div class="notes-quick-grid">
-              <button type="button" class="quick-note-card" onclick="abrirModalNota(null, 'texto')">
-                <div class="quick-note-icon">
+            <!-- Barra Compacta de 4 Ações Rápidas -->
+            <div class="notes-quick-row">
+              <button type="button" class="quick-mini-btn" onclick="abrirModalNota(null, 'texto')">
+                <div class="quick-mini-icon">
                   <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
                 </div>
-                <div>
-                  <div class="quick-note-title">Nota de Texto</div>
-                  <div class="quick-note-sub">Escreva ideias, listas e lembretes</div>
-                </div>
+                <span>Texto</span>
               </button>
 
-              <button type="button" class="quick-note-card accent" onclick="abrirModalNota(null, 'voz')">
-                <div class="quick-note-icon">
+              <button type="button" class="quick-mini-btn accent" onclick="abrirModalNota(null, 'voz')">
+                <div class="quick-mini-icon">
                   <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
                 </div>
-                <div>
-                  <div class="quick-note-title">Nota de Voz</div>
-                  <div class="quick-note-sub">Fale e transcreva para texto na hora</div>
-                </div>
+                <span>Voz</span>
               </button>
 
-              <button type="button" class="quick-note-card" onclick="abrirModalNota(null, 'imagem')">
-                <div class="quick-note-icon">
+              <button type="button" class="quick-mini-btn" onclick="abrirModalNota(null, 'imagem')">
+                <div class="quick-mini-icon">
                   <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                 </div>
-                <div>
-                  <div class="quick-note-title">Nota de Imagem</div>
-                  <div class="quick-note-sub">Extraia texto de fotos (OCR)</div>
-                </div>
+                <span>Imagem</span>
               </button>
 
-              <button type="button" class="quick-note-card" onclick="trocarSubAbaNotas('compras')">
-                <div class="quick-note-icon">
+              <button type="button" class="quick-mini-btn" onclick="trocarSubAbaNotas('compras')">
+                <div class="quick-mini-icon">
                   <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 </div>
-                <div>
-                  <div class="quick-note-title">Compras / Desejos</div>
-                  <div class="quick-note-sub">Acesse sua lista e prioridades</div>
-                </div>
+                <span>Compras</span>
               </button>
             </div>
 
-            <!-- Lista de Notas Recentes -->
-            <div>
-              <div class="section-top" style="margin-bottom:10px;">
-                <h2 class="section-title">Notas Recentes</h2>
-              </div>
-              <div id="lista-notas" class="recent-notes-list"></div>
-            </div>
-          </div>
+            <!-- Filtros por Tag -->
+            <div class="person-chips" id="notes-tag-chips"></div>
+
+            <!-- Mural de Notas Recentes (2 colunas) -->
+            <div id="lista-notas" class="recent-notes-list"></div>
 
           <!-- Sub-aba 2: Lista de Compras / Desejos -->
           <div id="painel-notas-compras" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
@@ -2354,6 +2416,8 @@
           <button type="button" class="color-dot-btn" data-cor="lavanda" style="background:#f1effe;" onclick="selecionarCorNota('lavanda')"></button>
           <button type="button" class="color-dot-btn" data-cor="ambar" style="background:#fef6e4;" onclick="selecionarCorNota('ambar')"></button>
           <button type="button" class="color-dot-btn" data-cor="branco" style="background:#ffffff; border-color:#cbd5e1;" onclick="selecionarCorNota('branco')"></button>
+          <button type="button" class="color-dot-btn" data-cor="rosa" style="background:#fce4ec;" onclick="selecionarCorNota('rosa')"></button>
+          <button type="button" class="color-dot-btn" data-cor="pessego" style="background:#ffe8d6;" onclick="selecionarCorNota('pessego')"></button>
         </div>
       </div>
 
@@ -4234,27 +4298,67 @@
       return new Date(iso).toLocaleDateString('pt-BR');
     }
 
+    let filtroTagNota = 'Todas';
+
+    function filtrarTagNota(tag) {
+      filtroTagNota = tag;
+      renderizarAnotacoesPorAno();
+    }
+
+    async function alternarFixadaNota(notaId) {
+      const nota = todasNotas.find((n) => n.id === notaId);
+      if (!nota) return;
+      const novoEstado = !nota.fixada;
+      nota.fixada = novoEstado;
+      renderizarAnotacoesPorAno();
+      const { error } = await sb.from('notas').update({ fixada: novoEstado }).eq('id', notaId);
+      if (error) showToast('Erro ao fixar nota.');
+      else showToast(novoEstado ? 'Nota fixada no topo!' : 'Nota desafixada.');
+    }
+
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
+      const chipsEl = $('notes-tag-chips');
       const busca = normalizarTexto($('notes-search-input')?.value || '');
 
-      const filtradas = busca
-        ? todasNotas.filter((n) => {
-            const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
-            const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
-            return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
-          })
-        : todasNotas;
+      // Monta chips de tags automaticamente
+      const tagsSet = new Set(['Todas']);
+      todasNotas.forEach((n) => {
+        if (Array.isArray(n.tags)) n.tags.forEach((t) => { if (t && t.trim()) tagsSet.add(t.trim()); });
+      });
+      if (!tagsSet.has(filtroTagNota)) filtroTagNota = 'Todas';
+
+      if (chipsEl) {
+        chipsEl.innerHTML = Array.from(tagsSet).map((t) => `
+          <button type="button" class="person-chip ${filtroTagNota === t ? 'active' : ''}" onclick="filtrarTagNota('${escHtml(t)}')">
+            ${escHtml(t)}
+          </button>
+        `).join('');
+      }
+
+      // Filtra por tag + busca e ordena fixadas primeiro
+      const filtradas = todasNotas
+        .filter((n) => {
+          if (filtroTagNota !== 'Todas') {
+            const tags = Array.isArray(n.tags) ? n.tags : [];
+            if (!tags.includes(filtroTagNota)) return false;
+          }
+          if (!busca) return true;
+          const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
+          const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
+          return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
+        })
+        .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
 
       if (filtradas.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`;
+        container.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`;
         return;
       }
 
       container.innerHTML = filtradas.map((n) => {
         const corClass = `note-bg-${n.cor || 'azul'}`;
-        const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean) : [];
-        const checklist = Array.isArray(n.checklist) ? n.checklist : [];
+        const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
+        const checklist = Array.isArray(n.checklist) ? n.checklist.slice(0, 4) : [];
         const intervalo = formatarIntervaloNota(n);
         const dataLabel = intervalo || tempoRelativoNota(n.created_at);
 
@@ -4262,7 +4366,9 @@
           <div class="recent-note-card ${corClass}" onclick="abrirModalNota('${n.id}')">
             <div class="recent-note-top">
               <div class="recent-note-title">${escHtml(n.titulo)}</div>
-              <button type="button" class="recent-note-kebab" onclick="event.stopPropagation(); abrirModalNota('${n.id}')" aria-label="Editar nota">⋮</button>
+              <button type="button" class="note-pin-btn ${n.fixada ? 'pinned' : ''}" onclick="event.stopPropagation(); alternarFixadaNota('${n.id}')" title="${n.fixada ? 'Desafixar' : 'Fixar no topo'}" aria-label="Fixar nota">
+                <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+              </button>
             </div>
 
             ${checklist.length > 0 ? `
@@ -4281,7 +4387,7 @@
               <div class="note-tags-row">
                 ${tags.map((t) => `<span class="note-tag-pill">${escHtml(t)}</span>`).join('')}
               </div>
-              <span class="note-date-label">📅 ${escHtml(dataLabel)}</span>
+              <span class="note-date-label">${escHtml(dataLabel)}</span>
             </div>
           </div>`;
       }).join('');
