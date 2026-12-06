@@ -1216,6 +1216,105 @@
       background: linear-gradient(135deg, #660038 0%, #CC5295 100%);
       box-shadow: 0 10px 22px -4px rgba(204, 82, 149, 0.55);
     }
+
+    /* ==========================================================================
+       ETAPA 2: BOTTOM SHEET DE REGISTRO + CATEGORY BREAKDOWN
+       ========================================================================== */
+
+    /* Category Breakdown (Visão Geral) */
+    .cat-breakdown-list { display: flex; flex-direction: column; gap: 13px; }
+    .cat-bd-row { display: flex; align-items: center; gap: 11px; }
+    .cat-bd-icon {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      display: grid; place-items: center; background: var(--primary-soft); color: var(--primary);
+    }
+    .cat-bd-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .cat-bd-mid { flex: 1; min-width: 0; }
+    .cat-bd-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .cat-bd-name { font-size: 0.86rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-bd-val { font-size: 0.86rem; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .cat-bd-pct { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+    .cat-bd-track { width: 100%; height: 7px; border-radius: 999px; background: #eaf2f4; overflow: hidden; }
+    .cat-bd-fill { height: 100%; border-radius: 999px; transition: width 0.45s var(--ease); }
+
+    /* Modal de Registro em formato Bottom Sheet no celular */
+    #modal-registro { align-items: flex-end; padding: 0; }
+    #modal-registro .modal-box {
+      max-width: 480px; width: 100%; padding: 0; border-radius: 28px 28px 0 0;
+      overflow: hidden; max-height: 92vh; display: flex; flex-direction: column;
+      transform: translateY(36px); border: none;
+    }
+    #modal-registro.active .modal-box { transform: translateY(0); }
+
+    @media (min-width: 640px) {
+      #modal-registro { align-items: center; padding: 16px; }
+      #modal-registro .modal-box { border-radius: 26px; transform: scale(0.96) translateY(10px); }
+      #modal-registro.active .modal-box { transform: scale(1) translateY(0); }
+    }
+
+    /* Cabeçalho colorido com Valor em Destaque */
+    .reg-sheet-hero {
+      background: linear-gradient(145deg, #003842 0%, #005867 55%, #007E94 100%);
+      color: #ffffff; padding: 16px 20px 22px; flex-shrink: 0;
+    }
+    .reg-sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .reg-sheet-title { font-size: 0.94rem; font-weight: 700; color: rgba(255,255,255,0.92); }
+    .reg-sheet-close {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1); color: #fff; font-size: 1.15rem;
+      display: grid; place-items: center; cursor: pointer;
+    }
+
+    .reg-type-pills {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: rgba(255,255,255,0.12); padding: 4px; border-radius: 999px;
+      max-width: 240px; margin: 0 auto 14px;
+    }
+    .reg-type-pill {
+      border: none; background: transparent; color: rgba(255,255,255,0.8);
+      font-family: var(--font-main); font-size: 0.78rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .reg-type-pill.active { background: #ffffff; color: #003842; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+
+    .reg-amount-wrap { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+    .reg-amount-currency { font-size: 1.35rem; font-weight: 700; color: rgba(255,255,255,0.75); }
+    .reg-amount-input {
+      width: 190px; border: none; background: transparent; color: #ffffff;
+      font-family: var(--font-main); font-size: 2.35rem; font-weight: 800;
+      text-align: center; outline: none; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+    }
+    .reg-amount-input::placeholder { color: rgba(255,255,255,0.45); }
+
+    /* Corpo rolável do Bottom Sheet */
+    .reg-sheet-body {
+      padding: 18px 20px calc(20px + env(safe-area-inset-bottom));
+      overflow-y: auto; background: var(--surface);
+    }
+
+    /* Grade 3x2 de Categorias */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .cat-tile {
+      border: 1.5px solid var(--border); background: var(--surface-subtle);
+      border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; cursor: pointer; color: var(--text-sec);
+      font-family: var(--font-main); font-size: 0.73rem; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .cat-tile svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .cat-tile.active {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+      box-shadow: 0 4px 12px -4px rgba(0, 126, 148, 0.25);
+    }
+
+    /* Chips rápidos de Observação */
+    .obs-chips-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .obs-chip {
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--text-sec); font-family: var(--font-main); font-size: 0.76rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .obs-chip.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
   </style>
 </head>
 <body>
@@ -1500,7 +1599,7 @@
                 Despesas por Categoria
               </h3>
               <p class="section-sub" style="margin-bottom: 14px;">Maior despesa em destaque no período</p>
-              <div class="chart-box"><canvas id="chart-categorias"></canvas></div>
+              <div id="lista-categorias-breakdown" class="cat-breakdown-list"></div>
             </div>
 
             <div class="card">
@@ -2015,70 +2114,101 @@
     </div>
   </div>
 
-  <!-- MODAL: REGISTRO FINANCEIRO -->
-  <div id="modal-registro" class="modal-overlay">
+  <!-- MODAL: REGISTRO FINANCEIRO (BOTTOM SHEET) -->
+  <div id="modal-registro" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-registro')">
     <div class="modal-box">
-      <h2 class="section-title" id="modal-reg-titulo" style="margin-bottom: 16px;">Novo Registro</h2>
-      <input type="hidden" id="reg-id" />
+      <div class="reg-sheet-hero">
+        <div class="reg-sheet-top">
+          <span class="reg-sheet-title" id="modal-reg-titulo">Novo Registro</span>
+          <button type="button" class="reg-sheet-close" onclick="fecharModal('modal-registro')" aria-label="Fechar">×</button>
+        </div>
 
-      <div class="field-group">
-        <label class="field-label" for="reg-mes">Mês de referência *</label>
-        <input type="month" id="reg-mes" class="soft-input" required />
-        <span class="field-hint">Define o mês em que este lançamento será contabilizado, independente do vencimento.</span>
+        <div class="reg-type-pills">
+          <button type="button" class="reg-type-pill active" id="pill-tipo-despesa" onclick="selecionarTipoRegistro('despesa')">Despesa</button>
+          <button type="button" class="reg-type-pill" id="pill-tipo-receita" onclick="selecionarTipoRegistro('receita')">Receita</button>
+        </div>
+
+        <div class="reg-amount-wrap">
+          <span class="reg-amount-currency">R$</span>
+          <input type="text" id="reg-valor" class="reg-amount-input" inputmode="numeric" oninput="formatarMoeda(this); atualizarBotaoSalvarReg()" placeholder="0,00" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label class="field-label" for="reg-tipo">Tipo</label>
-        <select id="reg-tipo" class="soft-input" onchange="alternarCamposTipo()">
-          <option value="despesa">Despesa (Saída)</option>
-          <option value="receita">Receita / Salário (Entrada)</option>
-        </select>
-      </div>
-      <div class="field-group" id="wrap-nome">
-        <label class="field-label" for="reg-nome-select">Descrição</label>
-        <select id="reg-nome-select" class="soft-input" onchange="verificarOutros('reg-nome-select','reg-nome-texto')">
-          <option value="Financiamento">Financiamento</option>
-          <option value="Energia">Energia</option>
-          <option value="Água">Água</option>
-          <option value="Internet">Internet</option>
-          <option value="Seguro">Seguro</option>
-          <option value="Outros">Outros (Digitar)</option>
-        </select>
-        <input type="text" id="reg-nome-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite o nome..." />
-      </div>
-      <div class="field-group hidden" id="wrap-status">
-        <label class="field-label" for="reg-status">Status</label>
-        <select id="reg-status" class="soft-input">
-          <option value="PENDENTE">Pendente</option>
-          <option value="PAGO">Pago</option>
-        </select>
-      </div>
-      <div class="field-group" id="wrap-venc">
-        <label class="field-label" for="reg-venc">Vencimento</label>
-        <input type="date" id="reg-venc" class="soft-input" />
-      </div>
-      <div class="field-group">
-        <label class="field-label" for="reg-valor">Valor (R$)</label>
-        <input type="text" id="reg-valor" class="soft-input" inputmode="numeric" oninput="formatarMoeda(this)" placeholder="0,00" />
-      </div>
-      <div class="field-group" id="wrap-obs">
-        <label class="field-label" for="reg-obs-select">Observações</label>
-        <select id="reg-obs-select" class="soft-input" onchange="verificarOutros('reg-obs-select','reg-obs-texto')">
-          <option value="">Nenhuma</option>
-          <option value="Caju">Caju (Benefício)</option>
-          <option value="Débito Automático">Débito Automático</option>
-          <option value="Outros">Outros (Digitar)</option>
-        </select>
-        <input type="text" id="reg-obs-texto" class="soft-input hidden" style="margin-top:8px;" placeholder="Digite a observação..." />
-      </div>
-      <div style="display:flex; gap:8px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-registro')">Cancelar</button>
-        <button type="button" class="btn btn-danger hidden" id="btn-excluir-reg-modal" style="flex:1;" onclick="excluirRegistroDoModal()">Excluir</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarRegistro()">Salvar</button>
+      <div class="reg-sheet-body">
+        <input type="hidden" id="reg-id" />
+        <input type="hidden" id="reg-tipo" value="despesa" />
+        <input type="hidden" id="reg-nome-select" value="Financiamento" />
+
+        <!-- Grade 3x2 de Categorias -->
+        <div class="field-group" id="wrap-nome">
+          <label class="field-label">Categoria</label>
+          <div class="cat-grid" id="reg-cat-grid">
+            <button type="button" class="cat-tile active" data-cat="Financiamento" onclick="selecionarCategoriaReg('Financiamento')">
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              Financiamento
+            </button>
+            <button type="button" class="cat-tile" data-cat="Energia" onclick="selecionarCategoriaReg('Energia')">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              Energia
+            </button>
+            <button type="button" class="cat-tile" data-cat="Água" onclick="selecionarCategoriaReg('Água')">
+              <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              Água
+            </button>
+            <button type="button" class="cat-tile" data-cat="Internet" onclick="selecionarCategoriaReg('Internet')">
+              <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+              Internet
+            </button>
+            <button type="button" class="cat-tile" data-cat="Seguro" onclick="selecionarCategoriaReg('Seguro')">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Seguro
+            </button>
+            <button type="button" class="cat-tile" data-cat="Outros" onclick="selecionarCategoriaReg('Outros')">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+              Outros
+            </button>
+          </div>
+          <input type="text" id="reg-nome-texto" class="soft-input hidden" placeholder="Digite o nome da despesa..." />
+        </div>
+
+        <!-- Mês de Referência e Vencimento lado a lado -->
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="reg-mes">Mês de referência *</label>
+            <input type="month" id="reg-mes" class="soft-input" required />
+          </div>
+          <div class="field-group" id="wrap-venc">
+            <label class="field-label" for="reg-venc">Vencimento</label>
+            <input type="date" id="reg-venc" class="soft-input" />
+          </div>
+        </div>
+
+        <!-- Status (visível ao editar) -->
+        <div class="field-group hidden" id="wrap-status">
+          <label class="field-label" for="reg-status">Status</label>
+          <select id="reg-status" class="soft-input">
+            <option value="PENDENTE">Pendente</option>
+            <option value="PAGO">Pago</option>
+          </select>
+        </div>
+
+        <!-- Chips rápidos + Observação livre -->
+        <div class="field-group" id="wrap-obs">
+          <label class="field-label">Observações</label>
+          <div class="obs-chips-row">
+            <button type="button" class="obs-chip" data-obs="Caju" onclick="toggleObsChip('Caju')">Caju (Benefício)</button>
+            <button type="button" class="obs-chip" data-obs="Débito Automático" onclick="toggleObsChip('Débito Automático')">Débito Automático</button>
+          </div>
+          <input type="text" id="reg-obs-texto" class="soft-input" placeholder="Ou digite uma observação..." oninput="sincronizarChipsObs()" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-danger hidden" id="btn-excluir-reg-modal" onclick="excluirRegistroDoModal()">Excluir</button>
+          <button type="button" class="btn btn-primary" style="flex:1; padding:13px;" id="btn-salvar-reg" onclick="salvarRegistro()">Salvar Despesa</button>
+        </div>
       </div>
     </div>
   </div>
-
   <!-- MODAL: CADASTRO / EDIÇÃO SAÚDE -->
   <div id="modal-saude" class="modal-overlay">
     <div class="modal-box">
@@ -3469,49 +3599,45 @@
         mapaCat[d.nome] = (mapaCat[d.nome] || 0) + Number(d.valor || 0);
       });
       const catsOrdenadas = Object.entries(mapaCat).sort((a, b) => b[1] - a[1]);
-      const valoresCat = catsOrdenadas.map((c) => c[1]);
-      const maiorCat = valoresCat.length > 0 ? Math.max(...valoresCat) : 0;
-      const coresCat = valoresCat.map((v) => (v === maiorCat && v > 0 ? '#1e1b4b' : '#cbd5e1'));
+      const maiorCat = catsOrdenadas.length > 0 ? catsOrdenadas[0][1] : 0;
+      const totalCatGeral = catsOrdenadas.reduce((s, c) => s + c[1], 0);
+      const coresBreakdown = ['#007E94', '#00A0BD', '#005867', '#059669', '#d97706', '#64828a'];
 
-      if (chartCategorias) chartCategorias.destroy();
-      chartCategorias = new Chart($('chart-categorias'), {
-        type: 'bar',
-        data: {
-          labels: catsOrdenadas.map((c) => c[0]),
-          datasets: [{
-            label: 'Total',
-            data: valoresCat,
-            backgroundColor: coresCat,
-            hoverBackgroundColor: valoresCat.map((v) => (v === maiorCat && v > 0 ? '#312e81' : '#94a3b8')),
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0f172a',
-              cornerRadius: 10,
-              padding: 10,
-              callbacks: { label: (ctx) => ` ${formatBRL(ctx.parsed.y)}` }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              grid: { color: '#f1f5f9' },
-              ticks: { font: { family: 'Inter', size: 11 }, callback: (val) => `R$ ${val}` }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11 } }
-            }
-          }
-        }
-      });
+      const iconeCategoria = (nome) => {
+        const n = normalizarTexto(nome);
+        if (n.includes('energia')) return '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>';
+        if (n.includes('agua')) return '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>';
+        if (n.includes('internet')) return '<path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line>';
+        if (n.includes('seguro')) return '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>';
+        if (n.includes('financ')) return '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>';
+        return '<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M2.5 10h19"></path>';
+      };
 
+      const bdEl = $('lista-categorias-breakdown');
+      if (catsOrdenadas.length === 0) {
+        bdEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:18px 0;">Nenhuma despesa no período.</p>`;
+      } else {
+        bdEl.innerHTML = catsOrdenadas.map(([nome, valor], idx) => {
+          const pctBarra = maiorCat > 0 ? Math.max(6, Math.round((valor / maiorCat) * 100)) : 0;
+          const pctTotal = totalCatGeral > 0 ? Math.round((valor / totalCatGeral) * 100) : 0;
+          const cor = coresBreakdown[idx % coresBreakdown.length];
+          return `
+            <div class="cat-bd-row">
+              <div class="cat-bd-icon" style="background:${cor}18; color:${cor};">
+                <svg viewBox="0 0 24 24">${iconeCategoria(nome)}</svg>
+              </div>
+              <div class="cat-bd-mid">
+                <div class="cat-bd-top">
+                  <span class="cat-bd-name">${escHtml(nome)}<span class="cat-bd-pct">${pctTotal}%</span></span>
+                  <span class="cat-bd-val">${formatBRL(valor)}</span>
+                </div>
+                <div class="cat-bd-track">
+                  <div class="cat-bd-fill" style="width:${pctBarra}%; background:${cor};"></div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
       chartEnergia = criarGraficoConsumo({
         canvasId: 'chart-energia',
         instanciaAtual: chartEnergia,
@@ -4179,18 +4305,57 @@
 
     function fecharModal(id) { $(id).classList.remove('active'); }
 
+    function selecionarTipoRegistro(tipo) {
+      $('reg-tipo').value = tipo;
+      $('pill-tipo-despesa').classList.toggle('active', tipo === 'despesa');
+      $('pill-tipo-receita').classList.toggle('active', tipo === 'receita');
+      alternarCamposTipo();
+      atualizarBotaoSalvarReg();
+    }
+
+    function selecionarCategoriaReg(cat) {
+      $('reg-nome-select').value = cat;
+      document.querySelectorAll('#reg-cat-grid .cat-tile').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      const isOutros = cat === 'Outros';
+      $('reg-nome-texto').classList.toggle('hidden', !isOutros);
+      if (isOutros) $('reg-nome-texto').focus();
+    }
+
+    function toggleObsChip(valor) {
+      const campo = $('reg-obs-texto');
+      campo.value = campo.value.trim() === valor ? '' : valor;
+      sincronizarChipsObs();
+    }
+
+    function sincronizarChipsObs() {
+      const atual = $('reg-obs-texto').value.trim();
+      document.querySelectorAll('.obs-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.obs === atual);
+      });
+    }
+
+    function atualizarBotaoSalvarReg() {
+      const isRec = $('reg-tipo').value === 'receita';
+      const valTxt = $('reg-valor').value.trim();
+      const base = isRec ? 'Salvar Receita' : 'Salvar Despesa';
+      $('btn-salvar-reg').textContent = valTxt ? `${base} • R$ ${valTxt}` : base;
+    }
+
     function abrirModalNovoRegistro() {
       $('modal-reg-titulo').textContent = 'Novo Registro';
       $('reg-id').value = '';
       $('reg-mes').value = mesParaInputMonth($('seletor-mes').value || mesAtualFormatado());
-      $('reg-tipo').value = 'despesa';
-      $('reg-nome-select').value = 'Financiamento';
-      $('reg-nome-texto').classList.add('hidden'); $('reg-nome-texto').value = '';
-      $('reg-venc').value = ''; $('reg-valor').value = '';
-      $('reg-obs-select').value = ''; $('reg-obs-texto').classList.add('hidden'); $('reg-obs-texto').value = '';
+      $('reg-venc').value = '';
+      $('reg-valor').value = '';
+      $('reg-nome-texto').value = '';
+      $('reg-obs-texto').value = '';
+      sincronizarChipsObs();
+      selecionarCategoriaReg('Financiamento');
+      selecionarTipoRegistro('despesa');
       $('wrap-status').classList.add('hidden');
       $('btn-excluir-reg-modal').classList.add('hidden');
-      alternarCamposTipo();
       $('modal-registro').classList.add('active');
     }
 
@@ -4201,10 +4366,9 @@
       $('modal-reg-titulo').textContent = 'Editar Salário / Receita';
       $('reg-id').value = 'receita';
       $('reg-mes').value = mesParaInputMonth(mes);
-      $('reg-tipo').value = 'receita';
       $('reg-valor').value = Number(recMes?.valor || 0).toFixed(2).replace('.', ',');
       $('btn-excluir-reg-modal').classList.remove('hidden');
-      alternarCamposTipo();
+      selecionarTipoRegistro('receita');
     }
 
     function abrirModalEdicao(id) {
@@ -4214,25 +4378,26 @@
       $('modal-reg-titulo').textContent = 'Editar Despesa';
       $('reg-id').value = d.id;
       $('reg-mes').value = mesParaInputMonth(d.mes);
-      $('reg-tipo').value = 'despesa';
       $('wrap-status').classList.remove('hidden');
       $('reg-status').value = d.status || 'PENDENTE';
       $('btn-excluir-reg-modal').classList.remove('hidden');
 
       const nomesPadrao = ['Financiamento', 'Energia', 'Água', 'Internet', 'Seguro'];
-      if (nomesPadrao.includes(d.nome)) { $('reg-nome-select').value = d.nome; }
-      else { $('reg-nome-select').value = 'Outros'; $('reg-nome-texto').classList.remove('hidden'); $('reg-nome-texto').value = d.nome; }
+      if (nomesPadrao.includes(d.nome)) {
+        selecionarCategoriaReg(d.nome);
+      } else {
+        selecionarCategoriaReg('Outros');
+        $('reg-nome-texto').value = d.nome;
+      }
 
       if (d.vencimento && d.vencimento.includes('/')) {
         const [dia, mes, ano] = d.vencimento.split('/');
         $('reg-venc').value = `${ano}-${mes}-${dia}`;
       }
       $('reg-valor').value = Number(d.valor).toFixed(2).replace('.', ',');
-
-      const obsPadrao = ['', 'Caju', 'Débito Automático'];
-      if (obsPadrao.includes(d.obs || '')) { $('reg-obs-select').value = d.obs || ''; }
-      else { $('reg-obs-select').value = 'Outros'; $('reg-obs-texto').classList.remove('hidden'); $('reg-obs-texto').value = d.obs; }
-      alternarCamposTipo();
+      $('reg-obs-texto').value = d.obs || '';
+      sincronizarChipsObs();
+      selecionarTipoRegistro('despesa');
     }
 
     function alternarCamposTipo() {
@@ -4264,6 +4429,28 @@
         $('reg-mes').focus();
         return showToast('Preencha o Mês de referência.');
       }
+
+      const mes = inputMonthParaMes(mesRaw);
+      const id = $('reg-id').value;
+      const tipo = $('reg-tipo').value;
+      const valor = parseFloat($('reg-valor').value.replace(/\./g, '').replace(',', '.')) || 0;
+
+      if (tipo === 'receita') {
+        const { error } = await sb.from('receitas').upsert({ mes, valor }, { onConflict: 'user_id,mes' });
+        if (error) return showToast('Erro ao salvar receita.');
+      } else {
+        const nome = $('reg-nome-select').value === 'Outros' ? $('reg-nome-texto').value.trim() : $('reg-nome-select').value;
+        const obs = $('reg-obs-texto').value.trim();
+        let vencimento = '';
+        if ($('reg-venc').value) { const [a, m, d] = $('reg-venc').value.split('-'); vencimento = `${d}/${m}/${a}`; }
+        const payload = { mes, nome: nome || 'Despesa', vencimento, valor, obs, status: id ? $('reg-status').value : 'PENDENTE' };
+        const { error } = id ? await sb.from('despesas').update(payload).eq('id', id) : await sb.from('despesas').insert(payload);
+        if (error) return showToast('Erro ao salvar despesa.');
+      }
+      fecharModal('modal-registro');
+      showToast('Registro salvo na nuvem!');
+      await carregarTodosOsDados(mes);
+    }
 
       const mes = inputMonthParaMes(mesRaw);
       const id = $('reg-id').value;
