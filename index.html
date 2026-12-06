@@ -4452,28 +4452,6 @@
       await carregarTodosOsDados(mes);
     }
 
-      const mes = inputMonthParaMes(mesRaw);
-      const id = $('reg-id').value;
-      const tipo = $('reg-tipo').value;
-      const valor = parseFloat($('reg-valor').value.replace(/\./g, '').replace(',', '.')) || 0;
-
-      if (tipo === 'receita') {
-        const { error } = await sb.from('receitas').upsert({ mes, valor }, { onConflict: 'user_id,mes' });
-        if (error) return showToast('Erro ao salvar receita.');
-      } else {
-        const nome = $('reg-nome-select').value === 'Outros' ? $('reg-nome-texto').value.trim() : $('reg-nome-select').value;
-        const obs = $('reg-obs-select').value === 'Outros' ? $('reg-obs-texto').value.trim() : $('reg-obs-select').value;
-        let vencimento = '';
-        if ($('reg-venc').value) { const [a, m, d] = $('reg-venc').value.split('-'); vencimento = `${d}/${m}/${a}`; }
-        const payload = { mes, nome: nome || 'Despesa', vencimento, valor, obs, status: id ? $('reg-status').value : 'PENDENTE' };
-        const { error } = id ? await sb.from('despesas').update(payload).eq('id', id) : await sb.from('despesas').insert(payload);
-        if (error) return showToast('Erro ao salvar despesa.');
-      }
-      fecharModal('modal-registro');
-      showToast('Registro salvo na nuvem!');
-      await carregarTodosOsDados(mes);
-    }
-
     async function excluirRegistroDoModal() {
       const id = $('reg-id').value;
       if (!id) return;
