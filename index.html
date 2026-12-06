@@ -733,6 +733,74 @@
     .note-dates { font-size: 0.75rem; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
     .note-text { font-size: 0.82rem; color: var(--text-sec); white-space: pre-wrap; }
 
+    /* Sub-abas (Anotações / Compras) */
+    .sub-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg-app); padding: 4px; border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .sub-tab-btn {
+      border: none; background: transparent; padding: 9px 12px; border-radius: 9px;
+      font-family: var(--font-main); font-size: 0.82rem; font-weight: 600;
+      color: var(--text-sec); cursor: pointer; transition: all 0.18s ease;
+    }
+    .sub-tab-btn.active {
+      background: var(--surface); color: var(--hero-bg);
+      box-shadow: var(--shadow-sm); font-weight: 700;
+    }
+
+    /* Resumo Financeiro de Compras */
+    .wish-summary {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .wish-stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px 15px; box-shadow: var(--shadow-sm);
+    }
+    .wish-stat-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .wish-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .wish-stat-val.done { color: var(--success); }
+
+    /* Lista de Compras / Desejos + Alça de Arrastar */
+    .wish-list { display: flex; flex-direction: column; gap: 9px; }
+    .wish-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 13px; border-radius: 14px; background: var(--surface-subtle);
+      border: 1px solid var(--border); transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      user-select: none;
+    }
+    .wish-row:hover { border-color: var(--border-strong); background: var(--surface); }
+    .wish-row.dragging {
+      opacity: 0.92; background: var(--surface); border-color: var(--primary);
+      box-shadow: var(--shadow-md); z-index: 20;
+    }
+    .wish-row.is-done { opacity: 0.72; }
+    .wish-row.is-done .wish-title { text-decoration: line-through; color: var(--text-muted); }
+
+    .drag-handle {
+      width: 24px; height: 32px; display: grid; place-items: center;
+      color: #94a3b8; cursor: grab; touch-action: none; flex-shrink: 0;
+    }
+    .drag-handle:active { cursor: grabbing; color: var(--primary); }
+    .drag-handle svg { width: 16px; height: 16px; fill: currentColor; }
+
+    .wish-check {
+      width: 20px; height: 20px; border-radius: 6px; border: 1.8px solid var(--border-strong);
+      background: var(--surface); display: grid; place-items: center; cursor: pointer;
+      flex-shrink: 0; color: transparent; transition: all 0.15s ease;
+    }
+    .wish-check.checked { background: var(--success); border-color: var(--success); color: #fff; }
+    .wish-check svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .wish-main { flex: 1; min-width: 0; cursor: pointer; }
+    .wish-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wish-title { font-size: 0.92rem; font-weight: 600; color: var(--text-main); }
+    .wish-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .prio-alta { background: #fef2f2; color: #dc2626; }
+    .prio-media { background: #fffbeb; color: #b45309; }
+    .prio-baixa { background: #f1f5f9; color: #475569; }
+
     .tab-view { display: none; animation: fadeUp 0.22s ease; }
     .tab-view.active { display: flex; flex-direction: column; gap: 16px; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -912,12 +980,13 @@
           </svg>
         </button>
 
-        <button class="nav-btn" id="nav-notas" onclick="trocarAba('notas')" data-tooltip="Anotações" data-tooltip-pos="right" aria-label="Anotações">
+        <button class="nav-btn" id="nav-melinda" onclick="trocarAba('melinda')" data-tooltip="Melinda" data-tooltip-pos="right" aria-label="Melinda">
           <svg viewBox="0 0 24 24">
-            <path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path>
-            <polyline points="14 3 14 9 20 9"></polyline>
-            <line x1="8" y1="13" x2="16" y2="13"></line>
-            <line x1="8" y1="17" x2="13" y2="17"></line>
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9 10h.01"></path>
+            <path d="M15 10h.01"></path>
+            <path d="M9.5 14.5a3.5 3.5 0 0 0 5 0"></path>
+            <path d="M12 3c.5 1.5 1.8 2 3 2"></path>
           </svg>
         </button>
       </div>
@@ -959,6 +1028,10 @@
                 <button type="button" class="profile-menu-item" onclick="abrirPaginaPlanoSaude()">
                   <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M7.5 12h4"></path><path d="M9.5 10v4"></path><line x1="14.5" y1="10.5" x2="18" y2="10.5"></line><line x1="14.5" y1="13.5" x2="17" y2="13.5"></line></svg>
                   Plano de saúde
+                </button>
+                <button type="button" class="profile-menu-item" onclick="abrirPaginaAnotacoes()">
+                  <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                  Anotações
                 </button>
                 <div class="profile-menu-sep"></div>
                 <button type="button" class="profile-menu-item" onclick="abrirAlterarSenhaLogado()">
@@ -1167,20 +1240,96 @@
           </div>
         </section>
 
-        <!-- PÁGINA 4: ANOTAÇÕES -->
+        <!-- PÁGINA 4 (PERFIL): ANOTAÇÕES + LISTA DE COMPRAS/DESEJOS -->
         <section id="aba-notas" class="tab-view">
-          <div class="card">
-            <div class="section-top">
+          <div class="plano-header-bar">
+            <div class="plano-header-left">
+              <button type="button" class="plano-back-btn" onclick="voltarDePerfil()" aria-label="Voltar">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
               <div>
                 <h2 class="section-title title-with-icon">
                   <svg class="section-icon" viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
-                  Anotações Pessoais
+                  Anotações
                 </h2>
-                <p class="section-sub">Organizadas automaticamente por ano</p>
+                <p class="section-sub">Notas pessoais e lista de compras</p>
               </div>
-              <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNota()">+ Anotação</button>
             </div>
-            <div id="lista-notas"></div>
+          </div>
+
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab-btn active" id="subtab-pessoais" onclick="trocarSubAbaNotas('pessoais')">Anotações Pessoais</button>
+            <button type="button" class="sub-tab-btn" id="subtab-compras" onclick="trocarSubAbaNotas('compras')">Compras / Desejos</button>
+          </div>
+
+          <!-- Sub-aba 1: Anotações Pessoais -->
+          <div id="painel-notas-pessoais">
+            <div class="card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-title">Anotações Pessoais</h2>
+                  <p class="section-sub">Organizadas automaticamente por ano</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNota()">+ Anotação</button>
+              </div>
+              <div id="lista-notas"></div>
+            </div>
+          </div>
+
+          <!-- Sub-aba 2: Lista de Compras / Desejos -->
+          <div id="painel-notas-compras" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="wish-summary">
+              <div class="wish-stat">
+                <div class="wish-stat-label">Total a comprar</div>
+                <div class="wish-stat-val" id="wish-total-pendente">R$ 0,00</div>
+              </div>
+              <div class="wish-stat">
+                <div class="wish-stat-label">Total concluído</div>
+                <div class="wish-stat-val done" id="wish-total-concluido">R$ 0,00</div>
+              </div>
+            </div>
+
+            <div class="person-chips" id="wish-prio-chips">
+              <button type="button" class="person-chip active" onclick="filtrarPrioCompra('Todas')">Todas</button>
+              <button type="button" class="person-chip" onclick="filtrarPrioCompra('Alta')">Alta</button>
+              <button type="button" class="person-chip" onclick="filtrarPrioCompra('Média')">Média</button>
+              <button type="button" class="person-chip" onclick="filtrarPrioCompra('Baixa')">Baixa</button>
+            </div>
+
+            <div class="card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    A Comprar
+                  </h2>
+                  <p class="section-sub">Arraste pela alça ⋮⋮ para reordenar</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalCompra()">+ Item</button>
+              </div>
+              <div id="lista-compras-pendentes" class="wish-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Concluídos
+                  </h2>
+                  <p class="section-sub">Compras já realizadas</p>
+                </div>
+              </div>
+              <div id="lista-compras-concluidas" class="wish-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA MELINDA (será ativada na Etapa 3) -->
+        <section id="aba-melinda" class="tab-view">
+          <div class="card">
+            <h2 class="section-title">Melinda</h2>
+            <p class="section-sub">Módulo de acompanhamento e vacinas será ativado na Etapa 3.</p>
           </div>
         </section>
 
@@ -1224,9 +1373,9 @@
         <svg viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path><path d="M9.5 12h2l1 -2.5l1.5 5l1 -2.5h1.5"></path></svg>
         Saúde
       </button>
-      <button class="mob-btn" id="mob-notas" onclick="trocarAba('notas')">
-        <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
-        Notas
+      <button class="mob-btn" id="mob-melinda" onclick="trocarAba('melinda')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M9.5 14.5a3.5 3.5 0 0 0 5 0"></path><path d="M12 3c.5 1.5 1.8 2 3 2"></path></svg>
+        Melinda
       </button>
     </nav>
   </div>
@@ -1551,6 +1700,50 @@
     </div>
   </div>
 
+  <!-- MODAL: COMPRA / DESEJO -->
+  <div id="modal-compra" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="section-title" id="modal-compra-titulo" style="margin-bottom: 16px;">Novo Item</h2>
+      <input type="hidden" id="compra-id" />
+
+      <div class="field-group">
+        <label class="field-label" for="compra-titulo">O que deseja comprar? *</label>
+        <input type="text" id="compra-titulo" class="soft-input" placeholder="Ex: Cadeira de alimentação, Fraldas..." />
+      </div>
+
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="compra-prioridade">Prioridade</label>
+          <select id="compra-prioridade" class="soft-input">
+            <option value="Alta">Alta</option>
+            <option value="Média" selected>Média</option>
+            <option value="Baixa">Baixa</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="compra-valor">Valor (R$)</label>
+          <input type="text" id="compra-valor" class="soft-input" inputmode="numeric" oninput="formatarMoeda(this)" placeholder="0,00" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="compra-prazo">Prazo / Data prevista (opcional)</label>
+        <input type="date" id="compra-prazo" class="soft-input" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="compra-obs">Observações / Link (opcional)</label>
+        <textarea id="compra-obs" class="soft-input" rows="2" placeholder="Loja, modelo, cupom..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:18px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-compra')">Cancelar</button>
+        <button type="button" class="btn btn-danger hidden" id="btn-excluir-compra" style="flex:1;" onclick="excluirCompraModal()">Excluir</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarCompra()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1560,7 +1753,10 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ORDEM_ABAS = ['visao-geral', 'registros', 'saude', 'notas'];
+    const ORDEM_ABAS = ['visao-geral', 'registros', 'saude', 'melinda'];
+    let subAbaNotas = 'pessoais';
+    let filtroPrioCompra = 'Todas';
+    let listaCompras = [];
     const BENEFICIARIOS_PLANO = ['João', 'Ana B.', 'Melinda'];
 
     const NOMES_MESES = {
@@ -1752,6 +1948,16 @@
     }
 
     function voltarDePlanoSaude() { trocarAba(abaAnterior || 'visao-geral'); }
+
+    function abrirPaginaAnotacoes() {
+      $('profile-wrap').classList.remove('open');
+      if (abaAtual !== 'notas' && abaAtual !== 'plano-saude') abaAnterior = abaAtual;
+      trocarAba('notas');
+    }
+
+    function voltarDePerfil() {
+      trocarAba(abaAnterior || 'visao-geral');
+    }
 
     function mesAtualFormatado() {
       const d = new Date();
@@ -1951,7 +2157,7 @@
       if (modoSelecaoAtivo && nome !== 'registros') toggleSelecao(false);
       abaAtual = nome;
 
-      const todasAbas = [...ORDEM_ABAS, 'plano-saude'];
+      const todasAbas = [...ORDEM_ABAS, 'plano-saude', 'notas'];
       todasAbas.forEach((a) => {
         $(`aba-${a}`)?.classList.toggle('active', a === nome);
         $(`nav-${a}`)?.classList.toggle('active', a === nome);
@@ -1989,12 +2195,13 @@
 
     async function carregarTodosOsDados(cicloFoco = null) {
       renderSkeletonLista();
-      const [resRec, resDesp, resNotas, resSaude, resPlanos] = await Promise.all([
+      const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras] = await Promise.all([
         sb.from('receitas').select('*'),
         sb.from('despesas').select('*').order('created_at', { ascending: true }),
         sb.from('notas').select('*').order('created_at', { ascending: false }),
         sb.from('saude').select('*').order('data', { ascending: true }),
-        sb.from('planos_saude').select('*')
+        sb.from('planos_saude').select('*'),
+        sb.from('compras_desejos').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: false })
       ]);
 
       historicoReceitas = resRec.data || [];
@@ -2002,6 +2209,7 @@
       todasNotas = resNotas.data || [];
       historicoSaude = resSaude.data || [];
       planosSaude = resPlanos.data || [];
+      listaCompras = resCompras.data || [];
 
       const setMeses = new Set([mesAtualFormatado()]);
       [...historicoReceitas, ...historicoDespesas].forEach((r) => {
@@ -2014,6 +2222,7 @@
       popularSelectAnosGeral();
 
       renderizarAnotacoesPorAno();
+      renderizarCompras();
       renderizarSaude();
       if (abaAtual === 'plano-saude') renderizarPlanosSaude();
 
@@ -3154,7 +3363,10 @@
 
     /* MODAIS & CRUD FINANCEIRO + NOTAS */
     function abrirModalContextual() {
-      if (abaAtual === 'notas') abrirModalNota();
+      if (abaAtual === 'notas') {
+        if (subAbaNotas === 'compras') abrirModalCompra();
+        else abrirModalNota();
+      }
       else if (abaAtual === 'saude') abrirModalSaude();
       else if (abaAtual === 'plano-saude') abrirModalPlanoSaude(BENEFICIARIOS_PLANO[indicePlanoAtual]);
       else abrirModalNovoRegistro();
@@ -3357,6 +3569,172 @@
       await sb.from('notas').delete().eq('id', id);
       showToast('Anotação excluída.');
       await carregarTodosOsDados($('seletor-mes').value);
+    }
+
+    /* ========================================================================
+       MÓDULO: ANOTAÇÕES + LISTA DE COMPRAS / DESEJOS (DRAG HANDLE ⋮⋮)
+       ======================================================================== */
+    function trocarSubAbaNotas(sub) {
+      subAbaNotas = sub;
+      $('subtab-pessoais').classList.toggle('active', sub === 'pessoais');
+      $('subtab-compras').classList.toggle('active', sub === 'compras');
+      $('painel-notas-pessoais').classList.toggle('hidden', sub !== 'pessoais');
+      $('painel-notas-compras').classList.toggle('hidden', sub !== 'compras');
+      if (sub === 'compras') renderizarCompras();
+    }
+
+    function filtrarPrioCompra(prio) {
+      filtroPrioCompra = prio;
+      document.querySelectorAll('#wish-prio-chips .person-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.textContent.trim() === prio);
+      });
+      renderizarCompras();
+    }
+
+    function renderizarCompras() {
+      const pendentesTotal = listaCompras.filter((c) => !c.concluido).reduce((s, c) => s + Number(c.valor || 0), 0);
+      const concluidosTotal = listaCompras.filter((c) => c.concluido).reduce((s, c) => s + Number(c.valor || 0), 0);
+
+      $('wish-total-pendente').textContent = formatBRL(pendentesTotal);
+      $('wish-total-concluido').textContent = formatBRL(concluidosTotal);
+
+      const filtrados = filtroPrioCompra === 'Todas'
+        ? listaCompras
+        : listaCompras.filter((c) => c.prioridade === filtroPrioCompra);
+
+      const pendentes = filtrados.filter((c) => !c.concluido);
+      const concluidos = filtrados.filter((c) => c.concluido);
+
+      const montarLinha = (c) => {
+        const prioClass = c.prioridade === 'Alta' ? 'prio-alta' : (c.prioridade === 'Baixa' ? 'prio-baixa' : 'prio-media');
+        return `
+          <div class="wish-row ${c.concluido ? 'is-done' : ''}" data-wish-id="${c.id}">
+            ${!c.concluido ? `
+              <div class="drag-handle" title="Arrastar para reordenar" onpointerdown="iniciarArrasteCompra(event, '${c.id}')">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle>
+                  <circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle>
+                  <circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle>
+                </svg>
+              </div>` : ''}
+            <button type="button" class="wish-check ${c.concluido ? 'checked' : ''}" onclick="alternarConcluidoCompra('${c.id}', ${!c.concluido})" aria-label="Marcar como concluído">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+            <div class="wish-main" onclick="abrirModalCompra('${c.id}')">
+              <div class="wish-title-row">
+                <span class="wish-title">${escHtml(c.titulo)}</span>
+                <span class="badge ${prioClass}">${escHtml(c.prioridade)}</span>
+              </div>
+              <div class="wish-meta">
+                ${Number(c.valor) > 0 ? `<span><strong>${formatBRL(c.valor)}</strong></span>` : ''}
+                ${c.prazo ? `<span>Prazo: ${formatarDataBR(c.prazo)}</span>` : ''}
+              </div>
+            </div>
+          </div>`;
+      };
+
+      $('lista-compras-pendentes').innerHTML = pendentes.length === 0
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum item pendente.</p>`
+        : pendentes.map(montarLinha).join('');
+
+      $('lista-compras-concluidas').innerHTML = concluidos.length === 0
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma compra concluída ainda.</p>`
+        : concluidos.map(montarLinha).join('');
+    }
+
+    /* Arrastar pela alça ⋮⋮ (funciona no toque do celular e no mouse do PC) */
+    function iniciarArrasteCompra(e, id) {
+      e.preventDefault();
+      const container = $('lista-compras-pendentes');
+      const row = container.querySelector(`[data-wish-id="${id}"]`);
+      if (!row) return;
+
+      row.classList.add('dragging');
+
+      const onMove = (ev) => {
+        const y = ev.clientY;
+        const siblings = Array.from(container.querySelectorAll('.wish-row:not(.dragging)'));
+        const nextSibling = siblings.find((sib) => {
+          const box = sib.getBoundingClientRect();
+          return y < box.top + box.height / 2;
+        });
+        if (nextSibling) container.insertBefore(row, nextSibling);
+        else container.appendChild(row);
+      };
+
+      const onUp = async () => {
+        row.classList.remove('dragging');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+
+        const idsOrdenados = Array.from(container.querySelectorAll('.wish-row')).map((el) => el.dataset.wishId);
+        await Promise.all(idsOrdenados.map((itemId, idx) =>
+          sb.from('compras_desejos').update({ ordem: idx }).eq('id', itemId)
+        ));
+        idsOrdenados.forEach((itemId, idx) => {
+          const item = listaCompras.find((c) => c.id === itemId);
+          if (item) item.ordem = idx;
+        });
+        listaCompras.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function abrirModalCompra(id = null) {
+      const item = id ? listaCompras.find((c) => c.id === id) : null;
+      $('modal-compra-titulo').textContent = item ? 'Editar Item' : 'Novo Item';
+      $('compra-id').value = item ? item.id : '';
+      $('compra-titulo').value = item ? item.titulo : '';
+      $('compra-prioridade').value = item ? item.prioridade : 'Média';
+      $('compra-valor').value = item && Number(item.valor) > 0 ? Number(item.valor).toFixed(2).replace('.', ',') : '';
+      $('compra-prazo').value = item ? (item.prazo || '') : '';
+      $('compra-obs').value = item ? (item.obs || '') : '';
+      $('btn-excluir-compra').classList.toggle('hidden', !item);
+      $('modal-compra').classList.add('active');
+    }
+
+    async function salvarCompra() {
+      const titulo = $('compra-titulo').value.trim();
+      if (!titulo) { $('compra-titulo').focus(); return showToast('Informe o nome do item.'); }
+
+      const id = $('compra-id').value;
+      const valor = parseFloat(($('compra-valor').value || '').replace(/\./g, '').replace(',', '.')) || 0;
+      const payload = {
+        titulo,
+        prioridade: $('compra-prioridade').value,
+        valor,
+        prazo: $('compra-prazo').value || '',
+        obs: $('compra-obs').value.trim()
+      };
+
+      const { error } = id
+        ? await sb.from('compras_desejos').update(payload).eq('id', id)
+        : await sb.from('compras_desejos').insert({ ...payload, ordem: listaCompras.length });
+
+      if (error) return showToast('Erro ao salvar item.');
+      fecharModal('modal-compra');
+      showToast('Item salvo!');
+      await carregarTodosOsDados();
+    }
+
+    async function alternarConcluidoCompra(id, concluido) {
+      const { error } = await sb.from('compras_desejos').update({ concluido }).eq('id', id);
+      if (error) return showToast('Erro ao atualizar item.');
+      showToast(concluido ? 'Compra marcada como concluída!' : 'Item movido para A Comprar.');
+      await carregarTodosOsDados();
+    }
+
+    async function excluirCompraModal() {
+      const id = $('compra-id').value;
+      if (!id || !confirm('Deseja excluir este item da lista?')) return;
+      await sb.from('compras_desejos').delete().eq('id', id);
+      fecharModal('modal-compra');
+      showToast('Item excluído.');
+      await carregarTodosOsDados();
     }
   </script>
 </body>
