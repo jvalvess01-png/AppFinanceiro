@@ -1392,6 +1392,37 @@
     .recent-note-footer { margin-top: auto; padding-top: 6px; gap: 4px; }
     .note-tag-pill { font-size: 0.65rem; padding: 2px 7px; }
     .note-date-label { font-size: 0.66rem; }
+
+    /* Cards quadrados de navegação da aba Melinda */
+    .melinda-nav-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .melinda-nav-card {
+      background: var(--surface); border: 1px solid #FFCCE8;
+      border-radius: 18px; padding: 12px 8px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      box-shadow: var(--shadow-sm); color: #660038;
+      font-family: var(--font-main); font-size: 0.78rem; font-weight: 700;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .melinda-nav-card:active { transform: scale(0.96); }
+    .melinda-nav-icon {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: #fff0f7; color: #CC5295;
+      display: grid; place-items: center; transition: background 0.16s ease, color 0.16s ease;
+    }
+    .melinda-nav-icon svg {
+      width: 18px; height: 18px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .melinda-nav-card.active {
+      background: linear-gradient(135deg, #660038 0%, #CC5295 100%);
+      border-color: transparent; color: #ffffff;
+      box-shadow: 0 10px 22px -6px rgba(102, 0, 56, 0.42);
+    }
+    .melinda-nav-card.active .melinda-nav-icon {
+      background: rgba(255, 255, 255, 0.18); color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -1897,11 +1928,28 @@
           <!-- Cartão de Nascimento + Idade -->
           <div class="melinda-hero-card" id="melinda-hero-card"></div>
 
-          <!-- Sub-abas: Vacinas | Crescimento | Anotações -->
-          <div class="sub-tabs sub-tabs-3">
-            <button type="button" class="sub-tab-btn active" id="mel-tab-vacinas" onclick="trocarSubAbaMelinda('vacinas')">Vacinas</button>
-            <button type="button" class="sub-tab-btn" id="mel-tab-crescimento" onclick="trocarSubAbaMelinda('crescimento')">Crescimento</button>
-            <button type="button" class="sub-tab-btn" id="mel-tab-notas" onclick="trocarSubAbaMelinda('notas')">Anotações</button>
+          <!-- Cards de Navegação: Vacinas | Crescimento | Anotações -->
+          <div class="melinda-nav-cards">
+            <button type="button" class="melinda-nav-card active" id="mel-tab-vacinas" onclick="trocarSubAbaMelinda('vacinas')">
+              <div class="melinda-nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M18 2l4 4"></path><path d="M17 7l3-3"></path><path d="M19 9L8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"></path><path d="M9 11l4 4"></path><path d="M5 19l-3 3"></path><path d="M14 4l6 6"></path></svg>
+              </div>
+              <span>Vacinas</span>
+            </button>
+
+            <button type="button" class="melinda-nav-card" id="mel-tab-crescimento" onclick="trocarSubAbaMelinda('crescimento')">
+              <div class="melinda-nav-icon">
+                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              </div>
+              <span>Crescimento</span>
+            </button>
+
+            <button type="button" class="melinda-nav-card" id="mel-tab-notas" onclick="trocarSubAbaMelinda('notas')">
+              <div class="melinda-nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+              </div>
+              <span>Anotações</span>
+            </button>
           </div>
 
           <!-- Sub-aba 1: Caderneta de Vacinas -->
