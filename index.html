@@ -733,6 +733,112 @@
     .note-dates { font-size: 0.75rem; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
     .note-text { font-size: 0.82rem; color: var(--text-sec); white-space: pre-wrap; }
 
+    /* ==========================================================================
+       NOVA PÁGINA DE ANOTAÇÕES (ESTILO MODERNO + CARDS PASTEL)
+       ========================================================================== */
+    .notes-search-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 8px 12px; box-shadow: var(--shadow-sm);
+    }
+    .notes-search-bar svg { width: 18px; height: 18px; color: var(--text-muted); stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+    .notes-search-input {
+      flex: 1; border: none; background: transparent; outline: none;
+      font-family: var(--font-main); font-size: 0.9rem; color: var(--text-main);
+    }
+    .notes-mic-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--bg-app); color: var(--hero-bg); display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.18s ease;
+    }
+    .notes-mic-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .notes-mic-btn.recording { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
+
+    .notes-quick-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .quick-note-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; text-align: left; cursor: pointer;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.18s var(--ease), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .quick-note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+    .quick-note-card:active { transform: scale(0.98); }
+
+    .quick-note-card.accent {
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+      border-color: transparent; color: #ffffff; box-shadow: 0 12px 24px -8px rgba(67, 56, 202, 0.45);
+    }
+    .quick-note-card.accent .quick-note-sub { color: rgba(255,255,255,0.78); }
+    .quick-note-card.accent .quick-note-icon { background: rgba(255,255,255,0.16); color: #ffffff; }
+
+    .quick-note-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--primary-soft); color: var(--hero-bg);
+      display: grid; place-items: center;
+    }
+    .quick-note-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .quick-note-title { font-size: 0.94rem; font-weight: 700; line-height: 1.2; }
+    .quick-note-sub { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+
+    /* Cards de Notas Recentes (Pastel) */
+    .recent-notes-list { display: flex; flex-direction: column; gap: 12px; }
+    .recent-note-card {
+      border-radius: 20px; padding: 16px 18px; border: 1px solid rgba(15, 23, 42, 0.06);
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease;
+      position: relative;
+    }
+    .recent-note-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .note-bg-azul { background: #e8f4fd; }
+    .note-bg-verde { background: #eaf7ee; }
+    .note-bg-lavanda { background: #f1effe; }
+    .note-bg-ambar { background: #fef6e4; }
+    .note-bg-branco { background: var(--surface); border-color: var(--border); }
+
+    .recent-note-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .recent-note-title { font-size: 1rem; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+    .recent-note-kebab {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.75); color: var(--text-sec);
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .recent-note-kebab:hover { background: #ffffff; color: var(--text-main); }
+
+    .recent-note-body { font-size: 0.84rem; color: var(--text-sec); white-space: pre-wrap; margin-bottom: 10px; line-height: 1.45; }
+
+    .note-checklist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .note-chk-item { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text-main); cursor: pointer; }
+    .note-chk-box {
+      width: 17px; height: 17px; border-radius: 5px; border: 1.6px solid #64748b;
+      background: rgba(255,255,255,0.8); display: grid; place-items: center; flex-shrink: 0; color: transparent;
+    }
+    .note-chk-item.done .note-chk-box { background: var(--hero-bg); border-color: var(--hero-bg); color: #fff; }
+    .note-chk-item.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    .recent-note-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .note-tags-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .note-tag-pill {
+      font-size: 0.7rem; font-weight: 600; color: var(--text-sec);
+      background: rgba(255,255,255,0.85); border: 1px solid rgba(15,23,42,0.08);
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .note-date-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Seletor de cores e checklist no modal */
+    .color-dots { display: flex; gap: 10px; align-items: center; }
+    .color-dot-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform 0.15s ease;
+    }
+    .color-dot-btn.active { border-color: var(--hero-bg); transform: scale(1.12); }
+
+    .modal-chk-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .modal-chk-row input[type="text"] { flex: 1; padding: 7px 10px; font-size: 0.84rem; }
+
     /* Sub-abas (Anotações / Compras) */
     .sub-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
@@ -1326,17 +1432,66 @@
             <button type="button" class="sub-tab-btn" id="subtab-compras" onclick="trocarSubAbaNotas('compras')">Compras / Desejos</button>
           </div>
 
-          <!-- Sub-aba 1: Anotações Pessoais -->
-          <div id="painel-notas-pessoais">
-            <div class="card">
-              <div class="section-top">
-                <div>
-                  <h2 class="section-title">Anotações Pessoais</h2>
-                  <p class="section-sub">Organizadas automaticamente por ano</p>
+          <!-- Sub-aba 1: Anotações Pessoais (Novo Layout) -->
+          <div id="painel-notas-pessoais" style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Barra de Busca + Ditado -->
+            <div class="notes-search-bar">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="notes-search-input" class="notes-search-input" placeholder="Buscar notas, tags..." oninput="renderizarAnotacoesPorAno()" />
+              <button type="button" class="notes-mic-btn" id="btn-search-voice" onclick="iniciarDitadoBusca()" title="Buscar por voz" aria-label="Buscar por voz">
+                <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+              </button>
+            </div>
+
+            <!-- Grid 2x2 de Ações Rápidas -->
+            <div class="notes-quick-grid">
+              <button type="button" class="quick-note-card" onclick="abrirModalNota(null, 'texto')">
+                <div class="quick-note-icon">
+                  <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNota()">+ Anotação</button>
+                <div>
+                  <div class="quick-note-title">Nota de Texto</div>
+                  <div class="quick-note-sub">Escreva ideias, listas e lembretes</div>
+                </div>
+              </button>
+
+              <button type="button" class="quick-note-card accent" onclick="abrirModalNota(null, 'voz')">
+                <div class="quick-note-icon">
+                  <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+                </div>
+                <div>
+                  <div class="quick-note-title">Nota de Voz</div>
+                  <div class="quick-note-sub">Fale e transcreva para texto na hora</div>
+                </div>
+              </button>
+
+              <button type="button" class="quick-note-card" onclick="abrirModalNota(null, 'imagem')">
+                <div class="quick-note-icon">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                </div>
+                <div>
+                  <div class="quick-note-title">Nota de Imagem</div>
+                  <div class="quick-note-sub">Extraia texto de fotos (OCR)</div>
+                </div>
+              </button>
+
+              <button type="button" class="quick-note-card" onclick="trocarSubAbaNotas('compras')">
+                <div class="quick-note-icon">
+                  <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                </div>
+                <div>
+                  <div class="quick-note-title">Compras / Desejos</div>
+                  <div class="quick-note-sub">Acesse sua lista e prioridades</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Lista de Notas Recentes -->
+            <div>
+              <div class="section-top" style="margin-bottom:10px;">
+                <h2 class="section-title">Notas Recentes</h2>
               </div>
-              <div id="lista-notas"></div>
+              <div id="lista-notas" class="recent-notes-list"></div>
             </div>
           </div>
 
@@ -1823,15 +1978,47 @@
     </div>
   </div>
 
-  <!-- MODAL: ANOTAÇÃO -->
+  <!-- MODAL: ANOTAÇÃO (TEXTO, VOZ, OCR, CHECKLIST, TAGS E COR) -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom: 16px;">Anotação</h2>
-      <input type="hidden" id="nota-id" />
-      <div class="field-group">
-        <label class="field-label" for="nota-ano">Ano de Referência</label>
-        <input type="number" id="nota-ano" class="soft-input" min="2020" max="2100" />
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <h2 class="section-title" id="modal-nota-titulo">Nova Anotação</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-nota-voz" onclick="alternarDitadoNota()">🎙️ Falar</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            📷 OCR
+            <input type="file" id="nota-ocr-input" accept="image/*" class="hidden" onchange="lerTextoImagemNota(this.files)" />
+          </label>
+        </div>
       </div>
+
+      <input type="hidden" id="nota-id" />
+      <input type="hidden" id="nota-cor" value="azul" />
+
+      <div class="field-group">
+        <label class="field-label" for="nota-titulo">Título *</label>
+        <input type="text" id="nota-titulo" class="soft-input" placeholder="Ex: Rotina da semana, Ideias..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="nota-texto">Texto</label>
+        <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou toque em Falar para transcrever..."></textarea>
+      </div>
+
+      <!-- Checklist opcional -->
+      <div class="field-group">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <label class="field-label" style="margin:0;">Checklist (opcional)</label>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarItemChecklistModal()">+ Item</button>
+        </div>
+        <div id="nota-checklist-editor"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="nota-tags">Tags (separadas por vírgula)</label>
+        <input type="text" id="nota-tags" class="soft-input" placeholder="Ex: Pessoal, Casa, Trabalho" />
+      </div>
+
       <div class="row-2col">
         <div class="field-group">
           <label class="field-label" for="nota-inicio">Início (opcional)</label>
@@ -1842,16 +2029,21 @@
           <input type="date" id="nota-fim" class="soft-input" />
         </div>
       </div>
+
       <div class="field-group">
-        <label class="field-label" for="nota-titulo">Título</label>
-        <input type="text" id="nota-titulo" class="soft-input" placeholder="Ex: Planejamento de Férias" />
+        <label class="field-label">Cor do cartão</label>
+        <div class="color-dots" id="nota-color-dots">
+          <button type="button" class="color-dot-btn active" data-cor="azul" style="background:#e8f4fd;" onclick="selecionarCorNota('azul')"></button>
+          <button type="button" class="color-dot-btn" data-cor="verde" style="background:#eaf7ee;" onclick="selecionarCorNota('verde')"></button>
+          <button type="button" class="color-dot-btn" data-cor="lavanda" style="background:#f1effe;" onclick="selecionarCorNota('lavanda')"></button>
+          <button type="button" class="color-dot-btn" data-cor="ambar" style="background:#fef6e4;" onclick="selecionarCorNota('ambar')"></button>
+          <button type="button" class="color-dot-btn" data-cor="branco" style="background:#ffffff; border-color:#cbd5e1;" onclick="selecionarCorNota('branco')"></button>
+        </div>
       </div>
-      <div class="field-group">
-        <label class="field-label" for="nota-texto">Detalhes</label>
-        <textarea id="nota-texto" class="soft-input" rows="5" placeholder="Escreva suas observações..."></textarea>
-      </div>
-      <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-nota')">Cancelar</button>
+
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="pararDitadoNota(); fecharModal('modal-nota')">Cancelar</button>
+        <button type="button" class="btn btn-danger hidden" id="btn-excluir-nota-modal" style="flex:1;" onclick="excluirNotaDoModal()">Excluir</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNota()">Salvar</button>
       </div>
     </div>
@@ -3713,44 +3905,70 @@
       return '';
     }
 
+    let checklistModalTemp = [];
+    let reconhecimentoVoz = null;
+    let ditandoNota = false;
+
+    function tempoRelativoNota(iso) {
+      if (!iso) return 'Recente';
+      const diffDias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+      if (diffDias <= 0) return 'Hoje';
+      if (diffDias === 1) return 'Ontem';
+      if (diffDias < 30) return `Há ${diffDias} dias`;
+      return new Date(iso).toLocaleDateString('pt-BR');
+    }
+
     function renderizarAnotacoesPorAno() {
       const container = $('lista-notas');
-      if (todasNotas.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação registrada ainda.</p>`;
+      const busca = normalizarTexto($('notes-search-input')?.value || '');
+
+      const filtradas = busca
+        ? todasNotas.filter((n) => {
+            const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
+            const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
+            return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
+          })
+        : todasNotas;
+
+      if (filtradas.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`;
         return;
       }
 
-      const grupos = {};
-      todasNotas.forEach((n) => {
-        const ano = (n.mes && n.mes.includes('/')) ? n.mes.split('/')[1] : String(new Date().getFullYear());
-        if (!grupos[ano]) grupos[ano] = [];
-        grupos[ano].push(n);
-      });
+      container.innerHTML = filtradas.map((n) => {
+        const corClass = `note-bg-${n.cor || 'azul'}`;
+        const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean) : [];
+        const checklist = Array.isArray(n.checklist) ? n.checklist : [];
+        const intervalo = formatarIntervaloNota(n);
+        const dataLabel = intervalo || tempoRelativoNota(n.created_at);
 
-      const anosOrdenados = Object.keys(grupos).sort((a, b) => Number(b) - Number(a));
-      container.innerHTML = anosOrdenados.map((ano, idx) => `
-        <div class="year-accordion ${idx === 0 ? 'open' : ''}">
-          <button type="button" class="year-acc-header" onclick="this.parentElement.classList.toggle('open')">
-            <span>Anotações ${ano} (${grupos[ano].length})</span>
-            <span class="year-acc-chevron">▼</span>
-          </button>
-          <div class="year-acc-body">
-            ${grupos[ano].map((n) => {
-              const intervalo = formatarIntervaloNota(n);
-              return `
-                <div class="note-card" onclick="abrirModalNota('${n.id}')">
-                  <div>
-                    <div class="note-title">${escHtml(n.titulo)}</div>
-                    ${intervalo ? `<div class="note-dates">${escHtml(intervalo)}</div>` : ''}
-                    <div class="note-text">${escHtml(n.texto || '')}</div>
+        return `
+          <div class="recent-note-card ${corClass}" onclick="abrirModalNota('${n.id}')">
+            <div class="recent-note-top">
+              <div class="recent-note-title">${escHtml(n.titulo)}</div>
+              <button type="button" class="recent-note-kebab" onclick="event.stopPropagation(); abrirModalNota('${n.id}')" aria-label="Editar nota">⋮</button>
+            </div>
+
+            ${checklist.length > 0 ? `
+              <div class="note-checklist">
+                ${checklist.map((item, idx) => `
+                  <div class="note-chk-item ${item.feito ? 'done' : ''}" onclick="event.stopPropagation(); alternarChecklistNota('${n.id}', ${idx})">
+                    <div class="note-chk-box">✓</div>
+                    <span>${escHtml(item.texto)}</span>
                   </div>
-                  <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); excluirNota('${n.id}')">Excluir</button>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
+                `).join('')}
+              </div>` : ''}
+
+            ${n.texto ? `<div class="recent-note-body">${escHtml(n.texto)}</div>` : ''}
+
+            <div class="recent-note-footer">
+              <div class="note-tags-row">
+                ${tags.map((t) => `<span class="note-tag-pill">${escHtml(t)}</span>`).join('')}
+              </div>
+              <span class="note-date-label">📅 ${escHtml(dataLabel)}</span>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     /* MODAIS & CRUD FINANCEIRO + NOTAS */
@@ -3931,28 +4149,145 @@
       await carregarTodosOsDados(mes);
     }
 
-    function abrirModalNota(id = null) {
+    async function alternarChecklistNota(notaId, idx) {
+      const nota = todasNotas.find((n) => n.id === notaId);
+      if (!nota || !Array.isArray(nota.checklist) || !nota.checklist[idx]) return;
+      const novaLista = nota.checklist.map((c, i) => (i === idx ? { ...c, feito: !c.feito } : c));
+      nota.checklist = novaLista;
+      renderizarAnotacoesPorAno();
+      await sb.from('notas').update({ checklist: novaLista }).eq('id', notaId);
+    }
+
+    function selecionarCorNota(cor) {
+      $('nota-cor').value = cor;
+      document.querySelectorAll('#nota-color-dots .color-dot-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cor === cor);
+      });
+    }
+
+    function renderizarChecklistEditor() {
+      const el = $('nota-checklist-editor');
+      el.innerHTML = checklistModalTemp.map((item, idx) => `
+        <div class="modal-chk-row">
+          <input type="checkbox" ${item.feito ? 'checked' : ''} onchange="checklistModalTemp[${idx}].feito = this.checked" />
+          <input type="text" class="soft-input" value="${escHtml(item.texto)}" placeholder="Item da lista..." oninput="checklistModalTemp[${idx}].texto = this.value" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()">×</button>
+        </div>
+      `).join('');
+    }
+
+    function adicionarItemChecklistModal() {
+      checklistModalTemp.push({ texto: '', feito: false });
+      renderizarChecklistEditor();
+    }
+
+    function abrirModalNota(id = null, modoRapido = 'texto') {
+      pararDitadoNota();
       const nota = id ? todasNotas.find((n) => n.id === id) : null;
-      const anoPadrao = nota?.mes?.includes('/') ? nota.mes.split('/')[1] : String(new Date().getFullYear());
+      $('modal-nota-titulo').textContent = nota ? 'Editar Anotação' : 'Nova Anotação';
       $('nota-id').value = nota ? nota.id : '';
-      $('nota-ano').value = anoPadrao;
       $('nota-inicio').value = nota ? (nota.data_inicio || '') : '';
       $('nota-fim').value = nota ? (nota.data_fim || '') : '';
       $('nota-titulo').value = nota ? nota.titulo : '';
-      $('nota-texto').value = nota ? nota.texto : '';
+      $('nota-texto').value = nota ? (nota.texto || '') : '';
+      $('nota-tags').value = nota && Array.isArray(nota.tags) ? nota.tags.join(', ') : '';
+      selecionarCorNota(nota?.cor || 'azul');
+
+      checklistModalTemp = nota && Array.isArray(nota.checklist) ? nota.checklist.map((c) => ({ ...c })) : [];
+      renderizarChecklistEditor();
+
+      $('btn-excluir-nota-modal').classList.toggle('hidden', !nota);
       $('modal-nota').classList.add('active');
+
+      if (!nota && modoRapido === 'voz') {
+        setTimeout(() => alternarDitadoNota(), 250);
+      } else if (!nota && modoRapido === 'imagem') {
+        setTimeout(() => $('nota-ocr-input').click(), 250);
+      }
+    }
+
+    function alternarDitadoNota() {
+      if (ditandoNota) return pararDitadoNota();
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('Seu navegador não suporta ditado por voz.');
+
+      reconhecimentoVoz = new SpeechRec();
+      reconhecimentoVoz.lang = 'pt-BR';
+      reconhecimentoVoz.continuous = true;
+      reconhecimentoVoz.interimResults = false;
+
+      reconhecimentoVoz.onstart = () => {
+        ditandoNota = true;
+        $('btn-nota-voz').textContent = '⏹️ Parar';
+        showToast('Ouvindo... pode falar.');
+      };
+      reconhecimentoVoz.onresult = (event) => {
+        const ultimo = event.results[event.results.length - 1][0].transcript;
+        const campo = $('nota-texto');
+        campo.value = (campo.value ? campo.value + ' ' : '') + ultimo.trim();
+      };
+      reconhecimentoVoz.onerror = () => pararDitadoNota();
+      reconhecimentoVoz.onend = () => pararDitadoNota();
+      reconhecimentoVoz.start();
+    }
+
+    function pararDitadoNota() {
+      if (reconhecimentoVoz) { try { reconhecimentoVoz.stop(); } catch {} }
+      ditandoNota = false;
+      if ($('btn-nota-voz')) $('btn-nota-voz').textContent = '🎙️ Falar';
+    }
+
+    function iniciarDitadoBusca() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('Busca por voz indisponível neste navegador.');
+      const rec = new SpeechRec();
+      rec.lang = 'pt-BR';
+      $('btn-search-voice').classList.add('recording');
+      rec.onresult = (e) => {
+        $('notes-search-input').value = e.results[0][0].transcript;
+        renderizarAnotacoesPorAno();
+      };
+      rec.onend = () => $('btn-search-voice').classList.remove('recording');
+      rec.start();
+    }
+
+    async function lerTextoImagemNota(fileList) {
+      if (!fileList || !fileList.length) return;
+      showToast('Lendo texto da imagem...');
+      try {
+        const res = await Tesseract.recognize(fileList[0], 'por');
+        const txt = (res?.data?.text || '').trim();
+        if (txt) {
+          const campo = $('nota-texto');
+          campo.value = (campo.value ? campo.value + '\n' : '') + txt;
+          showToast('Texto extraído com sucesso!');
+        } else {
+          showToast('Nenhum texto identificado na imagem.');
+        }
+      } catch {
+        showToast('Erro ao ler imagem.');
+      } finally {
+        $('nota-ocr-input').value = '';
+      }
     }
 
     async function salvarNota() {
+      pararDitadoNota();
       const id = $('nota-id').value;
-      const ano = $('nota-ano').value || String(new Date().getFullYear());
-      const mesAtual = String(new Date().getMonth() + 1).padStart(2, '0');
+      const agora = new Date();
+      const mes = `${String(agora.getMonth() + 1).padStart(2, '0')}/${agora.getFullYear()}`;
+      const tags = $('nota-tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+      const checklist = checklistModalTemp.filter((c) => c.texto.trim().length > 0);
+
       const payload = {
-        mes: `${mesAtual}/${ano}`,
+        mes,
         data_inicio: $('nota-inicio').value || '',
         data_fim: $('nota-fim').value || '',
         titulo: $('nota-titulo').value.trim() || 'Sem título',
-        texto: $('nota-texto').value.trim()
+        texto: $('nota-texto').value.trim(),
+        cor: $('nota-cor').value || 'azul',
+        tags,
+        checklist
       };
       const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
       if (error) return showToast('Erro ao salvar anotação.');
@@ -3961,9 +4296,11 @@
       await carregarTodosOsDados($('seletor-mes').value);
     }
 
-    async function excluirNota(id) {
-      if (!confirm('Deseja excluir esta anotação?')) return;
+    async function excluirNotaDoModal() {
+      const id = $('nota-id').value;
+      if (!id || !confirm('Deseja excluir esta anotação?')) return;
       await sb.from('notas').delete().eq('id', id);
+      fecharModal('modal-nota');
       showToast('Anotação excluída.');
       await carregarTodosOsDados($('seletor-mes').value);
     }
