@@ -2210,6 +2210,37 @@
       width: 18px; height: 18px; stroke: currentColor; fill: none;
       stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
     }
+
+    /* Lista de confirmação em lote do OCR de Vacinas */
+    .ocr-batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 46vh;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding: 2px 0;
+    }
+    .ocr-batch-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid #f5d0e4;
+      background: #fff8fb;
+      cursor: pointer;
+    }
+    .ocr-batch-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #CC5295;
+      flex-shrink: 0;
+    }
+    .ocr-batch-info { flex: 1; min-width: 0; }
+    .ocr-batch-title { font-size: 0.88rem; font-weight: 800; color: #660038; }
+    .ocr-batch-meta { font-size: 0.75rem; color: #7a3e60; margin-top: 3px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -3646,6 +3677,17 @@
         <div class="ocr-summary-box" id="ocr-vac-summary"></div>
         <p style="font-size:0.78rem; color:var(--text-muted); margin-top:10px;">Selecione em qual vacina deseja aplicar os dados lidos:</p>
         <div class="ocr-picker-list" id="ocr-vac-picker-list"></div>
+      </div>
+      
+      <!-- Confirmação em lote quando mais de uma vacina for identificada -->
+      <div id="ocr-vac-batch-wrap" class="hidden">
+        <p style="font-size:0.8rem; color:var(--text-sec);" id="ocr-vac-batch-sub">Confirme as vacinas que deseja preencher automaticamente:</p>
+        <div class="ocr-batch-list" id="ocr-vac-batch-list" ontouchstart="event.stopPropagation()"></div>
+        <div class="modal-center-action-wrap" style="margin-top: 14px;">
+          <button type="button" class="modal-circle-action" id="btn-confirmar-lote-ocr" onclick="confirmarLoteOcrVacinas()" title="Preencher vacinas selecionadas" aria-label="Confirmar">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -6523,18 +6565,21 @@
     }
 
     /* ========================================================================
-       SCANNER OCR DE VACINAS (MELINDA)
+       SCANNER OCR DE VACINAS (IA DE VISÃO • 1 OU MÚLTIPLAS VACINAS)
        ======================================================================== */
     let ocrVacinaEmAndamento = false;
     let ocrVacinaDadosTemp = null;
+    let ocrLoteResultados = [];
 
     function abrirModalOcrVacinas() {
       ocrVacinaEmAndamento = false;
       ocrVacinaDadosTemp = null;
+      ocrLoteResultados = [];
 
       $('ocr-vac-modal-titulo').textContent = 'Ler etiqueta ou caderneta';
       $('ocr-vac-options-grid').classList.remove('hidden', 'has-selection');
       $('ocr-vac-picker-wrap').classList.add('hidden');
+      $('ocr-vac-batch-wrap')?.classList.add('hidden');
       $('vac-ocr-camera').value = '';
       $('vac-ocr-galeria').value = '';
 
@@ -6550,6 +6595,66 @@
       $('modal-melinda-ocr').classList.add('active');
     }
 
+    function comprimirImagemParaBase64(file, maxLado = 1600) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxLado || height > maxLado) {
+            const ratio = Math.min(maxLado / width, maxLado / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Falha ao ler imagem.')); };
+        img.src = url;
+      });
+    }
+
+    function encontrarVacinaPorNome(nomeLido) {
+      const norm = normalizarTexto(nomeLido);
+      if (!norm) return null;
+
+      let encontrada = melindaVacinas.find((v) => normalizarTexto(v.nome) === norm);
+      if (encontrada) return encontrada;
+
+      encontrada = melindaVacinas.find((v) => norm.includes(normalizarTexto(v.nome)) || normalizarTexto(v.nome).includes(norm));
+      if (encontrada) return encontrada;
+
+      const apelidos = [
+        { chave: 'bcg', termos: ['bcg'] },
+        { chave: 'hepatite b', termos: ['hepatite b', 'hep b', 'hepb'] },
+        { chave: 'hepatite a', termos: ['hepatite a', 'hep a', 'hepa'] },
+        { chave: 'penta', termos: ['penta', 'pentavalente'] },
+        { chave: 'vip', termos: ['vip', 'poliomielite', 'polio inativada'] },
+        { chave: 'vop', termos: ['vop', 'polio oral'] },
+        { chave: 'rotavirus', termos: ['rotavirus', 'vorh'] },
+        { chave: 'pneumococica', termos: ['pneumo', 'pneumococica', 'vpc'] },
+        { chave: 'meningococica', termos: ['meningo', 'meningococica', 'men c', 'men b', 'acwy'] },
+        { chave: 'febre amarela', termos: ['febre amarela'] },
+        { chave: 'triplice viral', termos: ['triplice viral', 'scr'] },
+        { chave: 'tetra viral', termos: ['tetra viral', 'tetraviral'] },
+        { chave: 'dtp', termos: ['dtp'] },
+        { chave: 'varicela', termos: ['varicela'] },
+        { chave: 'influenza', termos: ['influenza', 'gripe'] }
+      ];
+      for (const item of apelidos) {
+        if (item.termos.some((t) => norm.includes(t))) {
+          const v = melindaVacinas.find((x) => normalizarTexto(x.nome).includes(item.chave));
+          if (v) return v;
+        }
+      }
+      return null;
+    }
+
     async function processarOcrVacina(fileList, origem) {
       if (!fileList || !fileList.length || ocrVacinaEmAndamento) return;
       ocrVacinaEmAndamento = true;
@@ -6563,42 +6668,64 @@
       $('ocr-vac-options-grid').classList.add('has-selection');
       btnOutro.classList.add('is-hidden-opt');
       btnEscolhido.classList.add('is-loading');
-      $(`ocr-vac-title-${origem}`).textContent = 'Escaneando';
-      $(`ocr-vac-sub-${origem}`).textContent = 'Lendo imagem...';
+      $(`ocr-vac-title-${origem}`).textContent = 'Analisando';
+      $(`ocr-vac-sub-${origem}`).textContent = 'Lendo com IA...';
 
       try {
         const inicio = Date.now();
-        const res = await Tesseract.recognize(file, 'por', {
-          logger: (m) => {
-            if (m.status === 'recognizing text') {
-              $(`ocr-vac-sub-${origem}`).textContent = `Analisando ${Math.round((m.progress || 0) * 100)}%`;
-            }
-          }
+        const { base64, mimeType } = await comprimirImagemParaBase64(file);
+
+        const resp = await fetch('/api/ocr-vacinas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: base64,
+            mimeType,
+            vacinasExistentes: melindaVacinas.map((v) => v.nome)
+          })
         });
+
+        const json = await resp.json();
+        if (!resp.ok) throw new Error(json.error || 'Erro ao analisar imagem.');
 
         const decorrido = Date.now() - inicio;
         if (decorrido < 1000) await new Promise((r) => setTimeout(r, 1000 - decorrido));
 
-        const dados = extrairDadosVacinaOCR(res?.data?.text || '');
-        ocrVacinaDadosTemp = dados;
+        const registros = (json.registros || []).map((r) => ({
+          ...r,
+          vacina: encontrarVacinaPorNome(r.vacina_nome)
+        }));
+
+        const identificados = registros.filter((r) => r.vacina);
 
         btnEscolhido.classList.remove('is-loading');
         btnEscolhido.classList.add('is-done');
         $(`ocr-vac-icon-${origem}`).innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-        $(`ocr-vac-title-${origem}`).textContent = dados.vacina ? dados.vacina.nome : 'Leitura pronta!';
-        $(`ocr-vac-sub-${origem}`).textContent = dados.vacina ? 'Vacina identificada' : 'Escolha a vacina';
+        $(`ocr-vac-title-${origem}`).textContent = identificados.length > 1
+          ? `${identificados.length} doses lidas!`
+          : (identificados.length === 1 ? identificados[0].vacina.nome : 'Leitura pronta!');
+        $(`ocr-vac-sub-${origem}`).textContent = identificados.length > 1
+          ? 'Confirme para preencher'
+          : (identificados.length === 1 ? 'Vacina identificada' : 'Escolha a vacina');
         haptic(15);
 
         await new Promise((r) => setTimeout(r, 650));
 
-        if (dados.vacina) {
+        if (identificados.length === 1) {
+          // Comportamento mantido para 1 única vacina: abre o formulário preenchido para revisão
+          ocrVacinaDadosTemp = identificados[0];
           fecharModal('modal-melinda-ocr');
-          aplicarDadosOcrNaVacina(dados.vacina.id);
+          aplicarDadosOcrNaVacina(identificados[0].vacina.id);
+        } else if (identificados.length > 1) {
+          // Múltiplas vacinas: exibe lista para confirmação em lote
+          mostrarConfirmacaoLoteOcr(identificados);
         } else {
-          mostrarSeletorVacinaOcr(dados);
+          // Nenhuma vacina reconhecida pelo nome: abre seletor manual com os dados lidos
+          ocrVacinaDadosTemp = registros[0] || { data_aplicacao: '', data_proxima: '', lote: '', unidade: '', obs: '' };
+          mostrarSeletorVacinaOcr(ocrVacinaDadosTemp);
         }
-      } catch {
-        showToast('Não foi possível ler a imagem. Tente uma foto mais nítida.');
+      } catch (err) {
+        showToast(err.message || 'Não foi possível ler a imagem.');
         fecharModal('modal-melinda-ocr');
       } finally {
         ocrVacinaEmAndamento = false;
@@ -6607,82 +6734,103 @@
       }
     }
 
-    function extrairDadosVacinaOCR(textoBruto) {
-      const norm = normalizarTexto(textoBruto);
-      const linhas = textoBruto.split('\n').map((l) => l.replace(/[|©®]/g, '').trim()).filter((l) => l.length > 1);
+    function mostrarConfirmacaoLoteOcr(lista) {
+      ocrLoteResultados = lista;
+      $('ocr-vac-modal-titulo').textContent = `${lista.length} vacinas identificadas`;
+      $('ocr-vac-options-grid').classList.add('hidden');
+      $('ocr-vac-picker-wrap').classList.add('hidden');
+      $('ocr-vac-batch-wrap').classList.remove('hidden');
 
-      // 1. Identificar vacina prioritariamente
-      const apelidos = [
-        { chave: 'bcg', termos: ['bcg'] },
-        { chave: 'hepatite b', termos: ['hepatite b', 'hep b', 'hepb'] },
-        { chave: 'hepatite a', termos: ['hepatite a', 'hep a', 'hepa'] },
-        { chave: 'penta', termos: ['penta', 'pentavalente', 'dtp+hb', 'dtp/hb'] },
-        { chave: 'vip', termos: ['vip', 'poliomielite', 'polio inativada'] },
-        { chave: 'vop', termos: ['vop', 'polio oral', 'gotinha'] },
-        { chave: 'rotavirus', termos: ['rotavirus', 'vorh'] },
-        { chave: 'pneumococica', termos: ['pneumo', 'pneumococica', 'vpc10', 'vpc13', 'pcv'] },
-        { chave: 'meningococica', termos: ['meningo', 'meningococica', 'men c', 'men b', 'acwy'] },
-        { chave: 'febre amarela', termos: ['febre amarela'] },
-        { chave: 'triplice viral', termos: ['triplice viral', 'scr', 'sarampo'] },
-        { chave: 'tetra viral', termos: ['tetra viral', 'tetraviral', 'scrv'] },
-        { chave: 'dtp', termos: ['dtp', 'triplice bacteriana'] },
-        { chave: 'varicela', termos: ['varicela', 'catapora'] },
-        { chave: 'influenza', termos: ['influenza', 'gripe'] }
-      ];
+      $('ocr-vac-batch-list').innerHTML = lista.map((item, idx) => {
+        const detalhes = [
+          item.dose_nome ? `<strong>${escHtml(item.dose_nome)}</strong>` : '',
+          item.data_aplicacao ? `Data: ${formatarDataBR(item.data_aplicacao)}` : '',
+          item.lote ? `Lote: ${escHtml(item.lote)}` : '',
+          item.unidade ? `Unid.: ${escHtml(item.unidade)}` : '',
+          item.obs ? `Obs.: ${escHtml(item.obs)}` : ''
+        ].filter(Boolean).join(' • ');
 
-      let vacinaEncontrada = melindaVacinas.find((v) => norm.includes(normalizarTexto(v.nome)));
-      if (!vacinaEncontrada) {
-        for (const item of apelidos) {
-          if (item.termos.some((t) => norm.includes(t))) {
-            vacinaEncontrada = melindaVacinas.find((v) => normalizarTexto(v.nome).includes(item.chave));
-            if (vacinaEncontrada) break;
+        return `
+          <label class="ocr-batch-card">
+            <input type="checkbox" class="ocr-batch-chk" value="${idx}" checked />
+            <div class="ocr-batch-info">
+              <div class="ocr-batch-title">${escHtml(item.vacina.nome)}</div>
+              <div class="ocr-batch-meta">${detalhes || 'Dados prontos para preencher'}</div>
+            </div>
+          </label>`;
+      }).join('');
+    }
+
+    async function confirmarLoteOcrVacinas() {
+      const selecionados = Array.from(document.querySelectorAll('.ocr-batch-chk:checked'))
+        .map((c) => ocrLoteResultados[parseInt(c.value, 10)])
+        .filter(Boolean);
+
+      if (selecionados.length === 0) return showToast('Selecione ao menos uma vacina.');
+
+      const btn = $('btn-confirmar-lote-ocr');
+      btn.disabled = true;
+
+      try {
+        // Agrupa alterações por vacina para salvar apenas 1 vez por card no Supabase
+        const mapaVacinas = new Map();
+
+        selecionados.forEach((item) => {
+          const v = melindaVacinas.find((x) => x.id === item.vacina.id);
+          if (!v) return;
+          if (!mapaVacinas.has(v.id)) {
+            mapaVacinas.set(v.id, Array.isArray(v.doses) ? v.doses.map((d) => ({ ...d })) : []);
           }
-        }
+          const doses = mapaVacinas.get(v.id);
+
+          // Tenta achar a dose correspondente pelo nome (ex: "2ª Dose") ou a próxima pendente
+          const normDose = normalizarTexto(item.dose_nome);
+          let idxDose = doses.findIndex((d) => normDose && normalizarTexto(d.nome).includes(normDose));
+          if (idxDose < 0) idxDose = doses.findIndex((d) => !d.data_aplicacao);
+
+          if (idxDose >= 0) {
+            const atual = doses[idxDose];
+            doses[idxDose] = {
+              nome: atual.nome,
+              data_aplicacao: item.data_aplicacao || atual.data_aplicacao || '',
+              lote: item.lote || atual.lote || '',
+              unidade: item.unidade || atual.unidade || '',
+              data_proxima: item.data_proxima || atual.data_proxima || '',
+              obs: item.obs || atual.obs || ''
+            };
+          } else {
+            doses.push({
+              nome: item.dose_nome || `${doses.length + 1}ª Dose`,
+              data_aplicacao: item.data_aplicacao || '',
+              lote: item.lote || '',
+              unidade: item.unidade || '',
+              data_proxima: item.data_proxima || '',
+              obs: item.obs || ''
+            });
+          }
+        });
+
+        await Promise.all(
+          Array.from(mapaVacinas.entries()).map(([vacId, doses]) =>
+            sb.from('melinda_vacinas').update({ doses }).eq('id', vacId)
+          )
+        );
+
+        fecharModal('modal-melinda-ocr');
+        haptic(15);
+        showToast(`${selecionados.length} dose(s) preenchida(s) com sucesso!`);
+        await carregarTodosOsDados();
+      } catch {
+        showToast('Erro ao salvar vacinas no banco.');
+      } finally {
+        btn.disabled = false;
       }
-
-      // 2. Datas (DD/MM/AAAA ou DD/MM/AA)
-      const datasISO = [];
-      const regexData = /\b(\d{2})[\/\-\.](\d{2})[\/\-\.](\d{2,4})\b/g;
-      let m;
-      while ((m = regexData.exec(textoBruto)) !== null) {
-        const dia = parseInt(m[1], 10);
-        const mes = parseInt(m[2], 10);
-        let ano = m[3];
-        if (ano.length === 2) ano = `20${ano}`;
-        if (dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12) {
-          const iso = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-          if (!datasISO.includes(iso)) datasISO.push(iso);
-        }
-      }
-      datasISO.sort();
-      const data_aplicacao = datasISO[0] || '';
-      const data_proxima = datasISO.length > 1 ? datasISO[datasISO.length - 1] : '';
-
-      // 3. Lote
-      let lote = '';
-      const mLote = textoBruto.match(/(?:lote|lot|lt)[\s\:\.\-]*([A-Z0-9\-\/]{3,20})/i);
-      if (mLote) lote = mLote[1].trim();
-
-      // 4. Unidade
-      let unidade = '';
-      if (/\b(ubs|usf|psf|posto|unidade basica)\b/.test(norm)) unidade = 'UBS';
-      else if (/\b(clinica|hospital|laboratorio|vacinacao|instituto)\b/.test(norm)) unidade = 'Clínica';
-
-      // 5. Observações (demais informações relevantes)
-      const linhasObs = linhas.filter((l) => {
-        const ln = normalizarTexto(l);
-        if (vacinaEncontrada && ln === normalizarTexto(vacinaEncontrada.nome)) return false;
-        if (lote && l.includes(lote) && l.length < 24) return false;
-        return l.length >= 4;
-      });
-      const obs = linhasObs.slice(0, 5).join(' • ').slice(0, 260);
-
-      return { vacina: vacinaEncontrada || null, data_aplicacao, data_proxima, lote, unidade, obs };
     }
 
     function mostrarSeletorVacinaOcr(dados) {
       $('ocr-vac-modal-titulo').textContent = 'Qual vacina preencher?';
       $('ocr-vac-options-grid').classList.add('hidden');
+      $('ocr-vac-batch-wrap')?.classList.add('hidden');
       $('ocr-vac-picker-wrap').classList.remove('hidden');
 
       const partes = [
@@ -6694,7 +6842,7 @@
 
       $('ocr-vac-summary').innerHTML = partes.length > 0
         ? partes.join(' • ')
-        : 'Texto extraído pronto para ir para <strong>Observações</strong>.';
+        : 'Nenhuma vacina identificada automaticamente. Escolha abaixo para preencher:';
 
       $('ocr-vac-picker-list').innerHTML = melindaVacinas.map((v) => `
         <button type="button" class="ocr-picker-item" onclick="fecharModal('modal-melinda-ocr'); aplicarDadosOcrNaVacina('${v.id}')">
@@ -6709,8 +6857,10 @@
       if (!v) return;
       abrirModalDoses(vacId);
       const doses = Array.isArray(v.doses) ? v.doses : [];
-      const proxPendenteIdx = doses.findIndex((d) => !d.data_aplicacao);
-      abrirFormDose(proxPendenteIdx >= 0 ? proxPendenteIdx : -1, ocrVacinaDadosTemp);
+      const normDose = normalizarTexto(ocrVacinaDadosTemp?.dose_nome || '');
+      let idx = doses.findIndex((d) => normDose && normalizarTexto(d.nome).includes(normDose));
+      if (idx < 0) idx = doses.findIndex((d) => !d.data_aplicacao);
+      abrirFormDose(idx >= 0 ? idx : -1, ocrVacinaDadosTemp);
       showToast('Campos preenchidos pelo OCR! Revise e confirme.');
     }
 
