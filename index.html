@@ -4487,14 +4487,13 @@
         showToast(err.message || 'Erro ao salvar carteirinha.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Salvar';
       }
     }
 
     async function excluirPlanoSaude() {
       const id = $('plano-id').value;
       if (!id) return;
-      if (!(await confirmarAcao('Deseja excluir esta carteirinha?')) return;
+      if (!await confirmarAcao('Deseja excluir esta carteirinha?')) return;
       await sb.from('planos_saude').delete().eq('id', id);
       fecharModal('modal-plano-saude');
       showToast('Carteirinha excluída.');
@@ -5213,12 +5212,11 @@
         showToast(err.message || 'Erro ao salvar registro de saúde.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Salvar';
       }
     }
 
     async function excluirSaude(id) {
-      if (!(await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
+      if (!await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
       const item = historicoSaude.find((s) => s.id === id);
       if (item && Array.isArray(item.anexos) && item.anexos.length > 0) {
         await sb.storage.from(BUCKET_SAUDE).remove(item.anexos);
@@ -5519,13 +5517,13 @@
       const mes = $('seletor-mes').value;
 
       if (id === 'receita') {
-        if (!(await confirmarAcao('Deseja excluir o salário/receita deste mês?')) return;
+        if (!await confirmarAcao('Deseja excluir o salário/receita deste mês?')) return;
         await sb.from('receitas').delete().eq('mes', mes);
         fecharModal('modal-registro');
         showToast('Receita excluída.');
         await carregarTodosOsDados(mes);
       } else {
-        if (!(await confirmarAcao('Deseja excluir esta despesa?')) return;
+        if (!await confirmarAcao('Deseja excluir esta despesa?')) return;
         await sb.from('despesas').delete().eq('id', id);
         fecharModal('modal-registro');
         showToast('Despesa excluída.');
@@ -5555,7 +5553,7 @@
     async function excluirSelecionados() {
       const ids = Array.from(document.querySelectorAll('.chk-select:checked')).map((c) => c.value);
       if (ids.length === 0) return showToast('Selecione ao menos um item.');
-      if (!(await confirmarAcao(`Excluir ${ids.length} registro(s)?`)) return;
+      if (!await confirmarAcao(`Excluir ${ids.length} registro(s)?`)) return;
       const mes = $('seletor-mes').value;
       if (ids.includes('receita')) await sb.from('receitas').delete().eq('mes', mes);
       const despIds = ids.filter((x) => x !== 'receita');
@@ -5714,7 +5712,7 @@
 
     async function excluirNotaDoModal() {
       const id = $('nota-id').value;
-      if (!id || !(await confirmarAcao('Deseja excluir esta anotação?')) return;
+      if (!id || !await confirmarAcao('Deseja excluir esta anotação?')) return;
       await sb.from('notas').delete().eq('id', id);
       fecharModal('modal-nota');
       showToast('Anotação excluída.');
@@ -5880,7 +5878,7 @@
 
     async function excluirCompraModal() {
       const id = $('compra-id').value;
-      if (!id || !(await confirmarAcao('Deseja excluir este item da lista?')) return;
+      if (!id || !await confirmarAcao('Deseja excluir este item da lista?')) return;
       await sb.from('compras_desejos').delete().eq('id', id);
       fecharModal('modal-compra');
       showToast('Item excluído.');
@@ -6193,7 +6191,7 @@
 
     async function excluirDoseVacina(idx) {
       const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
-      if (!v || !(await confirmarAcao('Excluir esta dose?')) return;
+      if (!v || !await confirmarAcao('Excluir esta dose?')) return;
       const dosesAtualizadas = v.doses.filter((_, i) => i !== idx);
       await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
       v.doses = dosesAtualizadas;
@@ -6203,7 +6201,7 @@
     }
 
     async function excluirVacinaAtual() {
-      if (!vacinaAbertaId || !(await confirmarAcao('Deseja excluir esta vacina e todas as suas doses?')) return;
+      if (!vacinaAbertaId || !await confirmarAcao('Deseja excluir esta vacina e todas as suas doses?')) return;
       await sb.from('melinda_vacinas').delete().eq('id', vacinaAbertaId);
       fecharModal('modal-melinda-doses');
       showToast('Vacina excluída.');
@@ -6689,7 +6687,7 @@
 
     async function excluirCrescimentoModal() {
       const id = $('cresc-id').value;
-      if (!id || !(await confirmarAcao('Excluir esta medição?')) return;
+      if (!id || !await confirmarAcao('Excluir esta medição?')) return;
       await sb.from('melinda_crescimento').delete().eq('id', id);
       fecharModal('modal-melinda-crescimento');
       showToast('Medição excluída.');
@@ -6745,7 +6743,7 @@
 
     async function excluirNotaMelindaModal() {
       const id = $('mel-nota-id').value;
-      if (!id || !(await confirmarAcao('Excluir esta anotação?')) return;
+      if (!id || !await confirmarAcao('Excluir esta anotação?')) return;
       await sb.from('melinda_notas').delete().eq('id', id);
       fecharModal('modal-melinda-nota');
       showToast('Anotação excluída.');
