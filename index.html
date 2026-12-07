@@ -18,7 +18,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
@@ -4421,17 +4420,6 @@
       grid.innerHTML = html;
     }
 
-      novosArquivosModal.forEach((item, i) => {
-        html += `
-          <div class="preview-item">
-            <img src="${item.previewUrl}" alt="Novo anexo" />
-            <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
-          </div>`;
-      });
-
-      grid.innerHTML = html;
-    }
-
     async function salvarSaude() {
       const titulo = $('saude-titulo').value.trim();
       const data = $('saude-data').value;
@@ -5577,6 +5565,7 @@
         link.click();
         showToast('Carteira de vacinação baixada em PNG HD!');
       }
+    }
 
     /* CRESCIMENTO MENSAL (COMPRIMENTO, PESO E PC) */
     function renderizarCrescimentoMelinda() {
