@@ -31,7 +31,7 @@ Retorne APENAS um JSON válido neste formato exato:
       "lote": "Código do lote ou vazio",
       "unidade": "UBS, Clínica, ou nome da unidade se houver",
       "data_proxima": "YYYY-MM-DD ou vazio",
-      "obs": "Outras informações úteis daquela dose (ex: Lab/Produt, validade, assinatura) ou vazio"
+      "obs": "Outras informações úteis daquela dose (ex: Lab/Produt, validade) ou vazio"
     }
   ]
 }
@@ -43,7 +43,7 @@ Regras:
 - Não invente dados.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -69,8 +69,9 @@ Regras:
       return res.status(response.status).json({ error: data?.error?.message || 'Erro na API do Gemini.' });
     }
 
-    const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{"registros":[]}';
-    const parsed = JSON.parse(texto);
+    const bruto = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{"registros":[]}';
+    const limpo = bruto.replace(/```json|```/gi, '').trim();
+    const parsed = JSON.parse(limpo);
     return res.status(200).json({ registros: Array.isArray(parsed.registros) ? parsed.registros : [] });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Erro ao processar imagem.' });
