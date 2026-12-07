@@ -2113,6 +2113,103 @@
       padding-bottom: 3px;
       pointer-events: none;
     }
+
+    /* ==========================================================================
+       SELETOR PERSONALIZADO GLOBAL (SUBSTITUI TODOS OS <SELECT> NATIVOS)
+       ========================================================================== */
+    #modal-select-picker { z-index: 350; }
+    #modal-select-picker.is-melinda {
+      --primary: #CC5295;
+      --primary-hover: #660038;
+      --primary-soft: #fff0f7;
+      --hero-bg: #660038;
+      --border: #f5d0e4;
+      --border-strong: #f0b6d6;
+    }
+    #modal-select-picker.is-melinda .modal-box {
+      border-top: 4px solid #CC5295;
+    }
+
+    .sp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 2px 0 4px;
+    }
+    .sp-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .sp-option:active { transform: scale(0.98); }
+    .sp-option.is-selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .sp-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.8px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all 0.16s ease;
+    }
+    .sp-option.is-selected .sp-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .sp-check svg {
+      width: 13px; height: 13px; stroke: currentColor; fill: none;
+      stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .sp-custom-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sp-custom-wrap .soft-input { flex: 1; }
+    .sp-custom-ok {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sp-custom-ok:active { transform: scale(0.94); }
+    .sp-custom-ok svg {
+      width: 18px; height: 18px; stroke: currentColor; fill: none;
+      stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+    }
   </style>
 </head>
 <body>
@@ -3704,6 +3801,32 @@
 
       <div class="modal-center-action-wrap" style="margin-top: 8px;">
         <button type="button" class="modal-circle-action" onclick="confirmarTimePicker()" title="Confirmar horário" aria-label="Confirmar horário">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELETOR PERSONALIZADO GLOBAL -->
+  <div id="modal-select-picker" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header" style="margin-bottom: 12px;">
+        <div>
+          <div class="detail-kicker" id="sp-kicker">Selecionar</div>
+          <h2 class="detail-title" id="sp-title">Escolha uma opção</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-select-picker')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sp-list" id="sp-list" ontouchstart="event.stopPropagation()"></div>
+
+      <div class="sp-custom-wrap hidden" id="sp-custom-wrap">
+        <input type="text" id="sp-custom-input" class="soft-input" placeholder="Ou digite outro nome..." onkeydown="if(event.key==='Enter') confirmarCustomSP()" />
+        <button type="button" class="sp-custom-ok" onclick="confirmarCustomSP()" title="Usar texto digitado" aria-label="Confirmar">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
       </div>
@@ -7341,6 +7464,147 @@
       }
       fecharModal('modal-timepicker');
     }
+
+    /* ========================================================================
+       SELETOR PERSONALIZADO GLOBAL + SUGESTÕES DE CONSULTAS E EXAMES (SAÚDE)
+       ======================================================================== */
+    const OPCOES_CONSULTAS_SAUDE = [
+      'Pediatra',
+      'Neuropediatra',
+      'Gastropediatra',
+      'Endocrinologista',
+      'Nutricionista',
+      'Proctologista',
+      'Clínico Geral',
+      'Cardiologista',
+      'Dermatologista',
+      'Ginecologista'
+    ];
+
+    const OPCOES_EXAMES_SAUDE = [
+      'Exame de Sangue (Hemograma)',
+      'Exame de Urina (EAS)',
+      'Exame de Fezes',
+      'Ultrassonografia',
+      'Raio-X',
+      'Eletrocardiograma',
+      'Glicemia / Jejum',
+      'Colesterol (Perfil Lipídico)',
+      'Tireoide (TSH / T4)',
+      'Tomografia / Ressonância'
+    ];
+
+    let _spTargetSelect = null;
+    let _spTargetInput = null;
+
+    function abrirSelectPicker(selectEl) {
+      _spTargetSelect = selectEl;
+      _spTargetInput = null;
+
+      const labelEl = selectEl.id ? document.querySelector(`label[for="${selectEl.id}"]`) : null;
+      const titulo = (labelEl?.textContent || selectEl.getAttribute('aria-label') || 'Escolha uma opção').replace('*', '').trim();
+      const atual = selectEl.value;
+
+      $('sp-kicker').textContent = 'Selecionar';
+      $('sp-title').textContent = titulo;
+      $('sp-custom-wrap').classList.add('hidden');
+
+      const opcoes = Array.from(selectEl.options).map((o) => ({ value: o.value, label: o.textContent.trim() }));
+      renderizarOpcoesSP(opcoes, atual);
+
+      const isMel = document.body.classList.contains('melinda-theme') || Boolean(selectEl.closest('[id^="modal-melinda"]'));
+      $('modal-select-picker').classList.toggle('is-melinda', isMel);
+      $('modal-select-picker').classList.add('active');
+    }
+
+    function abrirSaudeTituloPicker() {
+      const inputEl = $('saude-titulo');
+      if (!inputEl) return;
+      _spTargetSelect = null;
+      _spTargetInput = inputEl;
+
+      const isExame = $('saude-tipo')?.value === 'Exame';
+      const lista = isExame ? OPCOES_EXAMES_SAUDE : OPCOES_CONSULTAS_SAUDE;
+      const atual = inputEl.value.trim();
+
+      $('sp-kicker').textContent = isExame ? 'Sugestões de Exames' : 'Sugestões de Consultas';
+      $('sp-title').textContent = isExame ? 'Qual é o exame?' : 'Qual é a consulta?';
+      $('sp-custom-wrap').classList.remove('hidden');
+      $('sp-custom-input').value = lista.includes(atual) ? '' : atual;
+      $('sp-custom-input').placeholder = isExame ? 'Ou digite outro exame...' : 'Ou digite outra especialidade...';
+
+      renderizarOpcoesSP(lista.map((nome) => ({ value: nome, label: nome })), atual);
+
+      $('modal-select-picker').classList.toggle('is-melinda', false);
+      $('modal-select-picker').classList.add('active');
+    }
+
+    function renderizarOpcoesSP(opcoes, valorAtual) {
+      $('sp-list').innerHTML = opcoes.map((opt) => {
+        const selected = opt.value === valorAtual;
+        return `
+          <button type="button" class="sp-option ${selected ? 'is-selected' : ''}" onclick="selecionarOpcaoSP('${escHtml(opt.value).replace(/'/g, "\\'")}')">
+            <span>${escHtml(opt.label)}</span>
+            <span class="sp-check">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+          </button>`;
+      }).join('');
+    }
+
+    function selecionarOpcaoSP(valor) {
+      haptic(8);
+      if (_spTargetSelect) {
+        _spTargetSelect.value = valor;
+        _spTargetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (_spTargetInput) {
+        _spTargetInput.value = valor;
+        _spTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      fecharModal('modal-select-picker');
+    }
+
+    function confirmarCustomSP() {
+      const txt = $('sp-custom-input').value.trim();
+      if (!txt) return $('sp-custom-input').focus();
+      selecionarOpcaoSP(txt);
+    }
+
+    (function initCustomSelects() {
+      // 1. Substituir TODOS os <select> nativos pelo modal personalizado
+      document.querySelectorAll('select').forEach((sel) => {
+        sel.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          sel.blur();
+          abrirSelectPicker(sel);
+        });
+        sel.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            abrirSelectPicker(sel);
+          }
+        });
+      });
+
+      // 2. Tornar o campo "Nome da consulta ou exame" clicável com sugestões dinâmicas
+      const saudeTitulo = $('saude-titulo');
+      if (saudeTitulo) {
+        saudeTitulo.setAttribute('readonly', 'readonly');
+        saudeTitulo.style.cursor = 'pointer';
+        saudeTitulo.addEventListener('click', (e) => {
+          e.preventDefault();
+          saudeTitulo.blur();
+          abrirSaudeTituloPicker();
+        });
+      }
+
+      // 3. Fechar o seletor personalizado no gesto "Voltar" do celular
+      window.addEventListener('popstate', () => {
+        if ($('modal-select-picker')?.classList.contains('active')) {
+          fecharModal('modal-select-picker');
+        }
+      }, true);
+    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
