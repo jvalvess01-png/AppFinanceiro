@@ -18,6 +18,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
     :root {
@@ -1423,6 +1425,132 @@
     .melinda-nav-card.active .melinda-nav-icon {
       background: rgba(255, 255, 255, 0.18); color: #ffffff;
     }
+
+    /* ==========================================================================
+       BOTTOM SHEET GLOBAL + TEMA MELINDA + MICRO ANIMAÇÕES FLUIDAS
+       ========================================================================== */
+
+    /* Overlay com desfoque suave */
+    .modal-overlay {
+      background: rgba(0, 30, 36, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: flex-end;
+      padding: 0;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    /* Todos os modais em formato Bottom Sheet no mobile */
+    .modal-box {
+      max-width: 480px;
+      width: 100%;
+      border-radius: 28px 28px 0 0;
+      padding: 14px 20px calc(22px + env(safe-area-inset-bottom));
+      max-height: 92vh;
+      border: none;
+      transform: translateY(42px);
+      transition: transform 0.32s var(--ease), opacity 0.24s ease;
+      will-change: transform, opacity;
+    }
+    .modal-overlay.active .modal-box {
+      transform: translateY(0);
+    }
+
+    /* Alça visual nativa no topo dos Bottom Sheets (exceto modal-registro que já tem hero) */
+    .modal-box::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+    #modal-registro .modal-box::before { display: none; }
+
+    @media (min-width: 640px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+      .modal-box {
+        border-radius: 26px;
+        padding: 22px;
+        transform: scale(0.95) translateY(12px);
+      }
+      .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+      .modal-box::before { display: none; }
+    }
+
+    /* Paleta Rosa/Magenta em TODOS os modais da aba Melinda */
+    #modal-melinda-doses,
+    #modal-melinda-perfil,
+    #modal-melinda-vacina,
+    #modal-melinda-crescimento,
+    #modal-melinda-nota {
+      --primary: #CC5295;
+      --primary-hover: #660038;
+      --primary-soft: #fff0f7;
+      --hero-bg: #660038;
+      --border: #f5d0e4;
+      --border-strong: #f0b6d6;
+    }
+    #modal-melinda-doses .modal-box,
+    #modal-melinda-perfil .modal-box,
+    #modal-melinda-vacina .modal-box,
+    #modal-melinda-crescimento .modal-box,
+    #modal-melinda-nota .modal-box {
+      border-top: 4px solid #CC5295;
+    }
+    #modal-melinda-doses .soft-input:focus,
+    #modal-melinda-perfil .soft-input:focus,
+    #modal-melinda-vacina .soft-input:focus,
+    #modal-melinda-crescimento .soft-input:focus,
+    #modal-melinda-nota .soft-input:focus {
+      border-color: #CC5295;
+      box-shadow: 0 0 0 3px rgba(204, 82, 149, 0.16);
+    }
+
+    /* 3 colunas nos botões de anexo da aba Saúde (Galeria | Foto | PDF) */
+    .upload-actions-3 { grid-template-columns: repeat(3, 1fr); }
+    .att-pdf-tile {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; width: 68px; height: 68px; border-radius: 12px; padding: 6px;
+      background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+      font-size: 0.65rem; font-weight: 800; text-decoration: none; cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .att-pdf-tile:hover { background: #fee2e2; transform: translateY(-1px); }
+    .att-pdf-tile svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* Micro Animações Globais (Fluid UI) */
+    .btn, .mob-btn, .nav-btn, .person-chip, .cat-tile, .obs-chip, .quick-mini-btn, .melinda-nav-card, .expense-item, .health-row, .vac-card, .recent-note-card {
+      transition: transform 0.16s var(--ease), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    }
+    .btn:active, .mob-btn:active, .person-chip:active, .cat-tile:active, .obs-chip:active {
+      transform: scale(0.96);
+    }
+    .expense-item:active, .health-row:active, .vac-card:active, .recent-note-card:active {
+      transform: scale(0.985);
+    }
+    .tab-view.active {
+      animation: tabReveal 0.26s var(--ease);
+    }
+    @keyframes tabReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .profile-menu, .kebab-menu {
+      transform-origin: top right;
+      transition: opacity 0.18s var(--ease), transform 0.22s var(--ease), visibility 0.18s ease;
+    }
+    .profile-menu { transform-origin: top left; }
+    .soft-input {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .soft-input:focus {
+      box-shadow: 0 0 0 3px rgba(0, 126, 148, 0.14);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -1964,9 +2092,19 @@
                   <p class="section-sub">Toque na vacina para registrar ou ver as doses</p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="baixarCarteiraVacinasPNG()" title="Baixar carteira em imagem HD">
-                    ⬇ Baixar Carteira
-                  </button>
+                  <div class="kebab-wrap" id="kebab-download-vacinas">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleKebab(event, 'download-vacinas')">
+                      ⬇ Download ▾
+                    </button>
+                    <div class="kebab-menu" style="width: 180px;">
+                      <button type="button" class="kebab-item" onclick="fecharTodosKebabs(); baixarCarteiraVacinas('png')">
+                        🖼️ Imagem (PNG HD)
+                      </button>
+                      <button type="button" class="kebab-item" onclick="fecharTodosKebabs(); baixarCarteiraVacinas('pdf')">
+                        📄 Documento (PDF HD)
+                      </button>
+                    </div>
+                  </div>
                   <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNovaVacina()">+ Vacina</button>
                 </div>
               </div>
@@ -2383,7 +2521,7 @@
 
       <div class="field-group">
         <label class="field-label">Anexos (Receitas, Guias, Prescrições)</label>
-        <div class="upload-actions">
+        <div class="upload-actions upload-actions-3">
           <label class="upload-btn">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
             Galeria
@@ -2391,8 +2529,13 @@
           </label>
           <label class="upload-btn">
             <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-            Tirar Foto
+            Foto
             <input type="file" id="saude-input-camera" accept="image/*" capture="environment" class="hidden" onchange="adicionarArquivosSaude(this.files)" />
+          </label>
+          <label class="upload-btn">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            PDF
+            <input type="file" id="saude-input-pdf" accept="application/pdf" multiple class="hidden" onchange="adicionarArquivosSaude(this.files)" />
           </label>
         </div>
         <div id="saude-preview-grid" class="preview-grid"></div>
@@ -4204,15 +4347,24 @@
       $('modal-saude').classList.add('active');
     }
 
+    const isPdfPath = (p) => String(p || '').toLowerCase().endsWith('.pdf');
+
     function adicionarArquivosSaude(fileList) {
       if (!fileList || fileList.length === 0) return;
       Array.from(fileList).forEach((file) => {
-        if (file.type.startsWith('image/')) {
-          novosArquivosModal.push({ file, previewUrl: URL.createObjectURL(file) });
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (file.type.startsWith('image/') || isPdf) {
+          novosArquivosModal.push({
+            file,
+            isPdf,
+            name: file.name,
+            previewUrl: isPdf ? '' : URL.createObjectURL(file)
+          });
         }
       });
       $('saude-input-galeria').value = '';
       $('saude-input-camera').value = '';
+      if ($('saude-input-pdf')) $('saude-input-pdf').value = '';
       renderizarPreviewAnexosModal();
     }
 
@@ -4233,13 +4385,41 @@
       let html = '';
 
       for (let i = 0; i < anexosExistentesModal.length; i++) {
-        const url = await obterSignedUrl(anexosExistentesModal[i]);
-        html += `
-          <div class="preview-item">
-            <img src="${url}" alt="Anexo salvo" />
-            <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
-          </div>`;
+        const path = anexosExistentesModal[i];
+        if (isPdfPath(path)) {
+          html += `
+            <div class="preview-item" style="display:grid;place-items:center;background:#fef2f2;color:#dc2626;font-weight:800;font-size:0.72rem;">
+              PDF
+              <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+            </div>`;
+        } else {
+          const url = await obterSignedUrl(path);
+          html += `
+            <div class="preview-item">
+              <img src="${url}" alt="Anexo salvo" />
+              <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+            </div>`;
+        }
       }
+
+      novosArquivosModal.forEach((item, i) => {
+        if (item.isPdf) {
+          html += `
+            <div class="preview-item" style="display:grid;place-items:center;background:#fef2f2;color:#dc2626;font-weight:800;font-size:0.72rem;" title="${escHtml(item.name)}">
+              PDF
+              <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
+            </div>`;
+        } else {
+          html += `
+            <div class="preview-item">
+              <img src="${item.previewUrl}" alt="Novo anexo" />
+              <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
+            </div>`;
+        }
+      });
+
+      grid.innerHTML = html;
+    }
 
       novosArquivosModal.forEach((item, i) => {
         html += `
@@ -5284,7 +5464,7 @@
     }
 
     /* DOWNLOAD DA CARTEIRA DE VACINAÇÃO EM PNG DE ALTA DEFINIÇÃO */
-    function baixarCarteiraVacinasPNG() {
+    function baixarCarteiraVacinas(formato = 'png') {
       const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '2026-01-29' };
       const cols = 4;
       const cardW = 540, cardH = 310, gap = 24, padX = 56, headerH = 155;
@@ -5377,12 +5557,26 @@
         });
       });
 
-      const link = document.createElement('a');
-      link.download = `carteira-vacinacao-${(p.nome || 'melinda').toLowerCase()}.png`;
-      link.href = canvas.toDataURL('image/png', 1.0);
-      link.click();
-      showToast('Carteira de vacinação baixada em HD!');
-    }
+      const nomeBase = `carteira-vacinacao-${(p.nome || 'melinda').toLowerCase()}`;
+      const imgData = canvas.toDataURL('image/png', 1.0);
+
+      if (formato === 'pdf' && window.jspdf?.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: width >= height ? 'landscape' : 'portrait',
+          unit: 'px',
+          format: [width, height]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, width, height, undefined, 'FAST');
+        pdf.save(`${nomeBase}.pdf`);
+        showToast('Carteira de vacinação baixada em PDF HD!');
+      } else {
+        const link = document.createElement('a');
+        link.download = `${nomeBase}.png`;
+        link.href = imgData;
+        link.click();
+        showToast('Carteira de vacinação baixada em PNG HD!');
+      }
 
     /* CRESCIMENTO MENSAL (COMPRIMENTO, PESO E PC) */
     function renderizarCrescimentoMelinda() {
