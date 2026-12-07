@@ -3666,14 +3666,16 @@
 
   <!-- MODAL: SCANNER OCR DE VACINAS (CÂMERA / GALERIA) -->
   <div id="modal-melinda-ocr" class="modal-overlay">
-    <button type="button" class="modal-icon-btn hidden" id="btn-ocr-edit-voltar" onclick="voltarParaLoteOcr()" title="Voltar para lista" aria-label="Voltar">
-      <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-    </button>
     <div class="modal-box">
       <div class="detail-header">
-        <div>
-          <div class="detail-kicker">Scanner Inteligente</div>
-          <h2 class="detail-title" id="ocr-vac-modal-titulo">Ler etiqueta ou caderneta</h2>
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button type="button" class="modal-icon-btn hidden" id="btn-ocr-edit-voltar" onclick="voltarParaLoteOcr()" title="Voltar para lista" aria-label="Voltar" style="flex-shrink:0;">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          </button>
+          <div style="min-width:0;">
+            <div class="detail-kicker">Scanner Inteligente</div>
+            <h2 class="detail-title" id="ocr-vac-modal-titulo">Ler etiqueta ou caderneta</h2>
+          </div>
         </div>
         <div class="modal-header-actions">
           <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-ocr')" title="Fechar" aria-label="Fechar">
