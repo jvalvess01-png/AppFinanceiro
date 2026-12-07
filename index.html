@@ -1888,6 +1888,127 @@
       background: #fff0f7; border: 1px solid #f5d0e4; border-radius: 12px;
       padding: 10px 12px; font-size: 0.78rem; color: #660038; line-height: 1.45;
     }
+
+    /* ==========================================================================
+       CALENDÁRIO PERSONALIZADO + MODAL DE CONFIRMAÇÃO NATIVO
+       ========================================================================== */
+    #modal-datepicker { z-index: 340; }
+    #modal-confirm { z-index: 360; }
+
+    #modal-datepicker.is-melinda,
+    #modal-confirm.is-melinda {
+      --primary: #CC5295;
+      --primary-hover: #660038;
+      --primary-soft: #fff0f7;
+      --hero-bg: #660038;
+      --border: #f5d0e4;
+      --border-strong: #f0b6d6;
+    }
+    #modal-datepicker.is-melinda .modal-box,
+    #modal-confirm.is-melinda .modal-box {
+      border-top: 4px solid #CC5295;
+    }
+
+    /* Topo do Calendário (setas + data editável) */
+    .dp-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .dp-nav-btn {
+      width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-subtle); color: var(--text-main);
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+    .dp-nav-btn:active { transform: scale(0.92); }
+    .dp-nav-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .dp-date-edit-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0;
+    }
+    .dp-date-input {
+      width: 148px; border: 1px solid transparent; border-radius: 10px;
+      background: var(--surface-subtle); color: var(--text-main);
+      font-family: var(--font-main); font-size: 1.05rem; font-weight: 800;
+      text-align: center; padding: 5px 8px; outline: none;
+      letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .dp-date-input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .dp-month-caption {
+      font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+      margin-top: 3px; text-transform: capitalize;
+    }
+
+    /* Grade de Dias */
+    .dp-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      margin: 12px 0 6px; text-align: center;
+    }
+    .dp-weekdays span {
+      font-size: 0.72rem; font-weight: 600; color: var(--text-muted); padding: 4px 0;
+    }
+    .dp-days-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .dp-day {
+      aspect-ratio: 1 / 1; max-height: 42px; width: 100%;
+      border: none; background: transparent; border-radius: 12px;
+      font-family: var(--font-main); font-size: 0.88rem; font-weight: 600;
+      color: var(--text-main); display: grid; place-items: center;
+      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .dp-day:active { transform: scale(0.9); }
+    .dp-day.is-outside { color: #b6c5ca; font-weight: 500; }
+    .dp-day.is-today {
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1.5px var(--primary);
+    }
+    .dp-day.is-selected {
+      background: var(--hero-bg);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 6px 14px -4px rgba(0, 56, 66, 0.45);
+    }
+    #modal-datepicker.is-melinda .dp-day.is-selected {
+      background: #660038;
+      box-shadow: 0 6px 14px -4px rgba(102, 0, 56, 0.45);
+    }
+
+    .dp-quick-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 12px;
+    }
+    .dp-quick-btn {
+      border: none; background: transparent; color: var(--text-sec);
+      font-family: var(--font-main); font-size: 0.78rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .dp-quick-btn:hover { background: var(--surface-subtle); color: var(--primary); }
+
+    /* Modal de Confirmação */
+    .confirm-body {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 6px 4px 2px;
+    }
+    .confirm-icon {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--danger-soft); color: var(--danger);
+      display: grid; place-items: center; margin-bottom: 12px;
+    }
+    .confirm-icon svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .confirm-title { font-size: 1.04rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
+    .confirm-msg { font-size: 0.86rem; color: var(--text-sec); line-height: 1.45; margin-bottom: 20px; max-width: 310px; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+    .confirm-btn-danger {
+      background: var(--danger); color: #ffffff;
+      box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.45);
+    }
+    .confirm-btn-danger:hover { background: #b91c1c; }
   </style>
 </head>
 <body>
@@ -3414,6 +3535,59 @@
     </div>
   </div>
 
+  <!-- MODAL: CALENDÁRIO PERSONALIZADO -->
+  <div id="modal-datepicker" class="modal-overlay">
+    <div class="modal-box">
+      <div class="dp-header">
+        <button type="button" class="dp-nav-btn" onclick="navegarMesDP(-1)" aria-label="Mês anterior">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+
+        <div class="dp-date-edit-wrap">
+          <input type="text" id="dp-date-input" class="dp-date-input" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="editarDataManualDP(this)" onkeydown="if(event.key==='Enter') confirmarDatePicker()" />
+          <span class="dp-month-caption" id="dp-month-caption">Dezembro 2026</span>
+        </div>
+
+        <button type="button" class="dp-nav-btn" onclick="navegarMesDP(1)" aria-label="Próximo mês">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="dp-weekdays">
+        <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+      </div>
+      <div class="dp-days-grid" id="dp-days-grid"></div>
+
+      <div class="dp-quick-row">
+        <button type="button" class="dp-quick-btn" onclick="limparDatePicker()">Limpar</button>
+        <button type="button" class="dp-quick-btn" onclick="selecionarHojeDP()">Hoje</button>
+      </div>
+
+      <div class="modal-center-action-wrap" style="margin-top: 8px;">
+        <button type="button" class="modal-circle-action" onclick="confirmarDatePicker()" title="Confirmar data" aria-label="Confirmar data">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA -->
+  <div id="modal-confirm" class="modal-overlay">
+    <div class="modal-box">
+      <div class="confirm-body">
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+        </div>
+        <h3 class="confirm-title" id="confirm-modal-title">Confirmar exclusão</h3>
+        <p class="confirm-msg" id="confirm-modal-msg">Tem certeza que deseja excluir?</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-secondary" onclick="responderConfirmacao(false)">Cancelar</button>
+          <button type="button" class="btn confirm-btn-danger" onclick="responderConfirmacao(true)">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -4320,7 +4494,7 @@
     async function excluirPlanoSaude() {
       const id = $('plano-id').value;
       if (!id) return;
-      if (!confirm('Deseja excluir esta carteirinha?')) return;
+      if (!(await confirmarAcao('Deseja excluir esta carteirinha?')) return;
       await sb.from('planos_saude').delete().eq('id', id);
       fecharModal('modal-plano-saude');
       showToast('Carteirinha excluída.');
@@ -5044,7 +5218,7 @@
     }
 
     async function excluirSaude(id) {
-      if (!confirm('Deseja excluir este registro de saúde e seus anexos?')) return;
+      if (!(await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
       const item = historicoSaude.find((s) => s.id === id);
       if (item && Array.isArray(item.anexos) && item.anexos.length > 0) {
         await sb.storage.from(BUCKET_SAUDE).remove(item.anexos);
@@ -5345,13 +5519,13 @@
       const mes = $('seletor-mes').value;
 
       if (id === 'receita') {
-        if (!confirm('Deseja excluir o salário/receita deste mês?')) return;
+        if (!(await confirmarAcao('Deseja excluir o salário/receita deste mês?')) return;
         await sb.from('receitas').delete().eq('mes', mes);
         fecharModal('modal-registro');
         showToast('Receita excluída.');
         await carregarTodosOsDados(mes);
       } else {
-        if (!confirm('Deseja excluir esta despesa?')) return;
+        if (!(await confirmarAcao('Deseja excluir esta despesa?')) return;
         await sb.from('despesas').delete().eq('id', id);
         fecharModal('modal-registro');
         showToast('Despesa excluída.');
@@ -5381,7 +5555,7 @@
     async function excluirSelecionados() {
       const ids = Array.from(document.querySelectorAll('.chk-select:checked')).map((c) => c.value);
       if (ids.length === 0) return showToast('Selecione ao menos um item.');
-      if (!confirm(`Excluir ${ids.length} registro(s)?`)) return;
+      if (!(await confirmarAcao(`Excluir ${ids.length} registro(s)?`)) return;
       const mes = $('seletor-mes').value;
       if (ids.includes('receita')) await sb.from('receitas').delete().eq('mes', mes);
       const despIds = ids.filter((x) => x !== 'receita');
@@ -5540,7 +5714,7 @@
 
     async function excluirNotaDoModal() {
       const id = $('nota-id').value;
-      if (!id || !confirm('Deseja excluir esta anotação?')) return;
+      if (!id || !(await confirmarAcao('Deseja excluir esta anotação?')) return;
       await sb.from('notas').delete().eq('id', id);
       fecharModal('modal-nota');
       showToast('Anotação excluída.');
@@ -5706,7 +5880,7 @@
 
     async function excluirCompraModal() {
       const id = $('compra-id').value;
-      if (!id || !confirm('Deseja excluir este item da lista?')) return;
+      if (!id || !(await confirmarAcao('Deseja excluir este item da lista?')) return;
       await sb.from('compras_desejos').delete().eq('id', id);
       fecharModal('modal-compra');
       showToast('Item excluído.');
@@ -6019,7 +6193,7 @@
 
     async function excluirDoseVacina(idx) {
       const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
-      if (!v || !confirm('Excluir esta dose?')) return;
+      if (!v || !(await confirmarAcao('Excluir esta dose?')) return;
       const dosesAtualizadas = v.doses.filter((_, i) => i !== idx);
       await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
       v.doses = dosesAtualizadas;
@@ -6029,7 +6203,7 @@
     }
 
     async function excluirVacinaAtual() {
-      if (!vacinaAbertaId || !confirm('Deseja excluir esta vacina e todas as suas doses?')) return;
+      if (!vacinaAbertaId || !(await confirmarAcao('Deseja excluir esta vacina e todas as suas doses?')) return;
       await sb.from('melinda_vacinas').delete().eq('id', vacinaAbertaId);
       fecharModal('modal-melinda-doses');
       showToast('Vacina excluída.');
@@ -6515,7 +6689,7 @@
 
     async function excluirCrescimentoModal() {
       const id = $('cresc-id').value;
-      if (!id || !confirm('Excluir esta medição?')) return;
+      if (!id || !(await confirmarAcao('Excluir esta medição?')) return;
       await sb.from('melinda_crescimento').delete().eq('id', id);
       fecharModal('modal-melinda-crescimento');
       showToast('Medição excluída.');
@@ -6571,7 +6745,7 @@
 
     async function excluirNotaMelindaModal() {
       const id = $('mel-nota-id').value;
-      if (!id || !confirm('Excluir esta anotação?')) return;
+      if (!id || !(await confirmarAcao('Excluir esta anotação?')) return;
       await sb.from('melinda_notas').delete().eq('id', id);
       fecharModal('modal-melinda-nota');
       showToast('Anotação excluída.');
@@ -6650,6 +6824,254 @@
       document.addEventListener('click', (e) => {
         if (e.target.closest('.mob-fab, .modal-circle-action, .wish-check, .note-chk-item, .note-pin-btn, .btn-success')) {
           haptic(10);
+        }
+      });
+    })();
+
+    /* ========================================================================
+       CONFIRMAÇÃO PERSONALIZADA + CALENDÁRIO + TECLADO NUMÉRICO + GESTO VOLTAR
+       ======================================================================== */
+    let _confirmResolver = null;
+
+    function confirmarAcao(mensagem, titulo = 'Confirmar exclusão') {
+      return new Promise((resolve) => {
+        _confirmResolver = resolve;
+        $('confirm-modal-title').textContent = titulo;
+        $('confirm-modal-msg').textContent = mensagem;
+        $('modal-confirm').classList.toggle('is-melinda', document.body.classList.contains('melinda-theme'));
+        $('modal-confirm').classList.add('active');
+        haptic(12);
+      });
+    }
+
+    function responderConfirmacao(aceito) {
+      $('modal-confirm').classList.remove('active');
+      if (_confirmResolver) {
+        const fn = _confirmResolver;
+        _confirmResolver = null;
+        fn(Boolean(aceito));
+      }
+    }
+
+    /* Calendário Personalizado (substitui todos os inputs type="date") */
+    let _dpTargetInput = null;
+    let _dpViewYear = new Date().getFullYear();
+    let _dpViewMonth = new Date().getMonth();
+    let _dpSelectedISO = '';
+
+    const DP_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+    function abrirDatePicker(inputEl) {
+      _dpTargetInput = inputEl;
+      const val = inputEl.value;
+      const hoje = new Date();
+
+      if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        const [a, m] = val.split('-').map(Number);
+        _dpViewYear = a;
+        _dpViewMonth = m - 1;
+        _dpSelectedISO = val;
+        $('dp-date-input').value = formatarDataBR(val);
+      } else {
+        _dpViewYear = hoje.getFullYear();
+        _dpViewMonth = hoje.getMonth();
+        _dpSelectedISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+        $('dp-date-input').value = formatarDataBR(_dpSelectedISO);
+      }
+
+      const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
+      $('modal-datepicker').classList.toggle('is-melinda', isMel);
+      renderizarDatePicker();
+      $('modal-datepicker').classList.add('active');
+    }
+
+    function renderizarDatePicker() {
+      $('dp-month-caption').textContent = `${DP_MESES[_dpViewMonth]} ${_dpViewYear}`;
+
+      const primeiroDiaSemana = new Date(_dpViewYear, _dpViewMonth, 1).getDay();
+      const diasNoMes = new Date(_dpViewYear, _dpViewMonth + 1, 0).getDate();
+      const diasMesAnterior = new Date(_dpViewYear, _dpViewMonth, 0).getDate();
+
+      const hoje = new Date();
+      const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        let ano = _dpViewYear, mes = _dpViewMonth, dia = 1, outside = false;
+
+        if (i < primeiroDiaSemana) {
+          outside = true;
+          dia = diasMesAnterior - (primeiroDiaSemana - 1 - i);
+          mes = _dpViewMonth - 1;
+          if (mes < 0) { mes = 11; ano--; }
+        } else if (i >= primeiroDiaSemana + diasNoMes) {
+          outside = true;
+          dia = i - (primeiroDiaSemana + diasNoMes) + 1;
+          mes = _dpViewMonth + 1;
+          if (mes > 11) { mes = 0; ano++; }
+        } else {
+          dia = i - primeiroDiaSemana + 1;
+        }
+
+        const iso = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        const classes = [
+          'dp-day',
+          outside ? 'is-outside' : '',
+          iso === hojeISO ? 'is-today' : '',
+          iso === _dpSelectedISO ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `<button type="button" class="${classes}" onclick="selecionarDiaDP('${iso}')">${dia}</button>`;
+      }
+      $('dp-days-grid').innerHTML = html;
+    }
+
+    function navegarMesDP(delta) {
+      _dpViewMonth += delta;
+      if (_dpViewMonth < 0) { _dpViewMonth = 11; _dpViewYear--; }
+      else if (_dpViewMonth > 11) { _dpViewMonth = 0; _dpViewYear++; }
+      renderizarDatePicker();
+    }
+
+    function selecionarDiaDP(iso) {
+      _dpSelectedISO = iso;
+      const [a, m] = iso.split('-').map(Number);
+      _dpViewYear = a;
+      _dpViewMonth = m - 1;
+      $('dp-date-input').value = formatarDataBR(iso);
+      haptic(8);
+      renderizarDatePicker();
+    }
+
+    function editarDataManualDP(el) {
+      let digits = el.value.replace(/\D/g, '').slice(0, 8);
+      let fmt = digits;
+      if (digits.length > 4) fmt = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) fmt = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      el.value = fmt;
+
+      if (digits.length === 8) {
+        const d = parseInt(digits.slice(0, 2), 10);
+        const m = parseInt(digits.slice(2, 4), 10);
+        const a = parseInt(digits.slice(4, 8), 10);
+        const dt = new Date(a, m - 1, d);
+        if (dt.getFullYear() === a && dt.getMonth() === m - 1 && dt.getDate() === d) {
+          _dpViewYear = a;
+          _dpViewMonth = m - 1;
+          _dpSelectedISO = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          renderizarDatePicker();
+        }
+      }
+    }
+
+    function selecionarHojeDP() {
+      const h = new Date();
+      const iso = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+      selecionarDiaDP(iso);
+    }
+
+    function limparDatePicker() {
+      if (_dpTargetInput) {
+        _dpTargetInput.value = '';
+        _dpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      fecharModal('modal-datepicker');
+    }
+
+    function confirmarDatePicker() {
+      if (_dpTargetInput && _dpSelectedISO) {
+        _dpTargetInput.value = _dpSelectedISO;
+        _dpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      fecharModal('modal-datepicker');
+    }
+
+    (function initInputsAndBackGesture() {
+      // 1. Teclado numérico nos campos numéricos (mantendo "Lote" com teclado normal)
+      const camposInteiros = ['plano-produto', 'plano-numero', 'plano-cod-empresa', 'plano-cns', 'plano-nascimento'];
+      const camposDecimais = ['mel-p-altura', 'mel-p-peso', 'cresc-comp', 'cresc-peso', 'cresc-pc'];
+      camposInteiros.forEach((id) => { const el = $(id); if (el) el.setAttribute('inputmode', 'numeric'); });
+      camposDecimais.forEach((id) => { const el = $(id); if (el) el.setAttribute('inputmode', 'decimal'); });
+
+      // 2. Interceptar todos os campos de data para abrir o calendário personalizado
+      document.querySelectorAll('input[type="date"]').forEach((input) => {
+        input.addEventListener('click', (e) => {
+          e.preventDefault();
+          input.blur();
+          abrirDatePicker(input);
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            abrirDatePicker(input);
+          }
+        });
+      });
+
+      // 3. Cancelar confirmação se fechar o modal tocando fora ou arrastando
+      $('modal-confirm').addEventListener('click', (e) => {
+        if (e.target === $('modal-confirm')) responderConfirmacao(false);
+      });
+
+      // 4. Interceptar gesto "Voltar" do celular para fechar modais / voltar de aba
+      let aguardandoSegundoVoltar = false;
+      let timerSair = null;
+
+      try {
+        history.replaceState({ base: true }, '');
+        history.pushState({ guard: true }, '');
+      } catch {}
+
+      window.addEventListener('popstate', () => {
+        // Prioridade 1: Modal de confirmação
+        if ($('modal-confirm')?.classList.contains('active')) {
+          responderConfirmacao(false);
+          history.pushState({ guard: true }, '');
+          return;
+        }
+        // Prioridade 2: Calendário personalizado
+        if ($('modal-datepicker')?.classList.contains('active')) {
+          fecharModal('modal-datepicker');
+          history.pushState({ guard: true }, '');
+          return;
+        }
+        // Prioridade 3: Lightbox de imagem
+        if ($('lightbox')?.classList.contains('active')) {
+          fecharLightbox();
+          history.pushState({ guard: true }, '');
+          return;
+        }
+        // Prioridade 4: Modal de doses no modo edição volta para lista de doses
+        if ($('modal-melinda-doses')?.classList.contains('active') && !$('dose-form-wrap')?.classList.contains('hidden')) {
+          cancelarFormDose();
+          history.pushState({ guard: true }, '');
+          return;
+        }
+        // Prioridade 5: Qualquer outro modal aberto
+        const modaisAbertos = Array.from(document.querySelectorAll('.modal-overlay.active'));
+        if (modaisAbertos.length > 0) {
+          const ultimo = modaisAbertos[modaisAbertos.length - 1];
+          if (ultimo.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
+          ultimo.classList.remove('active');
+          history.pushState({ guard: true }, '');
+          return;
+        }
+        // Prioridade 6: Voltar para a página anterior ou Visão Geral
+        if (abaAtual !== 'visao-geral') {
+          const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'visao-geral') : 'visao-geral';
+          trocarAba(destino);
+          history.pushState({ guard: true }, '');
+          return;
+        }
+        // Na tela inicial: exige segundo gesto em até 2s para sair do app
+        if (!aguardandoSegundoVoltar) {
+          aguardandoSegundoVoltar = true;
+          showToast('Deslize novamente para sair do app');
+          clearTimeout(timerSair);
+          timerSair = setTimeout(() => {
+            aguardandoSegundoVoltar = false;
+            history.pushState({ guard: true }, '');
+          }, 2000);
         }
       });
     })();
