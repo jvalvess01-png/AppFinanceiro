@@ -2009,6 +2009,110 @@
       box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.45);
     }
     .confirm-btn-danger:hover { background: #b91c1c; }
+
+    /* ==========================================================================
+       SELETOR DE HORÁRIO PERSONALIZADO (ROLETA NATIVA 24H)
+       ========================================================================== */
+    #modal-timepicker { z-index: 345; }
+    #modal-timepicker.is-melinda {
+      --primary: #CC5295;
+      --primary-hover: #660038;
+      --primary-soft: #fff0f7;
+      --hero-bg: #660038;
+      --border: #f5d0e4;
+      --border-strong: #f0b6d6;
+    }
+    #modal-timepicker.is-melinda .modal-box {
+      border-top: 4px solid #CC5295;
+    }
+
+    .tp-wheel-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 220px;
+      margin: 6px 0 4px;
+      user-select: none;
+    }
+
+    /* Faixa central que destaca o horário selecionado */
+    .tp-selection-pill {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 190px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Máscara de fade suave no topo e na base da roleta */
+    .tp-wheel-stage::before,
+    .tp-wheel-stage::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 76px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .tp-wheel-stage::before {
+      top: 0;
+      background: linear-gradient(to bottom, var(--surface) 12%, rgba(255, 255, 255, 0) 100%);
+    }
+    .tp-wheel-stage::after {
+      bottom: 0;
+      background: linear-gradient(to top, var(--surface) 12%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .tp-wheel-col {
+      position: relative;
+      z-index: 2;
+      width: 74px;
+      height: 220px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 87px 0;
+    }
+    .tp-wheel-col::-webkit-scrollbar { display: none; }
+
+    .tp-item {
+      height: 46px;
+      display: grid;
+      place-items: center;
+      scroll-snap-align: center;
+      font-family: var(--font-main);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .tp-item.is-active {
+      color: var(--text-main);
+      font-weight: 800;
+      transform: scale(1.08);
+    }
+
+    .tp-colon {
+      position: relative;
+      z-index: 2;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      padding-bottom: 3px;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -3565,6 +3669,41 @@
 
       <div class="modal-center-action-wrap" style="margin-top: 8px;">
         <button type="button" class="modal-circle-action" onclick="confirmarDatePicker()" title="Confirmar data" aria-label="Confirmar data">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELETOR DE HORÁRIO PERSONALIZADO -->
+  <div id="modal-timepicker" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header" style="margin-bottom: 8px;">
+        <div>
+          <div class="detail-kicker">Horário</div>
+          <h2 class="detail-title">Selecionar horário</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-timepicker')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="tp-wheel-stage" ontouchstart="event.stopPropagation()">
+        <div class="tp-selection-pill"></div>
+        <div class="tp-wheel-col" id="tp-col-hora"></div>
+        <span class="tp-colon">:</span>
+        <div class="tp-wheel-col" id="tp-col-min"></div>
+      </div>
+
+      <div class="dp-quick-row">
+        <button type="button" class="dp-quick-btn" onclick="limparTimePicker()">Limpar</button>
+        <button type="button" class="dp-quick-btn" onclick="selecionarAgoraTP()">Agora</button>
+      </div>
+
+      <div class="modal-center-action-wrap" style="margin-top: 8px;">
+        <button type="button" class="modal-circle-action" onclick="confirmarTimePicker()" title="Confirmar horário" aria-label="Confirmar horário">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
       </div>
@@ -7073,6 +7212,135 @@
         }
       });
     })();
+
+    /* ========================================================================
+       SELETOR DE HORÁRIO PERSONALIZADO (ROLETA 24H)
+       ======================================================================== */
+    let _tpTargetInput = null;
+    let _tpHour = 12;
+    let _tpMin = 0;
+    const TP_ITEM_H = 46;
+
+    (function initTimePicker() {
+      const colH = $('tp-col-hora');
+      const colM = $('tp-col-min');
+      if (!colH || !colM) return;
+
+      colH.innerHTML = Array.from({ length: 24 }, (_, i) => {
+        const txt = String(i).padStart(2, '0');
+        return `<div class="tp-item" data-val="${i}" onclick="rolarColunaTP('hora', ${i})">${txt}</div>`;
+      }).join('');
+
+      colM.innerHTML = Array.from({ length: 60 }, (_, i) => {
+        const txt = String(i).padStart(2, '0');
+        return `<div class="tp-item" data-val="${i}" onclick="rolarColunaTP('min', ${i})">${txt}</div>`;
+      }).join('');
+
+      const bindScroll = (col, tipo) => {
+        let timer;
+        col.addEventListener('scroll', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const idx = Math.round(col.scrollTop / TP_ITEM_H);
+            const max = tipo === 'hora' ? 23 : 59;
+            const clamped = Math.max(0, Math.min(max, idx));
+            if (tipo === 'hora') {
+              if (_tpHour !== clamped) { _tpHour = clamped; haptic(6); }
+            } else {
+              if (_tpMin !== clamped) { _tpMin = clamped; haptic(6); }
+            }
+            destacarAtivosTP();
+          }, 45);
+        }, { passive: true });
+      };
+
+      bindScroll(colH, 'hora');
+      bindScroll(colM, 'min');
+
+      // Interceptar todos os campos de horário do app
+      document.querySelectorAll('input[type="time"]').forEach((input) => {
+        input.addEventListener('click', (e) => {
+          e.preventDefault();
+          input.blur();
+          abrirTimePicker(input);
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            abrirTimePicker(input);
+          }
+        });
+      });
+
+      // Suporte ao gesto "Voltar" do celular para fechar o seletor de horário primeiro
+      window.addEventListener('popstate', () => {
+        if ($('modal-timepicker')?.classList.contains('active')) {
+          fecharModal('modal-timepicker');
+        }
+      }, true);
+    })();
+
+    function destacarAtivosTP() {
+      $('tp-col-hora').querySelectorAll('.tp-item').forEach((el, i) => el.classList.toggle('is-active', i === _tpHour));
+      $('tp-col-min').querySelectorAll('.tp-item').forEach((el, i) => el.classList.toggle('is-active', i === _tpMin));
+    }
+
+    function rolarColunaTP(tipo, valor, instantaneo = false) {
+      const col = tipo === 'hora' ? $('tp-col-hora') : $('tp-col-min');
+      if (tipo === 'hora') _tpHour = valor;
+      else _tpMin = valor;
+      col.scrollTo({ top: valor * TP_ITEM_H, behavior: instantaneo ? 'auto' : 'smooth' });
+      destacarAtivosTP();
+    }
+
+    function abrirTimePicker(inputEl) {
+      _tpTargetInput = inputEl;
+      const val = inputEl.value;
+      const agora = new Date();
+
+      if (val && /^\d{2}:\d{2}/.test(val)) {
+        const [h, m] = val.split(':').map(Number);
+        _tpHour = Math.max(0, Math.min(23, h || 0));
+        _tpMin = Math.max(0, Math.min(59, m || 0));
+      } else {
+        _tpHour = agora.getHours();
+        _tpMin = agora.getMinutes();
+      }
+
+      const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
+      $('modal-timepicker').classList.toggle('is-melinda', isMel);
+      $('modal-timepicker').classList.add('active');
+
+      requestAnimationFrame(() => {
+        rolarColunaTP('hora', _tpHour, true);
+        rolarColunaTP('min', _tpMin, true);
+      });
+    }
+
+    function selecionarAgoraTP() {
+      const d = new Date();
+      haptic(8);
+      rolarColunaTP('hora', d.getHours());
+      rolarColunaTP('min', d.getMinutes());
+    }
+
+    function limparTimePicker() {
+      if (_tpTargetInput) {
+        _tpTargetInput.value = '';
+        _tpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      fecharModal('modal-timepicker');
+    }
+
+    function confirmarTimePicker() {
+      if (_tpTargetInput) {
+        const hh = String(_tpHour).padStart(2, '0');
+        const mm = String(_tpMin).padStart(2, '0');
+        _tpTargetInput.value = `${hh}:${mm}`;
+        _tpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      fecharModal('modal-timepicker');
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
