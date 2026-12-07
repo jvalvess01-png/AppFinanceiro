@@ -2938,23 +2938,23 @@
 
       <div class="field-group">
         <label class="field-label" for="plano-nome-completo">Nome</label>
-        <input type="text" id="plano-nome-completo" class="soft-input" placeholder="Ex: Joao Vitor Alves Silva" />
+        <input type="text" id="plano-nome-completo" class="soft-input" placeholder="Nome completo" />
       </div>
 
       <div class="row-2col">
         <div class="field-group">
           <label class="field-label" for="plano-nome">Plano</label>
-          <input type="text" id="plano-nome" class="soft-input" placeholder="Ex: GB ESPECIAL" />
+          <input type="text" id="plano-nome" class="soft-input" placeholder="Ex: Plano Especial" />
         </div>
         <div class="field-group">
           <label class="field-label" for="plano-produto">Produto</label>
-          <input type="text" id="plano-produto" class="soft-input" placeholder="Ex: 582" />
+          <input type="text" id="plano-produto" class="soft-input" placeholder="Ex: 000" />
         </div>
       </div>
 
       <div class="field-group">
         <label class="field-label" for="plano-numero">Código de identificação</label>
-        <input type="text" id="plano-numero" class="soft-input" placeholder="Ex: 01333 0002 6405 0014" />
+        <input type="text" id="plano-numero" class="soft-input" placeholder="Ex: 00000 0000 0000 0000" />
       </div>
 
       <div class="row-2col">
@@ -2964,7 +2964,7 @@
         </div>
         <div class="field-group">
           <label class="field-label" for="plano-nascimento">Data de nascimento</label>
-          <input type="text" id="plano-nascimento" class="soft-input" placeholder="Ex: 05/07/2000" />
+          <input type="text" id="plano-nascimento" class="soft-input" placeholder="DD/MM/AAAA" />
         </div>
       </div>
 
@@ -2976,17 +2976,17 @@
       <div class="row-2col">
         <div class="field-group">
           <label class="field-label" for="plano-cod-empresa">Código da empresa</label>
-          <input type="text" id="plano-cod-empresa" class="soft-input" placeholder="Ex: 01333" />
+          <input type="text" id="plano-cod-empresa" class="soft-input" placeholder="Ex: 00000" />
         </div>
         <div class="field-group">
           <label class="field-label" for="plano-nome-empresa">Nome da empresa</label>
-          <input type="text" id="plano-nome-empresa" class="soft-input" placeholder="Ex: Grupo Boticario" />
+          <input type="text" id="plano-nome-empresa" class="soft-input" placeholder="Ex: Nome da empresa" />
         </div>
       </div>
 
       <div class="field-group">
         <label class="field-label" for="plano-cns">CNS</label>
-        <input type="text" id="plano-cns" class="soft-input" placeholder="Ex: 700608952330462" />
+        <input type="text" id="plano-cns" class="soft-input" placeholder="Ex: 000000000000000" />
       </div>
 
       <div class="modal-center-action-wrap">
@@ -6187,7 +6187,8 @@
     }
 
     function calcularIdadeMelinda(dataISO) {
-      const nasc = new Date((dataISO || '2026-01-29') + 'T00:00:00');
+      if (!dataISO) return '—';
+      const nasc = new Date((dataISO || '') + 'T00:00:00');
       const hoje = new Date();
       let anos = hoje.getFullYear() - nasc.getFullYear();
       let meses = hoje.getMonth() - nasc.getMonth();
@@ -6210,7 +6211,7 @@
 
     function renderizarMelinda() {
       const p = melindaPerfil || {
-        nome: 'Melinda', data_nascimento: '2026-01-29', hora_nascimento: '',
+        nome: 'Melinda', data_nascimento: '', hora_nascimento: '',
         altura_cm: '', peso_kg: '', hospital: '', medica: ''
       };
 
@@ -6249,9 +6250,9 @@
     }
 
     function abrirModalPerfilMelinda() {
-      const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '2026-01-29' };
+      const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
       $('mel-p-nome').value = p.nome || 'Melinda';
-      $('mel-p-data').value = p.data_nascimento || '2026-01-29';
+      $('mel-p-data').value = p.data_nascimento || '';
       $('mel-p-hora').value = p.hora_nascimento || '';
       $('mel-p-altura').value = p.altura_cm || '';
       $('mel-p-peso').value = p.peso_kg || '';
@@ -6263,7 +6264,7 @@
     async function salvarPerfilMelinda() {
       const payload = {
         nome: $('mel-p-nome').value.trim() || 'Melinda',
-        data_nascimento: $('mel-p-data').value || '2026-01-29',
+        data_nascimento: $('mel-p-data').value || '',
         hora_nascimento: $('mel-p-hora').value || '',
         altura_cm: $('mel-p-altura').value.trim(),
         peso_kg: $('mel-p-peso').value.trim(),
@@ -6715,7 +6716,7 @@
 
     /* DOWNLOAD DA CARTEIRA DE VACINAÇÃO EM PNG DE ALTA DEFINIÇÃO */
     function baixarCarteiraVacinas(formato = 'png') {
-      const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '2026-01-29' };
+      const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
       const cols = 4;
       const cardW = 540, cardH = 310, gap = 24, padX = 56, headerH = 155;
       const rows = Math.max(1, Math.ceil(melindaVacinas.length / cols));
