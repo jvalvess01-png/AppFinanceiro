@@ -1667,6 +1667,150 @@
     #modal-melinda-doses .modal-circle-action {
       box-shadow: 0 8px 18px -6px rgba(204, 82, 149, 0.55);
     }
+
+    /* ==========================================================================
+       MODAL DE DOWNLOAD (MELINDA) + ANIMAÇÃO DE BORDA + TRANSIÇÃO DE DOSES
+       ========================================================================== */
+    #modal-melinda-download {
+      --primary: #CC5295;
+      --primary-hover: #660038;
+      --primary-soft: #fff0f7;
+      --hero-bg: #660038;
+      --border: #f5d0e4;
+      --border-strong: #f0b6d6;
+    }
+    #modal-melinda-download .modal-box {
+      border-top: 4px solid #CC5295;
+    }
+
+    .dl-options-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px 0 8px;
+      transition: gap 0.35s var(--ease);
+    }
+    .dl-options-grid.has-selection {
+      gap: 0;
+    }
+
+    .dl-card-btn {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 22px;
+      border: 1.5px solid #f5d0e4;
+      background: #fff8fb;
+      color: #660038;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: width 0.38s var(--ease), opacity 0.28s ease, transform 0.35s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .dl-card-btn:active {
+      transform: scale(0.95);
+    }
+    .dl-card-btn.is-hidden-opt {
+      width: 0;
+      border-width: 0;
+      opacity: 0;
+      transform: scale(0.72);
+      pointer-events: none;
+    }
+
+    /* Conteúdo interno do botão (fica acima da borda animada) */
+    .dl-card-inner {
+      position: relative;
+      z-index: 2;
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
+      border-radius: 19px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      transition: background 0.25s ease;
+    }
+    .dl-card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #fff0f7;
+      color: #CC5295;
+      display: grid;
+      place-items: center;
+      transition: all 0.25s var(--ease);
+    }
+    .dl-card-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .dl-card-title {
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #660038;
+    }
+    .dl-card-sub {
+      font-family: var(--font-main);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #9d5c7f;
+      margin-top: -4px;
+    }
+
+    /* Animação de carregamento girando na borda do botão escolhido */
+    .dl-card-btn.is-loading {
+      border-color: transparent;
+      box-shadow: 0 12px 26px -8px rgba(204, 82, 149, 0.35);
+      pointer-events: none;
+    }
+    .dl-card-btn.is-loading::before {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      z-index: 1;
+      background: conic-gradient(from 0deg, transparent 0%, #FFCCE8 25%, #CC5295 65%, #660038 100%);
+      animation: dlBorderSpin 1s linear infinite;
+    }
+    @keyframes dlBorderSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Estado concluído */
+    .dl-card-btn.is-done {
+      border-color: #10b981;
+      box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.35);
+    }
+    .dl-card-btn.is-done::before {
+      display: none;
+    }
+    .dl-card-btn.is-done .dl-card-icon {
+      background: #ecfdf5;
+      color: #059669;
+      transform: scale(1.08);
+    }
+    .dl-card-btn.is-done .dl-card-title {
+      color: #059669;
+    }
+
+    /* Animação suave ao alternar entre Lista de Doses e Formulário */
+    #doses-modal-lista,
+    #dose-form-wrap {
+      animation: tabReveal 0.24s var(--ease);
+    }
   </style>
 </head>
 <body>
@@ -2208,19 +2352,9 @@
                   <p class="section-sub">Toque na vacina para registrar ou ver as doses</p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <div class="kebab-wrap" id="kebab-download-vacinas">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleKebab(event, 'download-vacinas')">
-                      ⬇ Download ▾
-                    </button>
-                    <div class="kebab-menu" style="width: 180px;">
-                      <button type="button" class="kebab-item" onclick="fecharTodosKebabs(); baixarCarteiraVacinas('png')">
-                        🖼️ Imagem (PNG HD)
-                      </button>
-                      <button type="button" class="kebab-item" onclick="fecharTodosKebabs(); baixarCarteiraVacinas('pdf')">
-                        📄 Documento (PDF HD)
-                      </button>
-                    </div>
-                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalDownloadVacinas()">
+                    ⬇ Download
+                  </button>
                   <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNovaVacina()">+ Vacina</button>
                 </div>
               </div>
@@ -2854,7 +2988,7 @@
   </div>
 
   <!-- MODAL: GERENCIAR DOSES DA VACINA -->
-  <div id="modal-melinda-doses" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-melinda-doses')">
+  <div id="modal-melinda-doses" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
         <div>
@@ -2862,7 +2996,10 @@
           <h2 class="detail-title" id="doses-modal-titulo">Doses</h2>
         </div>
         <div class="modal-header-actions">
-          <button type="button" class="modal-icon-btn danger" onclick="excluirVacinaAtual()" title="Excluir vacina" aria-label="Excluir vacina">
+          <button type="button" class="modal-icon-btn hidden" id="btn-doses-voltar" onclick="cancelarFormDose()" title="Voltar para doses" aria-label="Voltar">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          </button>
+          <button type="button" class="modal-icon-btn danger" id="btn-doses-excluir" onclick="excluirVacinaAtual()" title="Excluir vacina" aria-label="Excluir vacina">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </button>
           <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-doses')" title="Fechar" aria-label="Fechar">
@@ -2871,11 +3008,19 @@
         </div>
       </div>
 
+      <!-- Lista de doses -->
       <div id="doses-modal-lista"></div>
 
-      <!-- Formulário rápido para adicionar/editar dose -->
-      <div id="dose-form-wrap" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-        <h3 class="section-title" style="font-size:0.9rem; margin-bottom:10px;" id="dose-form-titulo">Editar Dose</h3>
+      <!-- Botão circular central (+) para adicionar dose -->
+      <div class="modal-center-action-wrap" id="doses-add-wrap">
+        <button type="button" class="modal-circle-action" onclick="abrirFormDose(-1)" title="Nova Dose" aria-label="Adicionar nova dose">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+
+      <!-- Formulário de edição/adição (substitui a lista na tela) -->
+      <div id="dose-form-wrap" class="hidden">
+        <h3 class="section-title" style="font-size:0.9rem; margin-bottom:12px;" id="dose-form-titulo">Editar Dose</h3>
         <input type="hidden" id="dose-edit-idx" />
         <div class="field-group">
           <label class="field-label" for="dose-nome">Nome da dose *</label>
@@ -2909,15 +3054,50 @@
         <div class="field-group hidden" id="wrap-dose-unidade-texto">
           <input type="text" id="dose-unidade-texto" class="soft-input" placeholder="Digite o nome da unidade..." />
         </div>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="cancelarFormDose()">Cancelar</button>
-          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="salvarDoseVacina()">Salvar Dose</button>
+
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" onclick="salvarDoseVacina()" title="Salvar Dose" aria-label="Salvar Dose">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DOWNLOAD CARTEIRA DE VACINAS (IMAGEM / PDF) -->
+  <div id="modal-melinda-download" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Caderneta de Vacinas</div>
+          <h2 class="detail-title">Escolher formato</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-download')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
         </div>
       </div>
 
-      <div class="modal-center-action-wrap">
-        <button type="button" class="modal-circle-action" onclick="abrirFormDose(-1)" title="Nova Dose" aria-label="Adicionar nova dose">
-          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <div class="dl-options-grid" id="dl-options-grid">
+        <button type="button" class="dl-card-btn" id="dl-opt-png" onclick="iniciarDownloadCarteiraAnimado('png')">
+          <div class="dl-card-inner">
+            <div class="dl-card-icon" id="dl-icon-png">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            </div>
+            <span class="dl-card-title" id="dl-title-png">Imagem</span>
+            <span class="dl-card-sub" id="dl-sub-png">PNG Alta Definição</span>
+          </div>
+        </button>
+
+        <button type="button" class="dl-card-btn" id="dl-opt-pdf" onclick="iniciarDownloadCarteiraAnimado('pdf')">
+          <div class="dl-card-inner">
+            <div class="dl-card-icon" id="dl-icon-pdf">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+            </div>
+            <span class="dl-card-title" id="dl-title-pdf">PDF</span>
+            <span class="dl-card-sub" id="dl-sub-pdf">Documento HD</span>
+          </div>
         </button>
       </div>
     </div>
@@ -5475,8 +5655,8 @@
       if (!v) return;
       $('doses-modal-faixa').textContent = v.faixa || 'Calendário Nacional';
       $('doses-modal-titulo').textContent = v.nome;
-      $('dose-form-wrap').classList.add('hidden');
       renderizarListaDosesModal(v);
+      cancelarFormDose();
       $('modal-melinda-doses').classList.add('active');
     }
 
@@ -5529,11 +5709,23 @@
         $('wrap-dose-unidade-texto').classList.remove('hidden');
         $('dose-unidade-texto').value = unidVal;
       }
+
+      // Oculta a lista e exibe o formulário + seta de voltar no topo
+      $('doses-modal-lista').classList.add('hidden');
+      $('doses-add-wrap').classList.add('hidden');
+      $('btn-doses-excluir').classList.add('hidden');
+      $('btn-doses-voltar').classList.remove('hidden');
       $('dose-form-wrap').classList.remove('hidden');
       $('dose-nome').focus();
     }
 
-    function cancelarFormDose() { $('dose-form-wrap').classList.add('hidden'); }
+    function cancelarFormDose() {
+      $('dose-form-wrap').classList.add('hidden');
+      $('btn-doses-voltar').classList.add('hidden');
+      $('btn-doses-excluir').classList.remove('hidden');
+      $('doses-modal-lista').classList.remove('hidden');
+      $('doses-add-wrap').classList.remove('hidden');
+    }
 
     async function salvarDoseVacina() {
       const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
@@ -5559,7 +5751,7 @@
       const { error } = await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
       if (error) return showToast('Erro ao salvar dose.');
       v.doses = dosesAtualizadas;
-      $('dose-form-wrap').classList.add('hidden');
+      cancelarFormDose();
       renderizarListaDosesModal(v);
       renderizarVacinasMelinda();
       showToast('Dose salva!');
@@ -5582,6 +5774,57 @@
       fecharModal('modal-melinda-doses');
       showToast('Vacina excluída.');
       await carregarTodosOsDados();
+    }
+
+    let downloadEmAndamento = false;
+
+    function abrirModalDownloadVacinas() {
+      downloadEmAndamento = false;
+      const grid = $('dl-options-grid');
+      grid.classList.remove('has-selection');
+
+      ['png', 'pdf'].forEach((fmt) => {
+        const btn = $(`dl-opt-${fmt}`);
+        btn.classList.remove('is-hidden-opt', 'is-loading', 'is-done');
+        $(`dl-title-${fmt}`).textContent = fmt === 'png' ? 'Imagem' : 'PDF';
+        $(`dl-sub-${fmt}`).textContent = fmt === 'png' ? 'PNG Alta Definição' : 'Documento HD';
+      });
+
+      $('dl-icon-png').innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+      $('dl-icon-pdf').innerHTML = '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>';
+
+      $('modal-melinda-download').classList.add('active');
+    }
+
+    async function iniciarDownloadCarteiraAnimado(formato) {
+      if (downloadEmAndamento) return;
+      downloadEmAndamento = true;
+      haptic(10);
+
+      const outro = formato === 'png' ? 'pdf' : 'png';
+      const btnEscolhido = $(`dl-opt-${formato}`);
+      const btnOutro = $(`dl-opt-${outro}`);
+
+      $('dl-options-grid').classList.add('has-selection');
+      btnOutro.classList.add('is-hidden-opt');
+      btnEscolhido.classList.add('is-loading');
+      $(`dl-sub-${formato}`).textContent = 'Gerando arquivo...';
+
+      // Tempo mínimo fluido para a animação da borda
+      await new Promise((r) => setTimeout(r, 1200));
+
+      baixarCarteiraVacinas(formato);
+
+      btnEscolhido.classList.remove('is-loading');
+      btnEscolhido.classList.add('is-done');
+      $(`dl-icon-${formato}`).innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      $(`dl-title-${formato}`).textContent = 'Concluído!';
+      $(`dl-sub-${formato}`).textContent = 'Download iniciado';
+      haptic(15);
+
+      await new Promise((r) => setTimeout(r, 650));
+      fecharModal('modal-melinda-download');
+      downloadEmAndamento = false;
     }
 
     /* DOWNLOAD DA CARTEIRA DE VACINAÇÃO EM PNG DE ALTA DEFINIÇÃO */
