@@ -7273,54 +7273,91 @@
         if (e.target === $('modal-confirm')) responderConfirmacao(false);
       });
 
-      // 4. Interceptar gesto "Voltar" do celular para fechar modais / voltar de aba
+      // 4. Controle real de histórico (1 nível por modal/aba aberta via toque)
       let aguardandoSegundoVoltar = false;
       let timerSair = null;
+      let ignorarProximoPop = false;
+
+      const empilharHistorico = () => {
+        try { history.pushState({ appLayer: Date.now() }, ''); } catch {}
+      };
 
       try {
         history.replaceState({ base: true }, '');
-        history.pushState({ guard: true }, '');
+        empilharHistorico();
       } catch {}
 
+      // Sempre que QUALQUER modal ou lightbox for aberto pelo usuário, empilha um nível real
+      const obsHistorico = new MutationObserver((muts) => {
+        muts.forEach((m) => {
+          const el = m.target;
+          const abriu = el.classList.contains('active');
+          const estavaAberto = el.dataset.wasActive === '1';
+          if (abriu && !estavaAberto) {
+            el.dataset.wasActive = '1';
+            empilharHistorico();
+          } else if (!abriu && estavaAberto) {
+            el.dataset.wasActive = '0';
+          }
+        });
+      });
+
+      document.querySelectorAll('.modal-overlay, #lightbox').forEach((el) => {
+        obsHistorico.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      // Também empilha um nível ao trocar de aba pelo toque
+      const _trocarAbaOrig = window.trocarAba;
+      window.trocarAba = function (nome, viaPopstate = false) {
+        const mudou = nome !== abaAtual;
+        _trocarAbaOrig(nome);
+        if (mudou && !viaPopstate) empilharHistorico();
+      };
+
       window.addEventListener('popstate', () => {
+        if (ignorarProximoPop) { ignorarProximoPop = false; return; }
+
         // Prioridade 1: Modal de confirmação
         if ($('modal-confirm')?.classList.contains('active')) {
           responderConfirmacao(false);
-          history.pushState({ guard: true }, '');
           return;
         }
-        // Prioridade 2: Calendário personalizado
+        // Prioridade 2: Seletor de lista, horário ou calendário
+        if ($('modal-select-picker')?.classList.contains('active')) {
+          fecharModal('modal-select-picker');
+          return;
+        }
+        if ($('modal-timepicker')?.classList.contains('active')) {
+          fecharModal('modal-timepicker');
+          return;
+        }
         if ($('modal-datepicker')?.classList.contains('active')) {
           fecharModal('modal-datepicker');
-          history.pushState({ guard: true }, '');
           return;
         }
         // Prioridade 3: Lightbox de imagem
         if ($('lightbox')?.classList.contains('active')) {
           fecharLightbox();
-          history.pushState({ guard: true }, '');
           return;
         }
         // Prioridade 4: Modal de doses no modo edição volta para lista de doses
         if ($('modal-melinda-doses')?.classList.contains('active') && !$('dose-form-wrap')?.classList.contains('hidden')) {
           cancelarFormDose();
-          history.pushState({ guard: true }, '');
+          empilharHistorico();
           return;
         }
-        // Prioridade 5: Qualquer outro modal aberto
+        // Prioridade 5: Qualquer outro modal aberto (fecha o último aberto)
         const modaisAbertos = Array.from(document.querySelectorAll('.modal-overlay.active'));
         if (modaisAbertos.length > 0) {
           const ultimo = modaisAbertos[modaisAbertos.length - 1];
           if (ultimo.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
           ultimo.classList.remove('active');
-          history.pushState({ guard: true }, '');
           return;
         }
-        // Prioridade 6: Voltar para a página anterior ou Visão Geral
+        // Prioridade 6: Voltar para a aba anterior ou Visão Geral
         if (abaAtual !== 'visao-geral') {
           const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'visao-geral') : 'visao-geral';
-          trocarAba(destino);
-          history.pushState({ guard: true }, '');
+          window.trocarAba(destino, true);
           return;
         }
         // Na tela inicial: exige segundo gesto em até 2s para sair do app
@@ -7330,7 +7367,7 @@
           clearTimeout(timerSair);
           timerSair = setTimeout(() => {
             aguardandoSegundoVoltar = false;
-            history.pushState({ guard: true }, '');
+            empilharHistorico();
           }, 2000);
         }
       });
@@ -7394,13 +7431,6 @@
           }
         });
       });
-
-      // Suporte ao gesto "Voltar" do celular para fechar o seletor de horário primeiro
-      window.addEventListener('popstate', () => {
-        if ($('modal-timepicker')?.classList.contains('active')) {
-          fecharModal('modal-timepicker');
-        }
-      }, true);
     })();
 
     function destacarAtivosTP() {
@@ -7597,13 +7627,6 @@
           abrirSaudeTituloPicker();
         });
       }
-
-      // 3. Fechar o seletor personalizado no gesto "Voltar" do celular
-      window.addEventListener('popstate', () => {
-        if ($('modal-select-picker')?.classList.contains('active')) {
-          fecharModal('modal-select-picker');
-        }
-      }, true);
     })();
 
     if ('serviceWorker' in navigator) {
