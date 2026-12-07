@@ -1811,6 +1811,83 @@
     #dose-form-wrap {
       animation: tabReveal 0.24s var(--ease);
     }
+
+    /* ==========================================================================
+       PADRONIZAÇÃO GLOBAL DE MODAIS + MODAL OCR DE VACINAS (MELINDA)
+       ========================================================================== */
+    #modal-melinda-ocr {
+      --primary: #CC5295;
+      --primary-hover: #660038;
+      --primary-soft: #fff0f7;
+      --hero-bg: #660038;
+      --border: #f5d0e4;
+      --border-strong: #f0b6d6;
+    }
+    #modal-melinda-ocr .modal-box {
+      border-top: 4px solid #CC5295;
+    }
+
+    /* Botão de excluir translúcido no topo escuro do Modal de Registro */
+    .reg-sheet-close.danger {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(252, 165, 165, 0.45);
+      color: #fecaca;
+    }
+    .reg-sheet-close svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none;
+      stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* Microfone gravando no topo do Modal de Nota */
+    .modal-icon-btn.recording {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+      animation: pulse 1s infinite;
+    }
+
+    /* Botão circular de editar (lápis) no cartão da Melinda e cards de dose */
+    .melinda-edit-btn {
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .melinda-edit-btn svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none;
+      stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .dose-icon-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-sec); display: grid; place-items: center; cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .dose-icon-btn:active { transform: scale(0.92); }
+    .dose-icon-btn.danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .dose-icon-btn svg {
+      width: 14px; height: 14px; stroke: currentColor; fill: none;
+      stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .dose-obs-line {
+      margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border);
+      font-size: 0.75rem; color: var(--text-sec); white-space: pre-wrap;
+    }
+
+    /* Seletor rápido de vacina quando o OCR não identifica automaticamente */
+    .ocr-picker-list {
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 240px; overflow-y: auto; margin-top: 10px;
+    }
+    .ocr-picker-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid #f5d0e4;
+      background: #fff8fb; color: #660038; font-family: var(--font-main);
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .ocr-picker-item:active { transform: scale(0.98); }
+    .ocr-summary-box {
+      background: #fff0f7; border: 1px solid #f5d0e4; border-radius: 12px;
+      padding: 10px 12px; font-size: 0.78rem; color: #660038; line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -2355,6 +2432,10 @@
                   <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalDownloadVacinas()">
                     ⬇ Download
                   </button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalOcrVacinas()">
+                    <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                    OCR
+                  </button>
                   <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalNovaVacina()">+ Vacina</button>
                 </div>
               </div>
@@ -2493,10 +2574,22 @@
   <!-- MODAL: CADASTRO / EDIÇÃO CARTEIRINHA (COM LEITURA OCR) -->
   <div id="modal-plano-saude" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" id="modal-plano-titulo" style="margin-bottom: 14px;">Carteirinha do Plano</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Plano de Saúde</div>
+          <h2 class="detail-title" id="modal-plano-titulo">Carteirinha</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-plano" onclick="excluirPlanoSaude()" title="Excluir carteirinha" aria-label="Excluir">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-plano-saude')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <input type="hidden" id="plano-id" />
 
-      <!-- Leitor Automático de Imagem (Tesseract.js) -->
       <div class="ocr-box">
         <label class="ocr-trigger">
           <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
@@ -2574,10 +2667,10 @@
         <input type="text" id="plano-cns" class="soft-input" placeholder="Ex: 700608952330462" />
       </div>
 
-      <div style="display:flex; gap:8px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-plano-saude')">Cancelar</button>
-        <button type="button" class="btn btn-danger hidden" id="btn-excluir-plano" style="flex:1;" onclick="excluirPlanoSaude()">Excluir</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" id="btn-salvar-plano" onclick="salvarPlanoSaude()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" id="btn-salvar-plano" onclick="salvarPlanoSaude()" title="Salvar carteirinha" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -2585,41 +2678,70 @@
   <!-- MODAIS DE CONTA -->
   <div id="modal-esqueci" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom: 6px;">Alterar / Recuperar Senha</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Segurança</div>
+          <h2 class="detail-title">Recuperar Senha</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-esqueci')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir sua nova senha.</p>
       <div class="field-group">
         <label class="field-label" for="reset-email-input">E-mail</label>
         <input type="email" id="reset-email-input" class="soft-input" placeholder="seu@email.com" />
       </div>
-      <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-esqueci')">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="enviarEmailRecuperacao()">Enviar Link</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="enviarEmailRecuperacao()" title="Enviar link" aria-label="Enviar link">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
 
   <div id="modal-nova-senha" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom: 6px;">Definir Nova Senha</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Segurança</div>
+          <h2 class="detail-title">Definir Nova Senha</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-nova-senha')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Digite sua nova senha abaixo (mínimo de 6 caracteres).</p>
       <div class="field-group">
         <label class="field-label" for="new-password-input">Nova Senha</label>
         <input type="password" id="new-password-input" class="soft-input" placeholder="••••••••" minlength="6" />
       </div>
-      <div style="display:flex; gap:10px; margin-top:16px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-nova-senha')">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNovaSenha()">Atualizar Senha</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarNovaSenha()" title="Atualizar senha" aria-label="Atualizar senha">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: REGISTRO FINANCEIRO (BOTTOM SHEET) -->
-  <div id="modal-registro" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-registro')">
+  <div id="modal-registro" class="modal-overlay">
     <div class="modal-box">
       <div class="reg-sheet-hero">
         <div class="reg-sheet-top">
           <span class="reg-sheet-title" id="modal-reg-titulo">Novo Registro</span>
-          <button type="button" class="reg-sheet-close" onclick="fecharModal('modal-registro')" aria-label="Fechar">×</button>
+          <div class="modal-header-actions">
+            <button type="button" class="reg-sheet-close danger hidden" id="btn-excluir-reg-modal" onclick="excluirRegistroDoModal()" title="Excluir registro" aria-label="Excluir">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+            </button>
+            <button type="button" class="reg-sheet-close" onclick="fecharModal('modal-registro')" title="Fechar" aria-label="Fechar">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
         </div>
 
         <div class="reg-type-pills">
@@ -2638,7 +2760,6 @@
         <input type="hidden" id="reg-tipo" value="despesa" />
         <input type="hidden" id="reg-nome-select" value="Financiamento" />
 
-        <!-- Grade 3x2 de Categorias -->
         <div class="field-group" id="wrap-nome">
           <label class="field-label">Categoria</label>
           <div class="cat-grid" id="reg-cat-grid">
@@ -2670,7 +2791,6 @@
           <input type="text" id="reg-nome-texto" class="soft-input hidden" placeholder="Digite o nome da despesa..." />
         </div>
 
-        <!-- Mês de Referência e Vencimento lado a lado -->
         <div class="row-2col">
           <div class="field-group">
             <label class="field-label" for="reg-mes">Mês de referência *</label>
@@ -2682,7 +2802,6 @@
           </div>
         </div>
 
-        <!-- Status (visível ao editar) -->
         <div class="field-group hidden" id="wrap-status">
           <label class="field-label" for="reg-status">Status</label>
           <select id="reg-status" class="soft-input">
@@ -2691,7 +2810,6 @@
           </select>
         </div>
 
-        <!-- Chips rápidos + Observação livre -->
         <div class="field-group" id="wrap-obs">
           <label class="field-label">Observações</label>
           <div class="obs-chips-row">
@@ -2701,17 +2819,29 @@
           <input type="text" id="reg-obs-texto" class="soft-input" placeholder="Ou digite uma observação..." oninput="sincronizarChipsObs()" />
         </div>
 
-        <div style="display:flex; gap:8px; margin-top:16px;">
-          <button type="button" class="btn btn-danger hidden" id="btn-excluir-reg-modal" onclick="excluirRegistroDoModal()">Excluir</button>
-          <button type="button" class="btn btn-primary" style="flex:1; padding:13px;" id="btn-salvar-reg" onclick="salvarRegistro()">Salvar Despesa</button>
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" id="btn-salvar-reg" onclick="salvarRegistro()" title="Salvar registro" aria-label="Salvar registro">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
         </div>
       </div>
     </div>
   </div>
+
   <!-- MODAL: CADASTRO / EDIÇÃO SAÚDE -->
   <div id="modal-saude" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" id="modal-saude-titulo" style="margin-bottom: 16px;">Novo Registro de Saúde</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Saúde</div>
+          <h2 class="detail-title" id="modal-saude-titulo">Novo Registro de Saúde</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <input type="hidden" id="saude-id" />
 
       <div class="row-2col">
@@ -2770,7 +2900,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label">Anexos (Receitas, Guias, Prescrições)</label>
+        <label class="field-label">Anexos (Receitas, Guias, Resultados PDF)</label>
         <div class="upload-actions upload-actions-3">
           <label class="upload-btn">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
@@ -2791,9 +2921,10 @@
         <div id="saude-preview-grid" class="preview-grid"></div>
       </div>
 
-      <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-saude')">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" id="btn-salvar-saude" onclick="salvarSaude()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" id="btn-salvar-saude" onclick="salvarSaude()" title="Salvar" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -2801,14 +2932,25 @@
   <!-- MODAL: ANOTAÇÃO (TEXTO, VOZ, OCR, CHECKLIST, TAGS E COR) -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h2 class="section-title" id="modal-nota-titulo">Nova Anotação</h2>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-nota-voz" onclick="alternarDitadoNota()">🎙️ Falar</button>
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-            📷 OCR
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Anotações</div>
+          <h2 class="detail-title" id="modal-nota-titulo">Nova Anotação</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" id="btn-nota-voz" onclick="alternarDitadoNota()" title="Ditar por voz" aria-label="Ditar por voz">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+          </button>
+          <label class="modal-icon-btn" title="Extrair texto de imagem (OCR)" aria-label="OCR">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
             <input type="file" id="nota-ocr-input" accept="image/*" class="hidden" onchange="lerTextoImagemNota(this.files)" />
           </label>
+          <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-nota-modal" onclick="excluirNotaDoModal()" title="Excluir anotação" aria-label="Excluir">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" onclick="pararDitadoNota(); fecharModal('modal-nota')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
         </div>
       </div>
 
@@ -2822,10 +2964,9 @@
 
       <div class="field-group">
         <label class="field-label" for="nota-texto">Texto</label>
-        <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou toque em Falar para transcrever..."></textarea>
+        <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou toque no microfone para transcrever..."></textarea>
       </div>
 
-      <!-- Checklist opcional -->
       <div class="field-group">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
           <label class="field-label" style="margin:0;">Checklist (opcional)</label>
@@ -2863,10 +3004,10 @@
         </div>
       </div>
 
-      <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="pararDitadoNota(); fecharModal('modal-nota')">Cancelar</button>
-        <button type="button" class="btn btn-danger hidden" id="btn-excluir-nota-modal" style="flex:1;" onclick="excluirNotaDoModal()">Excluir</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNota()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarNota()" title="Salvar anotação" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -2874,7 +3015,20 @@
   <!-- MODAL: COMPRA / DESEJO -->
   <div id="modal-compra" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" id="modal-compra-titulo" style="margin-bottom: 16px;">Novo Item</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Compras / Desejos</div>
+          <h2 class="detail-title" id="modal-compra-titulo">Novo Item</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-compra" onclick="excluirCompraModal()" title="Excluir item" aria-label="Excluir">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-compra')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <input type="hidden" id="compra-id" />
 
       <div class="field-group">
@@ -2907,10 +3061,10 @@
         <textarea id="compra-obs" class="soft-input" rows="2" placeholder="Loja, modelo, cupom..."></textarea>
       </div>
 
-      <div style="display:flex; gap:8px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-compra')">Cancelar</button>
-        <button type="button" class="btn btn-danger hidden" id="btn-excluir-compra" style="flex:1;" onclick="excluirCompraModal()">Excluir</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarCompra()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarCompra()" title="Salvar item" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -2918,7 +3072,17 @@
   <!-- MODAL: DADOS DO NASCIMENTO DA MELINDA -->
   <div id="modal-melinda-perfil" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom:16px;">Dados do Nascimento</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Melinda</div>
+          <h2 class="detail-title">Dados do Nascimento</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-perfil')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <div class="field-group">
         <label class="field-label" for="mel-p-nome">Nome</label>
         <input type="text" id="mel-p-nome" class="soft-input" placeholder="Melinda" />
@@ -2951,9 +3115,10 @@
         <label class="field-label" for="mel-p-medica">Médica / Obstetra (opcional)</label>
         <input type="text" id="mel-p-medica" class="soft-input" placeholder="Ex: Dra. Maria..." />
       </div>
-      <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-perfil')">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarPerfilMelinda()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarPerfilMelinda()" title="Salvar dados" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -2961,7 +3126,17 @@
   <!-- MODAL: NOVA VACINA -->
   <div id="modal-melinda-vacina" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom:16px;">Nova Vacina</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Caderneta</div>
+          <h2 class="detail-title">Nova Vacina</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-vacina')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <div class="field-group">
         <label class="field-label" for="vac-novo-nome">Nome da vacina *</label>
         <input type="text" id="vac-novo-nome" class="soft-input" placeholder="Ex: Meningocócica B, Dengue..." />
@@ -2977,12 +3152,13 @@
         </div>
         <div class="field-group">
           <label class="field-label" for="vac-novo-cor">Cor na carteira</label>
-          <input type="color" id="vac-novo-cor" class="soft-input" value="#4338ca" style="height:42px; padding:4px;" />
+          <input type="color" id="vac-novo-cor" class="soft-input" value="#CC5295" style="height:42px; padding:4px;" />
         </div>
       </div>
-      <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-vacina')">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNovaVacina()">Adicionar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarNovaVacina()" title="Adicionar vacina" aria-label="Adicionar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -3008,17 +3184,14 @@
         </div>
       </div>
 
-      <!-- Lista de doses -->
       <div id="doses-modal-lista"></div>
 
-      <!-- Botão circular central (+) para adicionar dose -->
       <div class="modal-center-action-wrap" id="doses-add-wrap">
         <button type="button" class="modal-circle-action" onclick="abrirFormDose(-1)" title="Nova Dose" aria-label="Adicionar nova dose">
           <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
       </div>
 
-      <!-- Formulário de edição/adição (substitui a lista na tela) -->
       <div id="dose-form-wrap" class="hidden">
         <h3 class="section-title" style="font-size:0.9rem; margin-bottom:12px;" id="dose-form-titulo">Editar Dose</h3>
         <input type="hidden" id="dose-edit-idx" />
@@ -3053,6 +3226,10 @@
         </div>
         <div class="field-group hidden" id="wrap-dose-unidade-texto">
           <input type="text" id="dose-unidade-texto" class="soft-input" placeholder="Digite o nome da unidade..." />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dose-obs">Observações (opcional)</label>
+          <textarea id="dose-obs" class="soft-input" rows="2" placeholder="Fabricante, validade, reação ou detalhes extras..."></textarea>
         </div>
 
         <div class="modal-center-action-wrap">
@@ -3103,10 +3280,71 @@
     </div>
   </div>
 
+  <!-- MODAL: SCANNER OCR DE VACINAS (CÂMERA / GALERIA) -->
+  <div id="modal-melinda-ocr" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Scanner Inteligente</div>
+          <h2 class="detail-title" id="ocr-vac-modal-titulo">Ler etiqueta ou caderneta</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-ocr')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="dl-options-grid" id="ocr-vac-options-grid">
+        <label class="dl-card-btn" id="ocr-vac-opt-cam">
+          <div class="dl-card-inner">
+            <div class="dl-card-icon" id="ocr-vac-icon-cam">
+              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </div>
+            <span class="dl-card-title" id="ocr-vac-title-cam">Tirar Foto</span>
+            <span class="dl-card-sub" id="ocr-vac-sub-cam">Usar câmera</span>
+          </div>
+          <input type="file" id="vac-ocr-camera" accept="image/*" capture="environment" class="hidden" onchange="processarOcrVacina(this.files, 'cam')" />
+        </label>
+
+        <label class="dl-card-btn" id="ocr-vac-opt-gal">
+          <div class="dl-card-inner">
+            <div class="dl-card-icon" id="ocr-vac-icon-gal">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            </div>
+            <span class="dl-card-title" id="ocr-vac-title-gal">Galeria</span>
+            <span class="dl-card-sub" id="ocr-vac-sub-gal">Enviar imagem</span>
+          </div>
+          <input type="file" id="vac-ocr-galeria" accept="image/*" class="hidden" onchange="processarOcrVacina(this.files, 'gal')" />
+        </label>
+      </div>
+
+      <!-- Seletor rápido caso o OCR não identifique automaticamente qual vacina é -->
+      <div id="ocr-vac-picker-wrap" class="hidden">
+        <div class="ocr-summary-box" id="ocr-vac-summary"></div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:10px;">Selecione em qual vacina deseja aplicar os dados lidos:</p>
+        <div class="ocr-picker-list" id="ocr-vac-picker-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: MEDIÇÃO DE CRESCIMENTO -->
   <div id="modal-melinda-crescimento" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" id="modal-cresc-titulo" style="margin-bottom:16px;">Nova Medição</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Crescimento</div>
+          <h2 class="detail-title" id="modal-cresc-titulo">Nova Medição</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-cresc" onclick="excluirCrescimentoModal()" title="Excluir medição" aria-label="Excluir">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-crescimento')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <input type="hidden" id="cresc-id" />
       <div class="field-group">
         <label class="field-label" for="cresc-mes">Mês de referência *</label>
@@ -3130,10 +3368,10 @@
         <label class="field-label" for="cresc-obs">Observações (opcional)</label>
         <input type="text" id="cresc-obs" class="soft-input" placeholder="Ex: Consulta de 10 meses" />
       </div>
-      <div style="display:flex; gap:8px; margin-top:18px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-crescimento')">Cancelar</button>
-        <button type="button" class="btn btn-danger hidden" id="btn-excluir-cresc" style="flex:1;" onclick="excluirCrescimentoModal()">Excluir</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarCrescimento()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarCrescimento()" title="Salvar medição" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -3141,7 +3379,20 @@
   <!-- MODAL: ANOTAÇÃO DA MELINDA -->
   <div id="modal-melinda-nota" class="modal-overlay">
     <div class="modal-box">
-      <h2 class="section-title" style="margin-bottom:16px;">Anotação • Melinda</h2>
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Melinda</div>
+          <h2 class="detail-title">Anotação</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-mel-nota" onclick="excluirNotaMelindaModal()" title="Excluir anotação" aria-label="Excluir">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-nota')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
       <input type="hidden" id="mel-nota-id" />
       <div class="field-group">
         <label class="field-label" for="mel-nota-titulo">Título *</label>
@@ -3155,10 +3406,10 @@
         <label class="field-label" for="mel-nota-texto">Detalhes</label>
         <textarea id="mel-nota-texto" class="soft-input" rows="4" placeholder="Escreva os detalhes..."></textarea>
       </div>
-      <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="fecharModal('modal-melinda-nota')">Cancelar</button>
-        <button type="button" class="btn btn-danger hidden" id="btn-excluir-mel-nota" style="flex:1;" onclick="excluirNotaMelindaModal()">Excluir</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="salvarNotaMelinda()">Salvar</button>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarNotaMelinda()" title="Salvar anotação" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -4029,7 +4280,6 @@
 
       const btn = $('btn-salvar-plano');
       btn.disabled = true;
-      btn.textContent = 'Salvando...';
 
       try {
         const payload = {
@@ -4740,8 +4990,7 @@
       if (!data) { $('saude-data').focus(); return showToast('Informe a data.'); }
 
       const btn = $('btn-salvar-saude');
-      btn.disabled = true;
-      btn.textContent = 'Salvando...';
+      btn.disabled = false;
 
       try {
         const id = $('saude-id').value;
@@ -4976,7 +5225,9 @@
       const isRec = $('reg-tipo').value === 'receita';
       const valTxt = $('reg-valor').value.trim();
       const base = isRec ? 'Salvar Receita' : 'Salvar Despesa';
-      $('btn-salvar-reg').textContent = valTxt ? `${base} • R$ ${valTxt}` : base;
+      const label = valTxt ? `${base} • R$ ${valTxt}` : base;
+      $('btn-salvar-reg').title = label;
+      $('btn-salvar-reg').setAttribute('aria-label', label);
     }
 
     function abrirModalNovoRegistro() {
@@ -5209,7 +5460,7 @@
 
       reconhecimentoVoz.onstart = () => {
         ditandoNota = true;
-        $('btn-nota-voz').textContent = '⏹️ Parar';
+        $('btn-nota-voz').classList.add('recording');
         showToast('Ouvindo... pode falar.');
       };
       reconhecimentoVoz.onresult = (event) => {
@@ -5225,7 +5476,7 @@
     function pararDitadoNota() {
       if (reconhecimentoVoz) { try { reconhecimentoVoz.stop(); } catch {} }
       ditandoNota = false;
-      if ($('btn-nota-voz')) $('btn-nota-voz').textContent = '🎙️ Falar';
+      if ($('btn-nota-voz')) $('btn-nota-voz').classList.remove('recording');
     }
 
     function iniciarDitadoBusca() {
@@ -5537,7 +5788,9 @@
             <div class="melinda-name">${escHtml(p.nome || 'Melinda')}</div>
             <div class="melinda-age">${calcularIdadeMelinda(p.data_nascimento)} • Nascida em ${formatarDataBR(p.data_nascimento)}${p.hora_nascimento ? ` às ${escHtml(p.hora_nascimento)}` : ''}</div>
           </div>
-          <button type="button" class="melinda-edit-btn" onclick="abrirModalPerfilMelinda()">Editar</button>
+          <button type="button" class="melinda-edit-btn" onclick="abrirModalPerfilMelinda()" title="Editar dados" aria-label="Editar dados">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </button>
         </div>
         <div class="melinda-birth-grid">
           <div class="melinda-birth-item">
@@ -5674,8 +5927,12 @@
                 </span>
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="abrirFormDose(${idx})">Editar</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="excluirDoseVacina(${idx})">×</button>
+                <button type="button" class="dose-icon-btn" onclick="abrirFormDose(${idx})" title="Editar dose" aria-label="Editar dose">
+                  <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button type="button" class="dose-icon-btn danger" onclick="excluirDoseVacina(${idx})" title="Excluir dose" aria-label="Excluir dose">
+                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
               </div>
             </div>
             <div class="dose-card-grid">
@@ -5684,22 +5941,25 @@
               <div><strong>Unidade:</strong> ${escHtml(d.unidade || '—')}</div>
               <div><strong>Próx. Aplic.:</strong> ${d.data_proxima ? formatarDataBR(d.data_proxima) : '—'}</div>
             </div>
+            ${d.obs ? `<div class="dose-obs-line"><strong>Obs.:</strong> ${escHtml(d.obs)}</div>` : ''}
           </div>
         `).join('');
     }
 
-    function abrirFormDose(idx) {
+    function abrirFormDose(idx, dadosOcr = null) {
       const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
       if (!v) return;
       const d = idx >= 0 && v.doses[idx] ? v.doses[idx] : null;
       $('dose-edit-idx').value = idx;
       $('dose-form-titulo').textContent = d ? `Editar • ${d.nome}` : 'Nova Dose';
       $('dose-nome').value = d ? d.nome : `${(v.doses?.length || 0) + 1}ª Dose`;
-      $('dose-data-aplic').value = d?.data_aplicacao || '';
-      $('dose-data-prox').value = d?.data_proxima || '';
-      $('dose-lote').value = d?.lote || '';
+      $('dose-data-aplic').value = dadosOcr?.data_aplicacao || d?.data_aplicacao || '';
+      $('dose-data-prox').value = dadosOcr?.data_proxima || d?.data_proxima || '';
+      $('dose-lote').value = dadosOcr?.lote || d?.lote || '';
+      $('dose-obs').value = dadosOcr?.obs || d?.obs || '';
+
       const unidadesPadrao = ['', 'UBS', 'Clínica'];
-      const unidVal = d?.unidade || '';
+      const unidVal = dadosOcr?.unidade || d?.unidade || '';
       if (unidadesPadrao.includes(unidVal)) {
         $('dose-unidade-select').value = unidVal;
         $('wrap-dose-unidade-texto').classList.add('hidden');
@@ -5710,7 +5970,6 @@
         $('dose-unidade-texto').value = unidVal;
       }
 
-      // Oculta a lista e exibe o formulário + seta de voltar no topo
       $('doses-modal-lista').classList.add('hidden');
       $('doses-add-wrap').classList.add('hidden');
       $('btn-doses-excluir').classList.add('hidden');
@@ -5741,7 +6000,8 @@
         unidade: $('dose-unidade-select').value === 'Outros'
           ? $('dose-unidade-texto').value.trim()
           : $('dose-unidade-select').value,
-        data_proxima: $('dose-data-prox').value || ''
+        data_proxima: $('dose-data-prox').value || '',
+        obs: $('dose-obs').value.trim()
       };
 
       const dosesAtualizadas = Array.isArray(v.doses) ? [...v.doses] : [];
@@ -5825,6 +6085,198 @@
       await new Promise((r) => setTimeout(r, 650));
       fecharModal('modal-melinda-download');
       downloadEmAndamento = false;
+    }
+
+    /* ========================================================================
+       SCANNER OCR DE VACINAS (MELINDA)
+       ======================================================================== */
+    let ocrVacinaEmAndamento = false;
+    let ocrVacinaDadosTemp = null;
+
+    function abrirModalOcrVacinas() {
+      ocrVacinaEmAndamento = false;
+      ocrVacinaDadosTemp = null;
+
+      $('ocr-vac-modal-titulo').textContent = 'Ler etiqueta ou caderneta';
+      $('ocr-vac-options-grid').classList.remove('hidden', 'has-selection');
+      $('ocr-vac-picker-wrap').classList.add('hidden');
+      $('vac-ocr-camera').value = '';
+      $('vac-ocr-galeria').value = '';
+
+      ['cam', 'gal'].forEach((k) => {
+        const el = $(`ocr-vac-opt-${k}`);
+        el.classList.remove('is-hidden-opt', 'is-loading', 'is-done');
+        $(`ocr-vac-title-${k}`).textContent = k === 'cam' ? 'Tirar Foto' : 'Galeria';
+        $(`ocr-vac-sub-${k}`).textContent = k === 'cam' ? 'Usar câmera' : 'Enviar imagem';
+      });
+      $('ocr-vac-icon-cam').innerHTML = '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
+      $('ocr-vac-icon-gal').innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+
+      $('modal-melinda-ocr').classList.add('active');
+    }
+
+    async function processarOcrVacina(fileList, origem) {
+      if (!fileList || !fileList.length || ocrVacinaEmAndamento) return;
+      ocrVacinaEmAndamento = true;
+      haptic(10);
+
+      const file = fileList[0];
+      const outro = origem === 'cam' ? 'gal' : 'cam';
+      const btnEscolhido = $(`ocr-vac-opt-${origem}`);
+      const btnOutro = $(`ocr-vac-opt-${outro}`);
+
+      $('ocr-vac-options-grid').classList.add('has-selection');
+      btnOutro.classList.add('is-hidden-opt');
+      btnEscolhido.classList.add('is-loading');
+      $(`ocr-vac-title-${origem}`).textContent = 'Escaneando';
+      $(`ocr-vac-sub-${origem}`).textContent = 'Lendo imagem...';
+
+      try {
+        const inicio = Date.now();
+        const res = await Tesseract.recognize(file, 'por', {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              $(`ocr-vac-sub-${origem}`).textContent = `Analisando ${Math.round((m.progress || 0) * 100)}%`;
+            }
+          }
+        });
+
+        const decorrido = Date.now() - inicio;
+        if (decorrido < 1000) await new Promise((r) => setTimeout(r, 1000 - decorrido));
+
+        const dados = extrairDadosVacinaOCR(res?.data?.text || '');
+        ocrVacinaDadosTemp = dados;
+
+        btnEscolhido.classList.remove('is-loading');
+        btnEscolhido.classList.add('is-done');
+        $(`ocr-vac-icon-${origem}`).innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        $(`ocr-vac-title-${origem}`).textContent = dados.vacina ? dados.vacina.nome : 'Leitura pronta!';
+        $(`ocr-vac-sub-${origem}`).textContent = dados.vacina ? 'Vacina identificada' : 'Escolha a vacina';
+        haptic(15);
+
+        await new Promise((r) => setTimeout(r, 650));
+
+        if (dados.vacina) {
+          fecharModal('modal-melinda-ocr');
+          aplicarDadosOcrNaVacina(dados.vacina.id);
+        } else {
+          mostrarSeletorVacinaOcr(dados);
+        }
+      } catch {
+        showToast('Não foi possível ler a imagem. Tente uma foto mais nítida.');
+        fecharModal('modal-melinda-ocr');
+      } finally {
+        ocrVacinaEmAndamento = false;
+        $('vac-ocr-camera').value = '';
+        $('vac-ocr-galeria').value = '';
+      }
+    }
+
+    function extrairDadosVacinaOCR(textoBruto) {
+      const norm = normalizarTexto(textoBruto);
+      const linhas = textoBruto.split('\n').map((l) => l.replace(/[|©®]/g, '').trim()).filter((l) => l.length > 1);
+
+      // 1. Identificar vacina prioritariamente
+      const apelidos = [
+        { chave: 'bcg', termos: ['bcg'] },
+        { chave: 'hepatite b', termos: ['hepatite b', 'hep b', 'hepb'] },
+        { chave: 'hepatite a', termos: ['hepatite a', 'hep a', 'hepa'] },
+        { chave: 'penta', termos: ['penta', 'pentavalente', 'dtp+hb', 'dtp/hb'] },
+        { chave: 'vip', termos: ['vip', 'poliomielite', 'polio inativada'] },
+        { chave: 'vop', termos: ['vop', 'polio oral', 'gotinha'] },
+        { chave: 'rotavirus', termos: ['rotavirus', 'vorh'] },
+        { chave: 'pneumococica', termos: ['pneumo', 'pneumococica', 'vpc10', 'vpc13', 'pcv'] },
+        { chave: 'meningococica', termos: ['meningo', 'meningococica', 'men c', 'men b', 'acwy'] },
+        { chave: 'febre amarela', termos: ['febre amarela'] },
+        { chave: 'triplice viral', termos: ['triplice viral', 'scr', 'sarampo'] },
+        { chave: 'tetra viral', termos: ['tetra viral', 'tetraviral', 'scrv'] },
+        { chave: 'dtp', termos: ['dtp', 'triplice bacteriana'] },
+        { chave: 'varicela', termos: ['varicela', 'catapora'] },
+        { chave: 'influenza', termos: ['influenza', 'gripe'] }
+      ];
+
+      let vacinaEncontrada = melindaVacinas.find((v) => norm.includes(normalizarTexto(v.nome)));
+      if (!vacinaEncontrada) {
+        for (const item of apelidos) {
+          if (item.termos.some((t) => norm.includes(t))) {
+            vacinaEncontrada = melindaVacinas.find((v) => normalizarTexto(v.nome).includes(item.chave));
+            if (vacinaEncontrada) break;
+          }
+        }
+      }
+
+      // 2. Datas (DD/MM/AAAA ou DD/MM/AA)
+      const datasISO = [];
+      const regexData = /\b(\d{2})[\/\-\.](\d{2})[\/\-\.](\d{2,4})\b/g;
+      let m;
+      while ((m = regexData.exec(textoBruto)) !== null) {
+        const dia = parseInt(m[1], 10);
+        const mes = parseInt(m[2], 10);
+        let ano = m[3];
+        if (ano.length === 2) ano = `20${ano}`;
+        if (dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12) {
+          const iso = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+          if (!datasISO.includes(iso)) datasISO.push(iso);
+        }
+      }
+      datasISO.sort();
+      const data_aplicacao = datasISO[0] || '';
+      const data_proxima = datasISO.length > 1 ? datasISO[datasISO.length - 1] : '';
+
+      // 3. Lote
+      let lote = '';
+      const mLote = textoBruto.match(/(?:lote|lot|lt)[\s\:\.\-]*([A-Z0-9\-\/]{3,20})/i);
+      if (mLote) lote = mLote[1].trim();
+
+      // 4. Unidade
+      let unidade = '';
+      if (/\b(ubs|usf|psf|posto|unidade basica)\b/.test(norm)) unidade = 'UBS';
+      else if (/\b(clinica|hospital|laboratorio|vacinacao|instituto)\b/.test(norm)) unidade = 'Clínica';
+
+      // 5. Observações (demais informações relevantes)
+      const linhasObs = linhas.filter((l) => {
+        const ln = normalizarTexto(l);
+        if (vacinaEncontrada && ln === normalizarTexto(vacinaEncontrada.nome)) return false;
+        if (lote && l.includes(lote) && l.length < 24) return false;
+        return l.length >= 4;
+      });
+      const obs = linhasObs.slice(0, 5).join(' • ').slice(0, 260);
+
+      return { vacina: vacinaEncontrada || null, data_aplicacao, data_proxima, lote, unidade, obs };
+    }
+
+    function mostrarSeletorVacinaOcr(dados) {
+      $('ocr-vac-modal-titulo').textContent = 'Qual vacina preencher?';
+      $('ocr-vac-options-grid').classList.add('hidden');
+      $('ocr-vac-picker-wrap').classList.remove('hidden');
+
+      const partes = [
+        dados.data_aplicacao ? `<strong>Aplicação:</strong> ${formatarDataBR(dados.data_aplicacao)}` : '',
+        dados.lote ? `<strong>Lote:</strong> ${escHtml(dados.lote)}` : '',
+        dados.unidade ? `<strong>Unidade:</strong> ${escHtml(dados.unidade)}` : '',
+        dados.data_proxima ? `<strong>Próxima:</strong> ${formatarDataBR(dados.data_proxima)}` : ''
+      ].filter(Boolean);
+
+      $('ocr-vac-summary').innerHTML = partes.length > 0
+        ? partes.join(' • ')
+        : 'Texto extraído pronto para ir para <strong>Observações</strong>.';
+
+      $('ocr-vac-picker-list').innerHTML = melindaVacinas.map((v) => `
+        <button type="button" class="ocr-picker-item" onclick="fecharModal('modal-melinda-ocr'); aplicarDadosOcrNaVacina('${v.id}')">
+          <span>${escHtml(v.nome)}</span>
+          <span style="font-size:0.72rem; font-weight:600; color:#9d5c7f;">${escHtml(v.faixa || '')}</span>
+        </button>
+      `).join('');
+    }
+
+    function aplicarDadosOcrNaVacina(vacId) {
+      const v = melindaVacinas.find((item) => item.id === vacId);
+      if (!v) return;
+      abrirModalDoses(vacId);
+      const doses = Array.isArray(v.doses) ? v.doses : [];
+      const proxPendenteIdx = doses.findIndex((d) => !d.data_aplicacao);
+      abrirFormDose(proxPendenteIdx >= 0 ? proxPendenteIdx : -1, ocrVacinaDadosTemp);
+      showToast('Campos preenchidos pelo OCR! Revise e confirme.');
     }
 
     /* DOWNLOAD DA CARTEIRA DE VACINAÇÃO EM PNG DE ALTA DEFINIÇÃO */
