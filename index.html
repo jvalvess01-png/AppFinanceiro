@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#003842" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -2272,6 +2272,384 @@
     #ocr-vac-edit-wrap {
       animation: tabReveal 0.22s var(--ease);
     }
+
+    /* ==========================================================================
+       BLOQUEIO DE ZOOM + MENU LATERAL + CONFIGURAÇÕES + TEMAS + DARK MODE
+       ========================================================================== */
+    html, body {
+      touch-action: pan-x pan-y;
+    }
+
+    /* Variáveis dinâmicas de Tema (App + Melinda) */
+    :root {
+      --hero-grad: linear-gradient(145deg, #003842 0%, #005867 52%, #007E94 100%);
+      --fab-grad: linear-gradient(135deg, #007E94 0%, #00A0BD 100%);
+      --auth-grad: linear-gradient(155deg, #003842 0%, #005867 100%);
+
+      /* Melinda (Padrão: Rosa Suave) */
+      --mel-dark: #5c163c;
+      --mel-primary: #cc5295;
+      --mel-soft: #fff0f7;
+      --mel-border: #f5d0e4;
+      --mel-border-strong: #f0b6d6;
+      --mel-hero-grad: linear-gradient(145deg, #5c163c 0%, #992d68 58%, #cc5295 100%);
+      --mel-card-grad: linear-gradient(135deg, #5c163c 0%, #8f2660 60%, #c44b8d 100%);
+      --mel-nav-grad: linear-gradient(135deg, #8f2660 0%, #cc5295 100%);
+    }
+
+    /* Temas do App (exceto Melinda) */
+    body[data-app-theme="indigo"] {
+      --hero-bg: #1e1b4b; --hero-mid: #312e81; --primary: #4f46e5; --primary-hover: #3730a3; --primary-soft: #eef2ff;
+      --hero-grad: linear-gradient(145deg, #1e1b4b 0%, #3730a3 55%, #4f46e5 100%);
+      --fab-grad: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+      --auth-grad: linear-gradient(155deg, #1e1b4b 0%, #312e81 100%);
+    }
+    body[data-app-theme="esmeralda"] {
+      --hero-bg: #064e3b; --hero-mid: #047857; --primary: #059669; --primary-hover: #047857; --primary-soft: #ecfdf5;
+      --hero-grad: linear-gradient(145deg, #022c22 0%, #065f46 55%, #059669 100%);
+      --fab-grad: linear-gradient(135deg, #047857 0%, #10b981 100%);
+      --auth-grad: linear-gradient(155deg, #022c22 0%, #065f46 100%);
+    }
+    body[data-app-theme="grafite"] {
+      --hero-bg: #1e293b; --hero-mid: #334155; --primary: #475569; --primary-hover: #334155; --primary-soft: #f1f5f9;
+      --hero-grad: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+      --fab-grad: linear-gradient(135deg, #334155 0%, #64748b 100%);
+      --auth-grad: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+    }
+    body[data-app-theme="terracota"] {
+      --hero-bg: #7c2d12; --hero-mid: #9a3412; --primary: #c2410c; --primary-hover: #9a3412; --primary-soft: #fff7ed;
+      --hero-grad: linear-gradient(145deg, #431407 0%, #9a3412 55%, #c2410c 100%);
+      --fab-grad: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+      --auth-grad: linear-gradient(155deg, #431407 0%, #9a3412 100%);
+    }
+
+    /* Temas Pastéis Suaves da Aba Melinda */
+    body[data-mel-theme="lavanda"] {
+      --mel-dark: #4c3a6e; --mel-primary: #8b74bd; --mel-soft: #f5f2ff; --mel-border: #e3dbf7; --mel-border-strong: #d1c4f0;
+      --mel-hero-grad: linear-gradient(145deg, #5c4982 0%, #7f69ab 58%, #a28dd1 100%);
+      --mel-card-grad: linear-gradient(135deg, #544278 0%, #7b66a8 60%, #9e89cc 100%);
+      --mel-nav-grad: linear-gradient(135deg, #755fa3 0%, #9f89cf 100%);
+    }
+    body[data-mel-theme="pessego"] {
+      --mel-dark: #7a4230; --mel-primary: #d98266; --mel-soft: #fff5f0; --mel-border: #fad9cc; --mel-border-strong: #f2bfb0;
+      --mel-hero-grad: linear-gradient(145deg, #8c4f3b 0%, #bf7258 58%, #e0967d 100%);
+      --mel-card-grad: linear-gradient(135deg, #824735 0%, #ba6e55 60%, #dc9279 100%);
+      --mel-nav-grad: linear-gradient(135deg, #b86c53 0%, #df947a 100%);
+    }
+    body[data-mel-theme="menta"] {
+      --mel-dark: #285e50; --mel-primary: #5aa38e; --mel-soft: #eefaf6; --mel-border: #cbece1; --mel-border-strong: #adddd0;
+      --mel-hero-grad: linear-gradient(145deg, #326b5c 0%, #4e917e 58%, #73b5a2 100%);
+      --mel-card-grad: linear-gradient(135deg, #2d6355 0%, #4a8c79 60%, #6eb09d 100%);
+      --mel-nav-grad: linear-gradient(135deg, #488a77 0%, #6eb09d 100%);
+    }
+    body[data-mel-theme="azul-bebe"] {
+      --mel-dark: #2c5270; --mel-primary: #669bc2; --mel-soft: #f0f7fc; --mel-border: #cfe4f5; --mel-border-strong: #b4d4ed;
+      --mel-hero-grad: linear-gradient(145deg, #386285 0%, #5789b0 58%, #7aaad0 100%);
+      --mel-card-grad: linear-gradient(135deg, #335c7d 0%, #5384ab 60%, #76a6cc 100%);
+      --mel-nav-grad: linear-gradient(135deg, #4f80a8 0%, #75a5cc 100%);
+    }
+
+    /* Aplicação das variáveis nos componentes */
+    .hero-banner, .reg-sheet-hero { background: var(--hero-grad); }
+    .mob-fab, .quick-mini-btn.accent, .quick-note-card.accent { background: var(--fab-grad); }
+    .loader-overlay, .auth-shell { background: var(--auth-grad); }
+
+    body.melinda-theme .hero-banner { background: var(--mel-hero-grad); }
+    body.melinda-theme .mob-fab { background: var(--mel-nav-grad); }
+    .melinda-hero-card { background: var(--mel-card-grad); }
+    .melinda-nav-card { border-color: var(--mel-border); color: var(--mel-dark); }
+    .melinda-nav-icon { background: var(--mel-soft); color: var(--mel-primary); }
+    .melinda-nav-card.active { background: var(--mel-nav-grad); color: #ffffff; }
+    .melinda-nav-card.active .melinda-nav-icon { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    #mel-painel-vacinas .card { background: linear-gradient(180deg, var(--mel-soft) 0%, var(--surface) 38%); border-color: var(--mel-border); }
+    #aba-melinda .section-icon { color: var(--mel-primary); }
+    #aba-melinda .btn-primary { background: var(--mel-primary); }
+    #aba-melinda .btn-primary:hover { background: var(--mel-dark); }
+    #mob-melinda.active, #nav-melinda.active { color: var(--mel-primary); background: var(--mel-soft); }
+
+    #modal-melinda-doses, #modal-melinda-perfil, #modal-melinda-vacina,
+    #modal-melinda-crescimento, #modal-melinda-nota, #modal-melinda-download,
+    #modal-melinda-ocr, #modal-datepicker.is-melinda, #modal-timepicker.is-melinda,
+    #modal-select-picker.is-melinda, #modal-confirm.is-melinda {
+      --primary: var(--mel-primary);
+      --primary-hover: var(--mel-dark);
+      --primary-soft: var(--mel-soft);
+      --hero-bg: var(--mel-dark);
+      --border: var(--mel-border);
+      --border-strong: var(--mel-border-strong);
+    }
+    #modal-melinda-doses .modal-box, #modal-melinda-perfil .modal-box, #modal-melinda-vacina .modal-box,
+    #modal-melinda-crescimento .modal-box, #modal-melinda-nota .modal-box, #modal-melinda-download .modal-box,
+    #modal-melinda-ocr .modal-box, #modal-datepicker.is-melinda .modal-box, #modal-timepicker.is-melinda .modal-box,
+    #modal-select-picker.is-melinda .modal-box, #modal-confirm.is-melinda .modal-box {
+      border-top: 4px solid var(--mel-primary);
+    }
+    #modal-datepicker.is-melinda .dp-day.is-selected { background: var(--mel-dark); }
+
+    /* Saudação limpa no topo */
+    .header-greeting {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* Menu Lateral (Drawer) com fundo desfocado */
+    #drawer-overlay {
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      z-index: 260;
+      background: rgba(0, 20, 26, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .drawer-panel {
+      width: 290px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: 14px 0 40px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      padding: calc(20px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-100%);
+      transition: transform 0.3s var(--ease);
+    }
+    #drawer-overlay.active .drawer-panel {
+      transform: translateX(0);
+    }
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 4px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .drawer-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .drawer-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .drawer-email {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 170px;
+      margin-top: 2px;
+    }
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .drawer-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border: none;
+      background: transparent;
+      border-radius: 13px;
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .drawer-item:hover { background: var(--surface-subtle); }
+    .drawer-item:active { transform: scale(0.98); }
+    .drawer-item.danger { color: var(--danger); }
+    .drawer-item.danger:hover { background: var(--danger-soft); }
+    .drawer-item svg {
+      width: 19px; height: 19px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+
+    /* Modal de Configurações */
+    .cfg-row-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .cfg-toggle-title { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+    .cfg-toggle-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 1px; }
+
+    .switch-toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .switch-toggle input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: var(--border-strong); cursor: pointer;
+      transition: background 0.22s ease;
+    }
+    .switch-slider::before {
+      content: '';
+      position: absolute; left: 3px; top: 3px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: transform 0.22s var(--ease);
+    }
+    .switch-toggle input:checked + .switch-slider { background: var(--primary); }
+    .switch-toggle input:checked + .switch-slider::before { transform: translateX(20px); }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .theme-swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      font-family: var(--font-main);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-sec);
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .theme-swatch-btn:active { transform: scale(0.94); }
+    .theme-swatch-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .theme-swatch-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45), 0 3px 8px rgba(0,0,0,0.12);
+    }
+
+    /* ==========================================================================
+       MODO ESCURO (DARK MODE)
+       ========================================================================== */
+    body.dark-mode {
+      --bg-app: #0b1316;
+      --surface: #131e22;
+      --surface-subtle: #1a282d;
+      --border: #25373e;
+      --border-strong: #344c55;
+      --text-main: #eef5f7;
+      --text-sec: #b6cbd2;
+      --text-muted: #7f9aa3;
+      --primary-soft: rgba(0, 160, 189, 0.16);
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --caju-soft: rgba(245, 158, 11, 0.18);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 22px 44px -12px rgba(0, 0, 0, 0.6);
+    }
+    body.dark-mode .mobile-nav {
+      background: rgba(19, 30, 34, 0.94);
+      border-color: var(--border);
+    }
+    body.dark-mode .mob-fab { border-color: var(--bg-app); }
+    body.dark-mode .card { border-color: var(--border); }
+    body.dark-mode .section-icon { color: var(--primary); }
+    body.dark-mode .cat-bd-track { background: #1f3037; }
+    body.dark-mode .tp-wheel-stage::before { background: linear-gradient(to bottom, var(--surface) 12%, transparent 100%); }
+    body.dark-mode .tp-wheel-stage::after { background: linear-gradient(to top, var(--surface) 12%, transparent 100%); }
+    body.dark-mode .recent-note-card:not(.note-bg-branco) { color: #0f172a; }
+    body.dark-mode .recent-note-card:not(.note-bg-branco) .recent-note-title { color: #0f172a; }
+    body.dark-mode .recent-note-card:not(.note-bg-branco) .recent-note-body,
+    body.dark-mode .recent-note-card:not(.note-bg-branco) .note-chk-item,
+    body.dark-mode .recent-note-card:not(.note-bg-branco) .note-tag-pill { color: #334155; }
+    body.dark-mode #mel-painel-vacinas .card {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    body.dark-mode .melinda-nav-card:not(.active) {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    body.dark-mode .melinda-nav-card:not(.active) .melinda-nav-icon {
+      background: var(--surface-subtle);
+      color: var(--mel-primary);
+    }
+    body.dark-mode .dl-card-btn,
+    body.dark-mode .ocr-batch-card,
+    body.dark-mode .ocr-picker-item,
+    body.dark-mode .ocr-summary-box {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    body.dark-mode .dl-card-inner { background: var(--surface); }
+    body.dark-mode .dl-card-title,
+    body.dark-mode .ocr-batch-title { color: var(--text-main); }
+    body.dark-mode .dl-card-sub,
+    body.dark-mode .ocr-batch-meta { color: var(--text-sec); }
+    body.dark-mode .ocr-batch-edit-btn {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    body.dark-mode #modal-melinda-doses,
+    body.dark-mode #modal-melinda-perfil,
+    body.dark-mode #modal-melinda-vacina,
+    body.dark-mode #modal-melinda-crescimento,
+    body.dark-mode #modal-melinda-nota,
+    body.dark-mode #modal-melinda-download,
+    body.dark-mode #modal-melinda-ocr {
+      --border: #2b3d45;
+      --border-strong: #3b525c;
+      --primary-soft: rgba(204, 82, 149, 0.16);
+    }
   </style>
 </head>
 <body>
@@ -2424,7 +2802,7 @@
         <header class="hero-banner" id="hero-banner">
           <div class="hero-top-row">
             <div class="profile-wrap" id="profile-wrap">
-              <button type="button" class="header-brand-btn" onclick="toggleProfileMenu(event)" aria-label="Menu da conta">
+              <button type="button" class="header-brand-btn" onclick="abrirMenuLateral()" aria-label="Abrir menu">
                 <div class="header-logo" aria-hidden="true">
                   <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
@@ -2433,34 +2811,8 @@
                     <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
                   </svg>
                 </div>
-                <div style="min-width:0;">
-                  <div class="header-title-row">
-                    <span class="header-title">Gestão Pessoal</span>
-                    <svg class="header-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </div>
-                  <div class="header-user" id="user-email-label">Sincronizado na nuvem</div>
-                </div>
+                <span class="header-greeting" id="header-greeting">Olá!</span>
               </button>
-
-              <div class="profile-menu" id="profile-menu">
-                <button type="button" class="profile-menu-item" onclick="abrirPaginaPlanoSaude()">
-                  <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M7.5 12h4"></path><path d="M9.5 10v4"></path><line x1="14.5" y1="10.5" x2="18" y2="10.5"></line><line x1="14.5" y1="13.5" x2="17" y2="13.5"></line></svg>
-                  Plano de saúde
-                </button>
-                <button type="button" class="profile-menu-item" onclick="abrirPaginaAnotacoes()">
-                  <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
-                  Anotações
-                </button>
-                <div class="profile-menu-sep"></div>
-                <button type="button" class="profile-menu-item" onclick="abrirAlterarSenhaLogado()">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                  Alterar senha
-                </button>
-                <button type="button" class="profile-menu-item danger" onclick="fazerLogout()">
-                  <svg viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                  Sair da conta
-                </button>
-              </div>
             </div>
 
             <div class="header-controls">
@@ -3943,6 +4295,138 @@
       <div class="sp-custom-wrap hidden" id="sp-custom-wrap">
         <input type="text" id="sp-custom-input" class="soft-input" placeholder="Ou digite outro nome..." onkeydown="if(event.key==='Enter') confirmarCustomSP()" />
         <button type="button" class="sp-custom-ok" onclick="confirmarCustomSP()" title="Usar texto digitado" aria-label="Confirmar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU LATERAL (DRAWER) -->
+  <div id="drawer-overlay" class="modal-overlay">
+    <aside class="drawer-panel" onclick="event.stopPropagation()">
+      <div class="drawer-top">
+        <div class="drawer-brand">
+          <div class="drawer-logo" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="14" cy="14" r="10.5" stroke-opacity="0.35"></circle>
+              <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
+              <circle cx="14" cy="10.4" r="3"></circle>
+              <path d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="drawer-title">Gestão Pessoal</div>
+            <div class="drawer-email" id="user-email-label">Sincronizado na nuvem</div>
+          </div>
+        </div>
+        <button type="button" class="modal-icon-btn" onclick="fecharMenuLateral()" title="Fechar menu" aria-label="Fechar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <nav class="drawer-nav">
+        <button type="button" class="drawer-item" onclick="fecharMenuLateral(); abrirPaginaPlanoSaude()">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M7.5 12h4"></path><path d="M9.5 10v4"></path><line x1="14.5" y1="10.5" x2="18" y2="10.5"></line><line x1="14.5" y1="13.5" x2="17" y2="13.5"></line></svg>
+          Plano de saúde
+        </button>
+        <button type="button" class="drawer-item" onclick="fecharMenuLateral(); abrirPaginaAnotacoes()">
+          <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+          Anotações
+        </button>
+        <button type="button" class="drawer-item" onclick="fecharMenuLateral(); abrirModalConfiguracoes()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Configurações
+        </button>
+      </nav>
+
+      <div class="drawer-footer">
+        <button type="button" class="drawer-item" onclick="fecharMenuLateral(); abrirAlterarSenhaLogado()">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Alterar senha
+        </button>
+        <button type="button" class="drawer-item danger" onclick="fecharMenuLateral(); fazerLogout()">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Sair da conta
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES (NOME, DARK MODE E TEMAS) -->
+  <div id="modal-config" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Preferências</div>
+          <h2 class="detail-title">Configurações</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-config')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="cfg-nome">Seu nome (exibido no topo)</label>
+        <input type="text" id="cfg-nome" class="soft-input" placeholder="Ex: João ou Ana" maxlength="24" />
+      </div>
+
+      <div class="cfg-row-toggle">
+        <div>
+          <div class="cfg-toggle-title">Modo Escuro</div>
+          <div class="cfg-toggle-sub">Reduz o brilho para ambientes escuros</div>
+        </div>
+        <label class="switch-toggle">
+          <input type="checkbox" id="cfg-dark-mode" onchange="alternarDarkMode(this.checked)" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Cor do Tema (App)</label>
+        <div class="theme-swatches" id="cfg-app-themes">
+          <button type="button" class="theme-swatch-btn active" data-theme="petroleo" onclick="selecionarTemaApp('petroleo')">
+            <span class="theme-swatch-dot" style="background:#007E94;"></span>Petróleo
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="indigo" onclick="selecionarTemaApp('indigo')">
+            <span class="theme-swatch-dot" style="background:#4f46e5;"></span>Índigo
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="esmeralda" onclick="selecionarTemaApp('esmeralda')">
+            <span class="theme-swatch-dot" style="background:#059669;"></span>Esmeralda
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="grafite" onclick="selecionarTemaApp('grafite')">
+            <span class="theme-swatch-dot" style="background:#334155;"></span>Grafite
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="terracota" onclick="selecionarTemaApp('terracota')">
+            <span class="theme-swatch-dot" style="background:#c2410c;"></span>Terracota
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:4px;">
+        <label class="field-label">Cor da Aba Melinda (Tons Pastéis)</label>
+        <div class="theme-swatches" id="cfg-mel-themes">
+          <button type="button" class="theme-swatch-btn active" data-theme="rosa" onclick="selecionarTemaMelinda('rosa')">
+            <span class="theme-swatch-dot" style="background:#e896c0;"></span>Rosa
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="lavanda" onclick="selecionarTemaMelinda('lavanda')">
+            <span class="theme-swatch-dot" style="background:#b7a6de;"></span>Lavanda
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="pessego" onclick="selecionarTemaMelinda('pessego')">
+            <span class="theme-swatch-dot" style="background:#f0aa92;"></span>Pêssego
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="menta" onclick="selecionarTemaMelinda('menta')">
+            <span class="theme-swatch-dot" style="background:#8ccab7;"></span>Menta
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="azul-bebe" onclick="selecionarTemaMelinda('azul-bebe')">
+            <span class="theme-swatch-dot" style="background:#94c0e0;"></span>Azul
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarConfiguracoes()" title="Salvar configurações" aria-label="Salvar">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
       </div>
@@ -7905,6 +8389,130 @@
           abrirSaudeTituloPicker();
         });
       }
+    })();
+
+    /* ========================================================================
+       MENU LATERAL + SAUDAÇÃO + CONFIGURAÇÕES (DARK MODE/TEMAS) + SEM ZOOM
+       ======================================================================== */
+    const CORES_META_APP = {
+      petroleo: '#003842', indigo: '#1e1b4b', esmeralda: '#022c22', grafite: '#0f172a', terracota: '#431407'
+    };
+    const CORES_META_MEL = {
+      rosa: '#5c163c', lavanda: '#5c4982', pessego: '#8c4f3b', menta: '#326b5c', 'azul-bebe': '#386285'
+    };
+
+    function abrirMenuLateral() {
+      fecharTodosKebabs();
+      haptic(8);
+      $('drawer-overlay')?.classList.add('active');
+    }
+
+    function fecharMenuLateral() {
+      $('drawer-overlay')?.classList.remove('active');
+    }
+
+    function atualizarCorBarraStatus() {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) return;
+      const isMel = document.body.classList.contains('melinda-theme');
+      const appTheme = localStorage.getItem('gp_app_theme') || 'petroleo';
+      const melTheme = localStorage.getItem('gp_mel_theme') || 'rosa';
+      meta.setAttribute('content', isMel ? (CORES_META_MEL[melTheme] || '#5c163c') : (CORES_META_APP[appTheme] || '#003842'));
+    }
+
+    function aplicarPreferenciasVisuais() {
+      const dark = localStorage.getItem('gp_dark_mode') === '1';
+      const appTheme = localStorage.getItem('gp_app_theme') || 'petroleo';
+      const melTheme = localStorage.getItem('gp_mel_theme') || 'rosa';
+
+      document.body.classList.toggle('dark-mode', dark);
+      document.body.dataset.appTheme = appTheme;
+      document.body.dataset.melTheme = melTheme;
+
+      if ($('cfg-dark-mode')) $('cfg-dark-mode').checked = dark;
+      document.querySelectorAll('#cfg-app-themes .theme-swatch-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.theme === appTheme);
+      });
+      document.querySelectorAll('#cfg-mel-themes .theme-swatch-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.theme === melTheme);
+      });
+      atualizarCorBarraStatus();
+    }
+
+    function alternarDarkMode(ativo) {
+      localStorage.setItem('gp_dark_mode', ativo ? '1' : '0');
+      haptic(8);
+      aplicarPreferenciasVisuais();
+    }
+
+    function selecionarTemaApp(tema) {
+      localStorage.setItem('gp_app_theme', tema);
+      haptic(8);
+      aplicarPreferenciasVisuais();
+    }
+
+    function selecionarTemaMelinda(tema) {
+      localStorage.setItem('gp_mel_theme', tema);
+      haptic(8);
+      aplicarPreferenciasVisuais();
+    }
+
+    function obterNomeExibicao(user) {
+      const meta = user?.user_metadata || {};
+      const salvo = (meta.display_name || '').trim();
+      if (salvo) return salvo;
+      const googleName = (meta.full_name || meta.name || '').trim();
+      if (googleName) return googleName.split(/\s+/)[0];
+      return (localStorage.getItem('gp_user_name') || '').trim();
+    }
+
+    function atualizarSaudacaoHeader(user = currentUser) {
+      const el = $('header-greeting');
+      if (!el) return;
+      const nome = obterNomeExibicao(user);
+      el.textContent = nome ? `Olá, ${nome}.` : 'Olá!';
+    }
+
+    function abrirModalConfiguracoes() {
+      aplicarPreferenciasVisuais();
+      $('cfg-nome').value = obterNomeExibicao(currentUser);
+      $('modal-config').classList.add('active');
+    }
+
+    async function salvarConfiguracoes() {
+      const nome = $('cfg-nome').value.trim();
+      localStorage.setItem('gp_user_name', nome);
+      atualizarSaudacaoHeader({ user_metadata: { display_name: nome } });
+
+      if (currentUser) {
+        const { data } = await sb.auth.updateUser({ data: { display_name: nome } });
+        if (data?.user) currentUser = data.user;
+      }
+
+      fecharModal('modal-config');
+      showToast('Configurações salvas!');
+    }
+
+    (function initDrawerThemesAndNoZoom() {
+      aplicarPreferenciasVisuais();
+
+      // Atualiza saudação ao detectar login e mantém cor da barra sincronizada ao trocar de aba
+      sb.auth.onAuthStateChange((_ev, session) => {
+        if (session?.user) atualizarSaudacaoHeader(session.user);
+      });
+
+      const _trocarAbaAtual = window.trocarAba;
+      window.trocarAba = function (nome, viaPopstate = false) {
+        _trocarAbaAtual(nome, viaPopstate);
+        atualizarCorBarraStatus();
+      };
+
+      // Bloqueio extra de gesto de pinça (iOS Safari e Android WebView/Chrome)
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
     })();
 
     if ('serviceWorker' in navigator) {
