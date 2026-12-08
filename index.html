@@ -2703,6 +2703,140 @@
       stroke-linejoin: round;
     }
     .cfg-action-chevron { color: var(--text-muted); flex-shrink: 0; }
+
+    /* ==========================================================================
+       CABEÇALHO LINEAR + CARROSSEL DE CARDS (BIG NUMBERS)
+       ========================================================================== */
+    .hero-banner {
+      border-radius: 0 !important;
+      padding-bottom: 166px;
+    }
+    .hero-banner.no-dock {
+      padding-bottom: 24px;
+    }
+    @media (min-width: 900px) {
+      .hero-banner {
+        border-radius: 20px !important;
+        padding-bottom: 174px;
+      }
+      .hero-banner.no-dock {
+        padding-bottom: 26px;
+      }
+    }
+
+    .floating-dock-wrap {
+      padding: 0;
+      margin-top: -148px;
+      position: relative;
+      z-index: 30;
+    }
+    @media (min-width: 900px) {
+      .floating-dock-wrap {
+        padding: 0 30px;
+        margin-top: -156px;
+      }
+    }
+
+    .floating-dock {
+      display: flex !important;
+      flex-direction: row;
+      gap: 11px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 18px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 18px 6px !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .floating-dock::-webkit-scrollbar { display: none; }
+
+    @media (min-width: 900px) {
+      .floating-dock {
+        padding: 2px 0 6px !important;
+        gap: 14px;
+      }
+    }
+
+    .dock-metric {
+      flex: 0 0 162px;
+      min-height: 128px;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      text-align: left !important;
+      padding: 15px 15px 14px !important;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 20px -8px rgba(0, 20, 26, 0.24);
+      scroll-snap-align: start;
+    }
+    .dock-metric::after {
+      display: none !important;
+    }
+    @media (min-width: 900px) {
+      .dock-metric {
+        flex: 1 1 0;
+        min-height: 132px;
+        padding: 17px 18px !important;
+      }
+    }
+
+    .dock-card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+    .dock-card-icon.is-caju {
+      color: #fde68a;
+      background: rgba(253, 230, 138, 0.16);
+    }
+    .dock-card-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dock-card-info {
+      width: 100%;
+      min-width: 0;
+    }
+    .dock-label {
+      font-size: 0.78rem !important;
+      font-weight: 500 !important;
+      color: rgba(255, 255, 255, 0.84) !important;
+      line-height: 1.2;
+    }
+    .dock-value {
+      font-size: 1.15rem !important;
+      font-weight: 800 !important;
+      margin: 4px 0 2px !important;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .dock-sub-text {
+      font-size: 0.68rem !important;
+      color: rgba(255, 255, 255, 0.64) !important;
+    }
   </style>
 </head>
 <body>
@@ -2915,21 +3049,36 @@
         <div class="floating-dock-wrap" id="financas-floating-dock">
           <div class="floating-dock">
             <div class="dock-metric">
-              <div class="dock-label" id="dock-salario-label">Salário Acumulado</div>
-              <div class="dock-value primary" id="dock-salario-val">R$ 0,00</div>
-              <div class="dock-sub-text" id="dock-salario-sub">Entrada</div>
+              <div class="dock-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3"></rect><path d="M2.5 10h19"></path><path d="M16 14h2"></path></svg>
+              </div>
+              <div class="dock-card-info">
+                <div class="dock-label" id="dock-salario-label">Salário Acumulado</div>
+                <div class="dock-value primary" id="dock-salario-val">R$ 0,00</div>
+                <div class="dock-sub-text" id="dock-salario-sub">Entrada</div>
+              </div>
             </div>
 
             <div class="dock-metric">
-              <div class="dock-label">Total de Despesas</div>
-              <div class="dock-value" id="dock-despesas-val">R$ 0,00</div>
-              <div class="dock-sub-text">Inclui Caju</div>
+              <div class="dock-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg>
+              </div>
+              <div class="dock-card-info">
+                <div class="dock-label">Total de Despesas</div>
+                <div class="dock-value" id="dock-despesas-val">R$ 0,00</div>
+                <div class="dock-sub-text">Inclui Caju</div>
+              </div>
             </div>
 
             <div class="dock-metric">
-              <div class="dock-label">Total Caju</div>
-              <div class="dock-value caju" id="dock-caju-val">R$ 0,00</div>
-              <div class="dock-sub-text">Benefício</div>
+              <div class="dock-card-icon is-caju" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg>
+              </div>
+              <div class="dock-card-info">
+                <div class="dock-label">Total Caju</div>
+                <div class="dock-value caju" id="dock-caju-val">R$ 0,00</div>
+                <div class="dock-sub-text">Benefício</div>
+              </div>
             </div>
           </div>
         </div>
@@ -4670,7 +4819,7 @@
         if (!currentUser || e.touches.length !== 1) return;
         if (abaAtual === 'plano-saude') return;
         if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
-        if (e.target.closest('.person-chips, .plano-carousel, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
+        if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         tracking = true;
