@@ -2837,6 +2837,170 @@
       font-size: 0.68rem !important;
       color: rgba(255, 255, 255, 0.64) !important;
     }
+
+    /* Botão "+" quadrado arredondado do Checklist */
+    .chk-add-square-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .chk-add-square-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .chk-add-square-btn:active { transform: scale(0.92); }
+    .chk-add-square-btn svg {
+      width: 17px; height: 17px; stroke: currentColor; fill: none;
+      stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* Linha do Checklist com campo de Valor R$ */
+    .modal-chk-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .modal-chk-row input[type="checkbox"] {
+      width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0;
+    }
+    .modal-chk-row .chk-txt-input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 0.84rem; }
+    .chk-val-wrap {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      width: 96px;
+      flex-shrink: 0;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .chk-val-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .chk-val-prefix {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .chk-val-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 8px 0;
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .chk-total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+    .chk-total-bar strong { color: var(--primary); font-variant-numeric: tabular-nums; }
+    .note-chk-val {
+      margin-left: auto;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      white-space: nowrap;
+      padding-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pílulas de Tags no Modal de Anotação */
+    .tags-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .tag-edit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tag-edit-pill svg {
+      width: 13px; height: 13px; stroke: currentColor; fill: none;
+      stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+    .tag-remove-x {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.08);
+      color: currentColor;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .tag-remove-x:active { transform: scale(0.88); }
+    .tag-remove-x svg { width: 11px; height: 11px; stroke-width: 2.6; }
+
+    .tag-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-sec);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+    .tag-add-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .tag-add-btn svg {
+      width: 13px; height: 13px; stroke: currentColor; fill: none;
+      stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* Grupos na Lista de Compras + Modais Auxiliares acima do modal principal */
+    .wish-group-chip-add {
+      border-style: dashed !important;
+      color: var(--primary) !important;
+      border-color: var(--primary) !important;
+    }
+    .wish-group-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    #modal-nova-tag, #modal-novo-grupo { z-index: 355; }
   </style>
 </head>
 <body>
@@ -3290,6 +3454,7 @@
               </div>
             </div>
 
+            <div class="person-chips" id="wish-grupo-chips"></div>
             <div class="person-chips" id="wish-prio-chips">
               <button type="button" class="person-chip active" onclick="filtrarPrioCompra('Todas')">Todas</button>
               <button type="button" class="person-chip" onclick="filtrarPrioCompra('Alta')">Alta</button>
@@ -3537,6 +3702,11 @@
         <div id="ocr-status" class="ocr-status hidden">Lendo imagem...</div>
       </div>
 
+      <div class="field-group">
+        <label class="field-label" for="compra-grupo">Grupo</label>
+        <select id="compra-grupo" class="soft-input"></select>
+      </div>
+      
       <div class="row-2col">
         <div class="field-group">
           <label class="field-label" for="plano-pessoa">Beneficiário</label>
@@ -3906,16 +4076,22 @@
       </div>
 
       <div class="field-group">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
           <label class="field-label" style="margin:0;">Checklist (opcional)</label>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarItemChecklistModal()">+ Item</button>
+          <button type="button" class="chk-add-square-btn" onclick="adicionarItemChecklistModal()" title="Adicionar item" aria-label="Adicionar item">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
         </div>
         <div id="nota-checklist-editor"></div>
+        <div id="nota-checklist-total" class="chk-total-bar hidden">
+          <span>Total do checklist</span>
+          <strong id="nota-checklist-total-val">R$ 0,00</strong>
+        </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="nota-tags">Tags (separadas por vírgula)</label>
-        <input type="text" id="nota-tags" class="soft-input" placeholder="Ex: Pessoal, Casa, Trabalho" />
+        <label class="field-label">Tags</label>
+        <div class="tags-pills-wrap" id="nota-tags-pills"></div>
       </div>
 
       <div class="row-2col">
@@ -4649,6 +4825,62 @@
 
       <div class="modal-center-action-wrap">
         <button type="button" class="modal-circle-action" onclick="salvarConfiguracoes()" title="Salvar configurações" aria-label="Salvar">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA TAG (ANOTAÇÃO) -->
+  <div id="modal-nova-tag" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Anotações</div>
+          <h2 class="detail-title">Nova Tag</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-nova-tag')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nova-tag-input">Nome da tag *</label>
+        <input type="text" id="nova-tag-input" class="soft-input" placeholder="Ex: Festa, Casa, Trabalho..." maxlength="24" onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmarNovaTag(); }" />
+      </div>
+      <div id="nova-tag-sugestoes-wrap" class="field-group hidden">
+        <label class="field-label">Tags existentes</label>
+        <div class="person-chips" id="nova-tag-sugestoes"></div>
+      </div>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="confirmarNovaTag()" title="Adicionar tag" aria-label="Adicionar tag">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVO GRUPO DE COMPRAS -->
+  <div id="modal-novo-grupo" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header">
+        <div>
+          <div class="detail-kicker">Compras / Desejos</div>
+          <h2 class="detail-title">Novo Grupo</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-novo-grupo')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="novo-grupo-input">Nome do grupo *</label>
+        <input type="text" id="novo-grupo-input" class="soft-input" placeholder="Ex: Casa, Mercado, Melinda, Viagem..." maxlength="26" onkeydown="if(event.key==='Enter'){ event.preventDefault(); salvarNovoGrupoCompra(); }" />
+      </div>
+      <div class="modal-center-action-wrap">
+        <button type="button" class="modal-circle-action" onclick="salvarNovoGrupoCompra()" title="Criar grupo" aria-label="Criar grupo">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
       </div>
@@ -6411,7 +6643,8 @@
                 ${checklist.map((item, idx) => `
                   <div class="note-chk-item ${item.feito ? 'done' : ''}" onclick="event.stopPropagation(); alternarChecklistNota('${n.id}', ${idx})">
                     <div class="note-chk-box">✓</div>
-                    <span>${escHtml(item.texto)}</span>
+                    <span style="flex:1; min-width:0;">${escHtml(item.texto)}</span>
+                    ${item.valor ? `<span class="note-chk-val">R$ ${escHtml(item.valor)}</span>` : ''}
                   </div>
                 `).join('')}
               </div>` : ''}
@@ -6663,135 +6896,204 @@
       });
     }
 
-    function renderizarChecklistEditor() {
-      const el = $('nota-checklist-editor');
-      el.innerHTML = checklistModalTemp.map((item, idx) => `
-        <div class="modal-chk-row">
-          <input type="checkbox" ${item.feito ? 'checked' : ''} onchange="checklistModalTemp[${idx}].feito = this.checked" />
-          <input type="text" class="soft-input" value="${escHtml(item.texto)}" placeholder="Item da lista..." oninput="checklistModalTemp[${idx}].texto = this.value" />
-          <button type="button" class="btn btn-danger btn-sm" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()">×</button>
-        </div>
-      `).join('');
-    }
+    let filtroGrupoCompra = 'Todos';
 
-    function adicionarItemChecklistModal() {
-      checklistModalTemp.push({ texto: '', feito: false });
-      renderizarChecklistEditor();
-    }
-
-    function abrirModalNota(id = null, modoRapido = 'texto') {
-      pararDitadoNota();
-      const nota = id ? todasNotas.find((n) => n.id === id) : null;
-      $('modal-nota-titulo').textContent = nota ? 'Editar Anotação' : 'Nova Anotação';
-      $('nota-id').value = nota ? nota.id : '';
-      $('nota-inicio').value = nota ? (nota.data_inicio || '') : '';
-      $('nota-fim').value = nota ? (nota.data_fim || '') : '';
-      $('nota-titulo').value = nota ? nota.titulo : '';
-      $('nota-texto').value = nota ? (nota.texto || '') : '';
-      $('nota-tags').value = nota && Array.isArray(nota.tags) ? nota.tags.join(', ') : '';
-      selecionarCorNota(nota?.cor || 'azul');
-
-      checklistModalTemp = nota && Array.isArray(nota.checklist) ? nota.checklist.map((c) => ({ ...c })) : [];
-      renderizarChecklistEditor();
-
-      $('btn-excluir-nota-modal').classList.toggle('hidden', !nota);
-      $('modal-nota').classList.add('active');
-
-      if (!nota && modoRapido === 'voz') {
-        setTimeout(() => alternarDitadoNota(), 250);
-      } else if (!nota && modoRapido === 'imagem') {
-        setTimeout(() => $('nota-ocr-input').click(), 250);
-      }
-    }
-
-    function alternarDitadoNota() {
-      if (ditandoNota) return pararDitadoNota();
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return showToast('Seu navegador não suporta ditado por voz.');
-
-      reconhecimentoVoz = new SpeechRec();
-      reconhecimentoVoz.lang = 'pt-BR';
-      reconhecimentoVoz.continuous = true;
-      reconhecimentoVoz.interimResults = false;
-
-      reconhecimentoVoz.onstart = () => {
-        ditandoNota = true;
-        $('btn-nota-voz').classList.add('recording');
-        showToast('Ouvindo... pode falar.');
-      };
-      reconhecimentoVoz.onresult = (event) => {
-        const ultimo = event.results[event.results.length - 1][0].transcript;
-        const campo = $('nota-texto');
-        campo.value = (campo.value ? campo.value + ' ' : '') + ultimo.trim();
-      };
-      reconhecimentoVoz.onerror = () => pararDitadoNota();
-      reconhecimentoVoz.onend = () => pararDitadoNota();
-      reconhecimentoVoz.start();
-    }
-
-    function pararDitadoNota() {
-      if (reconhecimentoVoz) { try { reconhecimentoVoz.stop(); } catch {} }
-      ditandoNota = false;
-      if ($('btn-nota-voz')) $('btn-nota-voz').classList.remove('recording');
-    }
-
-    function iniciarDitadoBusca() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return showToast('Busca por voz indisponível neste navegador.');
-      const rec = new SpeechRec();
-      rec.lang = 'pt-BR';
-      $('btn-search-voice').classList.add('recording');
-      rec.onresult = (e) => {
-        $('notes-search-input').value = e.results[0][0].transcript;
-        renderizarAnotacoesPorAno();
-      };
-      rec.onend = () => $('btn-search-voice').classList.remove('recording');
-      rec.start();
-    }
-
-    async function lerTextoImagemNota(fileList) {
-      if (!fileList || !fileList.length) return;
-      showToast('Lendo texto da imagem...');
+    function obterGruposCompras() {
+      const set = new Set(['Geral']);
       try {
-        const res = await Tesseract.recognize(fileList[0], 'por');
-        const txt = (res?.data?.text || '').trim();
-        if (txt) {
-          const campo = $('nota-texto');
-          campo.value = (campo.value ? campo.value + '\n' : '') + txt;
-          showToast('Texto extraído com sucesso!');
-        } else {
-          showToast('Nenhum texto identificado na imagem.');
-        }
-      } catch {
-        showToast('Erro ao ler imagem.');
-      } finally {
-        $('nota-ocr-input').value = '';
-      }
+        const salvos = JSON.parse(localStorage.getItem('gp_grupos_compras') || '[]');
+        if (Array.isArray(salvos)) salvos.forEach((g) => { if (g && g.trim()) set.add(g.trim()); });
+      } catch {}
+      listaCompras.forEach((c) => { if (c.grupo && c.grupo.trim()) set.add(c.grupo.trim()); });
+      return Array.from(set);
     }
 
-    async function salvarNota() {
-      pararDitadoNota();
-      const id = $('nota-id').value;
-      const agora = new Date();
-      const mes = `${String(agora.getMonth() + 1).padStart(2, '0')}/${agora.getFullYear()}`;
-      const tags = $('nota-tags').value.split(',').map((t) => t.trim()).filter(Boolean);
-      const checklist = checklistModalTemp.filter((c) => c.texto.trim().length > 0);
+    function filtrarGrupoCompra(grupo) {
+      filtroGrupoCompra = grupo;
+      renderizarCompras();
+    }
 
-      const payload = {
-        mes,
-        data_inicio: $('nota-inicio').value || '',
-        data_fim: $('nota-fim').value || '',
-        titulo: $('nota-titulo').value.trim() || 'Sem título',
-        texto: $('nota-texto').value.trim(),
-        cor: $('nota-cor').value || 'azul',
-        tags,
-        checklist
+    function abrirModalNovoGrupoCompra() {
+      $('novo-grupo-input').value = '';
+      $('modal-novo-grupo').classList.add('active');
+      setTimeout(() => $('novo-grupo-input').focus(), 180);
+    }
+
+    function salvarNovoGrupoCompra() {
+      const nome = $('novo-grupo-input').value.trim();
+      if (!nome) { $('novo-grupo-input').focus(); return showToast('Digite o nome do grupo.'); }
+
+      const grupos = obterGruposCompras();
+      if (!grupos.some((g) => normalizarTexto(g) === normalizarTexto(nome))) {
+        grupos.push(nome);
+        localStorage.setItem('gp_grupos_compras', JSON.stringify(grupos));
+      }
+
+      filtroGrupoCompra = nome;
+      fecharModal('modal-novo-grupo');
+      haptic(8);
+      showToast(`Grupo "${nome}" criado!`);
+      renderizarCompras();
+    }
+
+    function renderizarCompras() {
+      const grupos = obterGruposCompras();
+      if (filtroGrupoCompra !== 'Todos' && !grupos.includes(filtroGrupoCompra)) {
+        filtroGrupoCompra = 'Todos';
+      }
+
+      const chipsGrupos = $('wish-grupo-chips');
+      if (chipsGrupos) {
+        chipsGrupos.innerHTML = ['Todos', ...grupos].map((g) => `
+          <button type="button" class="person-chip ${filtroGrupoCompra === g ? 'active' : ''}" onclick="filtrarGrupoCompra('${escHtml(g).replace(/'/g, "\\'")}')">
+            ${escHtml(g)}
+          </button>
+        `).join('') + `
+          <button type="button" class="person-chip wish-group-chip-add" onclick="abrirModalNovoGrupoCompra()">+ Grupo</button>
+        `;
+      }
+
+      const porGrupo = filtroGrupoCompra === 'Todos'
+        ? listaCompras
+        : listaCompras.filter((c) => (c.grupo || 'Geral') === filtroGrupoCompra);
+
+      const pendentesTotal = porGrupo.filter((c) => !c.concluido).reduce((s, c) => s + Number(c.valor || 0), 0);
+      const concluidosTotal = porGrupo.filter((c) => c.concluido).reduce((s, c) => s + Number(c.valor || 0), 0);
+
+      $('wish-total-pendente').textContent = formatBRL(pendentesTotal);
+      $('wish-total-concluido').textContent = formatBRL(concluidosTotal);
+
+      const filtrados = filtroPrioCompra === 'Todas'
+        ? porGrupo
+        : porGrupo.filter((c) => c.prioridade === filtroPrioCompra);
+
+      const pendentes = filtrados.filter((c) => !c.concluido);
+      const concluidos = filtrados.filter((c) => c.concluido);
+
+      const montarLinha = (c) => {
+        const prioClass = c.prioridade === 'Alta' ? 'prio-alta' : (c.prioridade === 'Baixa' ? 'prio-baixa' : 'prio-media');
+        const grupoItem = c.grupo || 'Geral';
+        return `
+          <div class="wish-row ${c.concluido ? 'is-done' : ''}" data-wish-id="${c.id}">
+            ${!c.concluido ? `
+              <div class="drag-handle" title="Arrastar para reordenar" onpointerdown="iniciarArrasteCompra(event, '${c.id}')">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle>
+                  <circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle>
+                  <circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle>
+                </svg>
+              </div>` : ''}
+            <button type="button" class="wish-check ${c.concluido ? 'checked' : ''}" onclick="alternarConcluidoCompra('${c.id}', ${!c.concluido})" aria-label="Marcar como concluído">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+            <div class="wish-main" onclick="abrirModalCompra('${c.id}')">
+              <div class="wish-title-row">
+                <span class="wish-title">${escHtml(c.titulo)}</span>
+                <span class="badge ${prioClass}">${escHtml(c.prioridade)}</span>
+                ${filtroGrupoCompra === 'Todos' && grupoItem !== 'Geral' ? `<span class="badge wish-group-badge">${escHtml(grupoItem)}</span>` : ''}
+              </div>
+              <div class="wish-meta">
+                ${Number(c.valor) > 0 ? `<span><strong>${formatBRL(c.valor)}</strong></span>` : ''}
+                ${c.prazo ? `<span>Prazo: ${formatarDataBR(c.prazo)}</span>` : ''}
+              </div>
+            </div>
+          </div>`;
       };
-      const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
-      if (error) return showToast('Erro ao salvar anotação.');
-      fecharModal('modal-nota');
-      showToast('Anotação salva!');
-      await carregarTodosOsDados($('seletor-mes').value);
+
+      $('lista-compras-pendentes').innerHTML = pendentes.length === 0
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum item pendente.</p>`
+        : pendentes.map(montarLinha).join('');
+
+      $('lista-compras-concluidas').innerHTML = concluidos.length === 0
+        ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma compra concluída ainda.</p>`
+        : concluidos.map(montarLinha).join('');
+    }
+
+    /* Arrastar pela alça ⋮⋮ (funciona no toque do celular e no mouse do PC) */
+    function iniciarArrasteCompra(e, id) {
+      e.preventDefault();
+      const container = $('lista-compras-pendentes');
+      const row = container.querySelector(`[data-wish-id="${id}"]`);
+      if (!row) return;
+
+      row.classList.add('dragging');
+
+      const onMove = (ev) => {
+        const y = ev.clientY;
+        const siblings = Array.from(container.querySelectorAll('.wish-row:not(.dragging)'));
+        const nextSibling = siblings.find((sib) => {
+          const box = sib.getBoundingClientRect();
+          return y < box.top + box.height / 2;
+        });
+        if (nextSibling) container.insertBefore(row, nextSibling);
+        else container.appendChild(row);
+      };
+
+      const onUp = async () => {
+        row.classList.remove('dragging');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+
+        const idsOrdenados = Array.from(container.querySelectorAll('.wish-row')).map((el) => el.dataset.wishId);
+        await Promise.all(idsOrdenados.map((itemId, idx) =>
+          sb.from('compras_desejos').update({ ordem: idx }).eq('id', itemId)
+        ));
+        idsOrdenados.forEach((itemId, idx) => {
+          const item = listaCompras.find((c) => c.id === itemId);
+          if (item) item.ordem = idx;
+        });
+        listaCompras.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function abrirModalCompra(id = null) {
+      const item = id ? listaCompras.find((c) => c.id === id) : null;
+      const grupos = obterGruposCompras();
+      const grupoPadrao = item?.grupo || (filtroGrupoCompra !== 'Todos' ? filtroGrupoCompra : 'Geral');
+      if (!grupos.includes(grupoPadrao)) grupos.push(grupoPadrao);
+
+      $('compra-grupo').innerHTML = grupos.map((g) => `<option value="${escHtml(g)}">${escHtml(g)}</option>`).join('');
+      $('compra-grupo').value = grupoPadrao;
+
+      $('modal-compra-titulo').textContent = item ? 'Editar Item' : 'Novo Item';
+      $('compra-id').value = item ? item.id : '';
+      $('compra-titulo').value = item ? item.titulo : '';
+      $('compra-prioridade').value = item ? item.prioridade : 'Média';
+      $('compra-valor').value = item && Number(item.valor) > 0 ? Number(item.valor).toFixed(2).replace('.', ',') : '';
+      $('compra-prazo').value = item ? (item.prazo || '') : '';
+      $('compra-obs').value = item ? (item.obs || '') : '';
+      $('btn-excluir-compra').classList.toggle('hidden', !item);
+      $('modal-compra').classList.add('active');
+    }
+
+    async function salvarCompra() {
+      const titulo = $('compra-titulo').value.trim();
+      if (!titulo) { $('compra-titulo').focus(); return showToast('Informe o nome do item.'); }
+
+      const id = $('compra-id').value;
+      const valor = parseFloat(($('compra-valor').value || '').replace(/\./g, '').replace(',', '.')) || 0;
+      const payload = {
+        titulo,
+        grupo: $('compra-grupo').value || 'Geral',
+        prioridade: $('compra-prioridade').value,
+        valor,
+        prazo: $('compra-prazo').value || '',
+        obs: $('compra-obs').value.trim()
+      };
+
+      const { error } = id
+        ? await sb.from('compras_desejos').update(payload).eq('id', id)
+        : await sb.from('compras_desejos').insert({ ...payload, ordem: listaCompras.length });
+
+      if (error) return showToast('Erro ao salvar item.');
+      fecharModal('modal-compra');
+      showToast('Item salvo!');
+      await carregarTodosOsDados();
     }
 
     async function excluirNotaDoModal() {
