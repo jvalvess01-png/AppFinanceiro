@@ -2837,24 +2837,6 @@
       font-size: 0.68rem !important;
       color: rgba(255, 255, 255, 0.64) !important;
     }
-
-    /* Card Status das Despesas integrado ao gradiente do cabeçalho */
-    #aba-visao-geral .charts-grid > .card:first-child {
-      background: var(--hero-grad);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 14px 30px -10px rgba(0, 30, 36, 0.32);
-    }
-    #aba-visao-geral .charts-grid > .card:first-child .section-title,
-    #aba-visao-geral .charts-grid > .card:first-child .donut-center-pct {
-      color: #ffffff;
-    }
-    #aba-visao-geral .charts-grid > .card:first-child .section-icon {
-      color: rgba(255, 255, 255, 0.92);
-    }
-    #aba-visao-geral .charts-grid > .card:first-child .section-sub,
-    #aba-visao-geral .charts-grid > .card:first-child .donut-center-sub {
-      color: rgba(255, 255, 255, 0.72);
-    }
   </style>
 </head>
 <body>
@@ -5653,8 +5635,8 @@
           labels: ['Pago', 'Pendente'],
           datasets: [{
             data: totalStatus > 0 ? [pagas, pendentes] : [1, 0],
-            backgroundColor: totalStatus > 0 ? ['#34d399', '#fb7185'] : ['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.18)'],
-            hoverBackgroundColor: totalStatus > 0 ? ['#6ee7b7', '#fda4af'] : ['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.18)'],
+            backgroundColor: totalStatus > 0 ? ['#10b981', '#f43f5e'] : ['#e2e8f0', '#e2e8f0'],
+            hoverBackgroundColor: totalStatus > 0 ? ['#059669', '#e11d48'] : ['#e2e8f0', '#e2e8f0'],
             borderWidth: 0,
             borderRadius: temAmbas ? 10 : 0,
             spacing: temAmbas ? 5 : 0,
