@@ -5754,7 +5754,7 @@
             await carregarTodosOsDados(null, 'todos');
           } catch (err) {
             console.error(err);
-            showToast('Erro: ' + (err?.message || 'falha ao carregar'));
+            showToast('Erro ao carregar: ' + (err?.message || 'verifique o console'));
           } finally {
             await finalizarLoader();
           }
@@ -7304,6 +7304,7 @@
       }
 
       container.innerHTML = filtradas.map((n) => {
+        const corClass = `note-bg-${n.cor || 'azul'}`;
         const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
         const checklistCompleto = Array.isArray(n.checklist) ? n.checklist : [];
         const checklist = checklistCompleto.slice(0, 4);
