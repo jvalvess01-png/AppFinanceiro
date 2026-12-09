@@ -439,7 +439,7 @@ function montarLinhaSaudeHTML(s, isPast) {
   const dataStr = `${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}`;
 
   return `
-    <div class="health-row ${isPast ? 'is-past' : ''}">
+    <div class="health-row ${isPast ? 'is-past' : ''}" data-saude-id="${s.id}">
       <div class="health-row-main" onclick="abrirModalDetalhesSaude('${s.id}')">
         <div class="health-row-title">${escHtml(s.titulo)}</div>
         <div class="health-row-sub">
@@ -690,12 +690,26 @@ function adicionarArquivosSaude(fileList) {
   Array.from(fileList).forEach((file) => {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (file.type.startsWith('image/') || isPdf) {
-      novosArquivosModal.push({
+      const item = {
         file,
         isPdf,
         name: file.name,
-        previewUrl: isPdf ? '' : URL.createObjectURL(file)
-      });
+        previewUrl: isPdf ? '' : URL.createObjectURL(file),
+        status: 'loading'
+      };
+      novosArquivosModal.push(item);
+
+      setTimeout(() => {
+        if (!novosArquivosModal.includes(item)) return;
+        item.status = 'done';
+        haptic(8);
+        renderizarPreviewAnexosModal();
+        setTimeout(() => {
+          if (!novosArquivosModal.includes(item)) return;
+          item.status = 'ready';
+          renderizarPreviewAnexosModal();
+        }, 550);
+      }, 1200);
     }
   });
   $('saude-input-galeria').value = '';
@@ -718,25 +732,53 @@ function removerNovoArquivo(idx) {
 
 async function renderizarPreviewAnexosModal() {
   const grid = $('saude-preview-grid');
+  const svgX = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
   let html = '';
 
   for (let i = 0; i < anexosExistentesModal.length; i++) {
     const path = anexosExistentesModal[i];
     if (isPdfPath(path)) {
       html += `
-        <div class="preview-item" style="display:grid;place-items:center;background:#fef2f2;color:#dc2626;font-weight:800;font-size:0.72rem;">
+        <div class="preview-item" style="display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:0.72rem;">
           PDF
-          <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+          <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})" aria-label="Remover">${svgX}</button>
         </div>`;
     } else {
       const url = await obterSignedUrl(path);
       html += `
         <div class="preview-item">
           <img src="${url}" alt="Anexo salvo" />
-          <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+          <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})" aria-label="Remover">${svgX}</button>
         </div>`;
     }
   }
+
+  novosArquivosModal.forEach((item, i) => {
+    const overlayHtml = item.status === 'loading'
+      ? '<div class="att-loading-overlay"><span class="att-mini-spinner"></span></div>'
+      : (item.status === 'done'
+        ? '<div class="att-loading-overlay is-done"><svg class="att-done-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+        : '');
+
+    if (item.isPdf) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:0.72rem;" title="${escHtml(item.name)}">
+          PDF
+          ${overlayHtml}
+          <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    } else {
+      html += `
+        <div class="preview-item">
+          <img src="${item.previewUrl}" alt="Novo anexo" />
+          ${overlayHtml}
+          <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    }
+  });
+
+  grid.innerHTML = html;
+}
 
   novosArquivosModal.forEach((item, i) => {
     if (item.isPdf) {
@@ -851,6 +893,9 @@ async function salvarSaude() {
 async function excluirSaude(id) {
   if (!await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
   const item = historicoSaude.find((s) => s.id === id);
+  const cardEl = document.querySelector(`.health-row[data-saude-id="${id}"]`);
+
+  await animarExclusaoElemento(cardEl);
 
   if (item && Array.isArray(item.anexos) && item.anexos.length > 0) {
     try { await sb.storage.from(BUCKET_SAUDE).remove(item.anexos); } catch {}
