@@ -39,44 +39,7 @@ function renderizarVisaoGeral() {
 
   const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
   const pendentes = despesasFiltradas.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
-  const totalStatus = pagas + pendentes;
-  const pctPago = totalStatus > 0 ? Math.round((pagas / totalStatus) * 100) : 0;
-  $('status-pct-label').textContent = `${pctPago}%`;
-
-  const temAmbas = pagas > 0 && pendentes > 0;
-
-  if (chartStatus) chartStatus.destroy();
-  chartStatus = new Chart($('chart-status'), {
-    type: 'doughnut',
-    data: {
-      labels: ['Pago', 'Pendente'],
-      datasets: [{
-        data: totalStatus > 0 ? [pagas, pendentes] : [1, 0],
-        backgroundColor: totalStatus > 0 ? ['#10b981', '#f43f5e'] : ['#e2e8f0', '#e2e8f0'],
-        hoverBackgroundColor: totalStatus > 0 ? ['#059669', '#e11d48'] : ['#e2e8f0', '#e2e8f0'],
-        borderWidth: 0,
-        borderRadius: temAmbas ? 10 : 0,
-        spacing: temAmbas ? 5 : 0,
-        offset: temAmbas ? [0, 12] : [0, 0]
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '72%',
-      layout: { padding: 10 },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          enabled: totalStatus > 0,
-          backgroundColor: '#0f172a',
-          cornerRadius: 10,
-          padding: 10,
-          callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.parsed)}` }
-        }
-      }
-    }
-  });
+  renderizarBateriaStatus(pagas, pendentes);
 
   const mapaCat = {};
   despesasFiltradas.forEach((d) => {
@@ -141,6 +104,57 @@ function renderizarVisaoGeral() {
     mediaLabelId: 'media-agua-label',
     mostrarAnoNoEixo: filtroAno === 'todos'
   });
+}
+
+let _ultimoStatusDespesas = { pagas: 0, pendentes: 0, total: 0, pctPago: 0 };
+
+function renderizarBateriaStatus(pagas, pendentes) {
+  const total = pagas + pendentes;
+  const pctPago = total > 0 ? Math.round((pagas / total) * 100) : 0;
+  const pctPendente = total > 0 ? 100 - pctPago : 0;
+  _ultimoStatusDespesas = { pagas, pendentes, total, pctPago };
+
+  if ($('status-pct-label')) $('status-pct-label').textContent = `${pctPago}%`;
+
+  const pendEl = $('status-pending-label');
+  if (pendEl) {
+    pendEl.classList.remove('is-all-paid');
+    if (total <= 0) {
+      pendEl.textContent = 'Sem despesas';
+    } else if (pendentes <= 0) {
+      pendEl.textContent = 'Tudo pago';
+      pendEl.classList.add('is-all-paid');
+    } else {
+      pendEl.textContent = `${pctPendente}% pendente`;
+    }
+  }
+
+  const container = $('bh-bars-container');
+  if (!container) return;
+
+  if (total <= 0) {
+    container.innerHTML = Array.from({ length: 10 }, () => '<div class="bh-bar is-empty"></div>').join('');
+    return;
+  }
+
+  let barrasPagas = Math.round((pagas / total) * 10);
+  if (pendentes > 0 && barrasPagas === 10) barrasPagas = 9;
+  if (pagas > 0 && barrasPagas === 0) barrasPagas = 1;
+
+  container.innerHTML = Array.from({ length: 10 }, (_, i) => {
+    const tipo = i < barrasPagas ? 'is-paid' : 'is-pending';
+    return `<div class="bh-bar ${tipo}" style="--bar-idx:${i};"></div>`;
+  }).join('');
+}
+
+function mostrarDetalhesStatusDespesas() {
+  haptic(8);
+  const { pagas, pendentes, total, pctPago } = _ultimoStatusDespesas;
+  if (total <= 0) return showToast('Nenhuma despesa registrada no período.');
+  if (document.body.classList.contains('privacy-mode')) {
+    return showToast(`Modo discreto ativo • ${pctPago}% pago`);
+  }
+  showToast(`Pago: ${formatBRL(pagas)} • Pendente: ${formatBRL(pendentes)}`);
 }
 
 function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave, corPadrao, mediaLabelId, mostrarAnoNoEixo }) {
