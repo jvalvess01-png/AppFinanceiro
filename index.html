@@ -5750,8 +5750,14 @@
 
         if (!jaLogadoMesmoUsuario) {
           iniciarLoader(88);
-          await carregarTodosOsDados(null, 'todos');
-          await finalizarLoader();
+          try {
+            await carregarTodosOsDados(null, 'todos');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro: ' + (err?.message || 'falha ao carregar'));
+          } finally {
+            await finalizarLoader();
+          }
         }
       } else {
         currentUser = null;
