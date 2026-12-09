@@ -118,7 +118,7 @@ function renderizarAnotacoesPorAno() {
           <div class="note-checklist">
             ${checklist.map((item, idx) => `
               <div class="note-chk-item ${item.feito ? 'done' : ''}" onclick="event.stopPropagation(); alternarChecklistNota('${n.id}', ${idx})">
-                <div class="note-chk-box">✓</div>
+                <div class="note-chk-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
                 <span style="flex:1; min-width:0;">${escHtml(item.texto)}</span>
                 ${item.valor ? `<span class="note-chk-val">R$ ${escHtml(item.valor)}</span>` : ''}
               </div>
@@ -184,7 +184,7 @@ function renderizarChecklistEditor() {
         <span class="chk-val-prefix">R$</span>
         <input type="text" class="chk-val-input" inputmode="numeric" value="${escHtml(item.valor || '')}" placeholder="0,00" oninput="formatarMoeda(this); checklistModalTemp[${idx}].valor = this.value; atualizarTotalChecklistModal()" />
       </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()">×</button>
+      <button type="button" class="icon-action-btn danger" style="width:32px;height:32px;" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()" aria-label="Remover item"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
   `).join('');
   atualizarTotalChecklistModal();
@@ -576,28 +576,132 @@ function renderizarCompras() {
 function iniciarArrasteCompra(e, id) {
   e.preventDefault();
   const container = $('lista-compras-pendentes');
+  const dropZone = container.closest('.card');
   const row = container.querySelector(`[data-wish-id="${id}"]`);
-  if (!row) return;
+  if (!row || !dropZone) return;
 
-  row.classList.add('dragging');
+  haptic(10);
+
+  const rect = row.getBoundingClientRect();
+  const offsetX = e.clientX - rect.left;
+  const offsetY = e.clientY - rect.top;
+  const origNextSibling = row.nextElementSibling;
+
+  // Placeholder pontilhado na posição do card
+  const placeholder = document.createElement('div');
+  placeholder.className = 'wish-placeholder';
+  placeholder.style.height = `${rect.height}px`;
+  container.insertBefore(placeholder, row);
+
+  // Eleva o card flutuando sobre a página
+  row.classList.add('is-floating');
+  row.style.width = `${rect.width}px`;
+  row.style.left = `${rect.left}px`;
+  row.style.top = `${rect.top}px`;
+  row.style.transform = 'scale(1.02)';
+
+  dropZone.classList.add('wish-drop-zone', 'is-drag-active');
+
+  let estaFora = false;
+  let scrollFrame = null;
+  let lastClientY = e.clientY;
+
+  const autoScroll = () => {
+    const margem = 72;
+    if (lastClientY < margem) window.scrollBy(0, -7);
+    else if (lastClientY > window.innerHeight - margem) window.scrollBy(0, 7);
+    scrollFrame = requestAnimationFrame(autoScroll);
+  };
+  scrollFrame = requestAnimationFrame(autoScroll);
+
+  const moverPlaceholderComFLIP = (referencia) => {
+    const irmaos = Array.from(container.querySelectorAll('.wish-row:not(.is-floating)'));
+    const antes = new Map(irmaos.map((el) => [el, el.getBoundingClientRect().top]));
+
+    if (referencia) container.insertBefore(placeholder, referencia);
+    else container.appendChild(placeholder);
+
+    irmaos.forEach((el) => {
+      const dy = antes.get(el) - el.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) {
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${dy}px)`;
+        el.offsetHeight;
+        el.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = '';
+      }
+    });
+  };
 
   const onMove = (ev) => {
-    const y = ev.clientY;
-    const siblings = Array.from(container.querySelectorAll('.wish-row:not(.dragging)'));
-    const nextSibling = siblings.find((sib) => {
-      const box = sib.getBoundingClientRect();
-      return y < box.top + box.height / 2;
-    });
-    if (nextSibling) container.insertBefore(row, nextSibling);
-    else container.appendChild(row);
+    lastClientY = ev.clientY;
+    const dx = (ev.clientX - offsetX) - rect.left;
+    const dy = (ev.clientY - offsetY) - rect.top;
+    row.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.02)`;
+
+    const zoneRect = dropZone.getBoundingClientRect();
+    const tol = 24;
+    estaFora = (
+      ev.clientX < zoneRect.left - tol ||
+      ev.clientX > zoneRect.right + tol ||
+      ev.clientY < zoneRect.top - tol ||
+      ev.clientY > zoneRect.bottom + tol
+    );
+
+    dropZone.classList.toggle('is-drag-outside', estaFora);
+    row.classList.toggle('is-outside', estaFora);
+
+    if (!estaFora) {
+      const siblings = Array.from(container.querySelectorAll('.wish-row:not(.is-floating)'));
+      const nextSibling = siblings.find((sib) => {
+        const box = sib.getBoundingClientRect();
+        return ev.clientY < box.top + box.height / 2;
+      });
+      if (nextSibling !== placeholder.nextElementSibling) {
+        moverPlaceholderComFLIP(nextSibling || null);
+      }
+    }
   };
 
   const onUp = async () => {
-    row.classList.remove('dragging');
+    cancelAnimationFrame(scrollFrame);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
 
+    // Se soltou fora, devolve o placeholder à posição original
+    if (estaFora) {
+      if (origNextSibling && origNextSibling.parentNode === container) {
+        moverPlaceholderComFLIP(origNextSibling);
+      } else {
+        moverPlaceholderComFLIP(null);
+      }
+    }
+
+    // Anima o card flutuante encaixando suavemente no destino (novo ou original)
+    const destino = placeholder.getBoundingClientRect();
+    const targetDx = destino.left - rect.left;
+    const targetDy = destino.top - rect.top;
+
+    row.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.2s ease';
+    row.classList.remove('is-outside');
+    row.style.transform = `translate3d(${targetDx}px, ${targetDy}px, 0) scale(1)`;
+
+    await new Promise((r) => setTimeout(r, 260));
+
+    // Restaura no fluxo normal do DOM
+    dropZone.classList.remove('is-drag-active', 'is-drag-outside');
+    row.classList.remove('is-floating');
+    row.style.cssText = '';
+    container.insertBefore(row, placeholder);
+    placeholder.remove();
+
+    if (estaFora) {
+      haptic(6);
+      return;
+    }
+
+    haptic(10);
     const idsOrdenados = Array.from(container.querySelectorAll('.wish-row')).map((el) => el.dataset.wishId);
     await Promise.all(idsOrdenados.map((itemId, idx) =>
       sb.from('compras_desejos').update({ ordem: idx }).eq('id', itemId)
