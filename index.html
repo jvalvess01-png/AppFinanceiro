@@ -3001,6 +3001,81 @@
       color: var(--primary);
     }
     #modal-nova-tag, #modal-novo-grupo { z-index: 355; }
+
+    /* Fase 1: Modais da Melinda usando variáveis dinâmicas (--mel-*) */
+    .dl-card-btn {
+      border-color: var(--mel-border);
+      background: var(--mel-soft);
+      color: var(--mel-dark);
+    }
+    .dl-card-icon {
+      background: var(--mel-soft);
+      color: var(--mel-primary);
+    }
+    .dl-card-title,
+    .ocr-batch-title,
+    .ocr-picker-item,
+    .ocr-summary-box,
+    .ocr-batch-edit-btn {
+      color: var(--mel-dark);
+    }
+    .dl-card-sub,
+    .ocr-batch-meta {
+      color: var(--mel-primary);
+    }
+    .dl-card-btn.is-loading {
+      box-shadow: 0 12px 26px -8px color-mix(in srgb, var(--mel-primary) 40%, transparent);
+    }
+    .dl-card-btn.is-loading::before {
+      background: conic-gradient(from 0deg, transparent 0%, var(--mel-border) 25%, var(--mel-primary) 65%, var(--mel-dark) 100%);
+    }
+    .ocr-batch-card,
+    .ocr-picker-item {
+      border-color: var(--mel-border);
+      background: var(--mel-soft);
+    }
+    .ocr-batch-card input[type="checkbox"] {
+      accent-color: var(--mel-primary);
+    }
+    .ocr-batch-edit-btn {
+      border-color: var(--mel-border);
+    }
+    .ocr-summary-box {
+      background: var(--mel-soft);
+      border-color: var(--mel-border);
+    }
+    #modal-melinda-doses .modal-circle-action,
+    #modal-melinda-ocr .modal-circle-action {
+      box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--mel-primary) 55%, transparent);
+    }
+
+    /* Mantém contraste limpo dos modais da Melinda no Modo Escuro */
+    body.dark-mode .dl-card-btn,
+    body.dark-mode .ocr-batch-card,
+    body.dark-mode .ocr-picker-item,
+    body.dark-mode .ocr-summary-box {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    body.dark-mode .dl-card-title,
+    body.dark-mode .ocr-batch-title,
+    body.dark-mode .ocr-batch-edit-btn {
+      color: var(--text-main);
+    }
+    body.dark-mode .dl-card-sub,
+    body.dark-mode .ocr-batch-meta {
+      color: var(--text-sec);
+    }
+    body.dark-mode #modal-melinda-doses,
+    body.dark-mode #modal-melinda-perfil,
+    body.dark-mode #modal-melinda-vacina,
+    body.dark-mode #modal-melinda-crescimento,
+    body.dark-mode #modal-melinda-nota,
+    body.dark-mode #modal-melinda-download,
+    body.dark-mode #modal-melinda-ocr {
+      --primary-soft: color-mix(in srgb, var(--mel-primary) 20%, transparent);
+    }
   </style>
 </head>
 <body>
@@ -6037,12 +6112,19 @@
           scales: {
             y: {
               beginAtZero: true,
-              grid: { color: '#f1f5f9' },
-              ticks: { font: { family: 'Inter', size: 11 }, callback: (val) => `R$ ${val}` }
+              grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9' },
+              ticks: {
+                color: document.body.classList.contains('dark-mode') ? '#9fb5bd' : '#64828a',
+                font: { family: 'Inter', size: 11 },
+                callback: (val) => `R$ ${val}`
+              }
             },
             x: {
               grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11 } }
+              ticks: {
+                color: document.body.classList.contains('dark-mode') ? '#9fb5bd' : '#64828a',
+                font: { family: 'Inter', size: 11 }
+              }
             }
           }
         }
@@ -6276,11 +6358,20 @@
           <div class="detail-row">
             <span class="detail-label">Anexos (${anexos.length})</span>
             <div class="attachments-strip">
-              ${anexos.map((p, idx) => urls[idx] ? `
-                <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(p)}')" title="Toque para ampliar">
-                  <img src="${urls[idx]}" alt="Anexo" />
-                </div>
-              ` : '').join('')}
+              ${anexos.map((p, idx) => {
+                if (!urls[idx]) return '';
+                if (isPdfPath(p)) {
+                  return `
+                    <a class="att-pdf-tile" href="${urls[idx]}" target="_blank" rel="noopener" title="Abrir PDF">
+                      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                      <span>PDF</span>
+                    </a>`;
+                }
+                return `
+                  <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(p)}')" title="Toque para ampliar">
+                    <img src="${urls[idx]}" alt="Anexo" />
+                  </div>`;
+              }).join('')}
             </div>
           </div>`;
       }
@@ -6479,7 +6570,7 @@
       if (!data) { $('saude-data').focus(); return showToast('Informe a data.'); }
 
       const btn = $('btn-salvar-saude');
-      btn.disabled = false;
+      btn.disabled = true;
 
       try {
         const id = $('saude-id').value;
@@ -8090,7 +8181,10 @@
     function baixarCarteiraVacinas(formato = 'png') {
       const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
       const cols = 4;
-      const cardW = 540, cardH = 310, gap = 24, padX = 56, headerH = 155;
+      const maxDoses = Math.max(1, ...melindaVacinas.map((v) => (Array.isArray(v.doses) ? v.doses.length : 0)));
+      const doseRows = Math.ceil(maxDoses / 3);
+      const doseRowH = 222;
+      const cardW = 540, cardH = 66 + doseRows * doseRowH + 18, gap = 24, padX = 56, headerH = 155;
       const rows = Math.max(1, Math.ceil(melindaVacinas.length / cols));
       const width = padX * 2 + cols * cardW + (cols - 1) * gap;
       const height = headerH + rows * cardH + (rows - 1) * gap + 70;
@@ -8100,12 +8194,14 @@
       canvas.height = height;
       const ctx = canvas.getContext('2d');
 
+      const corTopoMelinda = getComputedStyle(document.body).getPropertyValue('--mel-dark').trim() || '#5c163c';
+
       // Fundo limpo
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, width, height);
 
-      // Faixa superior
-      ctx.fillStyle = '#1e1b4b';
+      // Faixa superior na cor do tema ativo da Melinda
+      ctx.fillStyle = corTopoMelinda;
       ctx.fillRect(0, 0, width, 118);
 
       ctx.fillStyle = '#ffffff';
@@ -8116,7 +8212,7 @@
       ctx.font = '600 22px Inter, sans-serif';
       ctx.fillText(`Nome: ${p.nome || 'Melinda'}   •   Data de Nascimento: ${formatarDataBR(p.data_nascimento)}`, padX, 94);
 
-      // Grade de Vacinas
+      // Grade de Vacinas (suporta qualquer quantidade de doses em fileiras de até 3)
       melindaVacinas.forEach((v, i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
@@ -8133,7 +8229,7 @@
         ctx.stroke();
 
         // Cabeçalho colorido da vacina
-        ctx.fillStyle = v.cor || '#4338ca';
+        ctx.fillStyle = v.cor || '#cc5295';
         ctx.beginPath();
         ctx.roundRect(x, y, cardW, 54, [16, 16, 0, 0]);
         ctx.fill();
@@ -8147,38 +8243,74 @@
         const faixaText = v.faixa || '';
         ctx.fillText(faixaText, x + cardW - ctx.measureText(faixaText).width - 18, y + 34);
 
-        // Doses
-        const doses = (Array.isArray(v.doses) ? v.doses : []).slice(0, 3);
-        const doseW = (cardW - 24) / Math.max(1, doses.length);
+        // Doses (todas, organizadas em linhas de até 3)
+        const doses = Array.isArray(v.doses) ? v.doses : [];
+        const totalLinhasVac = Math.ceil(doses.length / 3);
 
-        doses.forEach((d, dIdx) => {
-          const dx = x + 12 + dIdx * doseW;
-          const dy = y + 66;
-          if (dIdx > 0) {
+        for (let r = 0; r < totalLinhasVac; r++) {
+          const grupo = doses.slice(r * 3, r * 3 + 3);
+          const doseW = (cardW - 24) / Math.max(1, grupo.length);
+          const dy = y + 66 + r * doseRowH;
+
+          if (r > 0) {
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(dx - 4, dy);
-            ctx.lineTo(dx - 4, y + cardH - 14);
+            ctx.moveTo(x + 14, dy - 10);
+            ctx.lineTo(x + cardW - 14, dy - 10);
             ctx.stroke();
           }
 
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '700 16px Inter, sans-serif';
-          ctx.fillText(d.nome.slice(0, 18), dx + 6, dy + 18);
+          grupo.forEach((d, dIdx) => {
+            const dx = x + 12 + dIdx * doseW;
+            if (dIdx > 0) {
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(dx - 4, dy);
+              ctx.lineTo(dx - 4, dy + doseRowH - 18);
+              ctx.stroke();
+            }
 
-          ctx.font = '500 14px Inter, sans-serif';
-          ctx.fillStyle = '#475569';
-          ctx.fillText(`Aplic.: ${d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '___/___/___'}`, dx + 6, dy + 54);
-          ctx.fillText(`Lote: ${d.lote ? d.lote.slice(0, 14) : '__________'}`, dx + 6, dy + 88);
-          ctx.fillText(`Unid.: ${d.unidade ? d.unidade.slice(0, 13) : '_________'}`, dx + 6, dy + 122);
-          ctx.fillText(`Próx.: ${d.data_proxima ? formatarDataBR(d.data_proxima) : '___/___/___'}`, dx + 6, dy + 156);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 16px Inter, sans-serif';
+            ctx.fillText((d.nome || '').slice(0, 18), dx + 6, dy + 18);
 
-          ctx.font = '700 13px Inter, sans-serif';
-          ctx.fillStyle = d.data_aplicacao ? '#059669' : '#94a3b8';
-          ctx.fillText(d.data_aplicacao ? '✓ APLICADA' : '• PENDENTE', dx + 6, dy + 194);
-        });
+            ctx.font = '500 14px Inter, sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(`Aplic.: ${d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '___/___/___'}`, dx + 6, dy + 54);
+            ctx.fillText(`Lote: ${d.lote ? d.lote.slice(0, 14) : '__________'}`, dx + 6, dy + 88);
+            ctx.fillText(`Unid.: ${d.unidade ? d.unidade.slice(0, 13) : '_________'}`, dx + 6, dy + 122);
+            ctx.fillText(`Próx.: ${d.data_proxima ? formatarDataBR(d.data_proxima) : '___/___/___'}`, dx + 6, dy + 156);
+
+            ctx.font = '700 13px Inter, sans-serif';
+            ctx.fillStyle = d.data_aplicacao ? '#059669' : '#94a3b8';
+            ctx.fillText(d.data_aplicacao ? '✓ APLICADA' : '• PENDENTE', dx + 6, dy + 194);
+          });
+        }
       });
+
+      const nomeBase = `carteira-vacinacao-${(p.nome || 'melinda').toLowerCase()}`;
+      const imgData = canvas.toDataURL('image/png', 1.0);
+
+      if (formato === 'pdf' && window.jspdf?.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: width >= height ? 'landscape' : 'portrait',
+          unit: 'px',
+          format: [width, height]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, width, height, undefined, 'FAST');
+        pdf.save(`${nomeBase}.pdf`);
+        showToast('Carteira de vacinação baixada em PDF HD!');
+      } else {
+        const link = document.createElement('a');
+        link.download = `${nomeBase}.png`;
+        link.href = imgData;
+        link.click();
+        showToast('Carteira de vacinação baixada em PNG HD!');
+      }
+    }
 
       const nomeBase = `carteira-vacinacao-${(p.nome || 'melinda').toLowerCase()}`;
       const imgData = canvas.toDataURL('image/png', 1.0);
@@ -8278,8 +8410,20 @@
             }
           },
           scales: {
-            y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 11 } } },
-            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+            y: {
+              grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9' },
+              ticks: {
+                color: document.body.classList.contains('dark-mode') ? '#9fb5bd' : '#64828a',
+                font: { family: 'Inter', size: 11 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: document.body.classList.contains('dark-mode') ? '#9fb5bd' : '#64828a',
+                font: { family: 'Inter', size: 11 }
+              }
+            }
           }
         }
       });
@@ -9054,6 +9198,8 @@
       localStorage.setItem('gp_dark_mode', ativo ? '1' : '0');
       haptic(8);
       aplicarPreferenciasVisuais();
+      if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+      else if (abaAtual === 'melinda' && subAbaMelinda === 'crescimento') renderizarCrescimentoMelinda();
     }
 
     function selecionarTemaApp(tema) {
