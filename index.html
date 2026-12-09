@@ -3076,6 +3076,72 @@
     body.dark-mode #modal-melinda-ocr {
       --primary-soft: color-mix(in srgb, var(--mel-primary) 20%, transparent);
     }
+
+    /* Bottom Sheet de Ações Rápidas da Saúde (Concluído / Editar / Excluir) */
+    .saude-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 6px 0 4px;
+    }
+    .saude-action-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 8px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease;
+    }
+    .saude-action-tile:active { transform: scale(0.95); }
+    .saude-action-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .saude-action-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .saude-action-tile.is-success .saude-action-icon {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .saude-action-tile.is-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 28%, var(--border));
+    }
+    .saude-action-tile.is-danger .saude-action-icon {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Spinner de carregamento dentro dos botões circulares */
+    .btn-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: dlBorderSpin 0.75s linear infinite;
+    }
   </style>
 </head>
 <body>
@@ -4962,6 +5028,11 @@
     </div>
   </div>
 
+  <!-- MODAL: AÇÕES RÁPIDAS DE SAÚDE -->
+  <div id="modal-saude-acoes" class="modal-overlay">
+    <div class="modal-box" id="modal-saude-acoes-body"></div>
+  </div>
+
   <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="modal-confirm" class="modal-overlay">
     <div class="modal-box">
@@ -6294,8 +6365,6 @@
 
     function montarLinhaSaudeHTML(s, isPast) {
       const dataStr = `${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}`;
-      const acaoStatusLabel = s.concluido ? 'Reabrir' : 'Concluído';
-      const proximoEstado = !s.concluido;
 
       return `
         <div class="health-row ${isPast ? 'is-past' : ''}">
@@ -6308,32 +6377,65 @@
             </div>
           </div>
 
-          <div class="kebab-wrap" id="kebab-${s.id}">
-            <button type="button" class="kebab-btn" onclick="toggleKebab(event, '${s.id}')" aria-label="Mais opções">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="5" r="1.8"></circle>
-                <circle cx="12" cy="12" r="1.8"></circle>
-                <circle cx="12" cy="19" r="1.8"></circle>
-              </svg>
-            </button>
-
-            <div class="kebab-menu">
-              <button type="button" class="kebab-item" onclick="alternarConcluidoSaude('${s.id}', ${proximoEstado})">
-                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                ${acaoStatusLabel}
-              </button>
-              <button type="button" class="kebab-item" onclick="fecharTodosKebabs(); abrirModalSaude('${s.id}')">
-                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                Editar
-              </button>
-              <button type="button" class="kebab-item danger" onclick="fecharTodosKebabs(); excluirSaude('${s.id}')">
-                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
-                Excluir
-              </button>
-            </div>
-          </div>
+          <button type="button" class="kebab-btn" onclick="abrirAcoesSaude(event, '${s.id}')" aria-label="Mais opções">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="1.8"></circle>
+              <circle cx="12" cy="12" r="1.8"></circle>
+              <circle cx="12" cy="19" r="1.8"></circle>
+            </svg>
+          </button>
         </div>
       `;
+    }
+
+    function abrirAcoesSaude(e, id) {
+      e.stopPropagation();
+      const s = historicoSaude.find((item) => item.id === id);
+      if (!s) return;
+
+      const acaoStatusLabel = s.concluido ? 'Reabrir' : 'Concluído';
+      const proximoEstado = !s.concluido;
+      const iconeStatus = s.concluido
+        ? '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>'
+        : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+      $('modal-saude-acoes-body').innerHTML = `
+        <div class="detail-header" style="margin-bottom: 12px;">
+          <div style="min-width:0;">
+            <div class="detail-kicker">${escHtml(s.tipo)} • ${escHtml(s.pessoa)}</div>
+            <h2 class="detail-title">${escHtml(s.titulo)}</h2>
+          </div>
+          <div class="modal-header-actions">
+            <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-acoes')" title="Fechar" aria-label="Fechar">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="saude-actions-grid">
+          <button type="button" class="saude-action-tile ${s.concluido ? '' : 'is-success'}" onclick="fecharModal('modal-saude-acoes'); alternarConcluidoSaude('${s.id}', ${proximoEstado})">
+            <div class="saude-action-icon">${iconeStatus}</div>
+            <span>${acaoStatusLabel}</span>
+          </button>
+
+          <button type="button" class="saude-action-tile" onclick="fecharModal('modal-saude-acoes'); abrirModalSaude('${s.id}')">
+            <div class="saude-action-icon">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </div>
+            <span>Editar</span>
+          </button>
+
+          <button type="button" class="saude-action-tile is-danger" onclick="fecharModal('modal-saude-acoes'); excluirSaude('${s.id}')">
+            <div class="saude-action-icon">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+            </div>
+            <span>Excluir</span>
+          </button>
+        </div>
+      `;
+
+      haptic(8);
+      $('modal-saude-acoes').classList.add('active');
     }
 
     async function alternarConcluidoSaude(id, concluir) {
@@ -6385,6 +6487,9 @@
           <div class="modal-header-actions">
             <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-detalhes'); abrirModalSaude('${s.id}')" title="Editar" aria-label="Editar">
               <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </button>
+            <button type="button" class="modal-icon-btn danger" onclick="fecharModal('modal-saude-detalhes'); excluirSaude('${s.id}')" title="Excluir" aria-label="Excluir">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
             </button>
             <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-detalhes')" title="Fechar" aria-label="Fechar">
               <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -6563,6 +6668,33 @@
       grid.innerHTML = html;
     }
 
+    function comprimirArquivoImagem(file, maxLado = 1400) {
+      return new Promise((resolve) => {
+        if (!file.type.startsWith('image/')) return resolve(file);
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxLado || height > maxLado) {
+            const ratio = Math.min(maxLado / width, maxLado / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            if (!blob) return resolve(file);
+            resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.8);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
     async function salvarSaude() {
       const titulo = $('saude-titulo').value.trim();
       const data = $('saude-data').value;
@@ -6570,7 +6702,9 @@
       if (!data) { $('saude-data').focus(); return showToast('Informe a data.'); }
 
       const btn = $('btn-salvar-saude');
+      const iconOrig = btn.innerHTML;
       btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span>';
 
       try {
         const id = $('saude-id').value;
@@ -6578,20 +6712,22 @@
           ? ($('saude-pessoa-texto').value.trim() || 'Outro')
           : $('saude-pessoa-select').value;
 
-        const pathsFinais = [...anexosExistentesModal];
-        for (const item of novosArquivosModal) {
-          const ext = (item.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const novosPaths = await Promise.all(novosArquivosModal.map(async (item) => {
+          const arquivoFinal = item.isPdf ? item.file : await comprimirArquivoImagem(item.file);
+          const ext = item.isPdf ? 'pdf' : 'jpg';
           const path = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-          const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, item.file, {
+          const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, arquivoFinal, {
             cacheControl: '3600',
             upsert: false
           });
-          if (upErr) throw new Error('Falha ao enviar imagem.');
-          pathsFinais.push(path);
-        }
+          if (upErr) throw new Error('Falha ao enviar anexo.');
+          return path;
+        }));
+
+        const pathsFinais = [...anexosExistentesModal, ...novosPaths];
 
         if (anexosRemovidosModal.length > 0) {
-          await sb.storage.from(BUCKET_SAUDE).remove(anexosRemovidosModal);
+          await sb.storage.from(BUCKET_SAUDE).remove(anexosRemovidosModal).catch(() => {});
         }
 
         const payload = {
@@ -6619,18 +6755,24 @@
         showToast(err.message || 'Erro ao salvar registro de saúde.');
       } finally {
         btn.disabled = false;
+        btn.innerHTML = iconOrig;
       }
     }
 
     async function excluirSaude(id) {
       if (!await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
       const item = historicoSaude.find((s) => s.id === id);
+
       if (item && Array.isArray(item.anexos) && item.anexos.length > 0) {
-        await sb.storage.from(BUCKET_SAUDE).remove(item.anexos);
+        try { await sb.storage.from(BUCKET_SAUDE).remove(item.anexos); } catch {}
       }
-      await sb.from('saude').delete().eq('id', id);
+
+      const { error } = await sb.from('saude').delete().eq('id', id);
+      if (error) return showToast(error.message || 'Erro ao excluir registro de saúde.');
+
+      historicoSaude = historicoSaude.filter((s) => s.id !== id);
+      renderizarSaude();
       showToast('Registro de saúde excluído.');
-      await carregarTodosOsDados();
     }
 
     /* ANOTAÇÕES */
@@ -9223,17 +9365,19 @@
     }
 
     async function salvarConfiguracoes() {
-      const nome = $('cfg-nome').value.trim();
-      localStorage.setItem('gp_user_name', nome);
-      atualizarSaudacaoHeader({ user_metadata: { display_name: nome } });
+      const nomeNovo = $('cfg-nome').value.trim();
+      const nomeAtual = obterNomeExibicao(currentUser);
 
-      if (currentUser) {
-        const { data } = await sb.auth.updateUser({ data: { display_name: nome } });
-        if (data?.user) currentUser = data.user;
-      }
-
+      localStorage.setItem('gp_user_name', nomeNovo);
+      atualizarSaudacaoHeader({ user_metadata: { display_name: nomeNovo } });
       fecharModal('modal-config');
       showToast('Configurações salvas!');
+
+      if (currentUser && nomeNovo !== nomeAtual) {
+        sb.auth.updateUser({ data: { display_name: nomeNovo } }).then(({ data }) => {
+          if (data?.user) currentUser = data.user;
+        });
+      }
     }
 
     (function initDrawerThemesAndNoZoom() {
