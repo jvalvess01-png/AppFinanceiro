@@ -3225,6 +3225,187 @@
       background: var(--mel-dark);
       border-color: var(--mel-dark);
     }
+
+    /* ==========================================================================
+       FASE 3: MODO DISCRETO + FILTROS + RESUMO CHECKLIST + PROGRESSO MELINDA
+       ========================================================================== */
+
+    /* Botão de privacidade (olho) no cabeçalho */
+    .hero-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .hero-icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .hero-icon-btn:active { transform: scale(0.93); }
+    .hero-icon-btn svg {
+      width: 18px; height: 18px; stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* Desfoque instantâneo dos valores no Modo Discreto */
+    .hero-balance-value,
+    .dock-value,
+    .cat-bd-val,
+    .expense-meta strong,
+    #media-energia-label,
+    #media-agua-label,
+    #wish-total-pendente,
+    #wish-total-concluido {
+      transition: filter 0.22s ease;
+    }
+    body.privacy-mode .hero-balance-value,
+    body.privacy-mode .dock-value,
+    body.privacy-mode .cat-bd-val,
+    body.privacy-mode .expense-meta strong,
+    body.privacy-mode #media-energia-label,
+    body.privacy-mode #media-agua-label,
+    body.privacy-mode #wish-total-pendente,
+    body.privacy-mode #wish-total-concluido {
+      filter: blur(8px);
+      user-select: none;
+    }
+
+    /* Chips de filtro e estado vazio acionável em Registros */
+    .reg-filter-chips {
+      margin-bottom: 12px;
+    }
+    .empty-action-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 24px 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Resumo do Checklist direto no card de Anotação */
+    .note-chk-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: -2px;
+      margin-bottom: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.12);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+    .note-chk-summary-val {
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+    body.dark-mode .recent-note-card:not(.note-bg-branco) .note-chk-summary,
+    body.dark-mode .recent-note-card:not(.note-bg-branco) .note-chk-summary-val {
+      color: #1e293b;
+    }
+
+    /* Progresso geral e alerta de próxima dose na Caderneta da Melinda */
+    .mel-vac-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mel-prog-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--mel-border);
+    }
+    .mel-prog-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--mel-dark);
+    }
+    .mel-prog-pct {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--mel-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .mel-prog-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--mel-soft);
+      overflow: hidden;
+    }
+    .mel-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--mel-nav-grad);
+      transition: width 0.45s var(--ease);
+    }
+    .mel-next-dose-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--mel-border);
+      background: var(--mel-soft);
+      color: var(--mel-dark);
+      font-family: var(--font-main);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .mel-next-dose-card:active { transform: scale(0.985); }
+    .mel-next-kicker {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mel-primary);
+    }
+    .mel-next-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .mel-next-date {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--mel-dark);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    body.dark-mode .mel-prog-box,
+    body.dark-mode .mel-next-dose-card {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    body.dark-mode .mel-prog-top { color: var(--text-main); }
+    body.dark-mode .mel-prog-track { background: #1f3037; }
+    body.dark-mode .mel-next-date {
+      background: var(--surface);
+      color: var(--text-main);
+    }
   </style>
 </head>
 <body>
@@ -3391,6 +3572,9 @@
             </div>
 
             <div class="header-controls">
+              <button type="button" class="hero-icon-btn" id="btn-privacy-toggle" onclick="alternarModoDiscreto()" title="Ocultar ou mostrar valores" aria-label="Ocultar ou mostrar valores">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
               <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Filtrar período" data-tooltip-pos="bottom">
                 <span class="period-short-label" id="label-ano-mobile">Todos</span>
                 <div class="mobile-cal-trigger" aria-hidden="true">
@@ -3550,6 +3734,9 @@
                 <span id="titulo-registros">Registros do Mês</span>
               </h2>
               <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="icon-action-btn" id="btn-dup-mes" onclick="duplicarMesAnterior()" title="Duplicar despesas do mês anterior" aria-label="Duplicar despesas do mês anterior">
+                  <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
                 <button type="button" class="icon-action-btn danger hidden" id="btn-del-batch" onclick="excluirSelecionados()" title="Excluir selecionados" aria-label="Excluir selecionados">
                   <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
                 </button>
@@ -3558,6 +3745,13 @@
                 </button>
               </div>
             </div>
+
+            <div class="person-chips reg-filter-chips" id="reg-status-chips">
+              <button type="button" class="person-chip active" onclick="filtrarStatusRegistros('todos')">Todos</button>
+              <button type="button" class="person-chip" onclick="filtrarStatusRegistros('PENDENTE')">Pendentes</button>
+              <button type="button" class="person-chip" onclick="filtrarStatusRegistros('PAGO')">Pagos</button>
+            </div>
+
             <div id="lista-despesas" class="expense-list"></div>
           </div>
         </section>
@@ -3767,6 +3961,7 @@
                 </div>
               </div>
 
+              <div id="mel-vac-resumo" class="mel-vac-summary"></div>
               <div class="vac-toolbar">
                 <input type="text" id="vac-search-input" class="soft-input vac-search" placeholder="Pesquisar vacina pelo nome..." oninput="renderizarVacinasMelinda()" />
               </div>
@@ -5586,6 +5781,7 @@
       const emFinancas = emVisaoGeral || emRegistros;
       const emSaude = abaAtual === 'saude';
 
+      $('btn-privacy-toggle')?.classList.toggle('hidden', !emFinancas);
       $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
       $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
       $('financas-hero-body').classList.toggle('hidden', !emFinancas);
@@ -6376,6 +6572,17 @@
     }
 
     /* REGISTROS MENSAIS */
+    let filtroStatusReg = 'todos';
+
+    function filtrarStatusRegistros(status) {
+      filtroStatusReg = status;
+      const mapa = { todos: 'Todos', PENDENTE: 'Pendentes', PAGO: 'Pagos' };
+      document.querySelectorAll('#reg-status-chips .person-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.textContent.trim() === mapa[status]);
+      });
+      renderizarRegistrosMes();
+    }
+
     function renderizarRegistrosMes() {
       const mes = $('seletor-mes').value;
       if (!mes) return;
@@ -6408,10 +6615,14 @@
         });
       }
 
+      const despesasVisiveis = filtroStatusReg === 'todos'
+        ? despesasMes
+        : despesasMes.filter((d) => (d.status || 'PENDENTE') === filtroStatusReg);
+
       const container = $('lista-despesas');
       let html = '';
 
-      if (salario > 0) {
+      if (salario > 0 && filtroStatusReg === 'todos') {
         html += `
           <div class="expense-item" onclick="clicarCardRegistro(event, 'receita')">
             <div class="expense-left">
@@ -6425,9 +6636,18 @@
       }
 
       if (despesasMes.length === 0 && salario === 0) {
-        html = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:24px 0;">Nenhum registro neste mês.</p>`;
+        html = `
+          <div class="empty-action-box">
+            <span>Nenhum registro em ${formatarCicloResumido(mes)}.</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="duplicarMesAnterior()">
+              Copiar despesas do mês anterior
+            </button>
+          </div>`;
+      } else if (despesasVisiveis.length === 0 && (filtroStatusReg !== 'todos' || salario === 0)) {
+        const rotulo = filtroStatusReg === 'PENDENTE' ? 'pendente' : 'paga';
+        html = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma despesa ${rotulo} neste mês.</p>`;
       } else {
-        despesasMes.forEach((d) => {
+        despesasVisiveis.forEach((d) => {
           const isPago = d.status === 'PAGO';
           const isCaju = isDespesaCaju(d);
           html += `
@@ -6451,6 +6671,55 @@
         });
       }
       container.innerHTML = html;
+    }
+
+    async function duplicarMesAnterior() {
+      const mesDestino = $('seletor-mes').value;
+      if (!mesDestino) return;
+
+      const numDestino = mesParaNumero(mesDestino);
+      const mesesComDespesa = Array.from(new Set(historicoDespesas.map((d) => d.mes).filter(Boolean)))
+        .filter((m) => mesParaNumero(m) < numDestino)
+        .sort((a, b) => mesParaNumero(b) - mesParaNumero(a));
+
+      const mesOrigem = mesesComDespesa[0];
+      if (!mesOrigem) return showToast('Nenhum mês anterior com despesas encontrado.');
+
+      const originais = historicoDespesas.filter((d) => d.mes === mesOrigem);
+      const ok = await confirmarAcao(
+        `Copiar ${originais.length} despesa(s) de ${formatarCicloResumido(mesOrigem)} para ${formatarCicloResumido(mesDestino)} com status Pendente?`,
+        'Duplicar despesas'
+      );
+      if (!ok) return;
+
+      const [mDestStr, aDestStr] = mesDestino.split('/');
+      const mDest = parseInt(mDestStr, 10);
+      const aDest = parseInt(aDestStr, 10);
+      const ultimoDiaMes = new Date(aDest, mDest, 0).getDate();
+
+      const novosRegistros = originais.map((d) => {
+        let vencNovo = '';
+        if (d.vencimento && d.vencimento.includes('/')) {
+          const diaOrig = parseInt(d.vencimento.split('/')[0], 10) || 1;
+          const diaAjustado = String(Math.min(diaOrig, ultimoDiaMes)).padStart(2, '0');
+          vencNovo = `${diaAjustado}/${mDestStr}/${aDestStr}`;
+        }
+        return {
+          mes: mesDestino,
+          nome: d.nome,
+          vencimento: vencNovo,
+          valor: Number(d.valor) || 0,
+          obs: d.obs || '',
+          status: 'PENDENTE'
+        };
+      });
+
+      const { error } = await sb.from('despesas').insert(novosRegistros);
+      if (error) return showToast('Erro ao duplicar despesas.');
+
+      haptic(12);
+      showToast(`${novosRegistros.length} despesa(s) copiada(s) para ${formatarCicloResumido(mesDestino)}!`);
+      await carregarTodosOsDados(mesDestino, 'registros');
     }
 
     function clicarCardRegistro(e, id) {
@@ -7029,9 +7298,11 @@
       }
 
       container.innerHTML = filtradas.map((n) => {
-        const corClass = `note-bg-${n.cor || 'azul'}`;
         const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
-        const checklist = Array.isArray(n.checklist) ? n.checklist.slice(0, 4) : [];
+        const checklistCompleto = Array.isArray(n.checklist) ? n.checklist : [];
+        const checklist = checklistCompleto.slice(0, 4);
+        const restantesChk = Math.max(0, checklistCompleto.length - 4);
+        const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
         const intervalo = formatarIntervaloNota(n);
         const dataLabel = intervalo || tempoRelativoNota(n.created_at);
 
@@ -7053,6 +7324,12 @@
                     ${item.valor ? `<span class="note-chk-val">R$ ${escHtml(item.valor)}</span>` : ''}
                   </div>
                 `).join('')}
+              </div>` : ''}
+
+            ${(restantesChk > 0 || totalValorChk > 0) ? `
+              <div class="note-chk-summary">
+                ${restantesChk > 0 ? `<span>+${restantesChk} ${restantesChk === 1 ? 'item' : 'itens'}</span>` : '<span>Total</span>'}
+                ${totalValorChk > 0 ? `<span class="note-chk-summary-val">${formatBRL(totalValorChk)}</span>` : ''}
               </div>` : ''}
 
             ${n.texto ? `<div class="recent-note-body">${escHtml(n.texto)}</div>` : ''}
@@ -7900,6 +8177,47 @@
 
     /* VACINAS */
     function renderizarVacinasMelinda() {
+      const resumoEl = $('mel-vac-resumo');
+      if (resumoEl) {
+        let totalDoses = 0, aplicadasTotal = 0;
+        const hojeISO = new Date().toISOString().split('T')[0];
+        const proximasAgendadas = [];
+
+        melindaVacinas.forEach((v) => {
+          const doses = Array.isArray(v.doses) ? v.doses : [];
+          totalDoses += doses.length;
+          const aplVac = doses.filter((d) => d.data_aplicacao).length;
+          aplicadasTotal += aplVac;
+
+          doses.forEach((d) => {
+            if (d.data_proxima && (aplVac < doses.length || d.data_proxima >= hojeISO)) {
+              proximasAgendadas.push({ vacId: v.id, vacNome: v.nome, doseNome: d.nome, data: d.data_proxima });
+            }
+          });
+        });
+
+        const pct = totalDoses > 0 ? Math.round((aplicadasTotal / totalDoses) * 100) : 0;
+        const futuras = proximasAgendadas.filter((p) => p.data >= hojeISO).sort((a, b) => a.data.localeCompare(b.data));
+        const prox = futuras[0] || proximasAgendadas.sort((a, b) => b.data.localeCompare(a.data))[0];
+
+        resumoEl.innerHTML = `
+          <div class="mel-prog-box">
+            <div class="mel-prog-top">
+              <span>${aplicadasTotal} de ${totalDoses} doses aplicadas</span>
+              <span class="mel-prog-pct">${pct}%</span>
+            </div>
+            <div class="mel-prog-track"><div class="mel-prog-fill" style="width:${pct}%;"></div></div>
+          </div>
+          ${prox ? `
+            <button type="button" class="mel-next-dose-card" onclick="abrirModalDoses('${prox.vacId}')">
+              <div style="min-width:0;">
+                <div class="mel-next-kicker">${prox.data < hojeISO ? 'Dose prevista em atraso' : 'Próxima dose prevista'}</div>
+                <div class="mel-next-title">${escHtml(prox.vacNome)}</div>
+              </div>
+              <span class="mel-next-date">${formatarDataBR(prox.data)}</span>
+            </button>` : ''}
+        `;
+      }
       const busca = normalizarTexto($('vac-search-input')?.value || '');
       const filtradas = busca
         ? melindaVacinas.filter((v) => normalizarTexto(v.nome).includes(busca) || normalizarTexto(v.faixa).includes(busca))
@@ -9770,6 +10088,29 @@
         });
       });
     })();
+
+    /* ========================================================================
+       FASE 3: MODO DISCRETO (OCULTAR VALORES)
+       ======================================================================== */
+    function aplicarModoDiscreto() {
+      const ativo = localStorage.getItem('gp_privacy_mode') === '1';
+      document.body.classList.toggle('privacy-mode', ativo);
+      const btn = $('btn-privacy-toggle');
+      if (btn) {
+        btn.innerHTML = ativo
+          ? '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
+          : '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      }
+    }
+
+    function alternarModoDiscreto() {
+      const proximo = localStorage.getItem('gp_privacy_mode') !== '1';
+      localStorage.setItem('gp_privacy_mode', proximo ? '1' : '0');
+      haptic(8);
+      aplicarModoDiscreto();
+    }
+
+    aplicarModoDiscreto();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
