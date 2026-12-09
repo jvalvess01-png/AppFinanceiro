@@ -3406,6 +3406,138 @@
       background: var(--surface);
       color: var(--text-main);
     }
+
+    /* ==========================================================================
+       FASE 3.5: PÍLULA DE MÊS + FILTRO MODAL + SELEÇÃO LIMPA + TOAST DESFAZER
+       ========================================================================== */
+
+    /* Oculta o texto do período ao lado do calendário no topo */
+    #label-ano-mobile,
+    #label-mes-mobile {
+      display: none !important;
+    }
+
+    /* Pílula de navegação de mês na aba Registros */
+    .month-nav-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .month-nav-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: var(--font-main);
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .month-nav-center:active { transform: scale(0.97); }
+    .month-nav-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .month-nav-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* Cabeçalho do card de Registros sempre em linha única (ícones fixos à direita) */
+    #registros-card .section-top {
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    #registros-card .icon-action-btn {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .filter-active-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .filter-active-dot.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Estado ativo nos cards do modal de Filtro */
+    .saude-action-tile.is-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .saude-action-tile.is-danger-active {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .saude-action-tile.is-success-active {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Variante primária do modal de confirmação (ex: Duplicar despesas) */
+    .confirm-icon.is-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .confirm-btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--primary) 48%, transparent);
+    }
+    .confirm-btn-primary:hover { background: var(--primary-hover); }
+
+    /* Toast com botão "Desfazer" clicável */
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 28px);
+      white-space: nowrap;
+    }
+    .toast.show {
+      pointer-events: auto;
+    }
+    .toast-undo-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #38bdf8;
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .toast-undo-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.25); }
   </style>
 </head>
 <body>
@@ -3727,29 +3859,52 @@
 
         <!-- PÁGINA 2: REGISTROS MENSAIS -->
         <section id="aba-registros" class="tab-view">
+          <!-- Pílula de Navegação de Meses -->
+          <div class="month-nav-pill">
+            <button type="button" class="dp-nav-btn" onclick="navegarMesRegistros(-1)" aria-label="Mês anterior">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+
+            <button type="button" class="month-nav-center" onclick="abrirSeletorMesRegistros()" aria-label="Escolher mês">
+              <span class="month-nav-title" id="reg-pill-mes-titulo">Dezembro 2026</span>
+              <span class="month-nav-sub">Toque para alterar o mês</span>
+            </button>
+
+            <button type="button" class="dp-nav-btn" onclick="navegarMesRegistros(1)" aria-label="Próximo mês">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
           <div class="card" id="registros-card">
             <div class="section-top">
               <h2 class="section-title title-with-icon">
                 <svg class="section-icon" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
-                <span id="titulo-registros">Registros do Mês</span>
+                <span id="titulo-registros">Registros</span>
               </h2>
-              <div style="display:flex; gap:8px; align-items:center;">
+              <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                <!-- Ícones do modo normal: Filtro | Duplicar | Selecionar -->
+                <button type="button" class="icon-action-btn" id="btn-filtro-reg" onclick="abrirModalFiltroRegistros()" title="Filtrar registros" aria-label="Filtrar registros">
+                  <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                  <span class="filter-active-dot" id="dot-filtro-reg"></span>
+                </button>
                 <button type="button" class="icon-action-btn" id="btn-dup-mes" onclick="duplicarMesAnterior()" title="Duplicar despesas do mês anterior" aria-label="Duplicar despesas do mês anterior">
                   <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+                <button type="button" class="icon-action-btn" id="btn-toggle-sel" onclick="toggleSelecao(true)" title="Selecionar itens" aria-label="Selecionar itens">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"></rect><polyline points="9 12 11 14 15 9.5"></polyline></svg>
+                </button>
+
+                <!-- Ícones do modo de seleção: Selecionar todos | Excluir | Sair -->
+                <button type="button" class="icon-action-btn hidden" id="btn-sel-all" onclick="selecionarTodosRegistros()" title="Selecionar todos" aria-label="Selecionar todos">
+                  <svg viewBox="0 0 24 24"><path d="M18 6L7 17l-5-5"></path><path d="M22 10l-7.5 7.5L13 16"></path></svg>
                 </button>
                 <button type="button" class="icon-action-btn danger hidden" id="btn-del-batch" onclick="excluirSelecionados()" title="Excluir selecionados" aria-label="Excluir selecionados">
                   <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
                 </button>
-                <button type="button" class="icon-action-btn" id="btn-toggle-sel" onclick="toggleSelecao()" title="Selecionar itens" aria-label="Ativar ou desativar seleção">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"></rect><polyline points="9 12 11 14 15 9.5"></polyline></svg>
+                <button type="button" class="icon-action-btn hidden" id="btn-exit-sel" onclick="toggleSelecao(false)" title="Cancelar seleção" aria-label="Cancelar seleção">
+                  <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
               </div>
-            </div>
-
-            <div class="person-chips reg-filter-chips" id="reg-status-chips">
-              <button type="button" class="person-chip active" onclick="filtrarStatusRegistros('todos')">Todos</button>
-              <button type="button" class="person-chip" onclick="filtrarStatusRegistros('PENDENTE')">Pendentes</button>
-              <button type="button" class="person-chip" onclick="filtrarStatusRegistros('PAGO')">Pagos</button>
             </div>
 
             <div id="lista-despesas" class="expense-list"></div>
@@ -5340,6 +5495,46 @@
     </div>
   </div>
 
+  <!-- MODAL: FILTRO DE STATUS (REGISTROS) -->
+  <div id="modal-filtro-registros" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header" style="margin-bottom: 12px;">
+        <div>
+          <div class="detail-kicker">Registros</div>
+          <h2 class="detail-title">Filtrar por status</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-filtro-registros')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="saude-actions-grid" id="reg-filtro-modal-grid">
+        <button type="button" class="saude-action-tile is-active" data-status="todos" onclick="selecionarFiltroRegistros('todos')">
+          <div class="saude-action-icon">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          </div>
+          <span>Todos</span>
+        </button>
+
+        <button type="button" class="saude-action-tile" data-status="PENDENTE" onclick="selecionarFiltroRegistros('PENDENTE')">
+          <div class="saude-action-icon" style="background:var(--danger-soft); color:var(--danger);">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+          </div>
+          <span>Pendentes</span>
+        </button>
+
+        <button type="button" class="saude-action-tile is-success" data-status="PAGO" onclick="selecionarFiltroRegistros('PAGO')">
+          <div class="saude-action-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </div>
+          <span>Pagos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="modal-confirm" class="modal-overlay">
     <div class="modal-box">
@@ -5789,7 +5984,7 @@
 
       $('btn-privacy-toggle')?.classList.toggle('hidden', !emFinancas);
       $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
-      $('wrap-seletor-mes').classList.toggle('hidden', !emRegistros);
+      $('wrap-seletor-mes').classList.add('hidden');
       $('financas-hero-body').classList.toggle('hidden', !emFinancas);
       $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
       $('saude-hero-body').classList.toggle('hidden', !emSaude);
@@ -6594,7 +6789,9 @@
       if (!mes) return;
       atualizarIndicadoresCalendario();
 
-      $('titulo-registros').textContent = `Registros de ${formatarCicloResumido(mes)}`;
+      $('titulo-registros').textContent = 'Registros';
+      const [mPill, aPill] = mes.split('/');
+      if ($('reg-pill-mes-titulo')) $('reg-pill-mes-titulo').textContent = `${NOMES_MESES[mPill] || mPill} ${aPill}`;
 
       const recMes = historicoReceitas.find((r) => r.mes === mes);
       const salario = Number(recMes?.valor || 0);
@@ -10118,6 +10315,324 @@
     }
 
     aplicarModoDiscreto();
+
+    /* ========================================================================
+       FASE 3.5: PÍLULA DE MÊS + FILTRO MODAL + SELEÇÃO + CONFIRM + UNDO TOAST
+       ======================================================================== */
+
+    // 1. Toast com suporte a botão "Desfazer"
+    let _toastUndoAction = null;
+
+    window.showToast = function (msg, undoFn = null) {
+      const el = $('toast');
+      _toastUndoAction = typeof undoFn === 'function' ? undoFn : null;
+      el.innerHTML = `<span>${escHtml(msg)}</span>${_toastUndoAction ? '<button type="button" class="toast-undo-btn" onclick="executarDesfazerToast()">Desfazer</button>' : ''}`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        _toastUndoAction = null;
+      }, _toastUndoAction ? 5200 : 3200);
+    };
+
+    window.executarDesfazerToast = async function () {
+      const fn = _toastUndoAction;
+      _toastUndoAction = null;
+      clearTimeout(toastTimer);
+      $('toast').classList.remove('show');
+      if (fn) {
+        haptic(10);
+        await fn();
+      }
+    };
+
+    // 2. Modal de Confirmação Dinâmico (suporta Exclusão vermelha ou Ação primária como Duplicar)
+    window.confirmarAcao = function (mensagem, titulo = 'Confirmar exclusão', opcoes = {}) {
+      return new Promise((resolve) => {
+        _confirmResolver = resolve;
+        const isPrimary = opcoes.variant === 'primary';
+        const iconEl = document.querySelector('#modal-confirm .confirm-icon');
+        const okBtn = document.querySelector('#modal-confirm .confirm-actions button:last-child');
+
+        $('confirm-modal-title').textContent = titulo;
+        $('confirm-modal-msg').textContent = mensagem;
+
+        if (iconEl) {
+          iconEl.classList.toggle('is-primary', isPrimary);
+          iconEl.innerHTML = opcoes.icon === 'copy'
+            ? '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>'
+            : '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
+        }
+        if (okBtn) {
+          okBtn.textContent = opcoes.confirmText || 'Excluir';
+          okBtn.classList.toggle('confirm-btn-danger', !isPrimary);
+          okBtn.classList.toggle('confirm-btn-primary', isPrimary);
+        }
+
+        $('modal-confirm').classList.toggle('is-melinda', document.body.classList.contains('melinda-theme'));
+        $('modal-confirm').classList.add('active');
+        haptic(12);
+      });
+    };
+
+    // 3. Pílula de Navegação de Meses na aba Registros (integrada ao Month Picker)
+    let _mpCustomCallback = null;
+
+    const _selecionarMesMPOrig = window.selecionarMesMP;
+    window.selecionarMesMP = function (ym) {
+      if (_mpCustomCallback) {
+        const cb = _mpCustomCallback;
+        _mpCustomCallback = null;
+        haptic(8);
+        fecharModal('modal-monthpicker');
+        cb(ym);
+        return;
+      }
+      _selecionarMesMPOrig(ym);
+    };
+
+    function definirMesRegistros(mesStr) {
+      if (!ciclosDisponiveis.includes(mesStr)) {
+        ciclosDisponiveis.push(mesStr);
+        ciclosDisponiveis.sort((a, b) => mesParaNumero(b) - mesParaNumero(a));
+        popularSelectCiclos(mesStr);
+      } else {
+        $('seletor-mes').value = mesStr;
+      }
+      renderizarRegistrosMes();
+    }
+
+    function navegarMesRegistros(delta) {
+      const atual = $('seletor-mes').value || mesAtualFormatado();
+      const [m, a] = atual.split('/').map(Number);
+      const d = new Date(a, m - 1 + delta, 1);
+      const novoMes = `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      haptic(6);
+      definirMesRegistros(novoMes);
+    }
+
+    function abrirSeletorMesRegistros() {
+      const atual = $('seletor-mes').value || mesAtualFormatado();
+      const [m, a] = atual.split('/');
+      _mpTargetInput = null;
+      _mpViewYear = parseInt(a, 10);
+      _mpSelectedYM = `${a}-${m}`;
+      _mpCustomCallback = (ym) => definirMesRegistros(inputMonthParaMes(ym));
+      $('modal-monthpicker').classList.remove('is-melinda');
+      renderizarMonthPicker();
+      haptic(8);
+      $('modal-monthpicker').classList.add('active');
+    }
+
+    // 4. Filtro de Registros em Modal + Modo de Seleção (ícones limpos à direita)
+    function abrirModalFiltroRegistros() {
+      document.querySelectorAll('#reg-filtro-modal-grid .saude-action-tile').forEach((btn) => {
+        const st = btn.dataset.status;
+        btn.classList.remove('is-active', 'is-danger-active', 'is-success-active');
+        if (st === filtroStatusReg) {
+          if (st === 'PENDENTE') btn.classList.add('is-danger-active');
+          else if (st === 'PAGO') btn.classList.add('is-success-active');
+          else btn.classList.add('is-active');
+        }
+      });
+      haptic(8);
+      $('modal-filtro-registros').classList.add('active');
+    }
+
+    function selecionarFiltroRegistros(status) {
+      filtroStatusReg = status;
+      $('dot-filtro-reg')?.classList.toggle('active', status !== 'todos');
+      $('btn-filtro-reg')?.classList.toggle('active', status !== 'todos');
+      haptic(8);
+      fecharModal('modal-filtro-registros');
+      renderizarRegistrosMes();
+    }
+
+    window.toggleSelecao = function (forcarEstado = null) {
+      modoSelecaoAtivo = forcarEstado !== null ? forcarEstado : !modoSelecaoAtivo;
+      $('registros-card').classList.toggle('selection-mode', modoSelecaoAtivo);
+
+      // Modo normal: Filtro, Duplicar, Selecionar
+      $('btn-filtro-reg')?.classList.toggle('hidden', modoSelecaoAtivo);
+      $('btn-dup-mes')?.classList.toggle('hidden', modoSelecaoAtivo);
+      $('btn-toggle-sel')?.classList.toggle('hidden', modoSelecaoAtivo);
+
+      // Modo seleção: Selecionar todos, Excluir, Sair (X)
+      $('btn-sel-all')?.classList.toggle('hidden', !modoSelecaoAtivo);
+      $('btn-del-batch')?.classList.toggle('hidden', !modoSelecaoAtivo);
+      $('btn-exit-sel')?.classList.toggle('hidden', !modoSelecaoAtivo);
+
+      if (!modoSelecaoAtivo) {
+        $('btn-sel-all')?.classList.remove('active');
+        document.querySelectorAll('.chk-select:checked').forEach((c) => { c.checked = false; });
+      }
+    };
+
+    function selecionarTodosRegistros() {
+      const chks = Array.from(document.querySelectorAll('#lista-despesas .chk-select'));
+      if (chks.length === 0) return;
+      const todosMarcados = chks.every((c) => c.checked);
+      chks.forEach((c) => { c.checked = !todosMarcados; });
+      $('btn-sel-all')?.classList.toggle('active', !todosMarcados);
+      haptic(8);
+    }
+
+    // 5. Ações rápidas conectadas ao "Desfazer" no Toast
+    window.marcarPago = async function (id) {
+      const item = historicoDespesas.find((d) => d.id === id);
+      if (!item) return;
+      const statusAnt = item.status || 'PENDENTE';
+      const dataAnt = item.data_pagamento || null;
+      const hoje = new Date().toLocaleDateString('pt-BR');
+
+      item.status = 'PAGO';
+      item.data_pagamento = hoje;
+      renderizarRegistrosMes();
+
+      showToast('Despesa marcada como paga!', async () => {
+        item.status = statusAnt;
+        item.data_pagamento = dataAnt;
+        renderizarRegistrosMes();
+        await sb.from('despesas').update({ status: statusAnt, data_pagamento: dataAnt }).eq('id', id);
+        showToast('Pagamento desfeito.');
+      });
+
+      const { error } = await sb.from('despesas').update({ status: 'PAGO', data_pagamento: hoje }).eq('id', id);
+      if (error) {
+        item.status = statusAnt;
+        item.data_pagamento = dataAnt;
+        renderizarRegistrosMes();
+        showToast('Erro ao sincronizar pagamento.');
+      }
+    };
+
+    window.alternarConcluidoSaude = async function (id, concluir) {
+      fecharTodosKebabs();
+      const item = historicoSaude.find((s) => s.id === id);
+      if (!item) return;
+      const anterior = Boolean(item.concluido);
+
+      item.concluido = concluir;
+      renderizarSaude();
+
+      showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.', async () => {
+        item.concluido = anterior;
+        renderizarSaude();
+        await sb.from('saude').update({ concluido: anterior }).eq('id', id);
+        showToast('Ação desfeita.');
+      });
+
+      const { error } = await sb.from('saude').update({ concluido: concluir }).eq('id', id);
+      if (error) {
+        item.concluido = anterior;
+        renderizarSaude();
+        showToast('Erro ao atualizar status.');
+      }
+    };
+
+    window.alternarConcluidoCompra = async function (id, concluido) {
+      const item = listaCompras.find((c) => c.id === id);
+      if (!item) return;
+      const anterior = Boolean(item.concluido);
+
+      item.concluido = concluido;
+      renderizarCompras();
+
+      showToast(concluido ? 'Compra concluída!' : 'Item movido para A Comprar.', async () => {
+        item.concluido = anterior;
+        renderizarCompras();
+        await sb.from('compras_desejos').update({ concluido: anterior }).eq('id', id);
+        showToast('Ação desfeita.');
+      });
+
+      const { error } = await sb.from('compras_desejos').update({ concluido }).eq('id', id);
+      if (error) {
+        item.concluido = anterior;
+        renderizarCompras();
+        showToast('Erro ao atualizar item.');
+      }
+    };
+
+    window.alternarFixadaNota = async function (notaId) {
+      const nota = todasNotas.find((n) => n.id === notaId);
+      if (!nota) return;
+      const anterior = Boolean(nota.fixada);
+      const novoEstado = !anterior;
+
+      nota.fixada = novoEstado;
+      renderizarAnotacoesPorAno();
+
+      showToast(novoEstado ? 'Nota fixada no topo!' : 'Nota desafixada.', async () => {
+        nota.fixada = anterior;
+        renderizarAnotacoesPorAno();
+        await sb.from('notas').update({ fixada: anterior }).eq('id', notaId);
+        showToast('Ação desfeita.');
+      });
+
+      const { error } = await sb.from('notas').update({ fixada: novoEstado }).eq('id', notaId);
+      if (error) {
+        nota.fixada = anterior;
+        renderizarAnotacoesPorAno();
+        showToast('Erro ao fixar nota.');
+      }
+    };
+
+    window.duplicarMesAnterior = async function () {
+      const mesDestino = $('seletor-mes').value;
+      if (!mesDestino) return;
+
+      const numDestino = mesParaNumero(mesDestino);
+      const mesesComDespesa = Array.from(new Set(historicoDespesas.map((d) => d.mes).filter(Boolean)))
+        .filter((m) => mesParaNumero(m) < numDestino)
+        .sort((a, b) => mesParaNumero(b) - mesParaNumero(a));
+
+      const mesOrigem = mesesComDespesa[0];
+      if (!mesOrigem) return showToast('Nenhum mês anterior com despesas encontrado.');
+
+      const originais = historicoDespesas.filter((d) => d.mes === mesOrigem);
+      const ok = await confirmarAcao(
+        `Copiar ${originais.length} despesa(s) de ${formatarCicloResumido(mesOrigem)} para ${formatarCicloResumido(mesDestino)} com status Pendente?`,
+        'Duplicar despesas',
+        { confirmText: 'Duplicar', variant: 'primary', icon: 'copy' }
+      );
+      if (!ok) return;
+
+      const [mDestStr, aDestStr] = mesDestino.split('/');
+      const mDest = parseInt(mDestStr, 10);
+      const aDest = parseInt(aDestStr, 10);
+      const ultimoDiaMes = new Date(aDest, mDest, 0).getDate();
+
+      const novosRegistros = originais.map((d) => {
+        let vencNovo = '';
+        if (d.vencimento && d.vencimento.includes('/')) {
+          const diaOrig = parseInt(d.vencimento.split('/')[0], 10) || 1;
+          const diaAjustado = String(Math.min(diaOrig, ultimoDiaMes)).padStart(2, '0');
+          vencNovo = `${diaAjustado}/${mDestStr}/${aDestStr}`;
+        }
+        return {
+          mes: mesDestino,
+          nome: d.nome,
+          vencimento: vencNovo,
+          valor: Number(d.valor) || 0,
+          obs: d.obs || '',
+          status: 'PENDENTE'
+        };
+      });
+
+      const { data: inseridos, error } = await sb.from('despesas').insert(novosRegistros).select('id');
+      if (error) return showToast('Erro ao duplicar despesas.');
+
+      haptic(12);
+      await carregarTodosOsDados(mesDestino, 'registros');
+      const idsCriados = (inseridos || []).map((r) => r.id);
+
+      showToast(`${novosRegistros.length} despesa(s) copiada(s)!`, idsCriados.length ? async () => {
+        await sb.from('despesas').delete().in('id', idsCriados);
+        historicoDespesas = historicoDespesas.filter((d) => !idsCriados.includes(d.id));
+        renderizarRegistrosMes();
+        showToast('Duplicação desfeita.');
+      } : null);
+    };
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
