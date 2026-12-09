@@ -398,6 +398,8 @@ function renderizarSaude() {
   const prox = proximos[0];
   if (prox) {
     const mapsUrl = prox.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prox.endereco)}` : '';
+    heroSaude.onclick = () => abrirModalDetalhesSaude(prox.id);
+    heroSaude.classList.add('is-clickable');
     heroSaude.innerHTML = `
       <div class="hero-saude-top">
         <span class="hero-saude-kicker">Próximo Compromisso</span>
@@ -407,10 +409,18 @@ function renderizarSaude() {
       <div class="hero-saude-meta">
         <span>${formatarDataBR(prox.data)}${prox.hora ? ` às ${escHtml(prox.hora)}` : ''}</span>
         ${prox.medico ? `<span>• ${escHtml(prox.medico)}</span>` : ''}
-        ${mapsUrl ? `<a class="hero-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Ver rota</a>` : ''}
       </div>
+      ${mapsUrl ? `
+        <div class="hero-saude-actions">
+          <a class="hero-maps-pill" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            Ver rota
+          </a>
+        </div>` : ''}
     `;
   } else {
+    heroSaude.onclick = null;
+    heroSaude.classList.remove('is-clickable');
     heroSaude.innerHTML = `
       <div class="hero-saude-top">
         <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
