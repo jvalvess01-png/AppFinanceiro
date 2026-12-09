@@ -193,7 +193,7 @@ function renderizarVacinasMelinda() {
     return `
       <div class="vac-card" onclick="abrirModalDoses('${v.id}')">
         <div class="vac-left">
-          <div class="vac-color-bar" style="background:${escHtml(v.cor || '#4338ca')};"></div>
+          <div class="vac-color-bar" style="background:${escHtml(v.cor || 'var(--mel-primary)')};"></div>
           <div style="min-width:0;">
             <div class="vac-name">${escHtml(v.nome)}</div>
             <div class="vac-meta">${escHtml(v.faixa || 'Calendário Nacional')} • ${aplicadas}/${doses.length} dose(s)</div>
@@ -209,7 +209,7 @@ function renderizarVacinasMelinda() {
 function abrirModalNovaVacina() {
   $('vac-novo-nome').value = '';
   $('vac-novo-faixa').value = 'Outras Vacinas';
-  $('vac-novo-cor').value = '#4338ca';
+  $('vac-novo-cor').value = getComputedStyle(document.body).getPropertyValue('--mel-primary').trim() || '#cc5295';
   $('modal-melinda-vacina').classList.add('active');
 }
 
@@ -347,6 +347,8 @@ async function salvarDoseVacina() {
 async function excluirDoseVacina(idx) {
   const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
   if (!v || !await confirmarAcao('Excluir esta dose?')) return;
+  const cards = $('doses-modal-lista')?.querySelectorAll('.dose-card');
+  if (cards && cards[idx]) await animarExclusaoElemento(cards[idx]);
   const dosesAtualizadas = v.doses.filter((_, i) => i !== idx);
   await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
   v.doses = dosesAtualizadas;
@@ -755,7 +757,7 @@ function mostrarSeletorVacinaOcr(dados) {
   $('ocr-vac-picker-list').innerHTML = melindaVacinas.map((v) => `
     <button type="button" class="ocr-picker-item" onclick="fecharModal('modal-melinda-ocr'); aplicarDadosOcrNaVacina('${v.id}')">
       <span>${escHtml(v.nome)}</span>
-      <span style="font-size:0.72rem; font-weight:600; color:#9d5c7f;">${escHtml(v.faixa || '')}</span>
+      <span style="font-size:0.72rem; font-weight:600; color:var(--mel-primary);">${escHtml(v.faixa || '')}</span>
     </button>
   `).join('');
 }
