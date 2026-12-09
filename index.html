@@ -188,18 +188,12 @@
               <button type="button" class="hero-icon-btn" id="btn-privacy-toggle" onclick="alternarModoDiscreto()" title="Ocultar ou mostrar valores" aria-label="Ocultar ou mostrar valores">
                 <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
-              <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Filtrar período" data-tooltip-pos="bottom">
-                <span class="period-short-label" id="label-ano-mobile">Todos</span>
-                <div class="mobile-cal-trigger" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <rect x="3" y="4.5" width="18" height="16.5" rx="3.5"></rect>
-                    <line x1="8" y1="2.5" x2="8" y2="6.5"></line>
-                    <line x1="16" y1="2.5" x2="16" y2="6.5"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                  <span class="notif-dot" id="dot-ano-mobile"></span>
-                </div>
-                <select id="seletor-ano-geral" class="hero-select" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
+              <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Selecionar ano" data-tooltip-pos="bottom">
+                <button type="button" class="hero-year-btn" id="btn-seletor-ano-geral" onclick="abrirYearPicker()" aria-label="Selecionar ano">
+                  <span id="label-ano-btn">2026</span>
+                  <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <select id="seletor-ano-geral" class="hidden" onchange="renderizarVisaoGeral()" aria-label="Filtrar por ano"></select>
               </div>
 
               <div id="wrap-seletor-mes" class="period-picker-wrap hidden" data-tooltip="Alternar mês de referência" data-tooltip-pos="bottom">
@@ -508,12 +502,22 @@
               </div>
             </div>
 
-            <div class="person-chips" id="wish-grupo-chips"></div>
-            <div class="person-chips" id="wish-prio-chips">
-              <button type="button" class="person-chip active" onclick="filtrarPrioCompra('Todas')">Todas</button>
-              <button type="button" class="person-chip" onclick="filtrarPrioCompra('Alta')">Alta</button>
-              <button type="button" class="person-chip" onclick="filtrarPrioCompra('Média')">Média</button>
-              <button type="button" class="person-chip" onclick="filtrarPrioCompra('Baixa')">Baixa</button>
+            <div class="wish-filters-bar">
+              <div class="wish-dd-wrap" id="wish-dd-grupo">
+                <button type="button" class="wish-dd-trigger" id="btn-wish-grupo" onclick="toggleWishDropdown(event, 'grupo')" title="Filtrar por grupo" aria-label="Filtrar por grupo">
+                  <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  <span class="filter-active-dot" id="dot-wish-grupo"></span>
+                </button>
+                <div class="wish-dd-menu" id="wish-dd-grupo-menu"></div>
+              </div>
+
+              <div class="wish-dd-wrap" id="wish-dd-prio">
+                <button type="button" class="wish-dd-trigger" id="btn-wish-prio" onclick="toggleWishDropdown(event, 'prio')" title="Filtrar por prioridade" aria-label="Filtrar por prioridade">
+                  <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                  <span class="filter-active-dot" id="dot-wish-prio"></span>
+                </button>
+                <div class="wish-dd-menu" id="wish-dd-prio-menu"></div>
+              </div>
             </div>
 
             <div class="card">
@@ -1945,6 +1949,26 @@
   <!-- MODAL: AÇÕES RÁPIDAS DE SAÚDE -->
   <div id="modal-saude-acoes" class="modal-overlay">
     <div class="modal-box" id="modal-saude-acoes-body"></div>
+  </div>
+
+  <!-- MODAL: SELETOR DE ANO PERSONALIZADO -->
+  <div id="modal-yearpicker" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header" style="margin-bottom: 12px;">
+        <div>
+          <div class="detail-kicker">Período</div>
+          <h2 class="detail-title">Selecionar ano</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-yearpicker')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="yp-all-btn" id="yp-all-btn" onclick="selecionarAnoYP('todos')">Todos os anos</button>
+      <div class="mp-grid" id="yp-grid"></div>
+    </div>
   </div>
 
   <!-- MODAL: SELETOR DE MÊS PERSONALIZADO -->

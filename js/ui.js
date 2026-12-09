@@ -329,6 +329,10 @@ function confirmarDatePicker() {
       fecharModal('modal-timepicker');
       return;
     }
+    if ($('modal-yearpicker')?.classList.contains('active')) {
+      fecharModal('modal-yearpicker');
+      return;
+    }
     if ($('modal-monthpicker')?.classList.contains('active')) {
       fecharModal('modal-monthpicker');
       return;
@@ -844,6 +848,79 @@ function selecionarMesMP(ym) {
       }
     });
   });
+})();
+
+
+/* ========================================================================
+   SELETOR DE ANO PERSONALIZADO (BOTTOM SHEET) + FADE DO CARROSSEL HERO
+   ======================================================================== */
+function abrirYearPicker() {
+  const sel = $('seletor-ano-geral');
+  const atual = sel?.value || String(new Date().getFullYear());
+  const anoHoje = new Date().getFullYear();
+
+  const anosSet = new Set([anoHoje - 1, anoHoje, anoHoje + 1]);
+  if (sel) {
+    Array.from(sel.options).forEach((o) => {
+      if (/^\d{4}$/.test(o.value)) anosSet.add(Number(o.value));
+    });
+  }
+  const anos = Array.from(anosSet).sort((a, b) => b - a);
+
+  $('yp-all-btn')?.classList.toggle('is-selected', atual === 'todos');
+
+  const grid = $('yp-grid');
+  if (grid) {
+    grid.innerHTML = anos.map((ano) => {
+      const anoStr = String(ano);
+      const cls = [
+        'mp-month-btn',
+        ano === anoHoje ? 'is-current' : '',
+        anoStr === atual ? 'is-selected' : ''
+      ].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" onclick="selecionarAnoYP('${anoStr}')">${anoStr}</button>`;
+    }).join('');
+  }
+
+  haptic(8);
+  $('modal-yearpicker')?.classList.add('active');
+}
+
+function selecionarAnoYP(valor) {
+  haptic(8);
+  const sel = $('seletor-ano-geral');
+  if (sel) {
+    if (valor !== 'todos' && !Array.from(sel.options).some((o) => o.value === valor)) {
+      const opt = document.createElement('option');
+      opt.value = valor;
+      opt.textContent = valor;
+      sel.appendChild(opt);
+    }
+    sel.value = valor;
+  }
+  if ($('label-ano-btn')) $('label-ano-btn').textContent = valor === 'todos' ? 'Todos' : valor;
+  fecharModal('modal-yearpicker');
+  renderizarVisaoGeral();
+}
+
+(function initDockCarouselFade() {
+  const dock = document.querySelector('.floating-dock');
+  if (!dock) return;
+  const atualizarFade = () => {
+    const maxScroll = dock.scrollWidth - dock.clientWidth;
+    if (maxScroll <= 4) {
+      dock.classList.remove('is-scrolled-mid', 'is-scrolled-end');
+      return;
+    }
+    const left = dock.scrollLeft;
+    const noFim = left >= maxScroll - 8;
+    const noInicio = left <= 8;
+    dock.classList.toggle('is-scrolled-end', noFim);
+    dock.classList.toggle('is-scrolled-mid', !noInicio && !noFim);
+  };
+  dock.addEventListener('scroll', atualizarFade, { passive: true });
+  window.addEventListener('resize', atualizarFade, { passive: true });
+  atualizarFade();
 })();
 
 /* Registro do Service Worker (PWA) */

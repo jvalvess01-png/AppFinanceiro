@@ -242,10 +242,6 @@ body {
   background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff; display: grid; place-items: center;
 }
-.profile-wrap.open @media (min-width: 900px) {  }
-
-.profile-wrap.open 
-
 .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
 .period-picker-wrap { position: relative; display: inline-flex; align-items: center; gap: 7px; }
@@ -647,7 +643,6 @@ body {
 .legend-dash { width: 20px; height: 0; border-top: 2.5px dashed #d97706; display: inline-block; }
 
 /* Anotações */
-.year-accordion.open .year-accordion.open 
 .note-card { padding: 13px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; cursor: pointer; }
 .note-card:hover { border-color: var(--border-strong); }
 .note-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 3px; }
@@ -1408,7 +1403,7 @@ body.melinda-theme .mob-fab {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.profile-menu, .kebab-menu {
+.kebab-menu {
   transform-origin: top right;
   transition: opacity 0.18s var(--ease), transform 0.22s var(--ease), visibility 0.18s ease;
 }
@@ -2153,7 +2148,8 @@ html, body {
 
 /* Aplicação das variáveis nos componentes */
 .hero-banner, .reg-sheet-hero { background: var(--hero-grad); }
-.mob-fab, .quick-mini-btn.accent, .loader-overlay, .auth-shell { background: var(--auth-grad); }
+.mob-fab, .quick-mini-btn.accent { background: var(--fab-grad); }
+.loader-overlay, .auth-shell { background: var(--auth-grad); }
 
 body.melinda-theme .hero-banner { background: var(--mel-hero-grad); }
 body.melinda-theme .mob-fab { background: var(--mel-nav-grad); }
@@ -3325,3 +3321,219 @@ body.dark-mode .mel-next-date {
   transition: background 0.15s ease, transform 0.12s ease;
 }
 .toast-undo-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.25); }
+
+/* ==========================================================================
+   AJUSTES FASE 4.1: BOTÃO ANO NO TOPO + FADE CARROSSEL + DROPDOWNS COMPRAS
+   ========================================================================== */
+
+/* Garante toque limpo no botão voltar de Anotações e Plano de Saúde */
+.plano-back-btn {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+/* Botão de Ano no Cabeçalho (substitui ícone de calendário) */
+.hero-year-btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+.hero-year-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.hero-year-btn:active { transform: scale(0.95); }
+.hero-year-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.82;
+}
+
+/* Modal Seletor de Ano (estilo Month Picker) */
+#modal-yearpicker { z-index: 348; }
+.yp-all-btn {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.yp-all-btn:active { transform: scale(0.97); }
+.yp-all-btn.is-selected {
+  background: var(--hero-bg);
+  border-color: var(--hero-bg);
+  color: #ffffff;
+  box-shadow: 0 6px 14px -4px rgba(0, 56, 66, 0.4);
+}
+
+/* Fade suave na borda do carrossel de Big Numbers (funciona em todos os temas) */
+@media (max-width: 899px) {
+  .floating-dock {
+    padding-right: 28px !important;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 36px), transparent 100%);
+  }
+  .floating-dock.is-scrolled-mid {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 calc(100% - 36px), transparent 100%);
+  }
+  .floating-dock.is-scrolled-end {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 100%);
+  }
+}
+
+/* Barra de Filtros Compactos (Compras / Desejos) com Dropdowns Animados */
+.wish-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.wish-dd-wrap {
+  position: relative;
+}
+.wish-dd-trigger {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sec);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.wish-dd-trigger:active { transform: scale(0.93); }
+.wish-dd-trigger.has-filter,
+.wish-dd-wrap.open .wish-dd-trigger {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.wish-dd-trigger svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wish-dd-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 196px;
+  max-width: 240px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 120;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.96);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.22s var(--ease), visibility 0.2s ease;
+}
+.wish-dd-wrap.open .wish-dd-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.wish-dd-header {
+  padding: 6px 10px 5px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.wish-dd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-family: var(--font-main);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.wish-dd-item:hover { background: var(--surface-subtle); }
+.wish-dd-item.is-selected {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+.wish-dd-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.wish-dd-check {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.wish-dd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.wish-dd-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 5px 6px;
+}
+.wish-dd-add {
+  color: var(--primary);
+  font-weight: 700;
+}

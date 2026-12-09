@@ -252,6 +252,7 @@ function toggleKebab(e, id) {
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#profile-wrap')) $('profile-wrap')?.classList.remove('open');
   if (!e.target.closest('.kebab-wrap')) fecharTodosKebabs();
+  if (!e.target.closest('.wish-dd-wrap') && typeof fecharWishDropdowns === 'function') fecharWishDropdowns();
 });
 
 function abrirAlterarSenhaLogado() {
@@ -274,7 +275,8 @@ function abrirPaginaAnotacoes() {
 }
 
 function voltarDePerfil() {
-  trocarAba(abaAnterior || 'visao-geral');
+  haptic(8);
+  trocarAba('visao-geral');
 }
 
 function mesAtualFormatado() {
@@ -450,14 +452,12 @@ sb.auth.onAuthStateChange(async (event, session) => {
 
 /* Navegação & Cabeçalho */
 function atualizarIndicadoresCalendario() {
-  const anoSel = $('seletor-ano-geral').value || 'todos';
-  const mesSel = $('seletor-mes').value || mesAtualFormatado();
+  const anoSel = $('seletor-ano-geral')?.value || String(new Date().getFullYear());
+  const mesSel = $('seletor-mes')?.value || mesAtualFormatado();
 
-  $('label-ano-mobile').textContent = anoSel === 'todos' ? 'Todos' : anoSel;
-  $('label-mes-mobile').textContent = formatarCicloResumido(mesSel);
-
-  $('dot-ano-mobile').classList.toggle('active', anoSel !== 'todos');
-  $('dot-mes-mobile').classList.toggle('active', mesSel !== mesAtualFormatado());
+  if ($('label-ano-btn')) $('label-ano-btn').textContent = anoSel === 'todos' ? 'Todos' : anoSel;
+  if ($('label-mes-mobile')) $('label-mes-mobile').textContent = formatarCicloResumido(mesSel);
+  if ($('dot-mes-mobile')) $('dot-mes-mobile').classList.toggle('active', mesSel !== mesAtualFormatado());
 }
 
 function atualizarControlesHeader() {
@@ -665,9 +665,11 @@ function popularSelectAnosGeral() {
   sel.innerHTML = `<option value="todos">Todos os anos</option>` +
     anosOrdenados.map((a) => `<option value="${a}">${a}</option>`).join('');
 
+  const anoAtualStr = String(new Date().getFullYear());
   sel.value = (valorAnterior && (valorAnterior === 'todos' || anosOrdenados.includes(valorAnterior)))
     ? valorAnterior
-    : 'todos';
+    : anoAtualStr;
+  if ($('label-ano-btn')) $('label-ano-btn').textContent = sel.value === 'todos' ? 'Todos' : sel.value;
 }
 
 

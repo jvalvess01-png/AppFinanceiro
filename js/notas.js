@@ -401,11 +401,26 @@ function trocarSubAbaNotas(sub) {
   if (sub === 'compras') renderizarCompras();
 }
 
+function fecharWishDropdowns() {
+  document.querySelectorAll('.wish-dd-wrap.open').forEach((el) => el.classList.remove('open'));
+}
+
+function toggleWishDropdown(e, tipo) {
+  e.stopPropagation();
+  const alvo = $(`wish-dd-${tipo}`);
+  if (!alvo) return;
+  const estavaAberto = alvo.classList.contains('open');
+  fecharWishDropdowns();
+  if (!estavaAberto) {
+    alvo.classList.add('open');
+    haptic(6);
+  }
+}
+
 function filtrarPrioCompra(prio) {
   filtroPrioCompra = prio;
-  document.querySelectorAll('#wish-prio-chips .person-chip').forEach((btn) => {
-    btn.classList.toggle('active', btn.textContent.trim() === prio);
-  });
+  fecharWishDropdowns();
+  haptic(6);
   renderizarCompras();
 }
 
@@ -423,6 +438,8 @@ function obterGruposCompras() {
 
 function filtrarGrupoCompra(grupo) {
   filtroGrupoCompra = grupo;
+  fecharWishDropdowns();
+  haptic(6);
   renderizarCompras();
 }
 
@@ -455,16 +472,50 @@ function renderizarCompras() {
     filtroGrupoCompra = 'Todos';
   }
 
-  const chipsGrupos = $('wish-grupo-chips');
-  if (chipsGrupos) {
-    chipsGrupos.innerHTML = ['Todos', ...grupos].map((g) => `
-      <button type="button" class="person-chip ${filtroGrupoCompra === g ? 'active' : ''}" onclick="filtrarGrupoCompra('${escHtml(g).replace(/'/g, "\\'")}')">
-        ${escHtml(g)}
+  const checkSvg = '<svg class="wish-dd-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  const menuGrupo = $('wish-dd-grupo-menu');
+  if (menuGrupo) {
+    menuGrupo.innerHTML = `
+      <div class="wish-dd-header">Grupos</div>
+      ${['Todos', ...grupos].map((g) => `
+        <button type="button" class="wish-dd-item ${filtroGrupoCompra === g ? 'is-selected' : ''}" onclick="filtrarGrupoCompra('${escHtml(g).replace(/'/g, "\\'")}')">
+          <span class="wish-dd-item-left">${escHtml(g)}</span>
+          ${filtroGrupoCompra === g ? checkSvg : ''}
+        </button>
+      `).join('')}
+      <div class="wish-dd-sep"></div>
+      <button type="button" class="wish-dd-item wish-dd-add" onclick="fecharWishDropdowns(); abrirModalNovoGrupoCompra()">
+        <span class="wish-dd-item-left">+ Novo grupo</span>
       </button>
-    `).join('') + `
-      <button type="button" class="person-chip wish-group-chip-add" onclick="abrirModalNovoGrupoCompra()">+ Grupo</button>
     `;
   }
+  $('btn-wish-grupo')?.classList.toggle('has-filter', filtroGrupoCompra !== 'Todos');
+  $('dot-wish-grupo')?.classList.toggle('active', filtroGrupoCompra !== 'Todos');
+
+  const menuPrio = $('wish-dd-prio-menu');
+  if (menuPrio) {
+    const prios = [
+      { val: 'Todas', cor: '' },
+      { val: 'Alta', cor: '#dc2626' },
+      { val: 'Média', cor: '#d97706' },
+      { val: 'Baixa', cor: '#64748b' }
+    ];
+    menuPrio.innerHTML = `
+      <div class="wish-dd-header">Prioridade</div>
+      ${prios.map((p) => `
+        <button type="button" class="wish-dd-item ${filtroPrioCompra === p.val ? 'is-selected' : ''}" onclick="filtrarPrioCompra('${p.val}')">
+          <span class="wish-dd-item-left">
+            ${p.cor ? `<span class="wish-dd-dot" style="background:${p.cor};"></span>` : ''}
+            ${p.val}
+          </span>
+          ${filtroPrioCompra === p.val ? checkSvg : ''}
+        </button>
+      `).join('')}
+    `;
+  }
+  $('btn-wish-prio')?.classList.toggle('has-filter', filtroPrioCompra !== 'Todas');
+  $('dot-wish-prio')?.classList.toggle('active', filtroPrioCompra !== 'Todas');
 
   const porGrupo = filtroGrupoCompra === 'Todos'
     ? listaCompras
