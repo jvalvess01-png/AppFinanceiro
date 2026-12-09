@@ -1,0 +1,854 @@
+/* ==========================================================================
+   UI NATIVA: SWIPE, BOTTOM SHEETS, PICKERS, DRAWER, TEMAS & SERVICE WORKER
+   ========================================================================== */
+
+(function initSwipeNavigation() {
+  let startX = 0, startY = 0, tracking = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!currentUser || e.touches.length !== 1) return;
+    if (abaAtual === 'plano-saude') return;
+    if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
+    if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!tracking || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      // 1. Sub-abas de Melinda (Vacinas <-> Crescimento <-> Anotações)
+      if (abaAtual === 'melinda') {
+        const subMel = ['vacinas', 'crescimento', 'notas'];
+        const sIdx = subMel.indexOf(subAbaMelinda);
+        if (dx < 0 && sIdx < subMel.length - 1) return trocarSubAbaMelinda(subMel[sIdx + 1]);
+        if (dx > 0 && sIdx > 0) return trocarSubAbaMelinda(subMel[sIdx - 1]);
+      }
+
+      // 2. Sub-abas de Anotações (Anotações Pessoais <-> Compras / Desejos)
+      if (abaAtual === 'notas') {
+        const subNotas = ['pessoais', 'compras'];
+        const sIdx = subNotas.indexOf(subAbaNotas);
+        if (dx < 0 && sIdx < subNotas.length - 1) return trocarSubAbaNotas(subNotas[sIdx + 1]);
+        if (dx > 0 && sIdx > 0) return trocarSubAbaNotas(subNotas[sIdx - 1]);
+        return;
+      }
+
+      // 3. Abas principais do rodapé
+      const idx = ORDEM_ABAS.indexOf(abaAtual);
+      if (dx < 0 && idx >= 0 && idx < ORDEM_ABAS.length - 1) trocarAba(ORDEM_ABAS[idx + 1]);
+      else if (dx > 0 && idx > 0) trocarAba(ORDEM_ABAS[idx - 1]);
+    }
+  }, { passive: true });
+})();
+
+
+(function initNativeUX() {
+  const overlays = Array.from(document.querySelectorAll('.modal-overlay'));
+
+  const atualizarScrollLock = () => {
+    const algumAberto = overlays.some((m) => m.classList.contains('active'));
+    document.body.classList.toggle('modal-open', algumAberto);
+  };
+
+  const obs = new MutationObserver(atualizarScrollLock);
+
+  overlays.forEach((overlay) => {
+    obs.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+
+    // Toque fora (no fundo borrado) fecha qualquer modal
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
+        overlay.classList.remove('active');
+      }
+    });
+
+    // Arrastar o Bottom Sheet para baixo para fechar
+    const box = overlay.querySelector('.modal-box');
+    if (!box) return;
+    let startY = 0, currentDy = 0, dragging = false;
+
+    box.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || box.scrollTop > 4) return;
+      if (e.target.closest('input, textarea, select')) return;
+      startY = e.touches[0].clientY;
+      currentDy = 0;
+      dragging = true;
+      box.style.transition = 'none';
+    }, { passive: true });
+
+    box.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 0) {
+        currentDy = dy;
+        box.style.transform = `translateY(${dy}px)`;
+      }
+    }, { passive: true });
+
+    const finalizarArraste = () => {
+      if (!dragging) return;
+      dragging = false;
+      box.style.transition = '';
+      if (currentDy > 95) {
+        haptic(8);
+        if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
+        overlay.classList.remove('active');
+      }
+      box.style.transform = '';
+      currentDy = 0;
+    };
+
+    box.addEventListener('touchend', finalizarArraste, { passive: true });
+    box.addEventListener('touchcancel', finalizarArraste, { passive: true });
+  });
+
+  // Feedback tátil leve em cliques de ação principal
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.mob-fab, .modal-circle-action, .wish-check, .note-chk-item, .note-pin-btn, .btn-success')) {
+      haptic(10);
+    }
+  });
+})();
+
+
+let _dpTargetInput = null;
+let _dpViewYear = new Date().getFullYear();
+let _dpViewMonth = new Date().getMonth();
+let _dpSelectedISO = '';
+
+const DP_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+function abrirDatePicker(inputEl) {
+  _dpTargetInput = inputEl;
+  const val = inputEl.value;
+  const hoje = new Date();
+
+  if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+    const [a, m] = val.split('-').map(Number);
+    _dpViewYear = a;
+    _dpViewMonth = m - 1;
+    _dpSelectedISO = val;
+    $('dp-date-input').value = formatarDataBR(val);
+  } else {
+    _dpViewYear = hoje.getFullYear();
+    _dpViewMonth = hoje.getMonth();
+    _dpSelectedISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    $('dp-date-input').value = formatarDataBR(_dpSelectedISO);
+  }
+
+  const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
+  $('modal-datepicker').classList.toggle('is-melinda', isMel);
+  renderizarDatePicker();
+  $('modal-datepicker').classList.add('active');
+}
+
+function renderizarDatePicker() {
+  $('dp-month-caption').textContent = `${DP_MESES[_dpViewMonth]} ${_dpViewYear}`;
+
+  const primeiroDiaSemana = new Date(_dpViewYear, _dpViewMonth, 1).getDay();
+  const diasNoMes = new Date(_dpViewYear, _dpViewMonth + 1, 0).getDate();
+  const diasMesAnterior = new Date(_dpViewYear, _dpViewMonth, 0).getDate();
+
+  const hoje = new Date();
+  const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    let ano = _dpViewYear, mes = _dpViewMonth, dia = 1, outside = false;
+
+    if (i < primeiroDiaSemana) {
+      outside = true;
+      dia = diasMesAnterior - (primeiroDiaSemana - 1 - i);
+      mes = _dpViewMonth - 1;
+      if (mes < 0) { mes = 11; ano--; }
+    } else if (i >= primeiroDiaSemana + diasNoMes) {
+      outside = true;
+      dia = i - (primeiroDiaSemana + diasNoMes) + 1;
+      mes = _dpViewMonth + 1;
+      if (mes > 11) { mes = 0; ano++; }
+    } else {
+      dia = i - primeiroDiaSemana + 1;
+    }
+
+    const iso = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    const classes = [
+      'dp-day',
+      outside ? 'is-outside' : '',
+      iso === hojeISO ? 'is-today' : '',
+      iso === _dpSelectedISO ? 'is-selected' : ''
+    ].filter(Boolean).join(' ');
+
+    html += `<button type="button" class="${classes}" onclick="selecionarDiaDP('${iso}')">${dia}</button>`;
+  }
+  $('dp-days-grid').innerHTML = html;
+}
+
+function navegarMesDP(delta) {
+  _dpViewMonth += delta;
+  if (_dpViewMonth < 0) { _dpViewMonth = 11; _dpViewYear--; }
+  else if (_dpViewMonth > 11) { _dpViewMonth = 0; _dpViewYear++; }
+  renderizarDatePicker();
+}
+
+function selecionarDiaDP(iso) {
+  _dpSelectedISO = iso;
+  const [a, m] = iso.split('-').map(Number);
+  _dpViewYear = a;
+  _dpViewMonth = m - 1;
+  $('dp-date-input').value = formatarDataBR(iso);
+  haptic(8);
+  renderizarDatePicker();
+}
+
+function editarDataManualDP(el) {
+  let digits = el.value.replace(/\D/g, '').slice(0, 8);
+  let fmt = digits;
+  if (digits.length > 4) fmt = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  else if (digits.length > 2) fmt = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  el.value = fmt;
+
+  if (digits.length === 8) {
+    const d = parseInt(digits.slice(0, 2), 10);
+    const m = parseInt(digits.slice(2, 4), 10);
+    const a = parseInt(digits.slice(4, 8), 10);
+    const dt = new Date(a, m - 1, d);
+    if (dt.getFullYear() === a && dt.getMonth() === m - 1 && dt.getDate() === d) {
+      _dpViewYear = a;
+      _dpViewMonth = m - 1;
+      _dpSelectedISO = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      renderizarDatePicker();
+    }
+  }
+}
+
+function selecionarHojeDP() {
+  const h = new Date();
+  const iso = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+  selecionarDiaDP(iso);
+}
+
+function limparDatePicker() {
+  if (_dpTargetInput) {
+    _dpTargetInput.value = '';
+    _dpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  fecharModal('modal-datepicker');
+}
+
+function confirmarDatePicker() {
+  if (_dpTargetInput && _dpSelectedISO) {
+    _dpTargetInput.value = _dpSelectedISO;
+    _dpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  fecharModal('modal-datepicker');
+}
+
+
+(function initInputsAndBackGesture() {
+  // 1. Teclado numérico nos campos numéricos (mantendo "Lote" com teclado normal)
+  const camposInteiros = ['plano-produto', 'plano-numero', 'plano-cod-empresa', 'plano-cns', 'plano-nascimento'];
+  const camposDecimais = ['mel-p-altura', 'mel-p-peso', 'cresc-comp', 'cresc-peso', 'cresc-pc'];
+  camposInteiros.forEach((id) => { const el = $(id); if (el) el.setAttribute('inputmode', 'numeric'); });
+  camposDecimais.forEach((id) => { const el = $(id); if (el) el.setAttribute('inputmode', 'decimal'); });
+
+  // 2. Interceptar todos os campos de data para abrir o calendário personalizado
+  document.querySelectorAll('input[type="date"]').forEach((input) => {
+    input.addEventListener('click', (e) => {
+      e.preventDefault();
+      input.blur();
+      abrirDatePicker(input);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        abrirDatePicker(input);
+      }
+    });
+  });
+
+  // 3. Cancelar confirmação se fechar o modal tocando fora ou arrastando
+  $('modal-confirm').addEventListener('click', (e) => {
+    if (e.target === $('modal-confirm')) responderConfirmacao(false);
+  });
+
+  // 4. Controle real de histórico (1 nível por modal/aba aberta via toque)
+  let aguardandoSegundoVoltar = false;
+  let timerSair = null;
+  let ignorarProximoPop = false;
+
+  const empilharHistorico = () => {
+    try { history.pushState({ appLayer: Date.now() }, ''); } catch {}
+  };
+  window._empilharHistorico = empilharHistorico;
+
+  try {
+    history.replaceState({ base: true }, '');
+    empilharHistorico();
+  } catch {}
+
+  // Sempre que QUALQUER modal ou lightbox for aberto pelo usuário, empilha um nível real
+  const obsHistorico = new MutationObserver((muts) => {
+    muts.forEach((m) => {
+      const el = m.target;
+      const abriu = el.classList.contains('active');
+      const estavaAberto = el.dataset.wasActive === '1';
+      if (abriu && !estavaAberto) {
+        el.dataset.wasActive = '1';
+        empilharHistorico();
+      } else if (!abriu && estavaAberto) {
+        el.dataset.wasActive = '0';
+      }
+    });
+  });
+
+  document.querySelectorAll('.modal-overlay, #lightbox').forEach((el) => {
+    obsHistorico.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  window.addEventListener('popstate', () => {
+    if (ignorarProximoPop) { ignorarProximoPop = false; return; }
+
+    // Prioridade 1: Modal de confirmação
+    if ($('modal-confirm')?.classList.contains('active')) {
+      responderConfirmacao(false);
+      return;
+    }
+    // Prioridade 2: Seletor de lista, horário ou calendário
+    if ($('modal-select-picker')?.classList.contains('active')) {
+      fecharModal('modal-select-picker');
+      return;
+    }
+    if ($('modal-timepicker')?.classList.contains('active')) {
+      fecharModal('modal-timepicker');
+      return;
+    }
+    if ($('modal-monthpicker')?.classList.contains('active')) {
+      fecharModal('modal-monthpicker');
+      return;
+    }
+    if ($('modal-datepicker')?.classList.contains('active')) {
+      fecharModal('modal-datepicker');
+      return;
+    }
+    // Prioridade 3: Lightbox de imagem
+    if ($('lightbox')?.classList.contains('active')) {
+      fecharLightbox();
+      return;
+    }
+    // Prioridade 4: Modal de doses no modo edição volta para lista de doses
+    if ($('modal-melinda-doses')?.classList.contains('active') && !$('dose-form-wrap')?.classList.contains('hidden')) {
+      cancelarFormDose();
+      empilharHistorico();
+      return;
+    }
+    // Prioridade 5: Qualquer outro modal aberto (fecha o último aberto)
+    const modaisAbertos = Array.from(document.querySelectorAll('.modal-overlay.active'));
+    if (modaisAbertos.length > 0) {
+      const ultimo = modaisAbertos[modaisAbertos.length - 1];
+      if (ultimo.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
+      ultimo.classList.remove('active');
+      return;
+    }
+    // Prioridade 6: Voltar para a aba anterior ou Visão Geral
+    if (abaAtual !== 'visao-geral') {
+      const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'visao-geral') : 'visao-geral';
+      window.trocarAba(destino, true);
+      return;
+    }
+    // Na tela inicial: exige segundo gesto em até 2s para sair do app
+    if (!aguardandoSegundoVoltar) {
+      aguardandoSegundoVoltar = true;
+      showToast('Deslize novamente para sair do app');
+      clearTimeout(timerSair);
+      timerSair = setTimeout(() => {
+        aguardandoSegundoVoltar = false;
+        empilharHistorico();
+      }, 2000);
+    }
+  });
+})();
+
+/* ========================================================================
+   SELETOR DE HORÁRIO PERSONALIZADO (ROLETA 24H)
+   ======================================================================== */
+let _tpTargetInput = null;
+let _tpHour = 12;
+let _tpMin = 0;
+const TP_ITEM_H = 46;
+
+(function initTimePicker() {
+  const colH = $('tp-col-hora');
+  const colM = $('tp-col-min');
+  if (!colH || !colM) return;
+
+  colH.innerHTML = Array.from({ length: 24 }, (_, i) => {
+    const txt = String(i).padStart(2, '0');
+    return `<div class="tp-item" data-val="${i}" onclick="rolarColunaTP('hora', ${i})">${txt}</div>`;
+  }).join('');
+
+  colM.innerHTML = Array.from({ length: 60 }, (_, i) => {
+    const txt = String(i).padStart(2, '0');
+    return `<div class="tp-item" data-val="${i}" onclick="rolarColunaTP('min', ${i})">${txt}</div>`;
+  }).join('');
+
+  const bindScroll = (col, tipo) => {
+    let timer;
+    col.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const idx = Math.round(col.scrollTop / TP_ITEM_H);
+        const max = tipo === 'hora' ? 23 : 59;
+        const clamped = Math.max(0, Math.min(max, idx));
+        if (tipo === 'hora') {
+          if (_tpHour !== clamped) { _tpHour = clamped; haptic(6); }
+        } else {
+          if (_tpMin !== clamped) { _tpMin = clamped; haptic(6); }
+        }
+        destacarAtivosTP();
+      }, 45);
+    }, { passive: true });
+  };
+
+  bindScroll(colH, 'hora');
+  bindScroll(colM, 'min');
+
+  // Interceptar todos os campos de horário do app
+  document.querySelectorAll('input[type="time"]').forEach((input) => {
+    input.addEventListener('click', (e) => {
+      e.preventDefault();
+      input.blur();
+      abrirTimePicker(input);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        abrirTimePicker(input);
+      }
+    });
+  });
+})();
+
+function destacarAtivosTP() {
+  $('tp-col-hora').querySelectorAll('.tp-item').forEach((el, i) => el.classList.toggle('is-active', i === _tpHour));
+  $('tp-col-min').querySelectorAll('.tp-item').forEach((el, i) => el.classList.toggle('is-active', i === _tpMin));
+}
+
+function rolarColunaTP(tipo, valor, instantaneo = false) {
+  const col = tipo === 'hora' ? $('tp-col-hora') : $('tp-col-min');
+  if (tipo === 'hora') _tpHour = valor;
+  else _tpMin = valor;
+  col.scrollTo({ top: valor * TP_ITEM_H, behavior: instantaneo ? 'auto' : 'smooth' });
+  destacarAtivosTP();
+}
+
+function abrirTimePicker(inputEl) {
+  _tpTargetInput = inputEl;
+  const val = inputEl.value;
+  const agora = new Date();
+
+  if (val && /^\d{2}:\d{2}/.test(val)) {
+    const [h, m] = val.split(':').map(Number);
+    _tpHour = Math.max(0, Math.min(23, h || 0));
+    _tpMin = Math.max(0, Math.min(59, m || 0));
+  } else {
+    _tpHour = agora.getHours();
+    _tpMin = agora.getMinutes();
+  }
+
+  const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
+  $('modal-timepicker').classList.toggle('is-melinda', isMel);
+  $('modal-timepicker').classList.add('active');
+
+  requestAnimationFrame(() => {
+    rolarColunaTP('hora', _tpHour, true);
+    rolarColunaTP('min', _tpMin, true);
+  });
+}
+
+function selecionarAgoraTP() {
+  const d = new Date();
+  haptic(8);
+  rolarColunaTP('hora', d.getHours());
+  rolarColunaTP('min', d.getMinutes());
+}
+
+function limparTimePicker() {
+  if (_tpTargetInput) {
+    _tpTargetInput.value = '';
+    _tpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  fecharModal('modal-timepicker');
+}
+
+function confirmarTimePicker() {
+  if (_tpTargetInput) {
+    const hh = String(_tpHour).padStart(2, '0');
+    const mm = String(_tpMin).padStart(2, '0');
+    _tpTargetInput.value = `${hh}:${mm}`;
+    _tpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  fecharModal('modal-timepicker');
+}
+
+
+/* ========================================================================
+   SELETOR PERSONALIZADO GLOBAL + SUGESTÕES DE CONSULTAS E EXAMES (SAÚDE)
+   ======================================================================== */
+const OPCOES_CONSULTAS_SAUDE = [
+  'Pediatra',
+  'Neuropediatra',
+  'Gastropediatra',
+  'Endocrinologista',
+  'Nutricionista',
+  'Proctologista',
+  'Clínico Geral',
+  'Cardiologista',
+  'Dermatologista',
+  'Ginecologista'
+];
+
+const OPCOES_EXAMES_SAUDE = [
+  'Exame de Sangue (Hemograma)',
+  'Exame de Urina (EAS)',
+  'Exame de Fezes',
+  'Ultrassonografia',
+  'Raio-X',
+  'Eletrocardiograma',
+  'Glicemia / Jejum',
+  'Colesterol (Perfil Lipídico)',
+  'Tireoide (TSH / T4)',
+  'Tomografia / Ressonância'
+];
+
+let _spTargetSelect = null;
+let _spTargetInput = null;
+
+function abrirSelectPicker(selectEl) {
+  _spTargetSelect = selectEl;
+  _spTargetInput = null;
+
+  const labelEl = selectEl.id ? document.querySelector(`label[for="${selectEl.id}"]`) : null;
+  const titulo = (labelEl?.textContent || selectEl.getAttribute('aria-label') || 'Escolha uma opção').replace('*', '').trim();
+  const atual = selectEl.value;
+
+  $('sp-kicker').textContent = 'Selecionar';
+  $('sp-title').textContent = titulo;
+  $('sp-custom-wrap').classList.add('hidden');
+
+  const opcoes = Array.from(selectEl.options).map((o) => ({ value: o.value, label: o.textContent.trim() }));
+  renderizarOpcoesSP(opcoes, atual);
+
+  const isMel = document.body.classList.contains('melinda-theme') || Boolean(selectEl.closest('[id^="modal-melinda"]'));
+  $('modal-select-picker').classList.toggle('is-melinda', isMel);
+  $('modal-select-picker').classList.add('active');
+}
+
+function abrirSaudeTituloPicker() {
+  const inputEl = $('saude-titulo');
+  if (!inputEl) return;
+  _spTargetSelect = null;
+  _spTargetInput = inputEl;
+
+  const isExame = $('saude-tipo')?.value === 'Exame';
+  const lista = isExame ? OPCOES_EXAMES_SAUDE : OPCOES_CONSULTAS_SAUDE;
+  const atual = inputEl.value.trim();
+
+  $('sp-kicker').textContent = isExame ? 'Sugestões de Exames' : 'Sugestões de Consultas';
+  $('sp-title').textContent = isExame ? 'Qual é o exame?' : 'Qual é a consulta?';
+  $('sp-custom-wrap').classList.remove('hidden');
+  $('sp-custom-input').value = lista.includes(atual) ? '' : atual;
+  $('sp-custom-input').placeholder = isExame ? 'Ou digite outro exame...' : 'Ou digite outra especialidade...';
+
+  renderizarOpcoesSP(lista.map((nome) => ({ value: nome, label: nome })), atual);
+
+  $('modal-select-picker').classList.toggle('is-melinda', false);
+  $('modal-select-picker').classList.add('active');
+}
+
+function renderizarOpcoesSP(opcoes, valorAtual) {
+  $('sp-list').innerHTML = opcoes.map((opt) => {
+    const selected = opt.value === valorAtual;
+    return `
+      <button type="button" class="sp-option ${selected ? 'is-selected' : ''}" onclick="selecionarOpcaoSP('${escHtml(opt.value).replace(/'/g, "\\'")}')">
+        <span>${escHtml(opt.label)}</span>
+        <span class="sp-check">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+      </button>`;
+  }).join('');
+}
+
+function selecionarOpcaoSP(valor) {
+  haptic(8);
+  if (_spTargetSelect) {
+    _spTargetSelect.value = valor;
+    _spTargetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  } else if (_spTargetInput) {
+    _spTargetInput.value = valor;
+    _spTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  fecharModal('modal-select-picker');
+}
+
+function confirmarCustomSP() {
+  const txt = $('sp-custom-input').value.trim();
+  if (!txt) return $('sp-custom-input').focus();
+  selecionarOpcaoSP(txt);
+}
+
+(function initCustomSelects() {
+  // 1. Substituir TODOS os <select> nativos pelo modal personalizado
+  document.querySelectorAll('select').forEach((sel) => {
+    sel.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      sel.blur();
+      abrirSelectPicker(sel);
+    });
+    sel.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        abrirSelectPicker(sel);
+      }
+    });
+  });
+
+  // 2. Tornar o campo "Nome da consulta ou exame" clicável com sugestões dinâmicas
+  const saudeTitulo = $('saude-titulo');
+  if (saudeTitulo) {
+    saudeTitulo.setAttribute('readonly', 'readonly');
+    saudeTitulo.style.cursor = 'pointer';
+    saudeTitulo.addEventListener('click', (e) => {
+      e.preventDefault();
+      saudeTitulo.blur();
+      abrirSaudeTituloPicker();
+    });
+  }
+})();
+
+
+/* ========================================================================
+   MENU LATERAL + SAUDAÇÃO + CONFIGURAÇÕES (DARK MODE/TEMAS) + SEM ZOOM
+   ======================================================================== */
+const CORES_META_APP = {
+  petroleo: '#003842', indigo: '#1e1b4b', esmeralda: '#022c22', grafite: '#0f172a', terracota: '#431407'
+};
+const CORES_META_MEL = {
+  rosa: '#5c163c', lavanda: '#5c4982', pessego: '#8c4f3b', menta: '#326b5c', 'azul-bebe': '#386285'
+};
+
+function abrirMenuLateral() {
+  fecharTodosKebabs();
+  haptic(8);
+  $('drawer-overlay')?.classList.add('active');
+}
+
+function fecharMenuLateral() {
+  $('drawer-overlay')?.classList.remove('active');
+}
+
+function atualizarCorBarraStatus() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  const isMel = document.body.classList.contains('melinda-theme');
+  const appTheme = localStorage.getItem('gp_app_theme') || 'petroleo';
+  const melTheme = localStorage.getItem('gp_mel_theme') || 'rosa';
+  meta.setAttribute('content', isMel ? (CORES_META_MEL[melTheme] || '#5c163c') : (CORES_META_APP[appTheme] || '#003842'));
+}
+
+function aplicarPreferenciasVisuais() {
+  const dark = localStorage.getItem('gp_dark_mode') === '1';
+  const appTheme = localStorage.getItem('gp_app_theme') || 'petroleo';
+  const melTheme = localStorage.getItem('gp_mel_theme') || 'rosa';
+
+  document.body.classList.toggle('dark-mode', dark);
+  document.body.dataset.appTheme = appTheme;
+  document.body.dataset.melTheme = melTheme;
+
+  if ($('cfg-dark-mode')) $('cfg-dark-mode').checked = dark;
+  document.querySelectorAll('#cfg-app-themes .theme-swatch-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.theme === appTheme);
+  });
+  document.querySelectorAll('#cfg-mel-themes .theme-swatch-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.theme === melTheme);
+  });
+  atualizarCorBarraStatus();
+}
+
+function alternarDarkMode(ativo) {
+  localStorage.setItem('gp_dark_mode', ativo ? '1' : '0');
+  haptic(8);
+  aplicarPreferenciasVisuais();
+  if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+  else if (abaAtual === 'melinda' && subAbaMelinda === 'crescimento') renderizarCrescimentoMelinda();
+}
+
+function selecionarTemaApp(tema) {
+  localStorage.setItem('gp_app_theme', tema);
+  haptic(8);
+  aplicarPreferenciasVisuais();
+}
+
+function selecionarTemaMelinda(tema) {
+  localStorage.setItem('gp_mel_theme', tema);
+  haptic(8);
+  aplicarPreferenciasVisuais();
+}
+
+function obterNomeExibicao(user) {
+  const meta = user?.user_metadata || {};
+  const salvo = (meta.display_name || '').trim();
+  if (salvo) return salvo;
+  const googleName = (meta.full_name || meta.name || '').trim();
+  if (googleName) return googleName.split(/\s+/)[0];
+  return (localStorage.getItem('gp_user_name') || '').trim();
+}
+
+function atualizarSaudacaoHeader(user = currentUser) {
+  const el = $('header-greeting');
+  if (!el) return;
+  const nome = obterNomeExibicao(user);
+  el.textContent = nome ? `Olá, ${nome}.` : 'Olá!';
+}
+
+function trocarSubAbaConfig(sub) {
+  $('cfg-tab-perfil').classList.toggle('active', sub === 'perfil');
+  $('cfg-tab-app').classList.toggle('active', sub === 'app');
+  $('cfg-painel-perfil').classList.toggle('hidden', sub !== 'perfil');
+  $('cfg-painel-app').classList.toggle('hidden', sub !== 'app');
+}
+
+function abrirModalConfiguracoes() {
+  aplicarPreferenciasVisuais();
+  $('cfg-nome').value = obterNomeExibicao(currentUser);
+  trocarSubAbaConfig('perfil');
+  $('modal-config').classList.add('active');
+}
+
+async function salvarConfiguracoes() {
+  const nomeNovo = $('cfg-nome').value.trim();
+  const nomeAtual = obterNomeExibicao(currentUser);
+
+  localStorage.setItem('gp_user_name', nomeNovo);
+  atualizarSaudacaoHeader({ user_metadata: { display_name: nomeNovo } });
+  fecharModal('modal-config');
+  showToast('Configurações salvas!');
+
+  if (currentUser && nomeNovo !== nomeAtual) {
+    sb.auth.updateUser({ data: { display_name: nomeNovo } }).then(({ data }) => {
+      if (data?.user) currentUser = data.user;
+    });
+  }
+}
+
+(function initDrawerThemesAndNoZoom() {
+  aplicarPreferenciasVisuais();
+
+  // Atualiza saudação ao detectar login e mantém cor da barra sincronizada ao trocar de aba
+  sb.auth.onAuthStateChange((_ev, session) => {
+    if (session?.user) atualizarSaudacaoHeader(session.user);
+  });
+
+  // Bloqueio extra de gesto de pinça (iOS Safari e Android WebView/Chrome)
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+})();
+
+
+/* ========================================================================
+   SELETOR DE MÊS PERSONALIZADO (SUBSTITUI INPUT[TYPE="MONTH"])
+   ======================================================================== */
+let _mpTargetInput = null;
+let _mpViewYear = new Date().getFullYear();
+let _mpSelectedYM = '';
+let _mpCustomCallback = null;
+
+function abrirMonthPicker(inputEl) {
+  _mpTargetInput = inputEl;
+  _mpCustomCallback = null;
+  const val = inputEl.value;
+  const hoje = new Date();
+  if (val && /^\d{4}-\d{2}$/.test(val)) {
+    _mpViewYear = parseInt(val.split('-')[0], 10);
+    _mpSelectedYM = val;
+  } else {
+    _mpViewYear = hoje.getFullYear();
+    _mpSelectedYM = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
+  $('modal-monthpicker').classList.toggle('is-melinda', isMel);
+  renderizarMonthPicker();
+  $('modal-monthpicker').classList.add('active');
+}
+
+function renderizarMonthPicker() {
+  $('mp-year-label').textContent = _mpViewYear;
+  const hoje = new Date();
+  const atualYM = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  const meses = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+
+  $('mp-grid').innerHTML = meses.map((m) => {
+    const ym = `${_mpViewYear}-${m}`;
+    const cls = [
+      'mp-month-btn',
+      ym === atualYM ? 'is-current' : '',
+      ym === _mpSelectedYM ? 'is-selected' : ''
+    ].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" onclick="selecionarMesMP('${ym}')">${MESES_CURTOS[m]}</button>`;
+  }).join('');
+}
+
+function navegarAnoMP(delta) {
+  _mpViewYear += delta;
+  haptic(6);
+  renderizarMonthPicker();
+}
+
+function selecionarMesMP(ym) {
+  haptic(8);
+  if (_mpCustomCallback) {
+    const cb = _mpCustomCallback;
+    _mpCustomCallback = null;
+    fecharModal('modal-monthpicker');
+    cb(ym);
+    return;
+  }
+  if (_mpTargetInput) {
+    _mpTargetInput.value = ym;
+    _mpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  fecharModal('modal-monthpicker');
+}
+
+(function initMonthPickers() {
+  document.querySelectorAll('input[type="month"]').forEach((input) => {
+    input.addEventListener('click', (e) => {
+      e.preventDefault();
+      input.blur();
+      abrirMonthPicker(input);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        abrirMonthPicker(input);
+      }
+    });
+  });
+})();
+
+/* Registro do Service Worker (PWA) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

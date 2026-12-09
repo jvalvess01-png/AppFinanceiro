@@ -1,0 +1,124 @@
+/* ==========================================================================
+   DESIGN TOKENS, TEMAS DINÂMICOS (APP + MELINDA) E DARK MODE
+   ========================================================================== */
+
+:root {
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bg-app: #f3f8f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fbfc;
+  --border: #e2edf0;
+  --border-strong: #cbdbe0;
+  --hero-bg: #003842;
+  --hero-mid: #005867;
+  --primary: #007E94;
+  --primary-hover: #005867;
+  --primary-soft: #e6f6f9;
+  --accent: #00A0BD;
+  --accent-bright: #00C3E6;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --caju: #d97706;
+  --caju-soft: #fff7ed;
+  --text-main: #002a32;
+  --text-sec: #3b5860;
+  --text-muted: #64828a;
+  --shadow-sm: 0 2px 8px rgba(0, 56, 66, 0.04), 0 1px 2px rgba(0, 56, 66, 0.03);
+  --shadow-md: 0 12px 28px -6px rgba(0, 56, 66, 0.09), 0 4px 10px -4px rgba(0, 56, 66, 0.04);
+  --shadow-lg: 0 22px 44px -12px rgba(0, 56, 66, 0.2);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Variáveis dinâmicas de Tema (App + Melinda) */
+:root {
+  --hero-grad: linear-gradient(145deg, #003842 0%, #005867 52%, #007E94 100%);
+  --fab-grad: linear-gradient(135deg, #007E94 0%, #00A0BD 100%);
+  --auth-grad: linear-gradient(155deg, #003842 0%, #005867 100%);
+
+  /* Melinda (Padrão: Rosa Suave) */
+  --mel-dark: #5c163c;
+  --mel-primary: #cc5295;
+  --mel-soft: #fff0f7;
+  --mel-border: #f5d0e4;
+  --mel-border-strong: #f0b6d6;
+  --mel-hero-grad: linear-gradient(145deg, #5c163c 0%, #992d68 58%, #cc5295 100%);
+  --mel-card-grad: linear-gradient(135deg, #5c163c 0%, #8f2660 60%, #c44b8d 100%);
+  --mel-nav-grad: linear-gradient(135deg, #8f2660 0%, #cc5295 100%);
+}
+
+/* Temas do App (exceto Melinda) */
+body[data-app-theme="indigo"] {
+  --hero-bg: #1e1b4b; --hero-mid: #312e81; --primary: #4f46e5; --primary-hover: #3730a3; --primary-soft: #eef2ff;
+  --hero-grad: linear-gradient(145deg, #1e1b4b 0%, #3730a3 55%, #4f46e5 100%);
+  --fab-grad: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+  --auth-grad: linear-gradient(155deg, #1e1b4b 0%, #312e81 100%);
+}
+body[data-app-theme="esmeralda"] {
+  --hero-bg: #064e3b; --hero-mid: #047857; --primary: #059669; --primary-hover: #047857; --primary-soft: #ecfdf5;
+  --hero-grad: linear-gradient(145deg, #022c22 0%, #065f46 55%, #059669 100%);
+  --fab-grad: linear-gradient(135deg, #047857 0%, #10b981 100%);
+  --auth-grad: linear-gradient(155deg, #022c22 0%, #065f46 100%);
+}
+body[data-app-theme="grafite"] {
+  --hero-bg: #1e293b; --hero-mid: #334155; --primary: #475569; --primary-hover: #334155; --primary-soft: #f1f5f9;
+  --hero-grad: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+  --fab-grad: linear-gradient(135deg, #334155 0%, #64748b 100%);
+  --auth-grad: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+}
+body[data-app-theme="terracota"] {
+  --hero-bg: #7c2d12; --hero-mid: #9a3412; --primary: #c2410c; --primary-hover: #9a3412; --primary-soft: #fff7ed;
+  --hero-grad: linear-gradient(145deg, #431407 0%, #9a3412 55%, #c2410c 100%);
+  --fab-grad: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+  --auth-grad: linear-gradient(155deg, #431407 0%, #9a3412 100%);
+}
+
+/* Temas Pastéis Suaves da Aba Melinda */
+body[data-mel-theme="lavanda"] {
+  --mel-dark: #4c3a6e; --mel-primary: #8b74bd; --mel-soft: #f5f2ff; --mel-border: #e3dbf7; --mel-border-strong: #d1c4f0;
+  --mel-hero-grad: linear-gradient(145deg, #5c4982 0%, #7f69ab 58%, #a28dd1 100%);
+  --mel-card-grad: linear-gradient(135deg, #544278 0%, #7b66a8 60%, #9e89cc 100%);
+  --mel-nav-grad: linear-gradient(135deg, #755fa3 0%, #9f89cf 100%);
+}
+body[data-mel-theme="pessego"] {
+  --mel-dark: #7a4230; --mel-primary: #d98266; --mel-soft: #fff5f0; --mel-border: #fad9cc; --mel-border-strong: #f2bfb0;
+  --mel-hero-grad: linear-gradient(145deg, #8c4f3b 0%, #bf7258 58%, #e0967d 100%);
+  --mel-card-grad: linear-gradient(135deg, #824735 0%, #ba6e55 60%, #dc9279 100%);
+  --mel-nav-grad: linear-gradient(135deg, #b86c53 0%, #df947a 100%);
+}
+body[data-mel-theme="menta"] {
+  --mel-dark: #285e50; --mel-primary: #5aa38e; --mel-soft: #eefaf6; --mel-border: #cbece1; --mel-border-strong: #adddd0;
+  --mel-hero-grad: linear-gradient(145deg, #326b5c 0%, #4e917e 58%, #73b5a2 100%);
+  --mel-card-grad: linear-gradient(135deg, #2d6355 0%, #4a8c79 60%, #6eb09d 100%);
+  --mel-nav-grad: linear-gradient(135deg, #488a77 0%, #6eb09d 100%);
+}
+body[data-mel-theme="azul-bebe"] {
+  --mel-dark: #2c5270; --mel-primary: #669bc2; --mel-soft: #f0f7fc; --mel-border: #cfe4f5; --mel-border-strong: #b4d4ed;
+  --mel-hero-grad: linear-gradient(145deg, #386285 0%, #5789b0 58%, #7aaad0 100%);
+  --mel-card-grad: linear-gradient(135deg, #335c7d 0%, #5384ab 60%, #76a6cc 100%);
+  --mel-nav-grad: linear-gradient(135deg, #4f80a8 0%, #75a5cc 100%);
+}
+
+
+/* Tokens do Modo Escuro */
+body.dark-mode {
+  --bg-app: #0b1316;
+  --surface: #131e22;
+  --surface-subtle: #1a282d;
+  --border: #25373e;
+  --border-strong: #344c55;
+  --text-main: #eef5f7;
+  --text-sec: #b6cbd2;
+  --text-muted: #7f9aa3;
+  --primary-soft: rgba(0, 160, 189, 0.16);
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --caju-soft: rgba(245, 158, 11, 0.18);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 22px 44px -12px rgba(0, 0, 0, 0.6);
+}

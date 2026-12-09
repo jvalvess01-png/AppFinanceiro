@@ -1,0 +1,867 @@
+/* ==========================================================================
+   MÓDULO SAÚDE: CONSULTAS, EXAMES, ANEXOS & CARTEIRINHA DO PLANO
+   ========================================================================== */
+
+/* ========================================================================
+   MÓDULO: PLANO DE SAÚDE (CARTÃO DESENHADO + OCR TESSERACT.JS)
+   ======================================================================== */
+function obterPlanoPorPessoa(pessoa) {
+  return planosSaude.find((p) => p.pessoa === pessoa) || null;
+}
+
+function renderizarPlanosSaude() {
+  const carousel = $('plano-carousel');
+  const dots = $('plano-dots');
+
+  carousel.innerHTML = BENEFICIARIOS_PLANO.map((pessoa, idx) => {
+    const reg = obterPlanoPorPessoa(pessoa);
+    const temDados = reg && (reg.nome_completo || reg.numero_carteirinha || reg.operadora || reg.plano);
+
+    if (temDados) {
+      const operadora = reg.operadora || 'SulAmérica';
+      const nomeExibicao = reg.nome_completo || pessoa;
+      const codigoLinha = [reg.produto, reg.numero_carteirinha].filter(Boolean).join(' • ') || 'Sem código informado';
+
+      return `
+        <div class="plano-card-slide" data-idx="${idx}">
+          <div class="health-id-card" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
+            <div class="health-id-brand">
+              <svg class="health-id-top-wave" viewBox="0 0 180 24" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="topWaveGrad-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f97316"></stop>
+                    <stop offset="50%" stop-color="#ea580c"></stop>
+                    <stop offset="100%" stop-color="#fb923c"></stop>
+                  </linearGradient>
+                </defs>
+                <path d="M2 14 C 24 18, 44 4, 68 11 C 92 18, 114 21, 134 11 C 150 4, 166 10, 178 13 C 164 13, 150 9, 134 16 C 114 24, 90 21, 66 14 C 44 8, 24 20, 2 14 Z" fill="url(#topWaveGrad-${idx})"></path>
+              </svg>
+              <div class="health-id-operadora">${escHtml(operadora)}</div>
+            </div>
+
+            <div class="health-id-body">
+              <div class="health-id-name">${escHtml(nomeExibicao)}</div>
+              <div class="health-id-code">${escHtml(codigoLinha)}</div>
+            </div>
+
+            <svg class="health-id-bottom-wave" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="botWave1-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#fb923c"></stop>
+                  <stop offset="55%" stop-color="#f97316"></stop>
+                  <stop offset="100%" stop-color="#ea580c"></stop>
+                </linearGradient>
+                <linearGradient id="botWave2-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f97316"></stop>
+                  <stop offset="100%" stop-color="#c2410c"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M0 24 Q 110 8, 225 24 T 400 8 L 400 44 L 0 44 Z" fill="url(#botWave1-${idx})"></path>
+              <path d="M0 32 Q 130 22, 260 30 T 400 16 L 400 44 L 0 44 Z" fill="url(#botWave2-${idx})" opacity="0.72"></path>
+            </svg>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="plano-card-slide" data-idx="${idx}">
+        <div class="plano-card-empty" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
+          <svg class="section-icon" style="width:28px;height:28px;" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><line x1="12" y1="9" x2="12" y2="15"></line><line x1="9" y1="12" x2="15" y2="12"></line></svg>
+          <div class="plano-card-empty-name">${escHtml(pessoa)}</div>
+          <div class="plano-card-empty-sub">Toque para preencher ou ler foto da carteirinha</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  dots.innerHTML = BENEFICIARIOS_PLANO.map((pessoa, idx) => `
+    <button type="button" class="plano-dot ${idx === indicePlanoAtual ? 'active' : ''}" onclick="irParaSlidePlano(${idx})" aria-label="Ver carteirinha de ${escHtml(pessoa)}"></button>
+  `).join('');
+
+  atualizarDetalhesPlanoAtivo();
+
+  const slideAlvo = carousel.children[indicePlanoAtual];
+  if (slideAlvo) carousel.scrollLeft = slideAlvo.offsetLeft - carousel.offsetLeft;
+}
+
+(function initCarouselListener() {
+  let scrollTimer;
+  const carousel = $('plano-carousel');
+  carousel.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const slides = Array.from(carousel.children);
+      if (slides.length === 0) return;
+      const centro = carousel.scrollLeft + carousel.clientWidth / 2;
+      let maisProximo = 0;
+      let menorDist = Infinity;
+      slides.forEach((s, idx) => {
+        const c = s.offsetLeft + s.clientWidth / 2;
+        const d = Math.abs(c - centro);
+        if (d < menorDist) { menorDist = d; maisProximo = idx; }
+      });
+      if (maisProximo !== indicePlanoAtual) {
+        indicePlanoAtual = maisProximo;
+        document.querySelectorAll('.plano-dot').forEach((dot, i) => dot.classList.toggle('active', i === indicePlanoAtual));
+        atualizarDetalhesPlanoAtivo();
+      }
+    }, 70);
+  }, { passive: true });
+})();
+
+function irParaSlidePlano(idx) {
+  indicePlanoAtual = idx;
+  const carousel = $('plano-carousel');
+  const slide = carousel.children[idx];
+  if (slide) slide.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  document.querySelectorAll('.plano-dot').forEach((dot, i) => dot.classList.toggle('active', i === idx));
+  atualizarDetalhesPlanoAtivo();
+}
+
+function atualizarDetalhesPlanoAtivo() {
+  const pessoa = BENEFICIARIOS_PLANO[indicePlanoAtual] || 'João';
+  const reg = obterPlanoPorPessoa(pessoa);
+
+  $('plano-actions-row').innerHTML = `
+    <button type="button" class="plano-pill-btn" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+      ${reg ? 'Editar dados' : 'Cadastrar'}
+    </button>
+    <button type="button" class="plano-pill-btn" onclick="copiarResumoPlano('${escHtml(pessoa)}')">
+      <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copiar dados
+    </button>
+  `;
+
+  const infoCard = $('plano-info-card');
+  if (!reg) {
+    infoCard.innerHTML = `
+      <div class="plano-info-row">
+        <div style="font-size:0.84rem; color:var(--text-muted);">
+          Nenhuma carteirinha cadastrada para <strong>${escHtml(pessoa)}</strong>. Toque no cartão acima para preencher ou ler os dados de uma imagem.
+        </div>
+      </div>`;
+    return;
+  }
+
+  const campos = [
+    { label: 'Nome', val: reg.nome_completo || pessoa },
+    { label: 'Plano', val: reg.plano },
+    { label: 'Produto', val: reg.produto },
+    { label: 'Código de identificação', val: reg.numero_carteirinha, copy: 'Código copiado!' },
+    { label: 'Acomodação', val: reg.acomodacao },
+    { label: 'Cobertura', val: reg.cobertura },
+    { label: 'Data de nascimento', val: reg.data_nascimento },
+    { label: 'Código da empresa', val: reg.codigo_empresa },
+    { label: 'Nome da empresa', val: reg.nome_empresa },
+    { label: 'CNS', val: reg.cns, copy: 'CNS copiado!' }
+  ];
+
+  infoCard.innerHTML = campos.filter((c) => c.val).map((c) => `
+    <div class="plano-info-row">
+      <div>
+        <div class="plano-info-label">${escHtml(c.label)}</div>
+        <div class="plano-info-val">${escHtml(c.val)}</div>
+      </div>
+      ${c.copy ? `
+        <button type="button" class="copy-icon-btn" onclick="copiarTexto('${escHtml(c.val)}', '${c.copy}')" title="Copiar ${escHtml(c.label)}">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>` : ''}
+    </div>
+  `).join('');
+}
+
+async function copiarResumoPlano(pessoa) {
+  const reg = obterPlanoPorPessoa(pessoa);
+  if (!reg) return showToast('Cadastre os dados da carteirinha primeiro.');
+  const linhas = [
+    `*Plano de Saúde (${reg.operadora || 'SulAmérica'})*`,
+    reg.nome_completo ? `Nome: ${reg.nome_completo}` : `Nome: ${pessoa}`,
+    reg.plano ? `Plano: ${reg.plano}` : '',
+    reg.produto ? `Produto: ${reg.produto}` : '',
+    reg.numero_carteirinha ? `Carteirinha: ${reg.numero_carteirinha}` : '',
+    reg.data_nascimento ? `Nascimento: ${reg.data_nascimento}` : '',
+    reg.cns ? `CNS: ${reg.cns}` : ''
+  ].filter(Boolean).join('\n');
+  await copiarTexto(linhas, 'Dados copiados para enviar!');
+}
+
+async function copiarTexto(texto, msg) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    showToast(msg || 'Copiado!');
+  } catch {
+    showToast('Não foi possível copiar.');
+  }
+}
+
+function abrirModalPlanoSaude(pessoa = null) {
+  const pessoaAlvo = pessoa || BENEFICIARIOS_PLANO[indicePlanoAtual] || 'João';
+  const reg = obterPlanoPorPessoa(pessoaAlvo);
+
+  $('modal-plano-titulo').textContent = `Carteirinha • ${pessoaAlvo}`;
+  $('plano-id').value = reg ? reg.id : '';
+  $('plano-pessoa').value = pessoaAlvo;
+  $('plano-operadora').value = reg ? (reg.operadora || 'SulAmérica') : 'SulAmérica';
+  $('plano-nome-completo').value = reg ? (reg.nome_completo || '') : '';
+  $('plano-nome').value = reg ? (reg.plano || '') : '';
+  $('plano-produto').value = reg ? (reg.produto || '') : '';
+  $('plano-numero').value = reg ? (reg.numero_carteirinha || '') : '';
+  $('plano-acomodacao').value = reg ? (reg.acomodacao || '') : '';
+  $('plano-cobertura').value = reg ? (reg.cobertura || '') : '';
+  $('plano-nascimento').value = reg ? (reg.data_nascimento || '') : '';
+  $('plano-cod-empresa').value = reg ? (reg.codigo_empresa || '') : '';
+  $('plano-nome-empresa').value = reg ? (reg.nome_empresa || '') : '';
+  $('plano-cns').value = reg ? (reg.cns || '') : '';
+
+  $('btn-excluir-plano').classList.toggle('hidden', !reg);
+  $('ocr-status').classList.add('hidden');
+  $('plano-ocr-input').value = '';
+  $('modal-plano-saude').classList.add('active');
+}
+
+
+/* Leitura de Imagem via Tesseract.js (OCR sob demanda 100% no navegador) */
+async function lerDadosCarteirinhaOCR(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  const file = fileList[0];
+  const statusEl = $('ocr-status');
+  statusEl.classList.remove('hidden');
+  statusEl.textContent = window.Tesseract ? 'Preparando leitura da imagem...' : 'Carregando leitor OCR...';
+
+  try {
+    await garantirTesseract();
+    statusEl.textContent = 'Preparando leitura da imagem...';
+    const res = await Tesseract.recognize(file, 'por', {
+      logger: (m) => {
+        if (m.status === 'recognizing text') {
+          statusEl.textContent = `Lendo informações... ${Math.round((m.progress || 0) * 100)}%`;
+        }
+      }
+    });
+
+    const texto = res?.data?.text || '';
+    const preenchidos = aplicarTextoOCRnosCampos(texto);
+    statusEl.textContent = preenchidos > 0
+      ? `${preenchidos} campo(s) preenchido(s). Revise antes de salvar.`
+      : 'Não foi possível identificar os campos. Preencha manualmente.';
+  } catch (err) {
+    statusEl.textContent = 'Erro ao ler a imagem. Tente um print mais nítido.';
+  } finally {
+    $('plano-ocr-input').value = '';
+  }
+}
+
+function aplicarTextoOCRnosCampos(textoBruto) {
+  const linhas = textoBruto
+    .split('\n')
+    .map((l) => l.replace(/[|©®]/g, '').trim())
+    .filter((l) => l.length > 0);
+
+  const buscarValorApos = (padroes) => {
+    for (let i = 0; i < linhas.length; i++) {
+      const norm = normalizarTexto(linhas[i]);
+      if (padroes.some((p) => norm === p || norm.startsWith(p))) {
+        // Se o valor estiver na mesma linha após ':'
+        const partes = linhas[i].split(':');
+        if (partes.length > 1 && partes[1].trim().length > 1) return partes[1].trim();
+        // Caso contrário, pega a próxima linha válida
+        if (linhas[i + 1]) return linhas[i + 1].trim();
+      }
+    }
+    return '';
+  };
+
+  const mapa = [
+    { id: 'plano-nome-completo', val: buscarValorApos(['nome']) },
+    { id: 'plano-nome', val: buscarValorApos(['plano']) },
+    { id: 'plano-produto', val: buscarValorApos(['produto']) },
+    { id: 'plano-numero', val: buscarValorApos(['codigo de identificacao', 'identificacao', 'carteirinha']) },
+    { id: 'plano-acomodacao', val: buscarValorApos(['acomodacao']) },
+    { id: 'plano-cobertura', val: buscarValorApos(['cobertura']) },
+    { id: 'plano-nascimento', val: buscarValorApos(['data de nascimento', 'nascimento']) },
+    { id: 'plano-cod-empresa', val: buscarValorApos(['codigo da empresa']) },
+    { id: 'plano-nome-empresa', val: buscarValorApos(['nome da empresa', 'empresa']) },
+    { id: 'plano-cns', val: buscarValorApos(['cns']) }
+  ];
+
+  // Fallbacks por regex para data de nascimento e CNS caso o rótulo falhe
+  if (!mapa.find((m) => m.id === 'plano-nascimento').val) {
+    const mData = textoBruto.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
+    if (mData) mapa.find((m) => m.id === 'plano-nascimento').val = mData[0];
+  }
+  if (!mapa.find((m) => m.id === 'plano-cns').val) {
+    const mCns = textoBruto.match(/\b\d{15}\b/);
+    if (mCns) mapa.find((m) => m.id === 'plano-cns').val = mCns[0];
+  }
+
+  if (normalizarTexto(textoBruto).includes('sulamerica')) {
+    $('plano-operadora').value = 'SulAmérica';
+  }
+
+  let count = 0;
+  mapa.forEach((item) => {
+    if (item.val) {
+      $(item.id).value = item.val;
+      count++;
+    }
+  });
+  return count;
+}
+
+async function salvarPlanoSaude() {
+  const pessoa = $('plano-pessoa').value;
+  const existenteMesmaPessoa = obterPlanoPorPessoa(pessoa);
+  const id = $('plano-id').value || (existenteMesmaPessoa ? existenteMesmaPessoa.id : '');
+
+  const btn = $('btn-salvar-plano');
+  btn.disabled = true;
+
+  try {
+    const payload = {
+      pessoa,
+      operadora: $('plano-operadora').value.trim() || 'SulAmérica',
+      nome_completo: $('plano-nome-completo').value.trim(),
+      plano: $('plano-nome').value.trim(),
+      produto: $('plano-produto').value.trim(),
+      numero_carteirinha: $('plano-numero').value.trim(),
+      acomodacao: $('plano-acomodacao').value.trim(),
+      cobertura: $('plano-cobertura').value.trim(),
+      data_nascimento: $('plano-nascimento').value.trim(),
+      codigo_empresa: $('plano-cod-empresa').value.trim(),
+      nome_empresa: $('plano-nome-empresa').value.trim(),
+      cns: $('plano-cns').value.trim()
+    };
+
+    const { error } = id
+      ? await sb.from('planos_saude').update(payload).eq('id', id)
+      : await sb.from('planos_saude').insert(payload);
+
+    if (error) throw error;
+
+    const idxPessoa = BENEFICIARIOS_PLANO.indexOf(pessoa);
+    if (idxPessoa >= 0) indicePlanoAtual = idxPessoa;
+
+    fecharModal('modal-plano-saude');
+    showToast('Carteirinha salva com sucesso!');
+    await carregarTodosOsDados();
+  } catch (err) {
+    showToast(err.message || 'Erro ao salvar carteirinha.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function excluirPlanoSaude() {
+  const id = $('plano-id').value;
+  if (!id) return;
+  if (!await confirmarAcao('Deseja excluir esta carteirinha?')) return;
+  await sb.from('planos_saude').delete().eq('id', id);
+  fecharModal('modal-plano-saude');
+  showToast('Carteirinha excluída.');
+  await carregarTodosOsDados();
+}
+
+/* VISÃO GERAL */
+
+function dataHoraTimestamp(item) {
+  if (!item?.data) return 0;
+  const hora = item.hora && item.hora.includes(':') ? item.hora : '23:59';
+  return new Date(`${item.data}T${hora}:00`).getTime();
+}
+
+function renderizarSaude() {
+  const pessoasFixas = ['Todos', 'João', 'Ana B.', 'Melinda'];
+  const pessoasSet = new Set(pessoasFixas);
+  historicoSaude.forEach((s) => { if (s.pessoa) pessoasSet.add(s.pessoa); });
+  if (!pessoasSet.has(filtroPessoaSaude)) filtroPessoaSaude = 'Todos';
+
+  $('saude-person-chips').innerHTML = Array.from(pessoasSet).map((p) => `
+    <button type="button" class="person-chip ${filtroPessoaSaude === p ? 'active' : ''}" onclick="filtrarPessoaSaude('${escHtml(p)}')">
+      ${escHtml(p)}
+    </button>
+  `).join('');
+
+  const agora = Date.now();
+  const filtrados = filtroPessoaSaude === 'Todos'
+    ? historicoSaude
+    : historicoSaude.filter((s) => s.pessoa === filtroPessoaSaude);
+
+  const proximos = filtrados
+    .filter((s) => !s.concluido && dataHoraTimestamp(s) >= agora)
+    .sort((a, b) => dataHoraTimestamp(a) - dataHoraTimestamp(b));
+
+  const historico = filtrados
+    .filter((s) => Boolean(s.concluido) || dataHoraTimestamp(s) < agora)
+    .sort((a, b) => dataHoraTimestamp(b) - dataHoraTimestamp(a));
+
+  const heroSaude = $('saude-hero-body');
+  const prox = proximos[0];
+  if (prox) {
+    const mapsUrl = prox.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prox.endereco)}` : '';
+    heroSaude.innerHTML = `
+      <div class="hero-saude-top">
+        <span class="hero-saude-kicker">Próximo Compromisso</span>
+        <span class="hero-period-chip">${escHtml(prox.pessoa)}</span>
+      </div>
+      <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
+      <div class="hero-saude-meta">
+        <span>${formatarDataBR(prox.data)}${prox.hora ? ` às ${escHtml(prox.hora)}` : ''}</span>
+        ${prox.medico ? `<span>• ${escHtml(prox.medico)}</span>` : ''}
+        ${mapsUrl ? `<a class="hero-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Ver rota</a>` : ''}
+      </div>
+    `;
+  } else {
+    heroSaude.innerHTML = `
+      <div class="hero-saude-top">
+        <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
+        <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
+      </div>
+      <div class="hero-saude-title">Nenhum agendamento futuro</div>
+      <div class="hero-saude-meta"><span>Toque em "+" para registrar consultas, exames ou anexar receitas.</span></div>
+    `;
+  }
+
+  $('lista-saude-proximos').innerHTML = proximos.length === 0
+    ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma consulta ou exame agendado.</p>`
+    : proximos.map((s) => montarLinhaSaudeHTML(s, false)).join('');
+
+  $('lista-saude-historico').innerHTML = historico.length === 0
+    ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum registro anterior encontrado.</p>`
+    : historico.map((s) => montarLinhaSaudeHTML(s, true)).join('');
+}
+
+function filtrarPessoaSaude(pessoa) {
+  filtroPessoaSaude = pessoa;
+  renderizarSaude();
+}
+
+function montarLinhaSaudeHTML(s, isPast) {
+  const dataStr = `${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}`;
+
+  return `
+    <div class="health-row ${isPast ? 'is-past' : ''}">
+      <div class="health-row-main" onclick="abrirModalDetalhesSaude('${s.id}')">
+        <div class="health-row-title">${escHtml(s.titulo)}</div>
+        <div class="health-row-sub">
+          <span>${dataStr}</span>
+          <span>•</span>
+          <span>${escHtml(s.pessoa)}</span>
+        </div>
+      </div>
+
+      <button type="button" class="kebab-btn" onclick="abrirAcoesSaude(event, '${s.id}')" aria-label="Mais opções">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="5" r="1.8"></circle>
+          <circle cx="12" cy="12" r="1.8"></circle>
+          <circle cx="12" cy="19" r="1.8"></circle>
+        </svg>
+      </button>
+    </div>
+  `;
+}
+
+function abrirAcoesSaude(e, id) {
+  e.stopPropagation();
+  const s = historicoSaude.find((item) => item.id === id);
+  if (!s) return;
+
+  const acaoStatusLabel = s.concluido ? 'Reabrir' : 'Concluído';
+  const proximoEstado = !s.concluido;
+  const iconeStatus = s.concluido
+    ? '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>'
+    : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  $('modal-saude-acoes-body').innerHTML = `
+    <div class="detail-header" style="margin-bottom: 12px;">
+      <div style="min-width:0;">
+        <div class="detail-kicker">${escHtml(s.tipo)} • ${escHtml(s.pessoa)}</div>
+        <h2 class="detail-title">${escHtml(s.titulo)}</h2>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-acoes')" title="Fechar" aria-label="Fechar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="saude-actions-grid">
+      <button type="button" class="saude-action-tile ${s.concluido ? '' : 'is-success'}" onclick="fecharModal('modal-saude-acoes'); alternarConcluidoSaude('${s.id}', ${proximoEstado})">
+        <div class="saude-action-icon">${iconeStatus}</div>
+        <span>${acaoStatusLabel}</span>
+      </button>
+
+      <button type="button" class="saude-action-tile" onclick="fecharModal('modal-saude-acoes'); abrirModalSaude('${s.id}')">
+        <div class="saude-action-icon">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        </div>
+        <span>Editar</span>
+      </button>
+
+      <button type="button" class="saude-action-tile is-danger" onclick="fecharModal('modal-saude-acoes'); excluirSaude('${s.id}')">
+        <div class="saude-action-icon">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+        </div>
+        <span>Excluir</span>
+      </button>
+    </div>
+  `;
+
+  haptic(8);
+  $('modal-saude-acoes').classList.add('active');
+}
+
+
+async function alternarConcluidoSaude(id, concluir) {
+  fecharTodosKebabs();
+  const item = historicoSaude.find((s) => s.id === id);
+  if (!item) return;
+  const anterior = Boolean(item.concluido);
+
+  item.concluido = concluir;
+  renderizarSaude();
+
+  showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.', async () => {
+    item.concluido = anterior;
+    renderizarSaude();
+    await sb.from('saude').update({ concluido: anterior }).eq('id', id);
+    showToast('Ação desfeita.');
+  });
+
+  const { error } = await sb.from('saude').update({ concluido: concluir }).eq('id', id);
+  if (error) {
+    item.concluido = anterior;
+    renderizarSaude();
+    showToast('Erro ao atualizar status.');
+  }
+}
+
+async function abrirModalDetalhesSaude(id) {
+  const s = historicoSaude.find((item) => item.id === id);
+  if (!s) return;
+
+  const anexos = Array.isArray(s.anexos) ? s.anexos : [];
+  const mapsUrl = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
+
+  let anexosHtml = '';
+  if (anexos.length > 0) {
+    const urls = await Promise.all(anexos.map((p) => obterSignedUrl(p)));
+    anexosHtml = `
+      <div class="detail-row">
+        <span class="detail-label">Anexos (${anexos.length})</span>
+        <div class="attachments-strip">
+          ${anexos.map((p, idx) => {
+            if (!urls[idx]) return '';
+            if (isPdfPath(p)) {
+              return `
+                <a class="att-pdf-tile" href="${urls[idx]}" target="_blank" rel="noopener" title="Abrir PDF">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  <span>PDF</span>
+                </a>`;
+            }
+            return `
+              <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(p)}')" title="Toque para ampliar">
+                <img src="${urls[idx]}" alt="Anexo" />
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  $('modal-saude-detalhes-body').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-kicker">${escHtml(s.tipo)} • ${escHtml(s.pessoa)}</div>
+        <h2 class="detail-title">${escHtml(s.titulo)}</h2>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-detalhes'); abrirModalSaude('${s.id}')" title="Editar" aria-label="Editar">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        </button>
+        <button type="button" class="modal-icon-btn danger" onclick="fecharModal('modal-saude-detalhes'); excluirSaude('${s.id}')" title="Excluir" aria-label="Excluir">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+        </button>
+        <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-detalhes')" title="Fechar" aria-label="Fechar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-list">
+      <div class="detail-row">
+        <span class="detail-label">Data e Horário</span>
+        <span class="detail-val">${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}</span>
+      </div>
+
+      ${s.medico ? `
+        <div class="detail-row">
+          <span class="detail-label">Médico(a) / Clínica</span>
+          <span class="detail-val">${escHtml(s.medico)}</span>
+        </div>` : ''}
+
+      ${s.endereco ? `
+        <div class="detail-row">
+          <span class="detail-label">Endereço</span>
+          <span class="detail-val">${escHtml(s.endereco)}</span>
+          <a class="maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Abrir rota no Google Maps →</a>
+        </div>` : ''}
+
+      ${s.obs ? `
+        <div class="detail-row">
+          <span class="detail-label">Observações</span>
+          <span class="detail-val">${escHtml(s.obs)}</span>
+        </div>` : ''}
+
+      ${anexosHtml}
+    </div>
+
+    <div class="modal-center-action-wrap">
+      <button type="button" class="modal-circle-action ${s.concluido ? 'is-soft' : ''}" onclick="fecharModal('modal-saude-detalhes'); alternarConcluidoSaude('${s.id}', ${!s.concluido})" title="${s.concluido ? 'Reabrir agendamento' : 'Marcar como concluído'}" aria-label="${s.concluido ? 'Reabrir agendamento' : 'Marcar como concluído'}">
+        ${s.concluido
+          ? '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>'
+          : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>'}
+      </button>
+    </div>
+  `;
+
+  $('modal-saude-detalhes').classList.add('active');
+}
+
+async function obterSignedUrl(path) {
+  if (signedUrlCache[path]) return signedUrlCache[path];
+  const { data, error } = await sb.storage.from(BUCKET_SAUDE).createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) return '';
+  signedUrlCache[path] = data.signedUrl;
+  return data.signedUrl;
+}
+
+async function abrirLightboxPorPath(path) {
+  const url = await obterSignedUrl(path);
+  if (!url) return showToast('Não foi possível carregar a imagem.');
+  $('lightbox-img').src = url;
+  $('lightbox-download').href = url;
+  $('lightbox').classList.add('active');
+}
+
+function fecharLightbox(e) {
+  if (e && e.target && e.target.closest('.lightbox-bar, .lightbox-img')) return;
+  $('lightbox').classList.remove('active');
+  $('lightbox-img').src = '';
+}
+
+async function abrirModalSaude(id = null) {
+  const item = id ? historicoSaude.find((s) => s.id === id) : null;
+  $('modal-saude-titulo').textContent = item ? 'Editar Registro de Saúde' : 'Novo Registro de Saúde';
+  $('saude-id').value = item ? item.id : '';
+  $('saude-tipo').value = item ? item.tipo : 'Consulta';
+
+  const pessoasPadrao = ['João', 'Ana B.', 'Melinda'];
+  if (!item || pessoasPadrao.includes(item.pessoa)) {
+    $('saude-pessoa-select').value = item ? item.pessoa : 'João';
+    $('wrap-saude-pessoa-texto').classList.add('hidden');
+    $('saude-pessoa-texto').value = '';
+  } else {
+    $('saude-pessoa-select').value = 'Outros';
+    $('wrap-saude-pessoa-texto').classList.remove('hidden');
+    $('saude-pessoa-texto').value = item.pessoa;
+  }
+
+  const hojeISO = new Date().toISOString().split('T')[0];
+  $('saude-titulo').value = item ? item.titulo : '';
+  $('saude-data').value = item ? item.data : hojeISO;
+  $('saude-hora').value = item ? (item.hora || '') : '';
+  $('saude-medico').value = item ? (item.medico || '') : '';
+  $('saude-endereco').value = item ? (item.endereco || '') : '';
+  $('saude-obs').value = item ? (item.obs || '') : '';
+
+  anexosExistentesModal = item && Array.isArray(item.anexos) ? [...item.anexos] : [];
+  anexosRemovidosModal = [];
+  novosArquivosModal = [];
+  $('saude-input-galeria').value = '';
+  $('saude-input-camera').value = '';
+
+  await renderizarPreviewAnexosModal();
+  $('modal-saude').classList.add('active');
+}
+
+const isPdfPath = (p) => String(p || '').toLowerCase().endsWith('.pdf');
+
+function adicionarArquivosSaude(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  Array.from(fileList).forEach((file) => {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (file.type.startsWith('image/') || isPdf) {
+      novosArquivosModal.push({
+        file,
+        isPdf,
+        name: file.name,
+        previewUrl: isPdf ? '' : URL.createObjectURL(file)
+      });
+    }
+  });
+  $('saude-input-galeria').value = '';
+  $('saude-input-camera').value = '';
+  if ($('saude-input-pdf')) $('saude-input-pdf').value = '';
+  renderizarPreviewAnexosModal();
+}
+
+function removerAnexoExistente(idx) {
+  const [removido] = anexosExistentesModal.splice(idx, 1);
+  if (removido) anexosRemovidosModal.push(removido);
+  renderizarPreviewAnexosModal();
+}
+
+function removerNovoArquivo(idx) {
+  const [removido] = novosArquivosModal.splice(idx, 1);
+  if (removido?.previewUrl) URL.revokeObjectURL(removido.previewUrl);
+  renderizarPreviewAnexosModal();
+}
+
+async function renderizarPreviewAnexosModal() {
+  const grid = $('saude-preview-grid');
+  let html = '';
+
+  for (let i = 0; i < anexosExistentesModal.length; i++) {
+    const path = anexosExistentesModal[i];
+    if (isPdfPath(path)) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:#fef2f2;color:#dc2626;font-weight:800;font-size:0.72rem;">
+          PDF
+          <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+        </div>`;
+    } else {
+      const url = await obterSignedUrl(path);
+      html += `
+        <div class="preview-item">
+          <img src="${url}" alt="Anexo salvo" />
+          <button type="button" class="preview-remove" onclick="removerAnexoExistente(${i})">×</button>
+        </div>`;
+    }
+  }
+
+  novosArquivosModal.forEach((item, i) => {
+    if (item.isPdf) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:#fef2f2;color:#dc2626;font-weight:800;font-size:0.72rem;" title="${escHtml(item.name)}">
+          PDF
+          <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
+        </div>`;
+    } else {
+      html += `
+        <div class="preview-item">
+          <img src="${item.previewUrl}" alt="Novo anexo" />
+          <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
+        </div>`;
+    }
+  });
+
+  grid.innerHTML = html;
+}
+
+function comprimirArquivoImagem(file, maxLado = 1400) {
+  return new Promise((resolve) => {
+    if (!file.type.startsWith('image/')) return resolve(file);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > maxLado || height > maxLado) {
+        const ratio = Math.min(maxLado / width, maxLado / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob((blob) => {
+        if (!blob) return resolve(file);
+        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+      }, 'image/jpeg', 0.8);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+async function salvarSaude() {
+  const titulo = $('saude-titulo').value.trim();
+  const data = $('saude-data').value;
+  if (!titulo) { $('saude-titulo').focus(); return showToast('Informe o nome da consulta ou exame.'); }
+  if (!data) { $('saude-data').focus(); return showToast('Informe a data.'); }
+
+  const btn = $('btn-salvar-saude');
+  const iconOrig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span>';
+
+  try {
+    const id = $('saude-id').value;
+    const pessoa = $('saude-pessoa-select').value === 'Outros'
+      ? ($('saude-pessoa-texto').value.trim() || 'Outro')
+      : $('saude-pessoa-select').value;
+
+    const novosPaths = await Promise.all(novosArquivosModal.map(async (item) => {
+      const arquivoFinal = item.isPdf ? item.file : await comprimirArquivoImagem(item.file);
+      const ext = item.isPdf ? 'pdf' : 'jpg';
+      const path = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, arquivoFinal, {
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (upErr) throw new Error('Falha ao enviar anexo.');
+      return path;
+    }));
+
+    const pathsFinais = [...anexosExistentesModal, ...novosPaths];
+
+    if (anexosRemovidosModal.length > 0) {
+      await sb.storage.from(BUCKET_SAUDE).remove(anexosRemovidosModal).catch(() => {});
+    }
+
+    const payload = {
+      tipo: $('saude-tipo').value,
+      titulo,
+      pessoa,
+      data,
+      hora: $('saude-hora').value || '',
+      medico: $('saude-medico').value.trim(),
+      endereco: $('saude-endereco').value.trim(),
+      obs: $('saude-obs').value.trim(),
+      anexos: pathsFinais
+    };
+
+    const { error } = id
+      ? await sb.from('saude').update(payload).eq('id', id)
+      : await sb.from('saude').insert(payload);
+
+    if (error) throw error;
+
+    fecharModal('modal-saude');
+    showToast('Registro de saúde salvo!');
+    await carregarTodosOsDados();
+  } catch (err) {
+    showToast(err.message || 'Erro ao salvar registro de saúde.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = iconOrig;
+  }
+}
+
+async function excluirSaude(id) {
+  if (!await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
+  const item = historicoSaude.find((s) => s.id === id);
+
+  if (item && Array.isArray(item.anexos) && item.anexos.length > 0) {
+    try { await sb.storage.from(BUCKET_SAUDE).remove(item.anexos); } catch {}
+  }
+
+  const { error } = await sb.from('saude').delete().eq('id', id);
+  if (error) return showToast(error.message || 'Erro ao excluir registro de saúde.');
+
+  historicoSaude = historicoSaude.filter((s) => s.id !== id);
+  renderizarSaude();
+  showToast('Registro de saúde excluído.');
+}
+
+/* ANOTAÇÕES */
