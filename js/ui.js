@@ -865,7 +865,7 @@ function abrirYearPicker() {
       if (/^\d{4}$/.test(o.value)) anosSet.add(Number(o.value));
     });
   }
-  const anos = Array.from(anosSet).sort((a, b) => b - a);
+  const anos = Array.from(anosSet).sort((a, b) => a - b);
 
   $('yp-all-btn')?.classList.toggle('is-selected', atual === 'todos');
 
