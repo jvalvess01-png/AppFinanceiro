@@ -474,14 +474,12 @@ function atualizarControlesHeader() {
   const emVisaoGeral = abaAtual === 'visao-geral';
   const emRegistros = abaAtual === 'registros';
   const emFinancas = emVisaoGeral || emRegistros;
-  const emSaude = abaAtual === 'saude';
 
   $('btn-privacy-toggle')?.classList.toggle('hidden', !emFinancas);
   $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
   $('wrap-seletor-mes').classList.add('hidden');
   $('financas-hero-body')?.classList.toggle('hidden', !emFinancas);
   $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
-  $('saude-hero-body').classList.toggle('hidden', !emSaude);
   $('hero-banner').classList.toggle('no-dock', !emFinancas);
 
   atualizarIndicadoresCalendario();
