@@ -285,7 +285,20 @@
                 Status das Despesas
               </h3>
               <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
-              <div class="chart-box donut-soft-wrap">
+              <div class="battery-health-wrap" id="battery-status-wrap" onclick="mostrarDetalhesStatusDespesas()" role="button" tabindex="0" aria-label="Ver detalhes do status das despesas">
+                <div class="bh-metrics-row">
+                  <div class="bh-left">
+                    <span class="bh-pct" id="status-pct-label">0%</span>
+                    <span class="bh-pill" id="status-pill-label">Pago</span>
+                  </div>
+                  <span class="bh-pending-label" id="status-pending-label">Sem despesas</span>
+                </div>
+
+                <div class="bh-battery">
+                  <div class="bh-body" id="bh-bars-container"></div>
+                  <div class="bh-nub" aria-hidden="true"></div>
+                </div>
+              </div>
                 <canvas id="chart-status"></canvas>
                 <div class="donut-center">
                   <span class="donut-center-pct" id="status-pct-label">0%</span>
