@@ -23,6 +23,17 @@
 </head>
 <body>
 
+  <script>
+    (function () {
+      var d = localStorage.getItem('gp_dark_mode') === '1';
+      var a = localStorage.getItem('gp_app_theme') || 'petroleo';
+      var m = localStorage.getItem('gp_mel_theme') || 'rosa';
+      document.body.classList.toggle('dark-mode', d);
+      document.body.dataset.appTheme = a;
+      document.body.dataset.melTheme = m;
+    })();
+  </script>
+
   <!-- TELA DE CARREGAMENTO EM MOTION GRAPHICS -->
   <div id="app-loader" class="loader-overlay active" aria-hidden="true">
     <div class="loader-stage">
@@ -591,7 +602,8 @@
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalDownloadVacinas()">
-                    ⬇ Download
+                    <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download
                   </button>
                   <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalOcrVacinas()">
                     <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
@@ -707,7 +719,9 @@
         <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
         Registros
       </button>
-      <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">+</button>
+      <button class="mob-fab" onclick="abrirModalContextual()" aria-label="Adicionar">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
       <button class="mob-btn" id="mob-saude" onclick="trocarAba('saude')">
         <svg viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path><path d="M9.5 12h2l1 -2.5l1.5 5l1 -2.5h1.5"></path></svg>
         Saúde
