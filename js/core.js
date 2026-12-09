@@ -102,6 +102,16 @@ function haptic(ms = 10) {
   try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
 }
 
+function animarExclusaoElemento(el) {
+  return new Promise((resolve) => {
+    if (!el) return resolve();
+    el.style.maxHeight = `${el.offsetHeight}px`;
+    el.offsetHeight; // força reflow para iniciar a transição suavemente
+    el.classList.add('is-deleting');
+    setTimeout(resolve, 290);
+  });
+}
+
 let _confirmResolver = null;
 
 function confirmarAcao(mensagem, titulo = 'Confirmar exclusão', opcoes = {}) {
@@ -527,10 +537,13 @@ function atualizarHeroCards({ subtitulo, salarioLabel, salarioSub, salario, desp
 
 /* Carregamento Supabase */
 function renderSkeletonLista() {
-  $('lista-despesas').innerHTML = `
+  const skel = `
+    <div class="skeleton" style="height:64px;"></div>
     <div class="skeleton" style="height:64px;"></div>
     <div class="skeleton" style="height:64px;"></div>
   `;
+  if ($('lista-despesas')) $('lista-despesas').innerHTML = skel;
+  if ($('lista-saude-proximos')) $('lista-saude-proximos').innerHTML = skel;
 }
 
 async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
