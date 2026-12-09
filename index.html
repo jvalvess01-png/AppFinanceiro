@@ -17,8 +17,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
     :root {
@@ -3142,6 +3140,91 @@
       border-radius: 50%;
       animation: dlBorderSpin 0.75s linear infinite;
     }
+
+    /* ==========================================================================
+       FASE 2: ÁREAS DE TOQUE 44PX + SELETOR DE MÊS PERSONALIZADO
+       ========================================================================== */
+
+    /* Expande a área clicável para 44x44px mantendo o visual compacto */
+    .note-pin-btn,
+    .dose-icon-btn,
+    .tag-remove-x,
+    .ocr-batch-edit-btn,
+    .wish-check {
+      position: relative;
+    }
+    .note-pin-btn::after,
+    .dose-icon-btn::after,
+    .tag-remove-x::after,
+    .ocr-batch-edit-btn::after,
+    .wish-check::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+    .tag-remove-x::after {
+      inset: -11px;
+    }
+
+    /* Modal Seletor de Mês (substitui input[type="month"]) */
+    #modal-monthpicker { z-index: 348; }
+    #modal-monthpicker.is-melinda {
+      --primary: var(--mel-primary);
+      --primary-hover: var(--mel-dark);
+      --primary-soft: var(--mel-soft);
+      --hero-bg: var(--mel-dark);
+      --border: var(--mel-border);
+      --border-strong: var(--mel-border-strong);
+    }
+    #modal-monthpicker.is-melinda .modal-box {
+      border-top: 4px solid var(--mel-primary);
+    }
+    .mp-year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mp-year-label {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .mp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mp-month-btn {
+      padding: 13px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .mp-month-btn:active { transform: scale(0.95); }
+    .mp-month-btn.is-current {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .mp-month-btn.is-selected {
+      background: var(--hero-bg);
+      border-color: var(--hero-bg);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 6px 14px -4px rgba(0, 56, 66, 0.4);
+    }
+    #modal-monthpicker.is-melinda .mp-month-btn.is-selected {
+      background: var(--mel-dark);
+      border-color: var(--mel-dark);
+    }
   </style>
 </head>
 <body>
@@ -5033,6 +5116,35 @@
     <div class="modal-box" id="modal-saude-acoes-body"></div>
   </div>
 
+  <!-- MODAL: SELETOR DE MÊS PERSONALIZADO -->
+  <div id="modal-monthpicker" class="modal-overlay">
+    <div class="modal-box">
+      <div class="detail-header" style="margin-bottom: 12px;">
+        <div>
+          <div class="detail-kicker">Período</div>
+          <h2 class="detail-title">Mês de referência</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-monthpicker')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mp-year-bar">
+        <button type="button" class="dp-nav-btn" onclick="navegarAnoMP(-1)" aria-label="Ano anterior">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span class="mp-year-label" id="mp-year-label">2026</span>
+        <button type="button" class="dp-nav-btn" onclick="navegarAnoMP(1)" aria-label="Próximo ano">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="mp-grid" id="mp-grid"></div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="modal-confirm" class="modal-overlay">
     <div class="modal-box">
@@ -5443,7 +5555,7 @@
 
         if (!jaLogadoMesmoUsuario) {
           iniciarLoader(88);
-          await carregarTodosOsDados();
+          await carregarTodosOsDados(null, 'todos');
           await finalizarLoader();
         }
       } else {
@@ -5530,56 +5642,117 @@
       `;
     }
 
-    async function carregarTodosOsDados(cicloFoco = null) {
-      renderSkeletonLista();
-      const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras, resMelPerfil, resMelVac, resMelCresc, resMelNotas] = await Promise.all([
-        sb.from('receitas').select('*'),
-        sb.from('despesas').select('*').order('created_at', { ascending: true }),
-        sb.from('notas').select('*').order('created_at', { ascending: false }),
-        sb.from('saude').select('*').order('data', { ascending: true }),
-        sb.from('planos_saude').select('*'),
-        sb.from('compras_desejos').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: false }),
-        sb.from('melinda_perfil').select('*').limit(1),
-        sb.from('melinda_vacinas').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: true }),
-        sb.from('melinda_crescimento').select('*').order('mes_ref', { ascending: true }),
-        sb.from('melinda_notas').select('*').order('created_at', { ascending: false })
-      ]);
+    async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
+      const modo = escopo === 'auto' ? abaAtual : escopo;
 
-      historicoReceitas = resRec.data || [];
-      historicoDespesas = resDesp.data || [];
-      todasNotas = resNotas.data || [];
-      historicoSaude = resSaude.data || [];
-      planosSaude = resPlanos.data || [];
-      listaCompras = resCompras.data || [];
-      melindaPerfil = (resMelPerfil.data && resMelPerfil.data[0]) || null;
-      melindaVacinas = resMelVac.data || [];
-      melindaCrescimento = resMelCresc.data || [];
-      melindaNotas = resMelNotas.data || [];
+      if (modo === 'todos') {
+        renderSkeletonLista();
+        const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras, resMelPerfil, resMelVac, resMelCresc, resMelNotas] = await Promise.all([
+          sb.from('receitas').select('*'),
+          sb.from('despesas').select('*').order('created_at', { ascending: true }),
+          sb.from('notas').select('*').order('created_at', { ascending: false }),
+          sb.from('saude').select('*').order('data', { ascending: true }),
+          sb.from('planos_saude').select('*'),
+          sb.from('compras_desejos').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: false }),
+          sb.from('melinda_perfil').select('*').limit(1),
+          sb.from('melinda_vacinas').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: true }),
+          sb.from('melinda_crescimento').select('*').order('mes_ref', { ascending: true }),
+          sb.from('melinda_notas').select('*').order('created_at', { ascending: false })
+        ]);
 
-      if (melindaVacinas.length === 0 && !vacinasJaInicializadas) {
-        vacinasJaInicializadas = true;
-        await inicializarCalendarioVacinasPadrao();
+        historicoReceitas = resRec.data || [];
+        historicoDespesas = resDesp.data || [];
+        todasNotas = resNotas.data || [];
+        historicoSaude = resSaude.data || [];
+        planosSaude = resPlanos.data || [];
+        listaCompras = resCompras.data || [];
+        melindaPerfil = (resMelPerfil.data && resMelPerfil.data[0]) || null;
+        melindaVacinas = resMelVac.data || [];
+        melindaCrescimento = resMelCresc.data || [];
+        melindaNotas = resMelNotas.data || [];
+
+        if (melindaVacinas.length === 0 && !vacinasJaInicializadas) {
+          vacinasJaInicializadas = true;
+          await inicializarCalendarioVacinasPadrao();
+        }
+
+        atualizarCiclosFinancas(cicloFoco);
+        renderizarAnotacoesPorAno();
+        renderizarCompras();
+        if (abaAtual === 'melinda') renderizarMelinda();
+        renderizarSaude();
+        if (abaAtual === 'plano-saude') renderizarPlanosSaude();
+        if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+        else if (abaAtual === 'registros') renderizarRegistrosMes();
+        atualizarControlesHeader();
+        return;
       }
 
+      if (modo === 'visao-geral' || modo === 'registros') {
+        const [resRec, resDesp] = await Promise.all([
+          sb.from('receitas').select('*'),
+          sb.from('despesas').select('*').order('created_at', { ascending: true })
+        ]);
+        historicoReceitas = resRec.data || [];
+        historicoDespesas = resDesp.data || [];
+        atualizarCiclosFinancas(cicloFoco);
+        if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+        else renderizarRegistrosMes();
+        return;
+      }
+
+      if (modo === 'saude') {
+        const resSaude = await sb.from('saude').select('*').order('data', { ascending: true });
+        historicoSaude = resSaude.data || [];
+        renderizarSaude();
+        return;
+      }
+
+      if (modo === 'plano-saude') {
+        const resPlanos = await sb.from('planos_saude').select('*');
+        planosSaude = resPlanos.data || [];
+        renderizarPlanosSaude();
+        return;
+      }
+
+      if (modo === 'notas') {
+        if (subAbaNotas === 'compras') {
+          const resCompras = await sb.from('compras_desejos').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: false });
+          listaCompras = resCompras.data || [];
+          renderizarCompras();
+        } else {
+          const resNotas = await sb.from('notas').select('*').order('created_at', { ascending: false });
+          todasNotas = resNotas.data || [];
+          renderizarAnotacoesPorAno();
+        }
+        return;
+      }
+
+      if (modo === 'melinda') {
+        const [resPerfil, resSub] = await Promise.all([
+          sb.from('melinda_perfil').select('*').limit(1),
+          subAbaMelinda === 'vacinas'
+            ? sb.from('melinda_vacinas').select('*').order('ordem', { ascending: true }).order('created_at', { ascending: true })
+            : subAbaMelinda === 'crescimento'
+              ? sb.from('melinda_crescimento').select('*').order('mes_ref', { ascending: true })
+              : sb.from('melinda_notas').select('*').order('created_at', { ascending: false })
+        ]);
+        melindaPerfil = (resPerfil.data && resPerfil.data[0]) || null;
+        if (subAbaMelinda === 'vacinas') melindaVacinas = resSub.data || [];
+        else if (subAbaMelinda === 'crescimento') melindaCrescimento = resSub.data || [];
+        else melindaNotas = resSub.data || [];
+        renderizarMelinda();
+      }
+    }
+
+    function atualizarCiclosFinancas(cicloFoco = null) {
       const setMeses = new Set([mesAtualFormatado()]);
       [...historicoReceitas, ...historicoDespesas].forEach((r) => {
         if (r.mes) setMeses.add(r.mes);
       });
-
       ciclosDisponiveis = Array.from(setMeses).sort((a, b) => mesParaNumero(b) - mesParaNumero(a));
-
       popularSelectCiclos(cicloFoco);
       popularSelectAnosGeral();
-
-      renderizarAnotacoesPorAno();
-      renderizarCompras();
-      if (abaAtual === 'melinda') renderizarMelinda();
-      renderizarSaude();
-      if (abaAtual === 'plano-saude') renderizarPlanosSaude();
-
-      if (abaAtual === 'visao-geral') renderizarVisaoGeral();
-      else if (abaAtual === 'registros') renderizarRegistrosMes();
-      atualizarControlesHeader();
     }
 
     function popularSelectCiclos(selecionar) {
@@ -9400,6 +9573,202 @@
       document.addEventListener('touchmove', (e) => {
         if (e.touches && e.touches.length > 1) e.preventDefault();
       }, { passive: false });
+    })();
+
+    /* ========================================================================
+       FASE 2: LAZY-LOAD + OPTIMISTIC UI + SELETOR DE MÊS PERSONALIZADO
+       ======================================================================== */
+    const _scriptsCarregados = {};
+
+    function carregarScriptSobDemanda(src) {
+      if (_scriptsCarregados[src]) return _scriptsCarregados[src];
+      _scriptsCarregados[src] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => {
+          delete _scriptsCarregados[src];
+          reject(new Error('Falha ao carregar recurso externo.'));
+        };
+        document.head.appendChild(s);
+      });
+      return _scriptsCarregados[src];
+    }
+
+    async function garantirTesseract() {
+      if (window.Tesseract) return;
+      await carregarScriptSobDemanda('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    }
+
+    async function garantirJsPDF() {
+      if (window.jspdf?.jsPDF) return;
+      await carregarScriptSobDemanda('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    }
+
+    // Intercepta OCR de Carteirinha, OCR de Nota e Download PDF para carregar sob demanda
+    const _lerCarteirinhaOrig = window.lerDadosCarteirinhaOCR;
+    window.lerDadosCarteirinhaOCR = async function (fileList) {
+      if (!fileList || !fileList.length) return;
+      const statusEl = $('ocr-status');
+      if (!window.Tesseract && statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'Carregando leitor OCR...';
+      }
+      try {
+        await garantirTesseract();
+        return _lerCarteirinhaOrig(fileList);
+      } catch {
+        showToast('Erro ao carregar leitor OCR. Verifique a conexão.');
+      }
+    };
+
+    const _lerNotaOcrOrig = window.lerTextoImagemNota;
+    window.lerTextoImagemNota = async function (fileList) {
+      if (!fileList || !fileList.length) return;
+      if (!window.Tesseract) showToast('Carregando leitor OCR...');
+      try {
+        await garantirTesseract();
+        return _lerNotaOcrOrig(fileList);
+      } catch {
+        showToast('Erro ao carregar leitor OCR. Verifique a conexão.');
+      }
+    };
+
+    const _iniciarDlOrig = window.iniciarDownloadCarteiraAnimado;
+    window.iniciarDownloadCarteiraAnimado = async function (formato) {
+      if (formato === 'pdf' && !window.jspdf?.jsPDF) {
+        try { await garantirJsPDF(); } catch {}
+      }
+      return _iniciarDlOrig(formato);
+    };
+
+    // Optimistic UI (0ms de espera visual) nas ações de 1 toque
+    window.marcarPago = async function (id) {
+      const item = historicoDespesas.find((d) => d.id === id);
+      if (!item) return;
+      const statusAnt = item.status;
+      const dataAnt = item.data_pagamento;
+      const hoje = new Date().toLocaleDateString('pt-BR');
+
+      item.status = 'PAGO';
+      item.data_pagamento = hoje;
+      renderizarRegistrosMes();
+      showToast('Despesa marcada como paga!');
+
+      const { error } = await sb.from('despesas').update({ status: 'PAGO', data_pagamento: hoje }).eq('id', id);
+      if (error) {
+        item.status = statusAnt;
+        item.data_pagamento = dataAnt;
+        renderizarRegistrosMes();
+        showToast('Erro ao sincronizar pagamento.');
+      }
+    };
+
+    window.alternarConcluidoSaude = async function (id, concluir) {
+      fecharTodosKebabs();
+      const item = historicoSaude.find((s) => s.id === id);
+      if (!item) return;
+      const anterior = item.concluido;
+
+      item.concluido = concluir;
+      renderizarSaude();
+      showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.');
+
+      const { error } = await sb.from('saude').update({ concluido: concluir }).eq('id', id);
+      if (error) {
+        item.concluido = anterior;
+        renderizarSaude();
+        showToast('Erro ao atualizar status.');
+      }
+    };
+
+    window.alternarConcluidoCompra = async function (id, concluido) {
+      const item = listaCompras.find((c) => c.id === id);
+      if (!item) return;
+      const anterior = item.concluido;
+
+      item.concluido = concluido;
+      renderizarCompras();
+      showToast(concluido ? 'Compra marcada como concluída!' : 'Item movido para A Comprar.');
+
+      const { error } = await sb.from('compras_desejos').update({ concluido }).eq('id', id);
+      if (error) {
+        item.concluido = anterior;
+        renderizarCompras();
+        showToast('Erro ao atualizar item.');
+      }
+    };
+
+    // Seletor de Mês Personalizado (substitui todos os input[type="month"])
+    let _mpTargetInput = null;
+    let _mpViewYear = new Date().getFullYear();
+    let _mpSelectedYM = '';
+
+    function abrirMonthPicker(inputEl) {
+      _mpTargetInput = inputEl;
+      const val = inputEl.value;
+      const hoje = new Date();
+      if (val && /^\d{4}-\d{2}$/.test(val)) {
+        _mpViewYear = parseInt(val.split('-')[0], 10);
+        _mpSelectedYM = val;
+      } else {
+        _mpViewYear = hoje.getFullYear();
+        _mpSelectedYM = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
+      $('modal-monthpicker').classList.toggle('is-melinda', isMel);
+      renderizarMonthPicker();
+      $('modal-monthpicker').classList.add('active');
+    }
+
+    function renderizarMonthPicker() {
+      $('mp-year-label').textContent = _mpViewYear;
+      const hoje = new Date();
+      const atualYM = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+      const meses = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+
+      $('mp-grid').innerHTML = meses.map((m) => {
+        const ym = `${_mpViewYear}-${m}`;
+        const cls = [
+          'mp-month-btn',
+          ym === atualYM ? 'is-current' : '',
+          ym === _mpSelectedYM ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" onclick="selecionarMesMP('${ym}')">${MESES_CURTOS[m]}</button>`;
+      }).join('');
+    }
+
+    function navegarAnoMP(delta) {
+      _mpViewYear += delta;
+      haptic(6);
+      renderizarMonthPicker();
+    }
+
+    function selecionarMesMP(ym) {
+      haptic(8);
+      if (_mpTargetInput) {
+        _mpTargetInput.value = ym;
+        _mpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      fecharModal('modal-monthpicker');
+    }
+
+    (function initMonthPickers() {
+      document.querySelectorAll('input[type="month"]').forEach((input) => {
+        input.addEventListener('click', (e) => {
+          e.preventDefault();
+          input.blur();
+          abrirMonthPicker(input);
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            abrirMonthPicker(input);
+          }
+        });
+      });
     })();
 
     if ('serviceWorker' in navigator) {
