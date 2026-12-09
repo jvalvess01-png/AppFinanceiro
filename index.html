@@ -227,17 +227,23 @@
             </div>
           </div>
 
-          <div class="hero-financas-body" id="financas-hero-body">
-            <div class="hero-balance-label"><span>Líquido Previsto</span></div>
-            <div class="hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
-            <div class="hero-balance-sub" id="hero-liquido-sub">Salário − (Despesas − Caju)</div>
-          </div>
-
           <div class="hero-saude-body hidden" id="saude-hero-body"></div>
         </header>
 
         <div class="floating-dock-wrap" id="financas-floating-dock">
           <div class="floating-dock">
+            <div class="dock-metric is-featured">
+              <div class="dock-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+              </div>
+              <div class="dock-card-info">
+                <div class="dock-label">Líquido Previsto</div>
+                <div class="dock-value hero-balance-value" id="hero-liquido-val">R$ 0,00</div>
+                <div class="dock-sub-text">Saldo livre</div>
+                <span id="hero-liquido-sub" class="hidden"></span>
+              </div>
+            </div>
+
             <div class="dock-metric">
               <div class="dock-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3"></rect><path d="M2.5 10h19"></path><path d="M16 14h2"></path></svg>
