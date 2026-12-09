@@ -479,7 +479,7 @@ function atualizarControlesHeader() {
   $('btn-privacy-toggle')?.classList.toggle('hidden', !emFinancas);
   $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
   $('wrap-seletor-mes').classList.add('hidden');
-  $('financas-hero-body').classList.toggle('hidden', !emFinancas);
+  $('financas-hero-body')?.classList.toggle('hidden', !emFinancas);
   $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
   $('saude-hero-body').classList.toggle('hidden', !emSaude);
   $('hero-banner').classList.toggle('no-dock', !emFinancas);
