@@ -508,9 +508,13 @@ async function excluirRegistroDoModal() {
 
 
 async function excluirSelecionados() {
-  const ids = Array.from(document.querySelectorAll('.chk-select:checked')).map((c) => c.value);
+  const selecionados = Array.from(document.querySelectorAll('.chk-select:checked'));
+  const ids = selecionados.map((c) => c.value);
   if (ids.length === 0) return showToast('Selecione ao menos um item.');
   if (!await confirmarAcao(`Excluir ${ids.length} registro(s)?`)) return;
+
+  await Promise.all(selecionados.map((c) => animarExclusaoElemento(c.closest('.expense-item'))));
+
   const mes = $('seletor-mes').value;
   if (ids.includes('receita')) await sb.from('receitas').delete().eq('mes', mes);
   const despIds = ids.filter((x) => x !== 'receita');
