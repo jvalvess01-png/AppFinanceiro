@@ -3537,3 +3537,150 @@ body.dark-mode .mel-next-date {
   color: var(--primary);
   font-weight: 700;
 }
+
+/* ==========================================================================
+   FASE 5: SHIMMER + ANIMAÇÕES DE AÇÃO/EXCLUSÃO + UPLOAD 1.2S + DRAG FLUIDO
+   ========================================================================== */
+
+/* 1. Skeleton Loading com efeito Shimmer (substitui pulse simples) */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 14px;
+  animation: none;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  animation: skeletonShimmer 1.35s var(--ease) infinite;
+}
+body.dark-mode .skeleton::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.09) 50%, transparent 100%);
+}
+@keyframes skeletonShimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* 2. Micro-animação elástica no botão "+" do rodapé e botões de ação */
+.mob-fab svg {
+  width: 24px;
+  height: 24px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mob-fab:active {
+  transform: scale(0.91);
+}
+.mob-fab:active svg {
+  transform: rotate(90deg) scale(0.92);
+}
+.icon-action-btn:active {
+  transform: scale(0.9);
+}
+
+/* 3. Animação fluida de exclusão de cards/itens */
+.is-deleting {
+  pointer-events: none !important;
+  overflow: hidden !important;
+  transition: transform 0.28s var(--ease), opacity 0.24s ease, max-height 0.28s var(--ease), margin 0.28s var(--ease), padding 0.28s var(--ease), border-width 0.28s var(--ease) !important;
+  transform: translateX(-34px) scale(0.96) !important;
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-width: 0 !important;
+}
+
+/* 4. Ícones SVG nos botões de remover e checkbox de notas */
+.preview-remove svg,
+.note-chk-box svg {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 5. Animação de carregamento (1,2s) ao anexar imagem/PDF na Saúde */
+.att-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(0, 38, 46, 0.62);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+.att-loading-overlay.is-done {
+  background: rgba(5, 150, 105, 0.78);
+}
+.att-mini-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: dlBorderSpin 0.75s linear infinite;
+}
+.att-done-check {
+  width: 22px;
+  height: 22px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: tabReveal 0.22s var(--ease);
+}
+
+/* 6. Drag-and-Drop Fluido (Compras / Desejos) */
+.wish-drop-zone {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.wish-drop-zone.is-drag-active {
+  border: 1.5px dashed var(--primary) !important;
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+.wish-drop-zone.is-drag-outside {
+  border: 1.5px dashed var(--danger) !important;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+.wish-placeholder {
+  border-radius: 14px;
+  border: 1.5px dashed var(--primary);
+  background: var(--primary-soft);
+  opacity: 0.65;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.wish-drop-zone.is-drag-outside .wish-placeholder {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.wish-row.is-floating {
+  position: fixed !important;
+  z-index: 500 !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+  background: var(--surface) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 22px 40px -10px rgba(0, 30, 36, 0.32) !important;
+  will-change: transform;
+  transition: box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+}
+.wish-row.is-floating.is-outside {
+  opacity: 0.72;
+  border-color: var(--danger) !important;
+}
