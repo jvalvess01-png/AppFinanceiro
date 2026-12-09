@@ -780,25 +780,6 @@ async function renderizarPreviewAnexosModal() {
   grid.innerHTML = html;
 }
 
-  novosArquivosModal.forEach((item, i) => {
-    if (item.isPdf) {
-      html += `
-        <div class="preview-item" style="display:grid;place-items:center;background:#fef2f2;color:#dc2626;font-weight:800;font-size:0.72rem;" title="${escHtml(item.name)}">
-          PDF
-          <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
-        </div>`;
-    } else {
-      html += `
-        <div class="preview-item">
-          <img src="${item.previewUrl}" alt="Novo anexo" />
-          <button type="button" class="preview-remove" onclick="removerNovoArquivo(${i})">×</button>
-        </div>`;
-    }
-  });
-
-  grid.innerHTML = html;
-}
-
 function comprimirArquivoImagem(file, maxLado = 1400) {
   return new Promise((resolve) => {
     if (!file.type.startsWith('image/')) return resolve(file);
