@@ -551,8 +551,16 @@ function atualizarControlesHeader() {
 }
 
 
+function aplicarAnimacaoDirecional(el, classe) {
+  if (!el || !classe) return;
+  el.classList.remove('anim-slide-right', 'anim-slide-left', 'anim-push-in', 'anim-pop-in', 'anim-crossfade');
+  void el.offsetWidth;
+  el.classList.add(classe);
+}
+
 function trocarAba(nome, viaPopstate = false) {
-  const mudou = nome !== abaAtual;
+  const anterior = abaAtual;
+  const mudou = nome !== anterior;
   fecharTodosKebabs();
   if (modoSelecaoAtivo && nome !== 'registros') toggleSelecao(false);
   abaAtual = nome;
@@ -572,6 +580,24 @@ function trocarAba(nome, viaPopstate = false) {
     $(`mob-${a}`)?.classList.toggle('active', a === nome);
   });
 
+  if (mudou) {
+    const subPaginas = ['plano-saude', 'notas'];
+    const alvoEl = $(`aba-${nome}`);
+    let animClass = '';
+    if (subPaginas.includes(nome)) {
+      animClass = 'anim-push-in';
+    } else if (subPaginas.includes(anterior)) {
+      animClass = 'anim-pop-in';
+    } else {
+      const idxAnt = ORDEM_ABAS.indexOf(anterior);
+      const idxNovo = ORDEM_ABAS.indexOf(nome);
+      if (idxAnt >= 0 && idxNovo >= 0) {
+        animClass = idxNovo > idxAnt ? 'anim-slide-right' : 'anim-slide-left';
+      }
+    }
+    aplicarAnimacaoDirecional(alvoEl, animClass);
+  }
+
   atualizarControlesHeader();
   if (nome === 'visao-geral') renderizarVisaoGeral();
   else if (nome === 'registros') renderizarRegistrosMes();
@@ -584,18 +610,46 @@ function trocarAba(nome, viaPopstate = false) {
   }
 }
 
+const _heroPrevVals = { liquido: null, salario: null, despesas: null, caju: null };
+
+function animarNumeroBRL(el, valorFinal, chave) {
+  if (!el) return;
+  const destino = Number(valorFinal) || 0;
+  const anterior = _heroPrevVals[chave];
+  _heroPrevVals[chave] = destino;
+
+  if (el._rafId) cancelAnimationFrame(el._rafId);
+
+  const reduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (anterior === null || anterior === destino || reduzido) {
+    el.textContent = formatBRL(destino);
+    return;
+  }
+
+  const duracao = 280;
+  const inicio = performance.now();
+  const passo = (agora) => {
+    const t = Math.min(1, (agora - inicio) / duracao);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = formatBRL(anterior + (destino - anterior) * ease);
+    if (t < 1) el._rafId = requestAnimationFrame(passo);
+    else el._rafId = null;
+  };
+  el._rafId = requestAnimationFrame(passo);
+}
+
 function atualizarHeroCards({ subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
   $('hero-liquido-sub').textContent = subtitulo;
 
   const heroVal = $('hero-liquido-val');
-  heroVal.textContent = formatBRL(liquido);
+  animarNumeroBRL(heroVal, liquido, 'liquido');
   heroVal.classList.toggle('is-negative', liquido < 0);
 
   $('dock-salario-label').textContent = salarioLabel;
   $('dock-salario-sub').textContent = salarioSub;
-  $('dock-salario-val').textContent = formatBRL(salario);
-  $('dock-despesas-val').textContent = formatBRL(despesas);
-  $('dock-caju-val').textContent = formatBRL(caju);
+  animarNumeroBRL($('dock-salario-val'), salario, 'salario');
+  animarNumeroBRL($('dock-despesas-val'), despesas, 'despesas');
+  animarNumeroBRL($('dock-caju-val'), caju, 'caju');
 }
 
 /* Carregamento Supabase */
