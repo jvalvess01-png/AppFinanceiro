@@ -393,11 +393,18 @@ async function excluirNotaDoModal() {
    MÓDULO: ANOTAÇÕES + LISTA DE COMPRAS / DESEJOS (GRUPOS + DRAG HANDLE ⋮⋮)
    ======================================================================== */
 function trocarSubAbaNotas(sub) {
+  const mudou = sub !== subAbaNotas;
   subAbaNotas = sub;
   $('subtab-pessoais').classList.toggle('active', sub === 'pessoais');
   $('subtab-compras').classList.toggle('active', sub === 'compras');
   $('painel-notas-pessoais').classList.toggle('hidden', sub !== 'pessoais');
   $('painel-notas-compras').classList.toggle('hidden', sub !== 'compras');
+
+  if (mudou) {
+    const alvo = sub === 'compras' ? $('painel-notas-compras') : $('painel-notas-pessoais');
+    aplicarAnimacaoDirecional(alvo, sub === 'compras' ? 'anim-slide-right' : 'anim-slide-left');
+  }
+
   if (sub === 'compras') renderizarCompras();
 }
 
