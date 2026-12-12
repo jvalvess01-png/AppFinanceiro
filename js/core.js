@@ -186,13 +186,17 @@ async function garantirJsPDF() {
 let loaderInterval = null;
 let loaderProgress = 0;
 
-function iniciarLoader(alvoMaximo = 88) {
+function iniciarLoader(alvoMaximo = 88, forcarReset = false) {
   clearInterval(loaderInterval);
   const overlay = $('app-loader');
+  const jaAtivo = overlay.classList.contains('active') && !overlay.classList.contains('exiting');
   overlay.classList.remove('exiting');
   overlay.classList.add('active');
-  loaderProgress = 0;
-  atualizarBarraLoader(0);
+
+  if (forcarReset || !jaAtivo) {
+    loaderProgress = 0;
+    atualizarBarraLoader(0);
+  }
 
   loaderInterval = setInterval(() => {
     if (loaderProgress < alvoMaximo) {
@@ -414,11 +418,67 @@ $('auth-form').addEventListener('submit', async (e) => {
   }
 });
 
+function salvarCacheLocalDados(userId) {
+  if (!userId) return;
+  try {
+    localStorage.setItem(`gp_data_cache_${userId}`, JSON.stringify({
+      historicoReceitas,
+      historicoDespesas,
+      todasNotas,
+      historicoSaude,
+      planosSaude,
+      listaCompras,
+      melindaPerfil,
+      melindaVacinas,
+      melindaCrescimento,
+      melindaNotas
+    }));
+  } catch {}
+}
+
+function carregarCacheLocalDados(userId) {
+  if (!userId) return false;
+  try {
+    const raw = localStorage.getItem(`gp_data_cache_${userId}`);
+    if (!raw) return false;
+    const cache = JSON.parse(raw);
+    if (!cache || !Array.isArray(cache.historicoDespesas)) return false;
+
+    historicoReceitas = cache.historicoReceitas || [];
+    historicoDespesas = cache.historicoDespesas || [];
+    todasNotas = cache.todasNotas || [];
+    historicoSaude = cache.historicoSaude || [];
+    planosSaude = cache.planosSaude || [];
+    listaCompras = cache.listaCompras || [];
+    melindaPerfil = cache.melindaPerfil || null;
+    melindaVacinas = cache.melindaVacinas || [];
+    melindaCrescimento = cache.melindaCrescimento || [];
+    melindaNotas = cache.melindaNotas || [];
+
+    atualizarCiclosFinancas(null);
+    renderizarAnotacoesPorAno();
+    renderizarCompras();
+    renderizarSaude();
+    if (abaAtual === 'melinda') renderizarMelinda();
+    else if (abaAtual === 'plano-saude') renderizarPlanosSaude();
+    else if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+    else if (abaAtual === 'registros') renderizarRegistrosMes();
+    atualizarControlesHeader();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function fazerLogout() {
   $('profile-wrap').classList.remove('open');
+  const uidAnterior = currentUser?.id;
   isLoggingOut = true;
-  iniciarLoader(90);
+  iniciarLoader(90, true);
   await new Promise((r) => setTimeout(r, 650));
+  if (uidAnterior) {
+    try { localStorage.removeItem(`gp_data_cache_${uidAnterior}`); } catch {}
+  }
   await sb.auth.signOut();
   $('app-layout').classList.remove('active');
   $('auth-screen').classList.remove('hidden');
@@ -440,14 +500,20 @@ sb.auth.onAuthStateChange(async (event, session) => {
     $('user-email-label').textContent = session.user.email;
 
     if (!jaLogadoMesmoUsuario) {
-      iniciarLoader(88);
-      try {
-        await carregarTodosOsDados(null, 'todos');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao carregar: ' + (err?.message || 'verifique o console'));
-      } finally {
+      const usouCache = carregarCacheLocalDados(session.user.id);
+      if (usouCache) {
         await finalizarLoader();
+        carregarTodosOsDados(null, 'todos', true).catch((err) => console.warn('Sync em segundo plano:', err));
+      } else {
+        iniciarLoader(92);
+        try {
+          await carregarTodosOsDados(null, 'todos');
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao carregar: ' + (err?.message || 'verifique o console'));
+        } finally {
+          await finalizarLoader();
+        }
       }
     }
   } else {
@@ -459,7 +525,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
     }
   }
 });
-
 /* Navegação & Cabeçalho */
 function atualizarIndicadoresCalendario() {
   const anoSel = $('seletor-ano-geral')?.value || String(new Date().getFullYear());
@@ -544,11 +609,11 @@ function renderSkeletonLista() {
   if ($('lista-saude-proximos')) $('lista-saude-proximos').innerHTML = skel;
 }
 
-async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
+async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencioso = false) {
   const modo = escopo === 'auto' ? abaAtual : escopo;
 
   if (modo === 'todos') {
-    renderSkeletonLista();
+    if (!silencioso) renderSkeletonLista();
     const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras, resMelPerfil, resMelVac, resMelCresc, resMelNotas] = await Promise.all([
       sb.from('receitas').select('*'),
       sb.from('despesas').select('*').order('created_at', { ascending: true }),
@@ -587,6 +652,7 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
     if (abaAtual === 'visao-geral') renderizarVisaoGeral();
     else if (abaAtual === 'registros') renderizarRegistrosMes();
     atualizarControlesHeader();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);  
     return;
   }
 
@@ -600,6 +666,7 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
     atualizarCiclosFinancas(cicloFoco);
     if (abaAtual === 'visao-geral') renderizarVisaoGeral();
     else renderizarRegistrosMes();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
     return;
   }
 
@@ -607,6 +674,7 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
     const resSaude = await sb.from('saude').select('*').order('data', { ascending: true });
     historicoSaude = resSaude.data || [];
     renderizarSaude();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
     return;
   }
 
@@ -614,6 +682,7 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
     const resPlanos = await sb.from('planos_saude').select('*');
     planosSaude = resPlanos.data || [];
     renderizarPlanosSaude();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
     return;
   }
 
@@ -627,6 +696,7 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
       todasNotas = resNotas.data || [];
       renderizarAnotacoesPorAno();
     }
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
     return;
   }
 
@@ -645,6 +715,8 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto') {
     else melindaNotas = resSub.data || [];
     renderizarMelinda();
   }
+  if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
+
 }
 
 function atualizarCiclosFinancas(cicloFoco = null) {
