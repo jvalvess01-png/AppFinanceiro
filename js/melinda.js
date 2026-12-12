@@ -939,9 +939,13 @@ function renderizarCrescimentoMelinda() {
     return `${MESES_CURTOS[m] || m}/${String(a || '').slice(-2)}`;
   });
 
-  chartMelComp = criarGraficoLinhaMelinda('chart-mel-comp', chartMelComp, labels, dados.map((d) => d.comprimento), '#4338ca', 'cm');
+  const csMel = getComputedStyle(document.body);
+  const corMelPrim = csMel.getPropertyValue('--mel-primary').trim() || '#cc5295';
+  const corMelDark = csMel.getPropertyValue('--mel-dark').trim() || '#5c163c';
+
+  chartMelComp = criarGraficoLinhaMelinda('chart-mel-comp', chartMelComp, labels, dados.map((d) => d.comprimento), corMelPrim, 'cm');
   chartMelPeso = criarGraficoLinhaMelinda('chart-mel-peso', chartMelPeso, labels, dados.map((d) => d.peso), '#059669', 'kg');
-  chartMelPc = criarGraficoLinhaMelinda('chart-mel-pc', chartMelPc, labels, dados.map((d) => d.pc), '#ea580c', 'cm');
+  chartMelPc = criarGraficoLinhaMelinda('chart-mel-pc', chartMelPc, labels, dados.map((d) => d.pc), corMelDark, 'cm');
 
   const listaEl = $('lista-crescimento-melinda');
   const inverso = [...dados].reverse();
