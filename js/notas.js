@@ -584,148 +584,198 @@ function renderizarCompras() {
 }
 
 function iniciarArrasteCompra(e, id) {
-  e.preventDefault();
+  if (e.button && e.button !== 0) return;
+
   const container = $('lista-compras-pendentes');
-  const dropZone = container.closest('.card');
-  const row = container.querySelector(`[data-wish-id="${id}"]`);
+  const dropZone = container?.closest('.card');
+  const row = container?.querySelector(`[data-wish-id="${id}"]`);
   if (!row || !dropZone) return;
 
-  haptic(10);
+  const startX = e.clientX;
+  const startY = e.clientY;
+  let lastX = startX;
+  let lastY = startY;
+  let arrasteAtivo = false;
 
-  const rect = row.getBoundingClientRect();
-  const offsetX = e.clientX - rect.left;
-  const offsetY = e.clientY - rect.top;
-  const origNextSibling = row.nextElementSibling;
+  const cancelarContextMenu = (ev) => ev.preventDefault();
 
-  // Placeholder pontilhado na posição do card
-  const placeholder = document.createElement('div');
-  placeholder.className = 'wish-placeholder';
-  placeholder.style.height = `${rect.height}px`;
-  container.insertBefore(placeholder, row);
+  const cancelarEspera = () => {
+    clearTimeout(holdTimer);
+    window.removeEventListener('pointermove', onHoldMove);
+    window.removeEventListener('pointerup', cancelarEspera);
+    window.removeEventListener('pointercancel', cancelarEspera);
+    window.removeEventListener('scroll', cancelarEspera, true);
+    window.removeEventListener('contextmenu', cancelarContextMenu);
+  };
 
-  // Eleva o card flutuando sobre a página
-  row.classList.add('is-floating');
-  row.style.width = `${rect.width}px`;
-  row.style.left = `${rect.left}px`;
-  row.style.top = `${rect.top}px`;
-  row.style.transform = 'scale(1.02)';
+  const onHoldMove = (ev) => {
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    if (Math.hypot(lastX - startX, lastY - startY) > 8) {
+      cancelarEspera();
+    }
+  };
 
-  dropZone.classList.add('wish-drop-zone', 'is-drag-active');
+  const ativarArraste = () => {
+    cancelarEspera();
+    arrasteAtivo = true;
+    haptic(18);
 
-  let estaFora = false;
-  let scrollFrame = null;
-  let lastClientY = e.clientY;
+    const rect = row.getBoundingClientRect();
+    const offsetX = lastX - rect.left;
+    const offsetY = lastY - rect.top;
+    const origNextSibling = row.nextElementSibling;
 
-  const autoScroll = () => {
-    const margem = 72;
-    if (lastClientY < margem) window.scrollBy(0, -7);
-    else if (lastClientY > window.innerHeight - margem) window.scrollBy(0, 7);
+    document.body.classList.add('is-dragging-wish');
+
+    const bloquearTouchScroll = (ev) => {
+      if (arrasteAtivo) ev.preventDefault();
+    };
+    window.addEventListener('touchmove', bloquearTouchScroll, { passive: false });
+    window.addEventListener('contextmenu', cancelarContextMenu);
+
+    // Placeholder pontilhado na posição do card
+    const placeholder = document.createElement('div');
+    placeholder.className = 'wish-placeholder';
+    placeholder.style.height = `${rect.height}px`;
+    container.insertBefore(placeholder, row);
+
+    // Eleva o card flutuando sobre a página
+    row.classList.add('is-floating');
+    row.style.width = `${rect.width}px`;
+    row.style.left = `${rect.left}px`;
+    row.style.top = `${rect.top}px`;
+    row.style.transform = 'scale(1.03)';
+
+    dropZone.classList.add('wish-drop-zone', 'is-drag-active');
+
+    let estaFora = false;
+    let scrollFrame = null;
+    let lastClientY = lastY;
+
+    const autoScroll = () => {
+      const margem = 72;
+      if (lastClientY < margem) window.scrollBy(0, -7);
+      else if (lastClientY > window.innerHeight - margem) window.scrollBy(0, 7);
+      scrollFrame = requestAnimationFrame(autoScroll);
+    };
     scrollFrame = requestAnimationFrame(autoScroll);
-  };
-  scrollFrame = requestAnimationFrame(autoScroll);
 
-  const moverPlaceholderComFLIP = (referencia) => {
-    const irmaos = Array.from(container.querySelectorAll('.wish-row:not(.is-floating)'));
-    const antes = new Map(irmaos.map((el) => [el, el.getBoundingClientRect().top]));
+    const moverPlaceholderComFLIP = (referencia) => {
+      const irmaos = Array.from(container.querySelectorAll('.wish-row:not(.is-floating)'));
+      const antes = new Map(irmaos.map((el) => [el, el.getBoundingClientRect().top]));
 
-    if (referencia) container.insertBefore(placeholder, referencia);
-    else container.appendChild(placeholder);
+      if (referencia) container.insertBefore(placeholder, referencia);
+      else container.appendChild(placeholder);
 
-    irmaos.forEach((el) => {
-      const dy = antes.get(el) - el.getBoundingClientRect().top;
-      if (Math.abs(dy) > 1) {
-        el.style.transition = 'none';
-        el.style.transform = `translateY(${dy}px)`;
-        el.offsetHeight;
-        el.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
-        el.style.transform = '';
-      }
-    });
-  };
-
-  const onMove = (ev) => {
-    lastClientY = ev.clientY;
-    const dx = (ev.clientX - offsetX) - rect.left;
-    const dy = (ev.clientY - offsetY) - rect.top;
-    row.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.02)`;
-
-    const zoneRect = dropZone.getBoundingClientRect();
-    const tol = 24;
-    estaFora = (
-      ev.clientX < zoneRect.left - tol ||
-      ev.clientX > zoneRect.right + tol ||
-      ev.clientY < zoneRect.top - tol ||
-      ev.clientY > zoneRect.bottom + tol
-    );
-
-    dropZone.classList.toggle('is-drag-outside', estaFora);
-    row.classList.toggle('is-outside', estaFora);
-
-    if (!estaFora) {
-      const siblings = Array.from(container.querySelectorAll('.wish-row:not(.is-floating)'));
-      const nextSibling = siblings.find((sib) => {
-        const box = sib.getBoundingClientRect();
-        return ev.clientY < box.top + box.height / 2;
+      irmaos.forEach((el) => {
+        const dy = antes.get(el) - el.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) {
+          el.style.transition = 'none';
+          el.style.transform = `translateY(${dy}px)`;
+          el.offsetHeight;
+          el.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = '';
+        }
       });
-      if (nextSibling !== placeholder.nextElementSibling) {
-        moverPlaceholderComFLIP(nextSibling || null);
+    };
+
+    const onMove = (ev) => {
+      lastClientY = ev.clientY;
+      const dx = (ev.clientX - offsetX) - rect.left;
+      const dy = (ev.clientY - offsetY) - rect.top;
+      row.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03)`;
+
+      const zoneRect = dropZone.getBoundingClientRect();
+      const tol = 24;
+      estaFora = (
+        ev.clientX < zoneRect.left - tol ||
+        ev.clientX > zoneRect.right + tol ||
+        ev.clientY < zoneRect.top - tol ||
+        ev.clientY > zoneRect.bottom + tol
+      );
+
+      dropZone.classList.toggle('is-drag-outside', estaFora);
+      row.classList.toggle('is-outside', estaFora);
+
+      if (!estaFora) {
+        const siblings = Array.from(container.querySelectorAll('.wish-row:not(.is-floating)'));
+        const nextSibling = siblings.find((sib) => {
+          const box = sib.getBoundingClientRect();
+          return ev.clientY < box.top + box.height / 2;
+        });
+        if (nextSibling !== placeholder.nextElementSibling) {
+          moverPlaceholderComFLIP(nextSibling || null);
+        }
       }
-    }
+    };
+
+    const onUp = async () => {
+      arrasteAtivo = false;
+      cancelAnimationFrame(scrollFrame);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('touchmove', bloquearTouchScroll);
+      window.removeEventListener('contextmenu', cancelarContextMenu);
+      document.body.classList.remove('is-dragging-wish');
+
+      // Se soltou fora, devolve o placeholder à posição original
+      if (estaFora) {
+        if (origNextSibling && origNextSibling.parentNode === container) {
+          moverPlaceholderComFLIP(origNextSibling);
+        } else {
+          moverPlaceholderComFLIP(null);
+        }
+      }
+
+      // Anima o card flutuante encaixando suavemente no destino
+      const destino = placeholder.getBoundingClientRect();
+      const targetDx = destino.left - rect.left;
+      const targetDy = destino.top - rect.top;
+
+      row.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.2s ease';
+      row.classList.remove('is-outside');
+      row.style.transform = `translate3d(${targetDx}px, ${targetDy}px, 0) scale(1)`;
+
+      await new Promise((r) => setTimeout(r, 260));
+
+      dropZone.classList.remove('is-drag-active', 'is-drag-outside');
+      row.classList.remove('is-floating');
+      row.style.cssText = '';
+      container.insertBefore(row, placeholder);
+      placeholder.remove();
+
+      if (estaFora) {
+        haptic(6);
+        return;
+      }
+
+      haptic(10);
+      const idsOrdenados = Array.from(container.querySelectorAll('.wish-row')).map((el) => el.dataset.wishId);
+      await Promise.all(idsOrdenados.map((itemId, idx) =>
+        sb.from('compras_desejos').update({ ordem: idx }).eq('id', itemId)
+      ));
+      idsOrdenados.forEach((itemId, idx) => {
+        const item = listaCompras.find((c) => c.id === itemId);
+        if (item) item.ordem = idx;
+      });
+      listaCompras.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
-  const onUp = async () => {
-    cancelAnimationFrame(scrollFrame);
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onUp);
+  const tempoSegurar = e.pointerType === 'mouse' ? 180 : 320;
+  const holdTimer = setTimeout(ativarArraste, tempoSegurar);
 
-    // Se soltou fora, devolve o placeholder à posição original
-    if (estaFora) {
-      if (origNextSibling && origNextSibling.parentNode === container) {
-        moverPlaceholderComFLIP(origNextSibling);
-      } else {
-        moverPlaceholderComFLIP(null);
-      }
-    }
-
-    // Anima o card flutuante encaixando suavemente no destino (novo ou original)
-    const destino = placeholder.getBoundingClientRect();
-    const targetDx = destino.left - rect.left;
-    const targetDy = destino.top - rect.top;
-
-    row.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.2s ease';
-    row.classList.remove('is-outside');
-    row.style.transform = `translate3d(${targetDx}px, ${targetDy}px, 0) scale(1)`;
-
-    await new Promise((r) => setTimeout(r, 260));
-
-    // Restaura no fluxo normal do DOM
-    dropZone.classList.remove('is-drag-active', 'is-drag-outside');
-    row.classList.remove('is-floating');
-    row.style.cssText = '';
-    container.insertBefore(row, placeholder);
-    placeholder.remove();
-
-    if (estaFora) {
-      haptic(6);
-      return;
-    }
-
-    haptic(10);
-    const idsOrdenados = Array.from(container.querySelectorAll('.wish-row')).map((el) => el.dataset.wishId);
-    await Promise.all(idsOrdenados.map((itemId, idx) =>
-      sb.from('compras_desejos').update({ ordem: idx }).eq('id', itemId)
-    ));
-    idsOrdenados.forEach((itemId, idx) => {
-      const item = listaCompras.find((c) => c.id === itemId);
-      if (item) item.ordem = idx;
-    });
-    listaCompras.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-  };
-
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointermove', onHoldMove);
+  window.addEventListener('pointerup', cancelarEspera);
+  window.addEventListener('pointercancel', cancelarEspera);
+  window.addEventListener('scroll', cancelarEspera, true);
+  window.addEventListener('contextmenu', cancelarContextMenu);
 }
 
 function abrirModalCompra(id = null) {
