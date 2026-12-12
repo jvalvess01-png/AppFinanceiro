@@ -4146,3 +4146,33 @@ body {
     padding-bottom: 14px;
   }
 }
+
+/* ==========================================================================
+   FASE 6 (BLOCO B): TRANSIÇÕES DIRECIONAIS + CROSSFADE + ALTURA FLUIDA
+   ========================================================================== */
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slidePushIn {
+  from { opacity: 0; transform: translateX(32px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes slidePopIn {
+  from { opacity: 0; transform: translateX(-18px) scale(0.99); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes softCrossfade {
+  from { opacity: 0.35; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.anim-slide-right { animation: slideFromRight 0.26s var(--ease) both !important; }
+.anim-slide-left { animation: slideFromLeft 0.26s var(--ease) both !important; }
+.anim-push-in { animation: slidePushIn 0.28s var(--ease) both !important; }
+.anim-pop-in { animation: slidePopIn 0.24s var(--ease) both !important; }
+.anim-crossfade { animation: softCrossfade 0.22s var(--ease) both !important; }
