@@ -39,12 +39,34 @@
         return;
       }
 
-      // 3. Abas principais do rodapé
+      // 3. Abas principais do rodapé (arrastar p/ direita na Visão Geral abre o Drawer)
       const idx = ORDEM_ABAS.indexOf(abaAtual);
       if (dx < 0 && idx >= 0 && idx < ORDEM_ABAS.length - 1) trocarAba(ORDEM_ABAS[idx + 1]);
       else if (dx > 0 && idx > 0) trocarAba(ORDEM_ABAS[idx - 1]);
+      else if (dx > 0 && idx === 0 && typeof abrirMenuLateral === 'function') abrirMenuLateral();
     }
   }, { passive: true });
+   
+(function initDrawerSwipeClose() {
+  const drawer = $('drawer-overlay');
+  if (!drawer) return;
+  let sx = 0, sy = 0, tracking = false;
+  drawer.addEventListener('touchstart', (e) => {
+    if (!drawer.classList.contains('active') || e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  drawer.addEventListener('touchend', (e) => {
+    if (!tracking || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      fecharMenuLateral();
+    }
+  }, { passive: true });
+})();   
 })();
 
 
