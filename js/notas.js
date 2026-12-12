@@ -284,6 +284,9 @@ function abrirModalNota(id = null, modoRapido = 'texto') {
     setTimeout(() => alternarDitadoNota(), 250);
   } else if (!nota && modoRapido === 'imagem') {
     setTimeout(() => $('nota-ocr-input').click(), 250);
+  } else if (!nota && modoRapido === 'checklist') {
+    adicionarItemChecklistModal();
+    setTimeout(() => document.querySelector('#nota-checklist-editor .chk-txt-input')?.focus(), 220);
   }
 }
 
