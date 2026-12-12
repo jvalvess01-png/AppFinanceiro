@@ -48,7 +48,11 @@ function renderizarVisaoGeral() {
   const catsOrdenadas = Object.entries(mapaCat).sort((a, b) => b[1] - a[1]);
   const maiorCat = catsOrdenadas.length > 0 ? catsOrdenadas[0][1] : 0;
   const totalCatGeral = catsOrdenadas.reduce((s, c) => s + c[1], 0);
-  const coresBreakdown = ['#007E94', '#00A0BD', '#005867', '#059669', '#d97706', '#64828a'];
+  const csApp = getComputedStyle(document.body);
+  const corTemaPrim = csApp.getPropertyValue('--primary').trim() || '#007E94';
+  const corTemaMid = csApp.getPropertyValue('--hero-mid').trim() || '#005867';
+  const corTemaDark = csApp.getPropertyValue('--hero-bg').trim() || '#003842';
+  const coresBreakdown = [corTemaPrim, corTemaMid, corTemaDark, '#059669', '#d97706', '#64828a'];
 
   const iconeCategoria = (nome) => {
     const n = normalizarTexto(nome);
@@ -90,7 +94,7 @@ function renderizarVisaoGeral() {
     instanciaAtual: chartEnergia,
     despesas: despesasFiltradas,
     palavraChave: 'energia',
-    corPadrao: '#24614b',
+    corPadrao: corTemaPrim,
     mediaLabelId: 'media-energia-label',
     mostrarAnoNoEixo: filtroAno === 'todos'
   });
@@ -100,7 +104,7 @@ function renderizarVisaoGeral() {
     instanciaAtual: chartAgua,
     despesas: despesasFiltradas,
     palavraChave: 'agua',
-    corPadrao: '#3730a3',
+    corPadrao: corTemaMid,
     mediaLabelId: 'media-agua-label',
     mostrarAnoNoEixo: filtroAno === 'todos'
   });
