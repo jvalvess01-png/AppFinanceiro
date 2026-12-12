@@ -4085,3 +4085,64 @@ body.dark-mode .month-nav-pill .month-nav-center {
     0 12px 24px -10px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
+
+/* ==========================================================================
+   FASE 6 (BLOCO A): CABEÇALHO STICKY + TECLADO VIRTUAL + LOADER SUAVE
+   ========================================================================== */
+:root {
+  --vvh: 100dvh;
+  --vvt: 0px;
+}
+
+/* Troca overflow-x: hidden por clip para não travar o position: sticky no mobile */
+body {
+  overflow-x: clip;
+}
+
+/* Transição suave de cor de fundo na tela de carregamento */
+.loader-overlay {
+  transition: opacity 0.42s var(--ease), visibility 0.42s ease, background 0.35s ease;
+}
+
+/* Cabeçalho fixo no topo protegendo a barra de status ao rolar */
+@media (max-width: 899px) {
+  .hero-shell {
+    display: contents;
+  }
+  .hero-banner,
+  .hero-banner.no-dock {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    transition: box-shadow 0.22s ease, border-radius 0.22s ease;
+  }
+  .hero-banner.is-scrolled {
+    box-shadow: 0 14px 32px -8px rgba(0, 20, 26, 0.48) !important;
+  }
+  .hero-banner.no-dock {
+    margin-bottom: 16px;
+  }
+  .floating-dock-wrap {
+    margin-bottom: 16px;
+  }
+}
+
+/* Bottom Sheets adaptáveis ao teclado virtual (visualViewport + dvh) */
+@media (max-width: 639px) {
+  .modal-overlay {
+    top: var(--vvt, 0px);
+    bottom: auto;
+    height: var(--vvh, 100dvh);
+  }
+  .modal-box {
+    max-height: calc(var(--vvh, 100dvh) - 24px);
+    overscroll-behavior: contain;
+  }
+  #modal-registro .modal-box {
+    max-height: calc(var(--vvh, 100dvh) - 16px);
+  }
+  body.keyboard-open .modal-box,
+  body.keyboard-open .reg-sheet-body {
+    padding-bottom: 14px;
+  }
+}
