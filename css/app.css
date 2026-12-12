@@ -4225,3 +4225,25 @@ select.soft-input {
 body.dark-mode select.soft-input {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb5bd' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
+
+/* ==========================================================================
+   AJUSTES NATIVOS: SEM PULL-TO-REFRESH + LONG-PRESS EM COMPRAS
+   ========================================================================== */
+html, body {
+  overscroll-behavior-y: none;
+}
+
+/* Permite rolar a tela normalmente mesmo tocando nos pontinhos ⋮⋮ */
+.drag-handle {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Trava rolagem/seleção apenas depois que o toque longo ativa o arraste */
+body.is-dragging-wish {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
