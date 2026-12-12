@@ -923,6 +923,44 @@ function selecionarAnoYP(valor) {
   atualizarFade();
 })();
 
+/* ========================================================================
+   FASE 6 (BLOCO A): TECLADO VIRTUAL (VISUALVIEWPORT) + SOMBRA DO TOPO FIXO
+   ======================================================================== */
+(function initViewportAndStickyHeader() {
+  const root = document.documentElement;
+  const atualizarViewport = () => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    root.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+    root.style.setProperty('--vvt', `${Math.round(vv.offsetTop)}px`);
+    const tecladoAberto = vv.height < window.innerHeight * 0.78;
+    document.body.classList.toggle('keyboard-open', tecladoAberto);
+  };
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', atualizarViewport);
+    window.visualViewport.addEventListener('scroll', atualizarViewport);
+    atualizarViewport();
+  }
+
+  // Garante que o campo focado dentro de um modal fique visível acima do teclado
+  document.addEventListener('focusin', (e) => {
+    const campo = e.target;
+    if (!campo || !campo.matches('input, textarea') || !campo.closest('.modal-box')) return;
+    setTimeout(() => {
+      try { campo.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+    }, 220);
+  });
+
+  // Sombra sutil no cabeçalho fixo ao rolar a página
+  const banner = $('hero-banner');
+  if (banner) {
+    const onScroll = () => banner.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+})();
+
 /* Registro do Service Worker (PWA) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
