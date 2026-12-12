@@ -327,9 +327,9 @@
               </div>
               <div class="chart-box"><canvas id="chart-energia"></canvas></div>
               <div class="custom-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#24614b;"></span>Consumo</span>
+                <span class="legend-item"><span class="legend-dot" id="dot-legenda-energia" style="background:var(--primary);"></span>Consumo</span>
                 <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
-                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span>
+                <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span></span>
               </div>
             </div>
 
@@ -346,9 +346,9 @@
               </div>
               <div class="chart-box"><canvas id="chart-agua"></canvas></div>
               <div class="custom-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#3730a3;"></span>Consumo</span>
+                <span class="legend-item"><span class="legend-dot" id="dot-legenda-agua" style="background:var(--hero-mid);"></span>Consumo</span>
                 <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
-                <span class="legend-item"><span class="legend-dash"></span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span>
+                <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span></span>
               </div>
             </div>
           </div>
@@ -497,11 +497,11 @@
                 <span>Imagem</span>
               </button>
 
-              <button type="button" class="quick-mini-btn" onclick="trocarSubAbaNotas('compras')">
+              <button type="button" class="quick-mini-btn" onclick="abrirModalNota(null, 'checklist')">
                 <div class="quick-mini-icon">
-                  <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                  <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                 </div>
-                <span>Compras</span>
+                <span>Checklist</span>
               </button>
             </div>
 
