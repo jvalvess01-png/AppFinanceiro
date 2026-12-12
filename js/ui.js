@@ -722,10 +722,32 @@ function atualizarSaudacaoHeader(user = currentUser) {
 }
 
 function trocarSubAbaConfig(sub) {
+  const modalBox = document.querySelector('#modal-config .modal-box');
+  const alturaAntes = modalBox && $('modal-config')?.classList.contains('active') ? modalBox.offsetHeight : 0;
+
   $('cfg-tab-perfil').classList.toggle('active', sub === 'perfil');
   $('cfg-tab-app').classList.toggle('active', sub === 'app');
   $('cfg-painel-perfil').classList.toggle('hidden', sub !== 'perfil');
   $('cfg-painel-app').classList.toggle('hidden', sub !== 'app');
+
+  const painelAtivo = sub === 'perfil' ? $('cfg-painel-perfil') : $('cfg-painel-app');
+  aplicarAnimacaoDirecional(painelAtivo, 'anim-crossfade');
+
+  if (modalBox && alturaAntes > 0) {
+    const alturaDepois = modalBox.offsetHeight;
+    if (alturaAntes !== alturaDepois) {
+      modalBox.style.height = `${alturaAntes}px`;
+      modalBox.style.overflow = 'hidden';
+      void modalBox.offsetHeight;
+      modalBox.style.transition = 'height 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      modalBox.style.height = `${alturaDepois}px`;
+      setTimeout(() => {
+        modalBox.style.height = '';
+        modalBox.style.overflow = '';
+        modalBox.style.transition = '';
+      }, 260);
+    }
+  }
 }
 
 function abrirModalConfiguracoes() {
