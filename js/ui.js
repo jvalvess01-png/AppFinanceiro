@@ -697,12 +697,14 @@ function selecionarTemaApp(tema) {
   localStorage.setItem('gp_app_theme', tema);
   haptic(8);
   aplicarPreferenciasVisuais();
+  if (abaAtual === 'visao-geral') renderizarVisaoGeral();
 }
 
 function selecionarTemaMelinda(tema) {
   localStorage.setItem('gp_mel_theme', tema);
   haptic(8);
   aplicarPreferenciasVisuais();
+  if (abaAtual === 'melinda' && subAbaMelinda === 'crescimento') renderizarCrescimentoMelinda();
 }
 
 function obterNomeExibicao(user) {
@@ -924,26 +926,6 @@ function selecionarAnoYP(valor) {
   fecharModal('modal-yearpicker');
   renderizarVisaoGeral();
 }
-
-(function initDockCarouselFade() {
-  const dock = document.querySelector('.floating-dock');
-  if (!dock) return;
-  const atualizarFade = () => {
-    const maxScroll = dock.scrollWidth - dock.clientWidth;
-    if (maxScroll <= 4) {
-      dock.classList.remove('is-scrolled-mid', 'is-scrolled-end');
-      return;
-    }
-    const left = dock.scrollLeft;
-    const noFim = left >= maxScroll - 8;
-    const noInicio = left <= 8;
-    dock.classList.toggle('is-scrolled-end', noFim);
-    dock.classList.toggle('is-scrolled-mid', !noInicio && !noFim);
-  };
-  dock.addEventListener('scroll', atualizarFade, { passive: true });
-  window.addEventListener('resize', atualizarFade, { passive: true });
-  atualizarFade();
-})();
 
 /* ========================================================================
    FASE 6 (BLOCO A): TECLADO VIRTUAL (VISUALVIEWPORT) + SOMBRA DO TOPO FIXO
