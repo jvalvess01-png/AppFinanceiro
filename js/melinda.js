@@ -50,11 +50,20 @@ function calcularIdadeMelinda(dataISO) {
 }
 
 function trocarSubAbaMelinda(sub) {
+  const ordem = ['vacinas', 'crescimento', 'notas'];
+  const idxAnt = ordem.indexOf(subAbaMelinda);
+  const idxNovo = ordem.indexOf(sub);
   subAbaMelinda = sub;
-  ['vacinas', 'crescimento', 'notas'].forEach((t) => {
+
+  ordem.forEach((t) => {
     $(`mel-tab-${t}`).classList.toggle('active', t === sub);
     $(`mel-painel-${t}`).classList.toggle('hidden', t !== sub);
   });
+
+  if (idxAnt >= 0 && idxNovo >= 0 && idxAnt !== idxNovo) {
+    aplicarAnimacaoDirecional($(`mel-painel-${sub}`), idxNovo > idxAnt ? 'anim-slide-right' : 'anim-slide-left');
+  }
+
   if (sub === 'vacinas') renderizarVacinasMelinda();
   else if (sub === 'crescimento') renderizarCrescimentoMelinda();
   else renderizarNotasMelinda();
