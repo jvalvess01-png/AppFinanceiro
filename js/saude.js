@@ -1,7 +1,3 @@
-/* ==========================================================================
-   MÓDULO SAÚDE: CONSULTAS, EXAMES, ANEXOS & CARTEIRINHA DO PLANO
-   ========================================================================== */
-
 /* ========================================================================
    MÓDULO: PLANO DE SAÚDE (CARTÃO DESENHADO + OCR TESSERACT.JS)
    ======================================================================== */
@@ -441,8 +437,10 @@ function renderizarSaude() {
 }
 
 function filtrarPessoaSaude(pessoa) {
+  if (filtroPessoaSaude === pessoa) return;
   filtroPessoaSaude = pessoa;
   renderizarSaude();
+  aplicarAnimacaoDirecional($('saude-hero-body'), 'anim-crossfade');
 }
 
 function montarLinhaSaudeHTML(s, isPast) {
