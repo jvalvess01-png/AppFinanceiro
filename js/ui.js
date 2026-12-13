@@ -1263,8 +1263,8 @@ if ('serviceWorker' in navigator) {
     obsModais.observe(overlay, { attributes: true, attributeFilter: ['class'] });
   });
 
-  // 2. Recolhe o teclado ao tocar em pílulas, seletores ou áreas neutras (fora de campos digitáveis)
-  document.addEventListener('pointerdown', (e) => {
+  // 2. Recolhe o teclado no click (após soltar o dedo, sem deslocar o modal durante o toque)
+  document.addEventListener('click', (e) => {
     const ativo = document.activeElement;
     if (!ativo || !ativo.matches('input, textarea, [contenteditable="true"]')) return;
 
