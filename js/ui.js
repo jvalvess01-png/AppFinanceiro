@@ -1421,7 +1421,7 @@ if ('serviceWorker' in navigator) {
 })();
 
 /* ==========================================================================
-   ROLETA (ODÔMETRO) POR DELTA NOS BIG NUMBERS
+   ROLETA (ODÔMETRO) POR DELTA NOS BIG NUMBERS — POUSO SUAVE SEM SALTO
    ========================================================================== */
 (function initBigNumberOdometer() {
   const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1446,7 +1446,6 @@ if ('serviceWorker' in navigator) {
     const novoTexto = (el.textContent || '').trim();
     if (!novoTexto || !/\d/.test(novoTexto)) return;
 
-    // Se estiver oculto, em Modo Discreto ou com movimento reduzido, não anima
     const visivel = el.offsetParent !== null && el.getBoundingClientRect().width > 0;
     if (!visivel) return;
 
@@ -1456,10 +1455,7 @@ if ('serviceWorker' in navigator) {
       return;
     }
 
-    // Não re-anima se o valor exibido não mudou desde a última visualização
     if (anterior === novoTexto) return;
-
-    // Na primeira carga, evita girar enquanto ainda está no placeholder inicial "R$ 0,00" / "0%"
     if (anterior === undefined && /^R\$\s*0,00$|^0%$/.test(novoTexto)) return;
 
     const prevDigits = extrairDigitos(anterior || '');
@@ -1486,21 +1482,23 @@ if ('serviceWorker' in navigator) {
         digitIdx++;
 
         if (dAnt === dNovo) {
-          const span = document.createElement('span');
-          span.className = 'odo-static';
-          span.textContent = ch;
-          frag.appendChild(span);
+          frag.appendChild(document.createTextNode(ch));
         } else {
-          const delay = Math.min(animCount * 25, 150);
+          const delay = Math.min(animCount * 28, 160);
           animCount++;
 
           const slot = document.createElement('span');
           slot.className = 'odo-digit';
           slot.setAttribute('aria-hidden', 'true');
 
+          // Espaçador invisível mantém altura e baseline 100% idênticos ao texto real
+          const spacer = document.createElement('span');
+          spacer.className = 'odo-spacer';
+          spacer.textContent = ch;
+
           const track = document.createElement('span');
           track.className = 'odo-track';
-          track.style.transform = `translate3d(0, ${-dAnt}em, 0)`;
+          track.style.transform = `translate3d(0, ${-dAnt * 100}%, 0)`;
           track.style.transitionDelay = `${delay}ms`;
 
           for (let n = 0; n <= 9; n++) {
@@ -1509,15 +1507,13 @@ if ('serviceWorker' in navigator) {
             track.appendChild(num);
           }
 
+          slot.appendChild(spacer);
           slot.appendChild(track);
           frag.appendChild(slot);
           tracksParaAnimar.push({ track, alvo: dNovo });
         }
       } else {
-        const span = document.createElement('span');
-        span.className = 'odo-static';
-        span.textContent = ch;
-        frag.appendChild(span);
+        frag.appendChild(document.createTextNode(ch));
       }
     }
 
@@ -1530,23 +1526,24 @@ if ('serviceWorker' in navigator) {
     el.textContent = '';
     el.appendChild(frag);
 
+    // Força layout inicial antes de disparar o giro suave
+    void el.offsetHeight;
+
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        tracksParaAnimar.forEach(({ track, alvo }) => {
-          track.classList.add('is-rolling');
-          track.style.transform = `translate3d(0, ${-alvo}em, 0)`;
-        });
+      tracksParaAnimar.forEach(({ track, alvo }) => {
+        track.classList.add('is-rolling');
+        track.style.transform = `translate3d(0, ${-alvo * 100}%, 0)`;
       });
     });
 
-    // Restaura texto limpo após o pouso para não deixar nós extras no DOM
-    const tempoTotal = 500 + Math.min(animCount * 25, 150);
+    // Só restaura texto puro após a curva de desaceleração concluir 100%
+    const maxDelay = Math.min(Math.max(0, animCount - 1) * 28, 160);
     el._odoTimer = setTimeout(() => {
       internalMut.add(el);
       el.textContent = novoTexto;
       el.removeAttribute('aria-label');
       setTimeout(() => internalMut.delete(el), 0);
-    }, tempoTotal);
+    }, 680 + maxDelay);
 
     setTimeout(() => internalMut.delete(el), 0);
   }
@@ -1560,7 +1557,6 @@ if ('serviceWorker' in navigator) {
     if (melPct) animarElementoOdometro(melPct, 'mel-vac-pct');
   }
 
-  // Observa atualizações diretas nos Big Numbers de Finanças e Compras
   DIRECT_IDS.forEach((id) => {
     const el = $(id);
     if (!el) return;
@@ -1571,7 +1567,6 @@ if ('serviceWorker' in navigator) {
     mo.observe(el, { childList: true, characterData: true, subtree: true });
   });
 
-  // Observa re-renderizações da Melinda (Hero + Progresso de Vacinas)
   ['melinda-hero-card', 'mel-vac-resumo'].forEach((containerId) => {
     const box = $(containerId);
     if (!box) return;
@@ -1581,7 +1576,6 @@ if ('serviceWorker' in navigator) {
     mo.observe(box, { childList: true });
   });
 
-  // Verifica ao trocar de aba ou sub-aba (anima apenas na 1ª visualização ou se mudou)
   document.addEventListener('click', (e) => {
     if (e.target.closest('.mob-btn, .nav-btn, .sub-tab-btn, .melinda-nav-card, .drawer-item')) {
       setTimeout(verificarTodosBigNumbers, 60);
@@ -1590,7 +1584,6 @@ if ('serviceWorker' in navigator) {
 
   window.atualizarOdometros = verificarTodosBigNumbers;
 })();
-
 /* ==========================================================================
    MICROANIMAÇÕES SEMÂNTICAS EM ÍCONES E BOTÕES (2 RITMOS)
    ========================================================================== */
