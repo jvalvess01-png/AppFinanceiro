@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#003842" />
+  <meta name="theme-color" content="#0E5A54" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon.svg" />
@@ -25,9 +25,14 @@
 
   <script>
     (function () {
+      if (localStorage.getItem('gp_palette_v2') !== '1') {
+        localStorage.setItem('gp_app_theme', 'tropical');
+        localStorage.setItem('gp_mel_theme', 'pink-sorbet');
+        localStorage.setItem('gp_palette_v2', '1');
+      }
       var d = localStorage.getItem('gp_dark_mode') === '1';
-      var a = localStorage.getItem('gp_app_theme') || 'petroleo';
-      var m = localStorage.getItem('gp_mel_theme') || 'rosa';
+      var a = localStorage.getItem('gp_app_theme') || 'tropical';
+      var m = localStorage.getItem('gp_mel_theme') || 'pink-sorbet';
       document.body.classList.toggle('dark-mode', d);
       document.body.dataset.appTheme = a;
       document.body.dataset.melTheme = m;
@@ -1901,7 +1906,10 @@
         <div class="field-group">
           <label class="field-label">Cor do Tema (App)</label>
           <div class="theme-swatches" id="cfg-app-themes">
-            <button type="button" class="theme-swatch-btn active" data-theme="petroleo" onclick="selecionarTemaApp('petroleo')">
+            <button type="button" class="theme-swatch-btn active" data-theme="tropical" onclick="selecionarTemaApp('tropical')">
+              <span class="theme-swatch-dot" style="background:#2EC4B6;"></span>Tropical
+            </button>
+            <button type="button" class="theme-swatch-btn" data-theme="petroleo" onclick="selecionarTemaApp('petroleo')">
               <span class="theme-swatch-dot" style="background:#007E94;"></span>Petróleo
             </button>
             <button type="button" class="theme-swatch-btn" data-theme="indigo" onclick="selecionarTemaApp('indigo')">
@@ -1920,26 +1928,28 @@
         </div>
 
         <div class="field-group" style="margin-bottom:4px;">
-          <label class="field-label">Cor da Aba Melinda (Tons Pastéis)</label>
+          <label class="field-label">Cor da Aba Melinda</label>
           <div class="theme-swatches" id="cfg-mel-themes">
-            <button type="button" class="theme-swatch-btn active" data-theme="rosa" onclick="selecionarTemaMelinda('rosa')">
-              <span class="theme-swatch-dot" style="background:#e896c0;"></span>Rosa
+            <button type="button" class="theme-swatch-btn active" data-theme="pink-sorbet" onclick="selecionarTemaMelinda('pink-sorbet')">
+              <span class="theme-swatch-dot" style="background:#FF5D8F;"></span>Sorbet
+            </button>
+            <button type="button" class="theme-swatch-btn" data-theme="rosa" onclick="selecionarTemaMelinda('rosa')">
+              <span class="theme-swatch-dot" style="background:#c94e90;"></span>Rosa
             </button>
             <button type="button" class="theme-swatch-btn" data-theme="lavanda" onclick="selecionarTemaMelinda('lavanda')">
-              <span class="theme-swatch-dot" style="background:#b7a6de;"></span>Lavanda
+              <span class="theme-swatch-dot" style="background:#8b74bd;"></span>Lavanda
             </button>
             <button type="button" class="theme-swatch-btn" data-theme="pessego" onclick="selecionarTemaMelinda('pessego')">
-              <span class="theme-swatch-dot" style="background:#f0aa92;"></span>Pêssego
+              <span class="theme-swatch-dot" style="background:#d98266;"></span>Pêssego
             </button>
             <button type="button" class="theme-swatch-btn" data-theme="menta" onclick="selecionarTemaMelinda('menta')">
-              <span class="theme-swatch-dot" style="background:#8ccab7;"></span>Menta
+              <span class="theme-swatch-dot" style="background:#5aa38e;"></span>Menta
             </button>
             <button type="button" class="theme-swatch-btn" data-theme="azul-bebe" onclick="selecionarTemaMelinda('azul-bebe')">
-              <span class="theme-swatch-dot" style="background:#94c0e0;"></span>Azul
+              <span class="theme-swatch-dot" style="background:#669bc2;"></span>Azul
             </button>
           </div>
         </div>
-      </div>
 
       <div class="modal-center-action-wrap">
         <button type="button" class="modal-circle-action" onclick="salvarConfiguracoes()" title="Salvar configurações" aria-label="Salvar">
