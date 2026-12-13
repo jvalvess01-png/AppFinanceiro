@@ -7253,3 +7253,177 @@ body.privacy-mode .plano-secret {
   margin-bottom: 12px;
   animation: softCrossfade 0.2s var(--ease) both;
 }
+
+/* ==========================================================================
+   MODAL ANOTAÇÃO: CARD DE CHECKLIST + SUB-PÁGINA DEDICADA (SEM CORTE EM R$)
+   ========================================================================== */
+
+/* Card clicável clean na Etapa 1 */
+.nota-chk-entry-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease;
+}
+.nota-chk-entry-btn:hover {
+  border-color: var(--border-strong);
+}
+.nota-chk-entry-btn:active {
+  transform: scale(0.985);
+}
+.nota-chk-entry-btn.has-items {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.nota-chk-entry-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.nota-chk-entry-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.nota-chk-entry-btn.has-items .nota-chk-entry-icon {
+  background: var(--primary);
+  color: #ffffff;
+}
+.nota-chk-entry-icon svg,
+.nota-chk-entry-chevron {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nota-chk-entry-info {
+  min-width: 0;
+}
+.nota-chk-entry-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+.nota-chk-entry-sub {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nota-chk-entry-btn.has-items .nota-chk-entry-sub {
+  color: var(--primary);
+  font-weight: 600;
+}
+.nota-chk-entry-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Etapa 2: Lista do Checklist com campo R$ mais largo (sem cortar dígitos) */
+.nota-chk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#nota-step-2 .modal-chk-row {
+  gap: 7px;
+  margin-bottom: 0;
+}
+#nota-step-2 .chk-val-wrap {
+  width: 116px;
+  padding: 0 9px;
+}
+#nota-step-2 .chk-val-input {
+  font-size: 0.84rem;
+}
+
+.nota-chk-remove-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease;
+}
+.nota-chk-remove-btn:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.nota-chk-remove-btn:active {
+  transform: scale(0.9);
+}
+.nota-chk-remove-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nota-chk-add-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+.nota-chk-add-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.nota-chk-add-btn:active {
+  transform: scale(0.985);
+}
+.nota-chk-add-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
