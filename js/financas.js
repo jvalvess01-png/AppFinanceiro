@@ -123,23 +123,21 @@ function renderizarBateriaStatus(pagas, pendentes) {
   if (!btnEl || !textEl || !valEl) return;
 
   btnEl.classList.remove('is-empty', 'is-all-paid');
+  valEl.textContent = '';
 
   if (total <= 0) {
     btnEl.classList.add('is-empty');
     textEl.textContent = 'Sem despesas no período';
-    valEl.textContent = '';
     return;
   }
 
   if (pendentes <= 0 || pctPendente <= 0) {
     btnEl.classList.add('is-all-paid');
     textEl.textContent = '100% pago';
-    valEl.textContent = '';
     return;
   }
 
-  textEl.textContent = `${pctPago}% pago | ${pctPendente}% pendente`;
-  valEl.textContent = formatBRL(pendentes);
+  textEl.textContent = `${pctPago}% pago`;
 }
 
 function mostrarDetalhesStatusDespesas() {
