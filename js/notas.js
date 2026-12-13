@@ -56,6 +56,13 @@ async function alternarFixadaNota(notaId) {
   }
 }
 
+function formatarDataCurtaNota(iso) {
+  if (!iso || !iso.includes('-')) return formatarDataBR(iso);
+  const [a, m, d] = iso.split('-');
+  const anoAtual = String(new Date().getFullYear());
+  return a === anoAtual ? `${d}/${m}` : `${d}/${m}/${a.slice(-2)}`;
+}
+
 function renderizarAnotacoesPorAno() {
   const container = $('lista-notas');
   const chipsEl = $('notes-tag-chips');
@@ -103,7 +110,9 @@ function renderizarAnotacoesPorAno() {
     const restantesChk = Math.max(0, checklistCompleto.length - 4);
     const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
     const intervalo = formatarIntervaloNota(n);
-    const dataLabel = intervalo || tempoRelativoNota(n.created_at);
+    const dataLabel = (n.data_inicio && n.data_fim)
+     ? `${formatarDataCurtaNota(n.data_inicio)} – ${formatarDataCurtaNota(n.data_fim)}`
+     : (n.data_inicio ? formatarDataCurtaNota(n.data_inicio) : (n.data_fim ? formatarDataCurtaNota(n.data_fim) : ''));
 
     return `
       <div class="recent-note-card ${corClass}" onclick="abrirModalNota('${n.id}')">
