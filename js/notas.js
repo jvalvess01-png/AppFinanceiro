@@ -1032,6 +1032,8 @@ function iniciarArrasteCompra(e, id) {
     const rect = row.getBoundingClientRect();
     const offsetX = lastX - rect.left;
     const offsetY = lastY - rect.top;
+    const startScrollX = window.scrollX;
+    const startScrollY = window.scrollY;
     const origNextSibling = row.nextElementSibling;
 
     document.body.classList.add('is-dragging-wish');
@@ -1042,18 +1044,27 @@ function iniciarArrasteCompra(e, id) {
     window.addEventListener('touchmove', bloquearTouchScroll, { passive: false });
     window.addEventListener('contextmenu', cancelarContextMenu);
 
-    // Placeholder pontilhado na posição do card
+    // Placeholder pontilhado na posição original do card
     const placeholder = document.createElement('div');
     placeholder.className = 'wish-placeholder';
     placeholder.style.height = `${rect.height}px`;
     container.insertBefore(placeholder, row);
 
-    // Eleva o card flutuando sobre a página
+    // Eleva o card exatamente onde está (compensa ancestrais com transform/animação)
     row.classList.add('is-floating');
     row.style.width = `${rect.width}px`;
     row.style.left = `${rect.left}px`;
     row.style.top = `${rect.top}px`;
-    row.style.transform = 'scale(1.03)';
+    row.style.transform = 'none';
+
+    const actual = row.getBoundingClientRect();
+    const corrX = actual.left - rect.left;
+    const corrY = actual.top - rect.top;
+    if (Math.abs(corrX) > 0.5 || Math.abs(corrY) > 0.5) {
+      row.style.left = `${rect.left - corrX}px`;
+      row.style.top = `${rect.top - corrY}px`;
+    }
+    row.style.transform = 'scale(1.02)';
 
     dropZone.classList.add('wish-drop-zone', 'is-drag-active');
 
@@ -1090,9 +1101,11 @@ function iniciarArrasteCompra(e, id) {
 
     const onMove = (ev) => {
       lastClientY = ev.clientY;
-      const dx = (ev.clientX - offsetX) - rect.left;
-      const dy = (ev.clientY - offsetY) - rect.top;
-      row.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03)`;
+      const scrollCompX = Math.abs(corrX) > 0.5 ? (window.scrollX - startScrollX) : 0;
+      const scrollCompY = Math.abs(corrY) > 0.5 ? (window.scrollY - startScrollY) : 0;
+      const dx = (ev.clientX - offsetX) - rect.left + scrollCompX;
+      const dy = (ev.clientY - offsetY) - rect.top + scrollCompY;
+      row.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.02)`;
 
       const zoneRect = dropZone.getBoundingClientRect();
       const tol = 24;
@@ -1128,7 +1141,6 @@ function iniciarArrasteCompra(e, id) {
       window.removeEventListener('contextmenu', cancelarContextMenu);
       document.body.classList.remove('is-dragging-wish');
 
-      // Se soltou fora, devolve o placeholder à posição original
       if (estaFora) {
         if (origNextSibling && origNextSibling.parentNode === container) {
           moverPlaceholderComFLIP(origNextSibling);
@@ -1137,16 +1149,17 @@ function iniciarArrasteCompra(e, id) {
         }
       }
 
-      // Anima o card flutuante encaixando suavemente no destino
       const destino = placeholder.getBoundingClientRect();
-      const targetDx = destino.left - rect.left;
-      const targetDy = destino.top - rect.top;
+      const scrollCompX = Math.abs(corrX) > 0.5 ? (window.scrollX - startScrollX) : 0;
+      const scrollCompY = Math.abs(corrY) > 0.5 ? (window.scrollY - startScrollY) : 0;
+      const targetDx = (destino.left - rect.left) + scrollCompX;
+      const targetDy = (destino.top - rect.top) + scrollCompY;
 
-      row.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.2s ease';
+      row.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.2s ease';
       row.classList.remove('is-outside');
       row.style.transform = `translate3d(${targetDx}px, ${targetDy}px, 0) scale(1)`;
 
-      await new Promise((r) => setTimeout(r, 260));
+      await new Promise((r) => setTimeout(r, 240));
 
       dropZone.classList.remove('is-drag-active', 'is-drag-outside');
       row.classList.remove('is-floating');
