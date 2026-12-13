@@ -5668,3 +5668,125 @@ body.dark-mode #modal-config .sub-tab-btn.active {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   MICRO-ANIMAÇÕES: INDICADOR DESLIZANTE ELÁSTICO (SWAP PILL)
+   ========================================================================== */
+.mobile-nav,
+.consumo-tabs,
+.person-chips,
+.melinda-nav-cards,
+.sub-tabs,
+.reg-type-pills {
+  position: relative;
+}
+
+.mobile-nav .mob-btn,
+.consumo-tabs .consumo-tab-btn,
+.person-chips .person-chip,
+.melinda-nav-cards .melinda-nav-card,
+.sub-tabs .sub-tab-btn,
+.reg-type-pills .reg-type-pill {
+  position: relative;
+  z-index: 2;
+}
+
+/* Mantém o botão "+" acima da pílula que desliza por trás dele */
+.mobile-nav .mob-fab {
+  position: relative;
+  z-index: 4;
+}
+
+/* Pílula indicadora elástica compartilhada */
+.swap-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width;
+  transition:
+    transform 0.36s cubic-bezier(0.34, 1.45, 0.64, 1),
+    width 0.36s cubic-bezier(0.34, 1.45, 0.64, 1),
+    height 0.36s cubic-bezier(0.34, 1.45, 0.64, 1),
+    background-color 0.24s ease,
+    opacity 0.18s ease;
+}
+
+.swap-indicator.is-instant {
+  transition: none !important;
+}
+
+/* Remove o fundo estático do botão ativo apenas quando o swap estiver ativo */
+.mobile-nav.has-swap-ready .mob-btn.active,
+.mobile-nav.has-swap-ready #mob-melinda.active,
+.consumo-tabs.has-swap-ready .consumo-tab-btn.active,
+.person-chips.has-swap-ready .person-chip.active,
+.melinda-nav-cards.has-swap-ready .melinda-nav-card.active,
+.sub-tabs.has-swap-ready .sub-tab-btn.active,
+.reg-type-pills.has-swap-ready .reg-type-pill.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Cores e raios da pílula em cada componente */
+.mobile-nav .swap-indicator {
+  background: var(--primary-soft);
+  border-radius: 12px;
+}
+body.melinda-theme .mobile-nav .swap-indicator {
+  background: var(--mel-soft);
+}
+
+.consumo-tabs .swap-indicator,
+.person-chips .swap-indicator {
+  background: var(--hero-bg);
+  border-radius: 999px;
+}
+
+.melinda-nav-cards .swap-indicator {
+  background: var(--mel-dark);
+  border-radius: 12px;
+}
+body.dark-mode .melinda-nav-cards .swap-indicator {
+  background: var(--mel-primary);
+}
+
+.sub-tabs .swap-indicator {
+  background: var(--surface);
+  border-radius: 9px;
+  box-shadow: var(--shadow-sm);
+}
+#modal-config .sub-tabs .swap-indicator {
+  background: var(--hero-bg);
+  border-radius: 10px;
+  box-shadow: none;
+}
+body.dark-mode #modal-config .sub-tabs .swap-indicator {
+  background: var(--primary);
+}
+
+.reg-type-pills .swap-indicator {
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+/* Micro-pop sutil no ícone da aba ativa no rodapé */
+.mobile-nav .mob-btn svg {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mobile-nav .mob-btn.active svg {
+  transform: translateY(-1px) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-indicator {
+    transition: opacity 0.15s ease, background-color 0.15s ease !important;
+  }
+  .mobile-nav .mob-btn.active svg {
+    transform: none;
+  }
+}
