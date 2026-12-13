@@ -1,13 +1,39 @@
 /* ========================================================================
-   MÓDULO: PLANO DE SAÚDE (CARTÃO DESENHADO + OCR TESSERACT.JS)
+   MÓDULO: PLANO DE SAÚDE (CARTÃO CLEAN + PÍLULAS ELÁSTICAS + OCR)
    ======================================================================== */
+let _planoScrollLockUntil = 0;
+
 function obterPlanoPorPessoa(pessoa) {
   return planosSaude.find((p) => p.pessoa === pessoa) || null;
 }
 
+function formatarDataNascPlano(input) {
+  let d = (input.value || '').replace(/\D/g, '').slice(0, 8);
+  if (d.length > 4) d = `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+  else if (d.length > 2) d = `${d.slice(0, 2)}/${d.slice(2)}`;
+  input.value = d;
+}
+
 function renderizarPlanosSaude() {
   const carousel = $('plano-carousel');
-  const dots = $('plano-dots');
+  const tabsWrap = $('plano-benef-tabs');
+
+  // Monta pílulas de beneficiário 1 única vez para manter a pílula elástica suave
+  if (tabsWrap) {
+    const chave = BENEFICIARIOS_PLANO.join('|');
+    if (tabsWrap.dataset.benefKey !== chave) {
+      tabsWrap.dataset.benefKey = chave;
+      tabsWrap.innerHTML = BENEFICIARIOS_PLANO.map((pessoa, idx) => `
+        <button type="button" class="plano-benef-btn ${idx === indicePlanoAtual ? 'active' : ''}" data-idx="${idx}" onclick="irParaSlidePlano(${idx})">
+          ${escHtml(pessoa)}
+        </button>
+      `).join('');
+    } else {
+      tabsWrap.querySelectorAll('.plano-benef-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === indicePlanoAtual);
+      });
+    }
+  }
 
   carousel.innerHTML = BENEFICIARIOS_PLANO.map((pessoa, idx) => {
     const reg = obterPlanoPorPessoa(pessoa);
@@ -17,6 +43,7 @@ function renderizarPlanosSaude() {
       const operadora = reg.operadora || 'SulAmérica';
       const nomeExibicao = reg.nome_completo || pessoa;
       const codigoLinha = [reg.produto, reg.numero_carteirinha].filter(Boolean).join(' • ') || 'Sem código informado';
+      const codigoCopiar = (reg.numero_carteirinha || '').replace(/'/g, "\\'");
 
       return `
         <div class="plano-card-slide" data-idx="${idx}">
@@ -37,7 +64,9 @@ function renderizarPlanosSaude() {
 
             <div class="health-id-body">
               <div class="health-id-name">${escHtml(nomeExibicao)}</div>
-              <div class="health-id-code">${escHtml(codigoLinha)}</div>
+              <div class="health-id-code plano-secret" ${codigoCopiar ? `onclick="event.stopPropagation(); copiarTexto('${escHtml(codigoCopiar)}', 'Código da carteirinha copiado!')" title="Toque para copiar o código"` : ''}>
+                ${escHtml(codigoLinha)}
+              </div>
             </div>
 
             <svg class="health-id-bottom-wave" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
@@ -64,25 +93,24 @@ function renderizarPlanosSaude() {
         <div class="plano-card-empty" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
           <svg class="section-icon" style="width:28px;height:28px;" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><line x1="12" y1="9" x2="12" y2="15"></line><line x1="9" y1="12" x2="15" y2="12"></line></svg>
           <div class="plano-card-empty-name">${escHtml(pessoa)}</div>
-          <div class="plano-card-empty-sub">Toque para preencher ou ler foto da carteirinha</div>
+          <div class="plano-card-empty-sub">Toque para cadastrar ou ler a carteirinha</div>
         </div>
       </div>`;
   }).join('');
 
-  dots.innerHTML = BENEFICIARIOS_PLANO.map((pessoa, idx) => `
-    <button type="button" class="plano-dot ${idx === indicePlanoAtual ? 'active' : ''}" onclick="irParaSlidePlano(${idx})" aria-label="Ver carteirinha de ${escHtml(pessoa)}"></button>
-  `).join('');
-
-  atualizarDetalhesPlanoAtivo();
+  atualizarDetalhesPlanoAtivo(false);
 
   const slideAlvo = carousel.children[indicePlanoAtual];
   if (slideAlvo) carousel.scrollLeft = slideAlvo.offsetLeft - carousel.offsetLeft;
+  requestAnimationFrame(() => window.atualizarSwapIndicadores?.(true));
 }
 
 (function initCarouselListener() {
   let scrollTimer;
   const carousel = $('plano-carousel');
+  if (!carousel) return;
   carousel.addEventListener('scroll', () => {
+    if (Date.now() < _planoScrollLockUntil) return;
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
       const slides = Array.from(carousel.children);
@@ -97,76 +125,141 @@ function renderizarPlanosSaude() {
       });
       if (maisProximo !== indicePlanoAtual) {
         indicePlanoAtual = maisProximo;
-        document.querySelectorAll('.plano-dot').forEach((dot, i) => dot.classList.toggle('active', i === indicePlanoAtual));
-        atualizarDetalhesPlanoAtivo();
+        document.querySelectorAll('#plano-benef-tabs .plano-benef-btn').forEach((btn, i) => {
+          btn.classList.toggle('active', i === indicePlanoAtual);
+        });
+        atualizarDetalhesPlanoAtivo(true);
       }
-    }, 70);
+    }, 65);
   }, { passive: true });
 })();
 
 function irParaSlidePlano(idx) {
+  if (idx === indicePlanoAtual) return;
   indicePlanoAtual = idx;
+  _planoScrollLockUntil = Date.now() + 420;
+  haptic(6);
+
   const carousel = $('plano-carousel');
   const slide = carousel.children[idx];
   if (slide) slide.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  document.querySelectorAll('.plano-dot').forEach((dot, i) => dot.classList.toggle('active', i === idx));
-  atualizarDetalhesPlanoAtivo();
+
+  document.querySelectorAll('#plano-benef-tabs .plano-benef-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  atualizarDetalhesPlanoAtivo(true);
 }
 
-function atualizarDetalhesPlanoAtivo() {
+async function copiarComFeedback(btn, texto, msg) {
+  if (!texto) return;
+  haptic(8);
+  await copiarTexto(texto, msg);
+  if (!btn) return;
+
+  const origHtml = btn.dataset.origHtml || btn.innerHTML;
+  btn.dataset.origHtml = origHtml;
+  btn.classList.add('is-copied');
+
+  const isPill = btn.classList.contains('plano-quick-btn');
+  btn.innerHTML = isPill
+    ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Copiado</span>'
+    : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(() => {
+    btn.classList.remove('is-copied');
+    btn.innerHTML = origHtml;
+  }, 1200);
+}
+
+function atualizarDetalhesPlanoAtivo(animar = false) {
   const pessoa = BENEFICIARIOS_PLANO[indicePlanoAtual] || 'João';
   const reg = obterPlanoPorPessoa(pessoa);
-
-  $('plano-actions-row').innerHTML = `
-    <button type="button" class="plano-pill-btn" onclick="abrirModalPlanoSaude('${escHtml(pessoa)}')">
-      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-      ${reg ? 'Editar dados' : 'Cadastrar'}
-    </button>
-    <button type="button" class="plano-pill-btn" onclick="copiarResumoPlano('${escHtml(pessoa)}')">
-      <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-      Copiar dados
-    </button>
-  `;
-
+  const actionsEl = $('plano-actions-row');
   const infoCard = $('plano-info-card');
+
   if (!reg) {
+    actionsEl.innerHTML = '';
+    actionsEl.classList.add('hidden');
     infoCard.innerHTML = `
-      <div class="plano-info-row">
-        <div style="font-size:0.84rem; color:var(--text-muted);">
-          Nenhuma carteirinha cadastrada para <strong>${escHtml(pessoa)}</strong>. Toque no cartão acima para preencher ou ler os dados de uma imagem.
-        </div>
+      <div class="plano-empty-state">
+        Nenhuma carteirinha cadastrada para <strong>${escHtml(pessoa)}</strong>. Toque no cartão acima para preencher ou ler uma imagem.
       </div>`;
+    if (animar) aplicarAnimacaoDirecional(infoCard, 'anim-crossfade');
     return;
   }
 
-  const campos = [
-    { label: 'Nome', val: reg.nome_completo || pessoa },
-    { label: 'Plano', val: reg.plano },
-    { label: 'Produto', val: reg.produto },
-    { label: 'Código de identificação', val: reg.numero_carteirinha, copy: 'Código copiado!' },
-    { label: 'Acomodação', val: reg.acomodacao },
-    { label: 'Cobertura', val: reg.cobertura },
-    { label: 'Data de nascimento', val: reg.data_nascimento },
-    { label: 'Código da empresa', val: reg.codigo_empresa },
-    { label: 'Nome da empresa', val: reg.nome_empresa },
-    { label: 'CNS', val: reg.cns, copy: 'CNS copiado!' }
-  ];
+  actionsEl.classList.remove('hidden');
+  const numEsc = escHtml((reg.numero_carteirinha || '').replace(/'/g, "\\'"));
+  const pessoaEsc = escHtml(pessoa.replace(/'/g, "\\'"));
 
-  infoCard.innerHTML = campos.filter((c) => c.val).map((c) => `
-    <div class="plano-info-row">
-      <div>
-        <div class="plano-info-label">${escHtml(c.label)}</div>
-        <div class="plano-info-val">${escHtml(c.val)}</div>
-      </div>
-      ${c.copy ? `
-        <button type="button" class="copy-icon-btn" onclick="copiarTexto('${escHtml(c.val)}', '${c.copy}')" title="Copiar ${escHtml(c.label)}">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-        </button>` : ''}
-    </div>
-  `).join('');
+  actionsEl.innerHTML = `
+    ${reg.numero_carteirinha ? `
+      <button type="button" class="plano-quick-btn" onclick="copiarComFeedback(this, '${numEsc}', 'Código copiado!')">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <span>Copiar número</span>
+      </button>` : ''}
+    <button type="button" class="plano-quick-btn" onclick="copiarResumoPlano('${pessoaEsc}', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>
+      <span>Copiar resumo</span>
+    </button>
+  `;
+
+  const svgCopy = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+
+  const linhaSimples = (label, val, opts = {}) => {
+    if (!val) return '';
+    const valEsc = escHtml(String(val).replace(/'/g, "\\'"));
+    return `
+      <div class="plano-info-row">
+        <div style="min-width:0;">
+          <div class="plano-info-label">${escHtml(label)}</div>
+          <div class="plano-info-val ${opts.secret ? 'plano-secret' : ''}">${escHtml(val)}</div>
+        </div>
+        ${opts.copyMsg ? `
+          <button type="button" class="copy-icon-btn" onclick="copiarComFeedback(this, '${valEsc}', '${opts.copyMsg}')" title="Copiar ${escHtml(label)}" aria-label="Copiar ${escHtml(label)}">
+            ${svgCopy}
+          </button>` : ''}
+      </div>`;
+  };
+
+  const linhaPar = (a, b) => {
+    const itens = [a, b].filter((x) => x && x.val);
+    if (itens.length === 0) return '';
+    if (itens.length === 1) return linhaSimples(itens[0].label, itens[0].val);
+    return `
+      <div class="plano-info-grid-2">
+        ${itens.map((x) => `
+          <div class="plano-info-cell">
+            <div class="plano-info-label">${escHtml(x.label)}</div>
+            <div class="plano-info-val">${escHtml(x.val)}</div>
+          </div>
+        `).join('')}
+      </div>`;
+  };
+
+  const blocoIdent = [
+    linhaSimples('Nome', reg.nome_completo || pessoa),
+    linhaSimples('Código de identificação', reg.numero_carteirinha, { copyMsg: 'Código copiado!', secret: true }),
+    linhaSimples('CNS', reg.cns, { copyMsg: 'CNS copiado!', secret: true })
+  ].filter(Boolean).join('');
+
+  const blocoPlano = [
+    linhaPar({ label: 'Plano', val: reg.plano }, { label: 'Produto', val: reg.produto }),
+    linhaPar({ label: 'Acomodação', val: reg.acomodacao }, { label: 'Nascimento', val: reg.data_nascimento }),
+    linhaSimples('Cobertura', reg.cobertura),
+    linhaPar({ label: 'Empresa', val: reg.nome_empresa }, { label: 'Cód. empresa', val: reg.codigo_empresa })
+  ].filter(Boolean).join('');
+
+  infoCard.innerHTML = `
+    ${blocoIdent ? `<div class="plano-section-kicker">Identificação</div>${blocoIdent}` : ''}
+    ${blocoPlano ? `<div class="plano-section-kicker">Plano</div>${blocoPlano}` : ''}
+  `;
+
+  if (animar) aplicarAnimacaoDirecional(infoCard, 'anim-crossfade');
 }
 
-async function copiarResumoPlano(pessoa) {
+async function copiarResumoPlano(pessoa, btn = null) {
   const reg = obterPlanoPorPessoa(pessoa);
   if (!reg) return showToast('Cadastre os dados da carteirinha primeiro.');
   const linhas = [
@@ -178,7 +271,7 @@ async function copiarResumoPlano(pessoa) {
     reg.data_nascimento ? `Nascimento: ${reg.data_nascimento}` : '',
     reg.cns ? `CNS: ${reg.cns}` : ''
   ].filter(Boolean).join('\n');
-  await copiarTexto(linhas, 'Dados copiados para enviar!');
+  await copiarComFeedback(btn, linhas, 'Resumo copiado!');
 }
 
 async function copiarTexto(texto, msg) {
@@ -190,13 +283,21 @@ async function copiarTexto(texto, msg) {
   }
 }
 
+function selecionarPessoaPlanoModal(pessoa) {
+  $('plano-pessoa').value = pessoa;
+  $('modal-plano-titulo').textContent = `Carteirinha • ${pessoa}`;
+  document.querySelectorAll('#plano-modal-pills .plano-modal-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.pessoa === pessoa);
+  });
+  haptic(6);
+}
+
 function abrirModalPlanoSaude(pessoa = null) {
   const pessoaAlvo = pessoa || BENEFICIARIOS_PLANO[indicePlanoAtual] || 'João';
   const reg = obterPlanoPorPessoa(pessoaAlvo);
 
-  $('modal-plano-titulo').textContent = `Carteirinha • ${pessoaAlvo}`;
   $('plano-id').value = reg ? reg.id : '';
-  $('plano-pessoa').value = pessoaAlvo;
+  selecionarPessoaPlanoModal(pessoaAlvo);
   $('plano-operadora').value = reg ? (reg.operadora || 'SulAmérica') : 'SulAmérica';
   $('plano-nome-completo').value = reg ? (reg.nome_completo || '') : '';
   $('plano-nome').value = reg ? (reg.plano || '') : '';
@@ -213,8 +314,9 @@ function abrirModalPlanoSaude(pessoa = null) {
   $('ocr-status').classList.add('hidden');
   $('plano-ocr-input').value = '';
   $('modal-plano-saude').classList.add('active');
-}
 
+  requestAnimationFrame(() => window.atualizarSwapIndicadores?.(true));
+}
 
 /* Leitura de Imagem via Tesseract.js (OCR sob demanda 100% no navegador) */
 async function lerDadosCarteirinhaOCR(fileList) {
@@ -257,10 +359,8 @@ function aplicarTextoOCRnosCampos(textoBruto) {
     for (let i = 0; i < linhas.length; i++) {
       const norm = normalizarTexto(linhas[i]);
       if (padroes.some((p) => norm === p || norm.startsWith(p))) {
-        // Se o valor estiver na mesma linha após ':'
         const partes = linhas[i].split(':');
         if (partes.length > 1 && partes[1].trim().length > 1) return partes[1].trim();
-        // Caso contrário, pega a próxima linha válida
         if (linhas[i + 1]) return linhas[i + 1].trim();
       }
     }
@@ -280,7 +380,6 @@ function aplicarTextoOCRnosCampos(textoBruto) {
     { id: 'plano-cns', val: buscarValorApos(['cns']) }
   ];
 
-  // Fallbacks por regex para data de nascimento e CNS caso o rótulo falhe
   if (!mapa.find((m) => m.id === 'plano-nascimento').val) {
     const mData = textoBruto.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
     if (mData) mapa.find((m) => m.id === 'plano-nascimento').val = mData[0];
@@ -310,7 +409,11 @@ async function salvarPlanoSaude() {
   const id = $('plano-id').value || (existenteMesmaPessoa ? existenteMesmaPessoa.id : '');
 
   const btn = $('btn-salvar-plano');
-  btn.disabled = true;
+  const iconOrig = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-spinner"></span>';
+  }
 
   try {
     const payload = {
@@ -343,7 +446,10 @@ async function salvarPlanoSaude() {
   } catch (err) {
     showToast(err.message || 'Erro ao salvar carteirinha.');
   } finally {
-    btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = iconOrig;
+    }
   }
 }
 
