@@ -1,55 +1,70 @@
 /* ==========================================================================
-   DESIGN TOKENS — ESTILO FLAT, TEMAS DINÂMICOS (APP + MELINDA) E DARK MODE
+   DESIGN TOKENS — TROPICAL SUNRISE (APP) + PINK SORBET (MELINDA) + DARK MODE
    ========================================================================== */
 
 :root {
   --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --bg-app: #ffffff;
   --surface: #ffffff;
-  --surface-subtle: #f4f7f8;
-  --border: #e8eff1;
-  --border-strong: #cddbe0;
-  --hero-bg: #003842;
-  --hero-mid: #005867;
-  --primary: #007E94;
-  --primary-hover: #005867;
-  --primary-soft: #e9f6f8;
-  --accent: #00A0BD;
-  --accent-bright: #00C3E6;
+  --surface-subtle: #f4f8f7;
+  --border: #e5efed;
+  --border-strong: #c8dcd9;
+
+  /* Padrão App: Tropical Sunrise (#2EC4B6 • #CBF3F0 • #FFFFFF • #FFBF69 • #FF9F1C) */
+  --hero-bg: #0e5a54;
+  --hero-mid: #177e75;
+  --primary: #128277;
+  --primary-hover: #0e5a54;
+  --primary-soft: #cbf3f0;
+  --accent: #2ec4b6;
+  --accent-bright: #2ec4b6;
+
   --success: #059669;
   --success-soft: #ecfdf5;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
-  --caju: #d97706;
-  --caju-soft: #fff7ed;
-  --text-main: #0c2329;
-  --text-sec: #425d65;
-  --text-muted: #6f8890;
-  --shadow-sm: 0 2px 8px rgba(0, 38, 46, 0.04);
-  --shadow-md: 0 10px 24px -8px rgba(0, 38, 46, 0.1);
-  --shadow-lg: 0 20px 40px -12px rgba(0, 38, 46, 0.18);
+
+  /* Amarelo / Âmbar pontual (Caju e destaques) */
+  --caju: #c27000;
+  --caju-bright: #ffbf69;
+  --caju-accent: #ff9f1c;
+  --caju-soft: #fff5e4;
+
+  --text-main: #0c2624;
+  --text-sec: #415e5b;
+  --text-muted: #6e8a87;
+
+  --shadow-sm: 0 2px 8px rgba(14, 90, 84, 0.05);
+  --shadow-md: 0 10px 24px -8px rgba(14, 90, 84, 0.12);
+  --shadow-lg: 0 20px 40px -12px rgba(14, 90, 84, 0.18);
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-pill: 999px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Cores Flat (sem degradê) — App (Padrão: Petróleo) */
-  --hero-grad: #003842;
-  --fab-grad: #007E94;
-  --auth-grad: #003842;
+  /* Superfícies Flat — App */
+  --hero-grad: #0e5a54;
+  --fab-grad: #2ec4b6;
+  --auth-grad: #0e5a54;
 
-  /* Cores Flat — Melinda (Padrão: Rosa Suave) */
-  --mel-dark: #6b1d47;
-  --mel-primary: #c94e90;
-  --mel-soft: #fdf2f8;
-  --mel-border: #f5d0e4;
-  --mel-border-strong: #edb8d5;
-  --mel-hero-grad: #6b1d47;
-  --mel-card-grad: #6b1d47;
-  --mel-nav-grad: #c94e90;
+  /* Padrão Melinda: Pink Sorbet (#FF5D8F • #FADDE1 • #FFCAD4 • #FFA6C1) */
+  --mel-dark: #b02554;
+  --mel-primary: #ff5d8f;
+  --mel-soft: #fadde1;
+  --mel-border: #ffcad4;
+  --mel-border-strong: #ffa6c1;
+  --mel-hero-grad: #b02554;
+  --mel-card-grad: #b02554;
+  --mel-nav-grad: #ff5d8f;
 }
 
-/* Temas Flat do App (exceto Melinda) */
+/* Temas Flat do App (extras) */
+body[data-app-theme="petroleo"] {
+  --hero-bg: #003842; --hero-mid: #005867; --primary: #007e94; --primary-hover: #005867; --primary-soft: #e9f6f8;
+  --hero-grad: #003842;
+  --fab-grad: #007e94;
+  --auth-grad: #003842;
+}
 body[data-app-theme="indigo"] {
   --hero-bg: #1e1b4b; --hero-mid: #312e81; --primary: #4f46e5; --primary-hover: #3730a3; --primary-soft: #eef2ff;
   --hero-grad: #1e1b4b;
@@ -75,7 +90,13 @@ body[data-app-theme="terracota"] {
   --auth-grad: #7c2d12;
 }
 
-/* Temas Flat Pastéis da Aba Melinda */
+/* Temas Flat da Aba Melinda (extras) */
+body[data-mel-theme="rosa"] {
+  --mel-dark: #6b1d47; --mel-primary: #c94e90; --mel-soft: #fdf2f8; --mel-border: #f5d0e4; --mel-border-strong: #edb8d5;
+  --mel-hero-grad: #6b1d47;
+  --mel-card-grad: #6b1d47;
+  --mel-nav-grad: #c94e90;
+}
 body[data-mel-theme="lavanda"] {
   --mel-dark: #4c3a6e; --mel-primary: #8b74bd; --mel-soft: #f5f2ff; --mel-border: #e3dbf7; --mel-border-strong: #d1c4f0;
   --mel-hero-grad: #5c4982;
@@ -103,19 +124,35 @@ body[data-mel-theme="azul-bebe"] {
 
 /* Tokens do Modo Escuro */
 body.dark-mode {
-  --bg-app: #0b1316;
-  --surface: #131e22;
-  --surface-subtle: #18252a;
-  --border: #1f3037;
-  --border-strong: #2f454e;
-  --text-main: #eef5f7;
-  --text-sec: #b6cbd2;
-  --text-muted: #7f9aa3;
-  --primary-soft: rgba(0, 160, 189, 0.16);
+  --bg-app: #0b1413;
+  --surface: #12201f;
+  --surface-subtle: #182927;
+  --border: #203533;
+  --border-strong: #2e4a47;
+  --text-main: #eef7f6;
+  --text-sec: #b5cecb;
+  --text-muted: #7f9e9a;
+  --primary-soft: rgba(46, 196, 182, 0.16);
   --success-soft: rgba(16, 185, 129, 0.16);
   --danger-soft: rgba(239, 68, 68, 0.16);
-  --caju-soft: rgba(245, 158, 11, 0.18);
+  --caju: #ffbf69;
+  --caju-soft: rgba(255, 159, 28, 0.18);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 22px 44px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Contraste luminoso de Tropical e Pink Sorbet no Modo Escuro */
+body.dark-mode[data-app-theme="tropical"],
+body.dark-mode:not([data-app-theme]) {
+  --primary: #2ec4b6;
+  --primary-hover: #25a89c;
+  --primary-soft: rgba(46, 196, 182, 0.16);
+}
+body.dark-mode[data-mel-theme="pink-sorbet"],
+body.dark-mode:not([data-mel-theme]) {
+  --mel-primary: #ff87ab;
+  --mel-soft: rgba(255, 93, 143, 0.16);
+  --mel-border: rgba(255, 135, 171, 0.24);
+  --mel-border-strong: rgba(255, 135, 171, 0.42);
 }
