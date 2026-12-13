@@ -5119,3 +5119,44 @@ body.privacy-mode .consumo-avg strong {
   filter: blur(7px);
   user-select: none;
 }
+
+/* ==========================================================================
+   SAÚDE CLEAN (HERO ALINHADO COM FINANÇAS + RESPIRO + LINHAS EQUILIBRADAS)
+   ========================================================================== */
+.saude-hero-card {
+  padding: 24px 22px 20px !important;
+}
+
+@media (max-width: 899px) {
+  /* Iguala a largura do Hero de Saúde à margem de 16px do Hero de Finanças */
+  .saude-hero-card {
+    margin-left: -6px;
+    margin-right: -6px;
+  }
+}
+
+/* Badge discreta de contagem regressiva no Hero (Hoje / Amanhã / Em X dias) */
+.saude-countdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* Remove sobras verticais nas linhas de agendamentos e histórico */
+.health-row {
+  padding: 13px 2px !important;
+  min-height: 0 !important;
+  align-items: center;
+}
+.health-row p:empty,
+.health-row div:empty,
+.health-row span:empty {
+  display: none;
+}
