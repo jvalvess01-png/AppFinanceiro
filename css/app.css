@@ -4956,3 +4956,131 @@ body.dark-mode .mobile-nav {
   filter: none;
   background: var(--border) !important;
 }
+
+/* ==========================================================================
+   REGISTROS CLEAN (EXTRATO FINTECH: SEM BADGES POLUÍDAS + CHECK CIRCULAR)
+   ========================================================================== */
+
+/* Botões de ação (Filtro, Duplicar, Selecionar) no mesmo cinza claro flat */
+#registros-card .icon-action-btn {
+  background: var(--surface-subtle);
+  border: none;
+  color: var(--text-sec);
+  border-radius: 12px;
+}
+#registros-card .icon-action-btn:hover {
+  background: var(--border);
+  color: var(--text-main);
+}
+#registros-card .icon-action-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+#registros-card .icon-action-btn.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Estrutura limpa de cada linha do extrato */
+.expense-info {
+  min-width: 0;
+  flex: 1;
+}
+.expense-name {
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.expense-meta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-caju {
+  color: var(--caju);
+  font-weight: 600;
+}
+.meta-overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Coluna da direita: Valor em negrito + Botão circular (✓) */
+.expense-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.expense-val {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: filter 0.22s ease;
+}
+.expense-val.is-income {
+  color: var(--success);
+}
+body.privacy-mode .expense-val {
+  filter: blur(8px);
+  user-select: none;
+}
+
+/* Botão circular discreto para pagar (pendente) */
+.pay-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s var(--ease), background 0.16s ease, color 0.16s ease;
+}
+.pay-circle-btn:hover {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.pay-circle-btn:active {
+  transform: scale(0.9);
+  background: var(--success);
+  color: #ffffff;
+}
+.pay-circle-btn svg,
+.pay-circle-done svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Indicador circular suave quando já está pago (mantém coluna alinhada) */
+.pay-circle-done {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.expense-item.is-paid-row .expense-name,
+.expense-item.is-paid-row .expense-val {
+  color: var(--text-sec);
+}
