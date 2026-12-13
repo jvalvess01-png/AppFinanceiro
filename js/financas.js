@@ -48,6 +48,7 @@ function renderizarVisaoGeral() {
   const catsOrdenadas = Object.entries(mapaCat).sort((a, b) => b[1] - a[1]);
   const maiorCat = catsOrdenadas.length > 0 ? catsOrdenadas[0][1] : 0;
   const totalCatGeral = catsOrdenadas.reduce((s, c) => s + c[1], 0);
+
   const csApp = getComputedStyle(document.body);
   const corTemaPrim = csApp.getPropertyValue('--primary').trim() || '#007E94';
   const corTemaMid = csApp.getPropertyValue('--hero-mid').trim() || '#005867';
@@ -89,6 +90,7 @@ function renderizarVisaoGeral() {
         </div>`;
     }).join('');
   }
+
   chartEnergia = criarGraficoConsumo({
     canvasId: 'chart-energia',
     instanciaAtual: chartEnergia,
@@ -242,8 +244,6 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
 }
 
 /* REGISTROS MENSAIS */
-
-/* REGISTROS MENSAIS */
 let filtroStatusReg = 'todos';
 
 function renderizarRegistrosMes() {
@@ -380,69 +380,6 @@ function renderizarRegistrosMes() {
   container.innerHTML = html;
 }
 
-  const pagasMes = despesasMes.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
-  const pendentesMes = despesasMes.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
-  renderizarBateriaStatus(pagasMes, pendentesMes); 
-   
-  const despesasVisiveis = filtroStatusReg === 'todos'
-    ? despesasMes
-    : despesasMes.filter((d) => (d.status || 'PENDENTE') === filtroStatusReg);
-
-  const container = $('lista-despesas');
-  let html = '';
-
-  if (salario > 0 && filtroStatusReg === 'todos') {
-    html += `
-      <div class="expense-item" onclick="clicarCardRegistro(event, 'receita')">
-        <div class="expense-left">
-          <input type="checkbox" class="chk-select" value="receita" onclick="event.stopPropagation()" />
-          <div>
-            <div class="expense-name">Receita / Salário <span class="badge badge-recebido">Recebido</span></div>
-            <div class="expense-meta">Valor: <strong>${formatBRL(salario)}</strong></div>
-          </div>
-        </div>
-      </div>`;
-  }
-
-  if (despesasMes.length === 0 && salario === 0) {
-    html = `
-      <div class="empty-action-box">
-        <span>Nenhum registro em ${formatarCicloResumido(mes)}.</span>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="duplicarMesAnterior()">
-          Copiar despesas do mês anterior
-        </button>
-      </div>`;
-  } else if (despesasVisiveis.length === 0 && (filtroStatusReg !== 'todos' || salario === 0)) {
-    const rotulo = filtroStatusReg === 'PENDENTE' ? 'pendente' : 'paga';
-    html = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma despesa ${rotulo} neste mês.</p>`;
-  } else {
-    despesasVisiveis.forEach((d) => {
-      const isPago = d.status === 'PAGO';
-      const isCaju = isDespesaCaju(d);
-      html += `
-        <div class="expense-item" onclick="clicarCardRegistro(event, '${d.id}')">
-          <div class="expense-left">
-            <input type="checkbox" class="chk-select" value="${d.id}" onclick="event.stopPropagation()" />
-            <div>
-              <div class="expense-name">
-                ${escHtml(d.nome)}
-                ${isCaju ? '<span class="badge badge-caju">Caju</span>' : ''}
-                <span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${isPago ? 'Pago' : 'Pendente'}</span>
-              </div>
-              <div class="expense-meta">Venc: <strong>${escHtml(d.vencimento || '-')}</strong> • Valor: <strong>${formatBRL(d.valor)}</strong> ${d.obs && !isCaju ? `• ${escHtml(d.obs)}` : ''}</div>
-            </div>
-          </div>
-          ${!isPago ? `
-            <div class="expense-actions">
-              <button class="btn btn-success btn-sm" onclick="event.stopPropagation(); marcarPago('${d.id}')">Pagar</button>
-            </div>` : ''}
-        </div>`;
-    });
-  }
-  container.innerHTML = html;
-}
-
-
 function clicarCardRegistro(e, id) {
   if (modoSelecaoAtivo) {
     const chk = e.currentTarget.querySelector('.chk-select');
@@ -452,8 +389,6 @@ function clicarCardRegistro(e, id) {
   if (id === 'receita') editarReceita();
   else abrirModalEdicao(id);
 }
-
-/* MÓDULO SAÚDE */
 
 function selecionarTipoRegistro(tipo) {
   $('reg-tipo').value = tipo;
@@ -560,7 +495,6 @@ function alternarCamposTipo() {
   if (isRec) $('wrap-status').classList.add('hidden');
 }
 
-
 async function salvarRegistro() {
   const mesRaw = $('reg-mes').value;
   if (!mesRaw) {
@@ -610,7 +544,6 @@ async function excluirRegistroDoModal() {
   }
 }
 
-
 async function excluirSelecionados() {
   const selecionados = Array.from(document.querySelectorAll('.chk-select:checked'));
   const ids = selecionados.map((c) => c.value);
@@ -627,8 +560,6 @@ async function excluirSelecionados() {
   showToast('Registros excluídos.');
   await carregarTodosOsDados(mes);
 }
-
-
 
 /* ========================================================================
    NAVEGAÇÃO DE MÊS (PÍLULA), FILTRO MODAL, SELEÇÃO, PAGAR & DUPLICAR (UNDO)
