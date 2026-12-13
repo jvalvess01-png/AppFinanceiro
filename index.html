@@ -599,18 +599,16 @@
               <button type="button" class="plano-back-btn" onclick="voltarDePlanoSaude()" aria-label="Voltar">
                 <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
               </button>
-              <div>
-                <h2 class="section-title title-with-icon">
-                  <svg class="section-icon" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M7.5 12h4"></path><path d="M9.5 10v4"></path><line x1="14.5" y1="10.5" x2="18" y2="10.5"></line><line x1="14.5" y1="13.5" x2="17" y2="13.5"></line></svg>
-                  Carteirinha
-                </h2>
-                <p class="section-sub">Deslize para alternar entre João, Ana B. e Melinda</p>
-              </div>
+              <h2 class="section-title" style="margin:0;">Carteirinha</h2>
             </div>
+            <button type="button" class="icon-action-btn plano-top-edit-btn" id="btn-plano-editar-topo" onclick="abrirModalPlanoSaude()" title="Editar carteirinha" aria-label="Editar carteirinha">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </button>
           </div>
 
+          <div class="plano-benef-tabs" id="plano-benef-tabs"></div>
+
           <div class="plano-carousel" id="plano-carousel"></div>
-          <div class="plano-dots" id="plano-dots"></div>
           <div class="plano-actions-row" id="plano-actions-row"></div>
           <div class="card plano-info-card" id="plano-info-card"></div>
         </section>
@@ -655,7 +653,7 @@
     <div class="modal-box" id="modal-saude-detalhes-body"></div>
   </div>
 
-  <!-- MODAL: CADASTRO / EDIÇÃO CARTEIRINHA (COM LEITURA OCR) -->
+  <!-- MODAL: CADASTRO / EDIÇÃO CARTEIRINHA (COM OCR NO TOPO) -->
   <div id="modal-plano-saude" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
@@ -664,6 +662,10 @@
           <h2 class="detail-title" id="modal-plano-titulo">Carteirinha</h2>
         </div>
         <div class="modal-header-actions">
+          <label class="modal-icon-btn" title="Ler dados de uma imagem (OCR)" aria-label="Ler dados com OCR">
+            <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+            <input type="file" id="plano-ocr-input" accept="image/*" class="hidden" onchange="lerDadosCarteirinhaOCR(this.files)" />
+          </label>
           <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-plano" onclick="excluirPlanoSaude()" title="Excluir carteirinha" aria-label="Excluir">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </button>
@@ -672,46 +674,35 @@
           </button>
         </div>
       </div>
-      <input type="hidden" id="plano-id" />
 
-      <div class="ocr-box">
-        <label class="ocr-trigger">
-          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-          Ler dados de uma imagem (OCR)
-          <input type="file" id="plano-ocr-input" accept="image/*" class="hidden" onchange="lerDadosCarteirinhaOCR(this.files)" />
-        </label>
-        <div id="ocr-status" class="ocr-status hidden">Lendo imagem...</div>
-      </div>
-      
-      <div class="row-2col">
-        <div class="field-group">
-          <label class="field-label" for="plano-pessoa">Beneficiário</label>
-          <select id="plano-pessoa" class="soft-input">
-            <option value="João">João</option>
-            <option value="Ana B.">Ana B.</option>
-            <option value="Melinda">Melinda</option>
-          </select>
+      <input type="hidden" id="plano-id" />
+      <input type="hidden" id="plano-pessoa" value="João" />
+
+      <div id="ocr-status" class="ocr-status-banner hidden">Lendo imagem...</div>
+
+      <div class="field-group">
+        <label class="field-label">Beneficiário</label>
+        <div class="plano-modal-pills" id="plano-modal-pills">
+          <button type="button" class="plano-modal-pill active" data-pessoa="João" onclick="selecionarPessoaPlanoModal('João')">João</button>
+          <button type="button" class="plano-modal-pill" data-pessoa="Ana B." onclick="selecionarPessoaPlanoModal('Ana B.')">Ana B.</button>
+          <button type="button" class="plano-modal-pill" data-pessoa="Melinda" onclick="selecionarPessoaPlanoModal('Melinda')">Melinda</button>
         </div>
+      </div>
+
+      <div class="row-2col">
         <div class="field-group">
           <label class="field-label" for="plano-operadora">Operadora</label>
           <input type="text" id="plano-operadora" class="soft-input" placeholder="Ex: SulAmérica" />
         </div>
+        <div class="field-group">
+          <label class="field-label" for="plano-produto">Produto</label>
+          <input type="text" id="plano-produto" class="soft-input" placeholder="Ex: 582" />
+        </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="plano-nome-completo">Nome</label>
-        <input type="text" id="plano-nome-completo" class="soft-input" placeholder="Nome completo" />
-      </div>
-
-      <div class="row-2col">
-        <div class="field-group">
-          <label class="field-label" for="plano-nome">Plano</label>
-          <input type="text" id="plano-nome" class="soft-input" placeholder="Ex: Plano Especial" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="plano-produto">Produto</label>
-          <input type="text" id="plano-produto" class="soft-input" placeholder="Ex: 000" />
-        </div>
+        <label class="field-label" for="plano-nome-completo">Nome completo</label>
+        <input type="text" id="plano-nome-completo" class="soft-input" placeholder="Nome do titular ou dependente" />
       </div>
 
       <div class="field-group">
@@ -721,34 +712,40 @@
 
       <div class="row-2col">
         <div class="field-group">
+          <label class="field-label" for="plano-nome">Plano</label>
+          <input type="text" id="plano-nome" class="soft-input" placeholder="Ex: Especial" />
+        </div>
+        <div class="field-group">
           <label class="field-label" for="plano-acomodacao">Acomodação</label>
           <input type="text" id="plano-acomodacao" class="soft-input" placeholder="Ex: Apartamento" />
         </div>
+      </div>
+
+      <div class="row-2col">
         <div class="field-group">
-          <label class="field-label" for="plano-nascimento">Data de nascimento</label>
-          <input type="text" id="plano-nascimento" class="soft-input" placeholder="DD/MM/AAAA" />
+          <label class="field-label" for="plano-nascimento">Nascimento</label>
+          <input type="text" id="plano-nascimento" class="soft-input" inputmode="numeric" maxlength="10" placeholder="00/00/0000" oninput="formatarDataNascPlano(this)" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="plano-cns">CNS</label>
+          <input type="text" id="plano-cns" class="soft-input" placeholder="000000000000000" />
         </div>
       </div>
 
       <div class="field-group">
         <label class="field-label" for="plano-cobertura">Cobertura</label>
-        <input type="text" id="plano-cobertura" class="soft-input" placeholder="Ex: Ambulatorial + Hospitalar + Obstetricia" />
+        <input type="text" id="plano-cobertura" class="soft-input" placeholder="Ex: Ambulatorial + Hospitalar + Obstetrícia" />
       </div>
 
       <div class="row-2col">
         <div class="field-group">
-          <label class="field-label" for="plano-cod-empresa">Código da empresa</label>
-          <input type="text" id="plano-cod-empresa" class="soft-input" placeholder="Ex: 00000" />
+          <label class="field-label" for="plano-cod-empresa">Cód. empresa</label>
+          <input type="text" id="plano-cod-empresa" class="soft-input" placeholder="Ex: 01333" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="plano-nome-empresa">Nome da empresa</label>
-          <input type="text" id="plano-nome-empresa" class="soft-input" placeholder="Ex: Nome da empresa" />
+          <label class="field-label" for="plano-nome-empresa">Empresa</label>
+          <input type="text" id="plano-nome-empresa" class="soft-input" placeholder="Nome da empresa" />
         </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="plano-cns">CNS</label>
-        <input type="text" id="plano-cns" class="soft-input" placeholder="Ex: 000000000000000" />
       </div>
 
       <div class="modal-center-action-wrap">
