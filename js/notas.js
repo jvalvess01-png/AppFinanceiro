@@ -1,36 +1,47 @@
 /* ==========================================================================
-   MÓDULO ANOTAÇÕES (MURAL, CHECKLIST R$, TAGS) & COMPRAS / DESEJOS
+   MÓDULO ANOTAÇÕES (GRUPOS EMPILHADOS, VOZ, ANEXOS, CHECKLIST R$, TAGS)
    ========================================================================== */
 
-function formatarIntervaloNota(n) {
-  const ini = n.data_inicio ? formatarDataBR(n.data_inicio) : '';
-  const fim = n.data_fim ? formatarDataBR(n.data_fim) : '';
-  if (ini && fim) return `${ini} até ${fim}`;
-  if (ini) return `Início: ${ini}`;
-  if (fim) return `Término: ${fim}`;
-  return '';
-}
-
 let checklistModalTemp = [];
+let tagsModalTemp = [];
+let notaAnexosExistentes = [];
+let notaAnexosRemovidos = [];
+let notaNovosAnexos = [];
+
 let reconhecimentoVoz = null;
 let ditandoNota = false;
+let _vozTextoBase = '';
+let _vozPararTimer = null;
 
-function tempoRelativoNota(iso) {
-  if (!iso) return 'Recente';
-  const diffDias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (diffDias <= 0) return 'Hoje';
-  if (diffDias === 1) return 'Ontem';
-  if (diffDias < 30) return `Há ${diffDias} dias`;
-  return new Date(iso).toLocaleDateString('pt-BR');
+let grupoNotaAberto = null;
+let _pinGrupoAlvo = null;
+
+function obterGruposFixadosNotas() {
+  const meta = currentUser?.user_metadata?.pinned_note_groups;
+  if (Array.isArray(meta)) return meta.map((g) => String(g).trim()).filter(Boolean);
+  try {
+    const local = JSON.parse(localStorage.getItem('gp_pinned_note_groups') || '[]');
+    return Array.isArray(local) ? local : [];
+  } catch {
+    return [];
+  }
 }
 
-let filtroTagNota = 'Todas';
-
-function filtrarTagNota(tag) {
-  filtroTagNota = tag;
-  renderizarAnotacoesPorAno();
+async function salvarGruposFixadosNotas(lista) {
+  const unicos = Array.from(new Set(lista.map((g) => String(g).trim()).filter(Boolean)));
+  localStorage.setItem('gp_pinned_note_groups', JSON.stringify(unicos));
+  if (currentUser) {
+    currentUser.user_metadata = { ...(currentUser.user_metadata || {}), pinned_note_groups: unicos };
+    sb.auth.updateUser({ data: { pinned_note_groups: unicos } }).catch(() => {});
+  }
 }
 
+function formatarDataCurtaNota(iso) {
+  if (!iso || !iso.includes('-')) return formatarDataBR(iso);
+  const [a, m, d] = iso.split('-');
+  const anoAtual = String(new Date().getFullYear());
+  return a === anoAtual ? `${d}/${m}` : `${d}/${m}/${a.slice(-2)}`;
+}
 
 async function alternarFixadaNota(notaId) {
   const nota = todasNotas.find((n) => n.id === notaId);
@@ -56,102 +67,298 @@ async function alternarFixadaNota(notaId) {
   }
 }
 
-function formatarDataCurtaNota(iso) {
-  if (!iso || !iso.includes('-')) return formatarDataBR(iso);
-  const [a, m, d] = iso.split('-');
-  const anoAtual = String(new Date().getFullYear());
-  return a === anoAtual ? `${d}/${m}` : `${d}/${m}/${a.slice(-2)}`;
+function abrirGrupoNota(tag) {
+  grupoNotaAberto = tag;
+  haptic(8);
+  window._empilharHistorico?.();
+  renderizarAnotacoesPorAno(true);
 }
 
-function renderizarAnotacoesPorAno() {
+function fecharGrupoNota() {
+  if (!grupoNotaAberto) return;
+  grupoNotaAberto = null;
+  haptic(6);
+  renderizarAnotacoesPorAno(true);
+}
+
+function abrirModalPinGrupo(tag) {
+  _pinGrupoAlvo = tag;
+  const fixados = obterGruposFixadosNotas();
+  const jaFixado = fixados.includes(tag);
+
+  $('pin-grupo-titulo').textContent = jaFixado ? `Desafixar "${tag}"?` : `Fixar "${tag}" no topo?`;
+  $('pin-grupo-msg').textContent = jaFixado
+    ? 'Este grupo voltará para a ordem normal no mural.'
+    : 'Este grupo ficará sempre em destaque no início do seu mural.';
+  $('pin-grupo-confirm-btn').textContent = jaFixado ? 'Desafixar' : 'Fixar';
+
+  haptic(14);
+  $('modal-pin-grupo').classList.add('active');
+}
+
+function fecharModalPinGrupo() {
+  $('modal-pin-grupo')?.classList.remove('active');
+  _pinGrupoAlvo = null;
+}
+
+async function confirmarPinGrupo() {
+  if (!_pinGrupoAlvo) return;
+  const tag = _pinGrupoAlvo;
+  const fixados = obterGruposFixadosNotas();
+  const jaFixado = fixados.includes(tag);
+  const novaLista = jaFixado ? fixados.filter((g) => g !== tag) : [tag, ...fixados];
+
+  fecharModalPinGrupo();
+  await salvarGruposFixadosNotas(novaLista);
+  haptic(10);
+  renderizarAnotacoesPorAno();
+  showToast(jaFixado ? `Grupo "${tag}" desafixado.` : `Grupo "${tag}" fixado no topo!`);
+}
+
+function vincularLongPressGrupos() {
+  document.querySelectorAll('#lista-notas .note-stack-card').forEach((card) => {
+    const tag = card.dataset.groupTag;
+    if (!tag) return;
+
+    let timer = null;
+    let startX = 0;
+    let startY = 0;
+    let segurou = false;
+
+    const cancelar = () => {
+      clearTimeout(timer);
+      card.classList.remove('is-pressing');
+    };
+
+    card.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      segurou = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      card.classList.add('is-pressing');
+      timer = setTimeout(() => {
+        segurou = true;
+        card.classList.remove('is-pressing');
+        abrirModalPinGrupo(tag);
+      }, 450);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) cancelar();
+    });
+
+    card.addEventListener('pointerup', cancelar);
+    card.addEventListener('pointercancel', cancelar);
+    card.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    card.addEventListener('click', (e) => {
+      if (segurou) {
+        e.preventDefault();
+        e.stopPropagation();
+        segurou = false;
+        return;
+      }
+      abrirGrupoNota(tag);
+    });
+  });
+}
+
+function montarCardNotaHTML(n, idxStagger = -1) {
+  const corClass = `note-bg-${n.cor || 'azul'}`;
+  const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
+  const checklistCompleto = Array.isArray(n.checklist) ? n.checklist : [];
+  const checklist = checklistCompleto.slice(0, 4);
+  const restantesChk = Math.max(0, checklistCompleto.length - 4);
+  const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
+  const qtdAnexos = Array.isArray(n.anexos) ? n.anexos.length : 0;
+  const dataLabel = (n.data_inicio && n.data_fim)
+    ? `${formatarDataCurtaNota(n.data_inicio)} – ${formatarDataCurtaNota(n.data_fim)}`
+    : (n.data_inicio ? formatarDataCurtaNota(n.data_inicio) : (n.data_fim ? formatarDataCurtaNota(n.data_fim) : ''));
+
+  const staggerAttr = idxStagger >= 0 ? `style="--stagger:${Math.min(idxStagger, 6)}"` : '';
+  const animCls = idxStagger >= 0 ? 'note-card-enter' : '';
+
+  return `
+    <div class="recent-note-card ${corClass} ${animCls}" ${staggerAttr} onclick="abrirModalNota('${n.id}')">
+      <div class="recent-note-top">
+        <div class="recent-note-title">${escHtml(n.titulo)}</div>
+        <button type="button" class="note-pin-btn ${n.fixada ? 'pinned' : ''}" onclick="event.stopPropagation(); alternarFixadaNota('${n.id}')" title="${n.fixada ? 'Desafixar' : 'Fixar no topo'}" aria-label="Fixar nota">
+          <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+        </button>
+      </div>
+
+      ${checklist.length > 0 ? `
+        <div class="note-checklist">
+          ${checklist.map((item, idx) => `
+            <div class="note-chk-item ${item.feito ? 'done' : ''}" onclick="event.stopPropagation(); alternarChecklistNota('${n.id}', ${idx})">
+              <div class="note-chk-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+              <span style="flex:1; min-width:0;">${escHtml(item.texto)}</span>
+              ${item.valor ? `<span class="note-chk-val">R$ ${escHtml(item.valor)}</span>` : ''}
+            </div>
+          `).join('')}
+        </div>` : ''}
+
+      ${(restantesChk > 0 || totalValorChk > 0) ? `
+        <div class="note-chk-summary">
+          ${restantesChk > 0 ? `<span>+${restantesChk} ${restantesChk === 1 ? 'item' : 'itens'}</span>` : '<span>Total</span>'}
+          ${totalValorChk > 0 ? `<span class="note-chk-summary-val">${formatBRL(totalValorChk)}</span>` : ''}
+        </div>` : ''}
+
+      ${n.texto ? `<div class="recent-note-body">${escHtml(n.texto)}</div>` : ''}
+
+      <div class="recent-note-footer">
+        <div class="note-tags-row">
+          ${tags.map((t) => `<span class="note-tag-pill">${escHtml(t)}</span>`).join('')}
+          ${qtdAnexos > 0 ? `
+            <span class="note-att-badge" title="${qtdAnexos} anexo(s)">
+              <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+              ${qtdAnexos}
+            </span>` : ''}
+        </div>
+        ${dataLabel ? `<span class="note-date-label">${escHtml(dataLabel)}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderizarAnotacoesPorAno(animar = false) {
   const container = $('lista-notas');
-  const chipsEl = $('notes-tag-chips');
+  const groupBar = $('notes-group-bar');
   const busca = normalizarTexto($('notes-search-input')?.value || '');
 
-  // Monta chips de tags automaticamente
-  const tagsSet = new Set(['Todas']);
-  todasNotas.forEach((n) => {
-    if (Array.isArray(n.tags)) n.tags.forEach((t) => { if (t && t.trim()) tagsSet.add(t.trim()); });
-  });
-  if (!tagsSet.has(filtroTagNota)) filtroTagNota = 'Todas';
+  // 1. Modo busca: desempilha automaticamente e exibe todas as notas correspondentes
+  if (busca) {
+    if (groupBar) groupBar.classList.add('hidden');
+    const filtradas = todasNotas
+      .filter((n) => {
+        const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
+        const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
+        return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
+      })
+      .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
 
-  if (chipsEl) {
-    chipsEl.innerHTML = Array.from(tagsSet).map((t) => `
-      <button type="button" class="person-chip ${filtroTagNota === t ? 'active' : ''}" onclick="filtrarTagNota('${escHtml(t)}')">
-        ${escHtml(t)}
-      </button>
-    `).join('');
-  }
-
-  // Filtra por tag + busca e ordena fixadas primeiro
-  const filtradas = todasNotas
-    .filter((n) => {
-      if (filtroTagNota !== 'Todas') {
-        const tags = Array.isArray(n.tags) ? n.tags : [];
-        if (!tags.includes(filtroTagNota)) return false;
-      }
-      if (!busca) return true;
-      const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
-      const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
-      return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
-    })
-    .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
-
-  if (filtradas.length === 0) {
-    container.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`;
+    container.innerHTML = filtradas.length === 0
+      ? `<p style="grid-column:1/-1; color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`
+      : filtradas.map((n) => montarCardNotaHTML(n)).join('');
     return;
   }
 
-  container.innerHTML = filtradas.map((n) => {
-    const corClass = `note-bg-${n.cor || 'azul'}`;
-    const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
-    const checklistCompleto = Array.isArray(n.checklist) ? n.checklist : [];
-    const checklist = checklistCompleto.slice(0, 4);
-    const restantesChk = Math.max(0, checklistCompleto.length - 4);
-    const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
-    const intervalo = formatarIntervaloNota(n);
-    const dataLabel = (n.data_inicio && n.data_fim)
-     ? `${formatarDataCurtaNota(n.data_inicio)} – ${formatarDataCurtaNota(n.data_fim)}`
-     : (n.data_inicio ? formatarDataCurtaNota(n.data_inicio) : (n.data_fim ? formatarDataCurtaNota(n.data_fim) : ''));
+  // 2. Modo grupo expandido: exibe apenas notas daquela tag + barra de voltar
+  if (grupoNotaAberto) {
+    const doGrupo = todasNotas
+      .filter((n) => Array.isArray(n.tags) && n.tags.map((t) => String(t).trim()).includes(grupoNotaAberto))
+      .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
 
-    return `
-      <div class="recent-note-card ${corClass}" onclick="abrirModalNota('${n.id}')">
-        <div class="recent-note-top">
-          <div class="recent-note-title">${escHtml(n.titulo)}</div>
-          <button type="button" class="note-pin-btn ${n.fixada ? 'pinned' : ''}" onclick="event.stopPropagation(); alternarFixadaNota('${n.id}')" title="${n.fixada ? 'Desafixar' : 'Fixar no topo'}" aria-label="Fixar nota">
+    if (doGrupo.length === 0) {
+      grupoNotaAberto = null;
+    } else {
+      const fixados = obterGruposFixadosNotas();
+      const estaFixado = fixados.includes(grupoNotaAberto);
+      if (groupBar) {
+        groupBar.classList.remove('hidden');
+        groupBar.innerHTML = `
+          <button type="button" class="notes-group-back" onclick="fecharGrupoNota()">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Voltar
+          </button>
+          <div class="notes-group-info">
+            <span class="notes-group-name">${escHtml(grupoNotaAberto)}</span>
+            <span class="notes-group-count">${doGrupo.length} ${doGrupo.length === 1 ? 'nota' : 'notas'}</span>
+          </div>
+          <button type="button" class="note-pin-btn ${estaFixado ? 'pinned' : ''}" onclick="abrirModalPinGrupo('${escHtml(grupoNotaAberto).replace(/'/g, "\\'")}')" title="${estaFixado ? 'Desafixar grupo' : 'Fixar grupo'}" aria-label="Fixar grupo">
             <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
           </button>
+        `;
+      }
+      container.innerHTML = doGrupo.map((n, i) => montarCardNotaHTML(n, animar ? i : -1)).join('');
+      return;
+    }
+  }
+
+  // 3. Modo mural padrão: empilha tags com 2+ notas (multi-tag aparece em todos os seus grupos)
+  if (groupBar) groupBar.classList.add('hidden');
+
+  if (todasNotas.length === 0) {
+    container.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação criada ainda.</p>`;
+    return;
+  }
+
+  const mapaTags = new Map();
+  todasNotas.forEach((n) => {
+    const tagsLimpas = Array.isArray(n.tags)
+      ? Array.from(new Set(n.tags.map((t) => String(t).trim()).filter(Boolean)))
+      : [];
+    tagsLimpas.forEach((t) => {
+      if (!mapaTags.has(t)) mapaTags.set(t, []);
+      mapaTags.get(t).push(n);
+    });
+  });
+
+  const gruposFixados = obterGruposFixadosNotas();
+  const gruposEmpilhados = [];
+  const tagsEmpilhadasSet = new Set();
+
+  mapaTags.forEach((notasGrupo, tag) => {
+    if (notasGrupo.length >= 2) {
+      tagsEmpilhadasSet.add(tag);
+      const ordenadas = [...notasGrupo].sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
+      gruposEmpilhados.push({
+        tag,
+        notas: ordenadas,
+        fixado: gruposFixados.includes(tag)
+      });
+    }
+  });
+
+  gruposEmpilhados.sort((a, b) => {
+    if (a.fixado !== b.fixado) return Number(b.fixado) - Number(a.fixado);
+    return a.tag.localeCompare(b.tag, 'pt-BR');
+  });
+
+  // Cards individuais: notas sem tag OU notas que têm alguma tag com apenas 1 nota
+  const notasIndividuais = todasNotas
+    .filter((n) => {
+      const tagsLimpas = Array.isArray(n.tags) ? n.tags.map((t) => String(t).trim()).filter(Boolean) : [];
+      if (tagsLimpas.length === 0) return true;
+      return tagsLimpas.some((t) => !tagsEmpilhadasSet.has(t));
+    })
+    .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
+
+  let idxAnim = 0;
+
+  const htmlGrupos = gruposEmpilhados.map((g) => {
+    const principal = g.notas[0];
+    const corClass = `note-bg-${principal?.cor || 'azul'}`;
+    const previews = g.notas.slice(0, 3);
+    const restantes = Math.max(0, g.notas.length - 3);
+    const staggerAttr = animar ? `style="--stagger:${Math.min(idxAnim++, 6)}"` : '';
+    const animCls = animar ? 'note-card-enter' : '';
+
+    return `
+      <div class="note-stack-card ${corClass} ${animCls}" ${staggerAttr} data-group-tag="${escHtml(g.tag)}">
+        <div class="note-stack-top">
+          <div class="note-stack-title">${escHtml(g.tag)}</div>
+          ${g.fixado ? `
+            <span class="note-stack-pin-badge" title="Grupo fixado">
+              <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+            </span>` : ''}
         </div>
 
-        ${checklist.length > 0 ? `
-          <div class="note-checklist">
-            ${checklist.map((item, idx) => `
-              <div class="note-chk-item ${item.feito ? 'done' : ''}" onclick="event.stopPropagation(); alternarChecklistNota('${n.id}', ${idx})">
-                <div class="note-chk-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                <span style="flex:1; min-width:0;">${escHtml(item.texto)}</span>
-                ${item.valor ? `<span class="note-chk-val">R$ ${escHtml(item.valor)}</span>` : ''}
-              </div>
-            `).join('')}
-          </div>` : ''}
+        <div class="note-stack-previews">
+          ${previews.map((item) => `<div class="note-stack-preview-line">• ${escHtml(item.titulo)}</div>`).join('')}
+          ${restantes > 0 ? `<div class="note-stack-more">+${restantes} ${restantes === 1 ? 'outra' : 'outras'}</div>` : ''}
+        </div>
 
-        ${(restantesChk > 0 || totalValorChk > 0) ? `
-          <div class="note-chk-summary">
-            ${restantesChk > 0 ? `<span>+${restantesChk} ${restantesChk === 1 ? 'item' : 'itens'}</span>` : '<span>Total</span>'}
-            ${totalValorChk > 0 ? `<span class="note-chk-summary-val">${formatBRL(totalValorChk)}</span>` : ''}
-          </div>` : ''}
-
-        ${n.texto ? `<div class="recent-note-body">${escHtml(n.texto)}</div>` : ''}
-
-        <div class="recent-note-footer">
-          <div class="note-tags-row">
-            ${tags.map((t) => `<span class="note-tag-pill">${escHtml(t)}</span>`).join('')}
-          </div>
-          <span class="note-date-label">${escHtml(dataLabel)}</span>
+        <div class="note-stack-footer">
+          <span class="note-stack-count">${g.notas.length} notas</span>
         </div>
       </div>`;
   }).join('');
-}
 
+  const htmlIndividuais = notasIndividuais.map((n) => montarCardNotaHTML(n, animar ? idxAnim++ : -1)).join('');
+
+  container.innerHTML = htmlGrupos + htmlIndividuais;
+  vincularLongPressGrupos();
+}
 
 async function alternarChecklistNota(notaId, idx) {
   const nota = todasNotas.find((n) => n.id === notaId);
@@ -168,8 +375,6 @@ function selecionarCorNota(cor) {
     b.classList.toggle('active', b.dataset.cor === cor);
   });
 }
-
-let tagsModalTemp = [];
 
 function parseValorBR(str) {
   return parseFloat(String(str || '').replace(/\./g, '').replace(',', '.')) || 0;
@@ -269,7 +474,112 @@ function confirmarNovaTag() {
   adicionarTagDireta(val);
 }
 
-function abrirModalNota(id = null, modoRapido = 'texto') {
+/* ANEXOS (FOTOS E PDFS) NA ANOTAÇÃO */
+function adicionarAnexosNota(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  Array.from(fileList).forEach((file) => {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (file.type.startsWith('image/') || isPdf) {
+      const item = {
+        file,
+        isPdf,
+        name: file.name,
+        previewUrl: isPdf ? '' : URL.createObjectURL(file),
+        status: 'loading'
+      };
+      notaNovosAnexos.push(item);
+
+      setTimeout(() => {
+        if (!notaNovosAnexos.includes(item)) return;
+        item.status = 'done';
+        haptic(8);
+        renderizarPreviewAnexosNota();
+        setTimeout(() => {
+          if (!notaNovosAnexos.includes(item)) return;
+          item.status = 'ready';
+          renderizarPreviewAnexosNota();
+        }, 550);
+      }, 900);
+    }
+  });
+  if ($('nota-input-img')) $('nota-input-img').value = '';
+  if ($('nota-input-pdf')) $('nota-input-pdf').value = '';
+  renderizarPreviewAnexosNota();
+}
+
+function removerAnexoExistenteNota(idx) {
+  const [removido] = notaAnexosExistentes.splice(idx, 1);
+  if (removido) notaAnexosRemovidos.push(removido);
+  renderizarPreviewAnexosNota();
+}
+
+function removerNovoAnexoNota(idx) {
+  const [removido] = notaNovosAnexos.splice(idx, 1);
+  if (removido?.previewUrl) URL.revokeObjectURL(removido.previewUrl);
+  renderizarPreviewAnexosNota();
+}
+
+async function renderizarPreviewAnexosNota() {
+  const wrap = $('nota-anexos-wrap');
+  const grid = $('nota-preview-grid');
+  if (!wrap || !grid) return;
+
+  const total = notaAnexosExistentes.length + notaNovosAnexos.length;
+  wrap.classList.toggle('hidden', total === 0);
+  if (total === 0) {
+    grid.innerHTML = '';
+    return;
+  }
+
+  const svgX = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  let html = '';
+
+  for (let i = 0; i < notaAnexosExistentes.length; i++) {
+    const path = notaAnexosExistentes[i];
+    const url = await obterSignedUrl(path);
+    if (isPdfPath(path)) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:0.72rem;">
+          <a href="${url}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;width:100%;height:100%;display:grid;place-items:center;">PDF</a>
+          <button type="button" class="preview-remove" onclick="removerAnexoExistenteNota(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    } else {
+      html += `
+        <div class="preview-item">
+          <img src="${url}" alt="Anexo salvo" onclick="abrirLightboxPorPath('${escHtml(path)}')" style="cursor:pointer;" />
+          <button type="button" class="preview-remove" onclick="removerAnexoExistenteNota(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    }
+  }
+
+  notaNovosAnexos.forEach((item, i) => {
+    const overlayHtml = item.status === 'loading'
+      ? '<div class="att-loading-overlay"><span class="att-mini-spinner"></span></div>'
+      : (item.status === 'done'
+        ? '<div class="att-loading-overlay is-done"><svg class="att-done-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+        : '');
+
+    if (item.isPdf) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:0.72rem;" title="${escHtml(item.name)}">
+          PDF
+          ${overlayHtml}
+          <button type="button" class="preview-remove" onclick="removerNovoAnexoNota(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    } else {
+      html += `
+        <div class="preview-item">
+          <img src="${item.previewUrl}" alt="Novo anexo" />
+          ${overlayHtml}
+          <button type="button" class="preview-remove" onclick="removerNovoAnexoNota(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    }
+  });
+
+  grid.innerHTML = html;
+}
+
+async function abrirModalNota(id = null) {
   pararDitadoNota();
   const nota = id ? todasNotas.find((n) => n.id === id) : null;
   $('modal-nota-titulo').textContent = nota ? 'Editar Anotação' : 'Nova Anotação';
@@ -280,55 +590,118 @@ function abrirModalNota(id = null, modoRapido = 'texto') {
   $('nota-texto').value = nota ? (nota.texto || '') : '';
   selecionarCorNota(nota?.cor || 'azul');
 
-  tagsModalTemp = nota && Array.isArray(nota.tags) ? nota.tags.map((t) => String(t).trim()).filter(Boolean) : [];
+  // Pré-seleciona a tag do grupo aberto quando estiver criando nova nota dentro de um grupo
+  if (nota) {
+    tagsModalTemp = Array.isArray(nota.tags) ? nota.tags.map((t) => String(t).trim()).filter(Boolean) : [];
+  } else {
+    tagsModalTemp = grupoNotaAberto ? [grupoNotaAberto] : [];
+  }
   renderizarTagsNotaModal();
 
   checklistModalTemp = nota && Array.isArray(nota.checklist) ? nota.checklist.map((c) => ({ valor: '', ...c })) : [];
   renderizarChecklistEditor();
 
+  notaAnexosExistentes = nota && Array.isArray(nota.anexos) ? [...nota.anexos] : [];
+  notaAnexosRemovidos = [];
+  notaNovosAnexos = [];
+  if ($('nota-input-img')) $('nota-input-img').value = '';
+  if ($('nota-input-pdf')) $('nota-input-pdf').value = '';
+  await renderizarPreviewAnexosNota();
+
   $('btn-excluir-nota-modal').classList.toggle('hidden', !nota);
   $('modal-nota').classList.add('active');
-
-  if (!nota && modoRapido === 'voz') {
-    setTimeout(() => alternarDitadoNota(), 250);
-  } else if (!nota && modoRapido === 'imagem') {
-    setTimeout(() => $('nota-ocr-input').click(), 250);
-  } else if (!nota && modoRapido === 'checklist') {
-    adicionarItemChecklistModal();
-    setTimeout(() => document.querySelector('#nota-checklist-editor .chk-txt-input')?.focus(), 220);
-  }
 }
 
-function alternarDitadoNota() {
-  if (ditandoNota) return pararDitadoNota();
+/* CARD DE VOZ: SEGURAR PARA FALAR + TOQUE RÁPIDO CONTÍNUO */
+function iniciarDitadoNota() {
+  clearTimeout(_vozPararTimer);
+  if (ditandoNota) return;
+
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) return showToast('Seu navegador não suporta ditado por voz.');
+
+  const campo = $('nota-texto');
+  _vozTextoBase = campo ? campo.value.trim() : '';
 
   reconhecimentoVoz = new SpeechRec();
   reconhecimentoVoz.lang = 'pt-BR';
   reconhecimentoVoz.continuous = true;
-  reconhecimentoVoz.interimResults = false;
+  reconhecimentoVoz.interimResults = true;
 
   reconhecimentoVoz.onstart = () => {
     ditandoNota = true;
-    $('btn-nota-voz').classList.add('recording');
-    showToast('Ouvindo... pode falar.');
+    $('btn-nota-voz')?.classList.add('recording');
+    if ($('nota-voice-label')) $('nota-voice-label').textContent = 'Ouvindo';
+    haptic(10);
   };
+
   reconhecimentoVoz.onresult = (event) => {
-    const ultimo = event.results[event.results.length - 1][0].transcript;
-    const campo = $('nota-texto');
-    campo.value = (campo.value ? campo.value + ' ' : '') + ultimo.trim();
+    let finalTxt = '';
+    let interimTxt = '';
+    for (let i = 0; i < event.results.length; i++) {
+      const trecho = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalTxt += trecho + ' ';
+      else interimTxt += trecho;
+    }
+    const transcrito = (finalTxt + interimTxt).trim();
+    if (campo) {
+      campo.value = [_vozTextoBase, transcrito].filter(Boolean).join(_vozTextoBase ? ' ' : '');
+    }
   };
+
   reconhecimentoVoz.onerror = () => pararDitadoNota();
-  reconhecimentoVoz.onend = () => pararDitadoNota();
-  reconhecimentoVoz.start();
+  reconhecimentoVoz.onend = () => {
+    ditandoNota = false;
+    $('btn-nota-voz')?.classList.remove('recording');
+    if ($('nota-voice-label')) $('nota-voice-label').textContent = 'Falar';
+  };
+
+  try { reconhecimentoVoz.start(); } catch {}
 }
 
 function pararDitadoNota() {
+  clearTimeout(_vozPararTimer);
   if (reconhecimentoVoz) { try { reconhecimentoVoz.stop(); } catch {} }
   ditandoNota = false;
-  if ($('btn-nota-voz')) $('btn-nota-voz').classList.remove('recording');
+  $('btn-nota-voz')?.classList.remove('recording');
+  if ($('nota-voice-label')) $('nota-voice-label').textContent = 'Falar';
 }
+
+(function initVoiceCardGestures() {
+  const btn = $('btn-nota-voz');
+  if (!btn) return;
+
+  let pressStart = 0;
+  let estavaGravandoAoTocar = false;
+
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    pressStart = Date.now();
+    estavaGravandoAoTocar = ditandoNota;
+    if (!ditandoNota) iniciarDitadoNota();
+  });
+
+  const finalizarToque = (e) => {
+    if (!pressStart) return;
+    e.stopPropagation();
+    const duracao = Date.now() - pressStart;
+    pressStart = 0;
+
+    if (estavaGravandoAoTocar) {
+      pararDitadoNota();
+      return;
+    }
+    // Se segurou por mais de 320ms, para automaticamente com folga de 350ms para não cortar a última palavra
+    if (duracao >= 320) {
+      _vozPararTimer = setTimeout(() => pararDitadoNota(), 350);
+    }
+  };
+
+  btn.addEventListener('pointerup', finalizarToque);
+  btn.addEventListener('pointercancel', finalizarToque);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
 
 function iniciarDitadoBusca() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -344,57 +717,76 @@ function iniciarDitadoBusca() {
   rec.start();
 }
 
-
-async function lerTextoImagemNota(fileList) {
-  if (!fileList || !fileList.length) return;
-  showToast(window.Tesseract ? 'Lendo texto da imagem...' : 'Carregando leitor OCR...');
-  try {
-    await garantirTesseract();
-    const res = await Tesseract.recognize(fileList[0], 'por');
-    const txt = (res?.data?.text || '').trim();
-    if (txt) {
-      const campo = $('nota-texto');
-      campo.value = (campo.value ? campo.value + '\n' : '') + txt;
-      showToast('Texto extraído com sucesso!');
-    } else {
-      showToast('Nenhum texto identificado na imagem.');
-    }
-  } catch {
-    showToast('Erro ao ler imagem.');
-  } finally {
-    $('nota-ocr-input').value = '';
-  }
-}
-
 async function salvarNota() {
   pararDitadoNota();
   const id = $('nota-id').value;
-  const agora = new Date();
-  const mes = `${String(agora.getMonth() + 1).padStart(2, '0')}/${agora.getFullYear()}`;
-  const checklist = checklistModalTemp
-    .filter((c) => c.texto.trim().length > 0)
-    .map((c) => ({ texto: c.texto.trim(), valor: (c.valor || '').trim(), feito: Boolean(c.feito) }));
+  const btn = $('btn-salvar-nota');
+  const iconOrig = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-spinner"></span>';
+  }
 
-  const payload = {
-    mes,
-    data_inicio: $('nota-inicio').value || '',
-    data_fim: $('nota-fim').value || '',
-    titulo: $('nota-titulo').value.trim() || 'Sem título',
-    texto: $('nota-texto').value.trim(),
-    cor: $('nota-cor').value || 'azul',
-    tags: [...tagsModalTemp],
-    checklist
-  };
-  const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
-  if (error) return showToast('Erro ao salvar anotação.');
-  fecharModal('modal-nota');
-  showToast('Anotação salva!');
-  await carregarTodosOsDados($('seletor-mes').value);
+  try {
+    const novosPaths = await Promise.all(notaNovosAnexos.map(async (item) => {
+      const arquivoFinal = item.isPdf ? item.file : await comprimirArquivoImagem(item.file);
+      const ext = item.isPdf ? 'pdf' : 'jpg';
+      const path = `${currentUser.id}/nota_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, arquivoFinal, {
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (upErr) throw new Error('Falha ao enviar anexo.');
+      return path;
+    }));
+
+    const anexosFinais = [...notaAnexosExistentes, ...novosPaths];
+
+    if (notaAnexosRemovidos.length > 0) {
+      await sb.storage.from(BUCKET_SAUDE).remove(notaAnexosRemovidos).catch(() => {});
+    }
+
+    const agora = new Date();
+    const mes = `${String(agora.getMonth() + 1).padStart(2, '0')}/${agora.getFullYear()}`;
+    const checklist = checklistModalTemp
+      .filter((c) => c.texto.trim().length > 0)
+      .map((c) => ({ texto: c.texto.trim(), valor: (c.valor || '').trim(), feito: Boolean(c.feito) }));
+
+    const payload = {
+      mes,
+      data_inicio: $('nota-inicio').value || '',
+      data_fim: $('nota-fim').value || '',
+      titulo: $('nota-titulo').value.trim() || 'Sem título',
+      texto: $('nota-texto').value.trim(),
+      cor: $('nota-cor').value || 'azul',
+      tags: [...tagsModalTemp],
+      checklist,
+      anexos: anexosFinais
+    };
+
+    const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
+    if (error) throw error;
+
+    fecharModal('modal-nota');
+    showToast('Anotação salva!');
+    await carregarTodosOsDados($('seletor-mes').value);
+  } catch (err) {
+    showToast(err.message || 'Erro ao salvar anotação.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = iconOrig;
+    }
+  }
 }
 
 async function excluirNotaDoModal() {
   const id = $('nota-id').value;
   if (!id || !await confirmarAcao('Deseja excluir esta anotação?')) return;
+  const nota = todasNotas.find((n) => n.id === id);
+  if (nota && Array.isArray(nota.anexos) && nota.anexos.length > 0) {
+    try { await sb.storage.from(BUCKET_SAUDE).remove(nota.anexos); } catch {}
+  }
   await sb.from('notas').delete().eq('id', id);
   fecharModal('modal-nota');
   showToast('Anotação excluída.');
