@@ -4507,3 +4507,197 @@ body.dark-mode .finance-hero-card {
     0 14px 30px -10px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
+
+/* ==========================================================================
+   ETAPA 1: ESTILO FLAT + LAYOUT SEM BLOCOS (REFERÊNCIA NUBANK / CAJU)
+   ========================================================================== */
+
+/* 1. Remoção de degradês e sombras pesadas (Superfícies Flat) */
+.btn-auth-primary {
+  background: var(--primary);
+  box-shadow: none;
+}
+.btn-auth-primary:hover {
+  background: var(--primary-hover);
+}
+
+.finance-hero-card,
+.saude-hero-card,
+.melinda-hero-card {
+  border: none !important;
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--hero-bg) 42%, transparent) !important;
+}
+.melinda-hero-card {
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--mel-dark) 42%, transparent) !important;
+}
+
+.mob-fab {
+  box-shadow: 0 8px 18px -6px rgba(0, 38, 46, 0.35);
+}
+
+.month-nav-pill .dp-nav-btn,
+.month-nav-pill .month-nav-center {
+  background: var(--hero-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 2. Seções soltas direto no fundo do app (sem "caixa dentro de caixa") */
+.lower-content {
+  gap: 22px;
+}
+.tab-view.active {
+  gap: 22px;
+}
+.charts-grid,
+.growth-charts-stack {
+  gap: 24px;
+}
+
+.lower-content .card,
+#mel-painel-vacinas .card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+}
+
+/* Divisória sutil entre seções empilhadas */
+.tab-view .card + .card,
+.charts-grid > .card + .card,
+.growth-charts-stack > .card + .card {
+  padding-top: 22px !important;
+  border-top: 1px solid var(--border) !important;
+}
+
+@media (min-width: 820px) {
+  .charts-grid > .card + .card,
+  .growth-charts-stack > .card + .card {
+    padding-top: 2px !important;
+    border-top: none !important;
+  }
+}
+
+/* 3. Listas limpas com divisórias finas de 1px (estilo extrato Nubank/Caju) */
+.expense-list,
+.health-list,
+.vac-list,
+.wish-list {
+  gap: 0 !important;
+}
+
+.expense-item,
+.health-row,
+.vac-card,
+.growth-row,
+.wish-row,
+#lista-notas-melinda .note-card {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 14px 2px !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+.expense-item:last-child,
+.health-row:last-child,
+.vac-card:last-child,
+.growth-row:last-child,
+.wish-row:last-child,
+#lista-notas-melinda .note-card:last-child {
+  border-bottom: none !important;
+}
+
+.expense-item:hover,
+.health-row:hover,
+.vac-card:hover,
+.growth-row:hover,
+.wish-row:hover {
+  background: transparent !important;
+}
+
+.expense-item:active,
+.health-row:active,
+.vac-card:active,
+.growth-row:active {
+  background: var(--surface-subtle) !important;
+  border-radius: 12px !important;
+  transform: none;
+}
+
+/* Mantém destaque sólido ao arrastar um card em Compras / Desejos */
+.wish-drop-zone.is-drag-active {
+  padding: 12px !important;
+  border-radius: 18px !important;
+}
+.wish-row.is-floating {
+  background: var(--surface) !important;
+  border: 1.5px solid var(--primary) !important;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+}
+
+/* 4. Acabamento flat nos chips, resumos e cards de navegação da Melinda */
+.wish-stat {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.melinda-nav-card {
+  background: var(--mel-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+.melinda-nav-card.active {
+  box-shadow: none;
+}
+.quick-mini-btn {
+  background: var(--surface-subtle);
+  border-color: transparent;
+  box-shadow: none;
+}
+.quick-mini-btn:hover {
+  box-shadow: none;
+  border-color: var(--border-strong);
+}
+.notes-search-bar {
+  background: var(--surface-subtle);
+  border-color: transparent;
+  box-shadow: none;
+}
+.notes-search-bar:focus-within {
+  background: var(--surface);
+  border-color: var(--primary);
+}
+.wish-dd-trigger,
+.plano-pill-btn,
+.plano-back-btn {
+  box-shadow: none;
+}
+.person-chip {
+  background: var(--surface-subtle);
+  border-color: transparent;
+}
+.person-chip.active {
+  background: var(--hero-bg);
+  border-color: var(--hero-bg);
+}
+
+/* 5. Refino no Modo Escuro */
+body.dark-mode .finance-hero-card,
+body.dark-mode .saude-hero-card,
+body.dark-mode .melinda-hero-card {
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5) !important;
+}
+body.dark-mode .melinda-nav-card:not(.active) {
+  background: var(--surface-subtle);
+  border-color: transparent;
+}
+body.dark-mode .mobile-nav {
+  background: rgba(19, 30, 34, 0.96);
+}
