@@ -737,7 +737,7 @@ function selecionarOpcaoSP(valor) {
    MENU LATERAL + SAUDAÇÃO + CONFIGURAÇÕES (DARK MODE/TEMAS) + SEM ZOOM
    ======================================================================== */
 const CORES_META_APP = {
-  tropical: '#0e5a54', petroleo: '#003842', indigo: '#1e1b4b', esmeralda: '#064e3b', grafite: '#1e293b', terracota: '#7c2d12'
+  azul: '#0d47a1', petroleo: '#003842', indigo: '#1e1b4b', esmeralda: '#064e3b', grafite: '#1e293b', terracota: '#7c2d12'
 };
 const CORES_META_MEL = {
   'pink-sorbet': '#b02554', rosa: '#6b1d47', lavanda: '#5c4982', pessego: '#8c4f3b', menta: '#326b5c', 'azul-bebe': '#386285'
@@ -762,7 +762,7 @@ function atualizarCorBarraStatus() {
 
 function aplicarPreferenciasVisuais() {
   const dark = localStorage.getItem('gp_dark_mode') === '1';
-  const appTheme = localStorage.getItem('gp_app_theme') || 'tropical';
+  const appTheme = localStorage.getItem('gp_app_theme') || 'azul';
   const melTheme = localStorage.getItem('gp_mel_theme') || 'pink-sorbet';
 
   document.body.classList.toggle('dark-mode', dark);
