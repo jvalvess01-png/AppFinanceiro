@@ -199,6 +199,9 @@
               <button type="button" class="hero-icon-btn" id="btn-privacy-toggle" onclick="alternarModoDiscreto()" title="Ocultar ou mostrar valores" aria-label="Ocultar ou mostrar valores">
                 <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
+              <button type="button" class="hero-icon-btn" id="btn-melinda-config" onclick="abrirModalPerfilMelinda()" title="Dados pessoais da Melinda" aria-label="Dados pessoais da Melinda">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </button>
               <div id="wrap-seletor-ano" class="period-picker-wrap" data-tooltip="Selecionar ano" data-tooltip-pos="bottom">
                 <button type="button" class="hero-year-btn" id="btn-seletor-ano-geral" onclick="abrirYearPicker()" aria-label="Selecionar ano">
                   <span id="label-ano-btn">2026</span>
@@ -585,15 +588,9 @@
           <div id="mel-painel-crescimento" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
             <div class="card">
               <div class="section-top" style="margin-bottom:0;">
-                <div>
-                  <h2 class="section-title title-with-icon">
-                    <svg class="section-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                    Evolução Mensal
-                  </h2>
-                  <p class="section-sub">Comprimento, Peso e Perímetro Cefálico</p>
-                </div>
+                <h2 class="section-title">Evolução Mensal</h2>
                 <div style="display:flex; gap:8px; align-items:center;">
-                  <select id="mel-filtro-ano" class="soft-input" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="renderizarCrescimentoMelinda()"></select>
+                  <select id="mel-filtro-ano" class="soft-input mel-year-select" onchange="renderizarCrescimentoMelinda()"></select>
                   <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalCrescimento()">+ Medição</button>
                 </div>
               </div>
@@ -601,18 +598,15 @@
 
             <div class="growth-charts-stack">
               <div class="card">
-                <h3 class="section-title" style="margin-bottom:2px;">Comprimento (cm)</h3>
-                <p class="section-sub" style="margin-bottom:12px;">Evolução mensal em centímetros</p>
+                <h3 class="section-title" style="margin-bottom:12px;">Comprimento (cm)</h3>
                 <div class="chart-box"><canvas id="chart-mel-comp"></canvas></div>
               </div>
               <div class="card">
-                <h3 class="section-title" style="margin-bottom:2px;">Peso (kg)</h3>
-                <p class="section-sub" style="margin-bottom:12px;">Evolução mensal em quilogramas</p>
+                <h3 class="section-title" style="margin-bottom:12px;">Peso (kg)</h3>
                 <div class="chart-box"><canvas id="chart-mel-peso"></canvas></div>
               </div>
               <div class="card">
-                <h3 class="section-title" style="margin-bottom:2px;">Perímetro Cefálico (cm)</h3>
-                <p class="section-sub" style="margin-bottom:12px;">Evolução mensal do PC</p>
+                <h3 class="section-title" style="margin-bottom:12px;">Perímetro Cefálico (cm)</h3>
                 <div class="chart-box"><canvas id="chart-mel-pc"></canvas></div>
               </div>
             </div>
@@ -1215,13 +1209,13 @@
     </div>
   </div>
 
-  <!-- MODAL: DADOS DO NASCIMENTO DA MELINDA -->
+  <!-- MODAL: DADOS PESSOAIS E NASCIMENTO DA MELINDA (EDIÇÃO) -->
   <div id="modal-melinda-perfil" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
         <div>
           <div class="detail-kicker">Melinda</div>
-          <h2 class="detail-title">Dados do Nascimento</h2>
+          <h2 class="detail-title">Dados Pessoais</h2>
         </div>
         <div class="modal-header-actions">
           <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-perfil')" title="Fechar" aria-label="Fechar">
@@ -1230,8 +1224,18 @@
         </div>
       </div>
       <div class="field-group">
-        <label class="field-label" for="mel-p-nome">Nome</label>
+        <label class="field-label" for="mel-p-nome">Nome completo</label>
         <input type="text" id="mel-p-nome" class="soft-input" placeholder="Melinda" />
+      </div>
+      <div class="row-2col">
+        <div class="field-group">
+          <label class="field-label" for="mel-p-cpf">CPF</label>
+          <input type="text" id="mel-p-cpf" class="soft-input" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="formatarCpfMelinda(this)" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="mel-p-rg">RG</label>
+          <input type="text" id="mel-p-rg" class="soft-input" placeholder="Número do RG" />
+        </div>
       </div>
       <div class="row-2col">
         <div class="field-group">
@@ -1245,11 +1249,11 @@
       </div>
       <div class="row-2col">
         <div class="field-group">
-          <label class="field-label" for="mel-p-altura">Altura (cm)</label>
+          <label class="field-label" for="mel-p-altura">Altura ao nascer (cm)</label>
           <input type="text" id="mel-p-altura" class="soft-input" placeholder="Ex: 49,5" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="mel-p-peso">Peso (kg)</label>
+          <label class="field-label" for="mel-p-peso">Peso ao nascer (kg)</label>
           <input type="text" id="mel-p-peso" class="soft-input" placeholder="Ex: 3,250" />
         </div>
       </div>
@@ -1267,6 +1271,11 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: DETALHES PESSOAIS E NASCIMENTO DA MELINDA (VISUALIZAÇÃO) -->
+  <div id="modal-melinda-detalhes" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-melinda-detalhes')">
+    <div class="modal-box" id="modal-melinda-detalhes-body"></div>
   </div>
 
   <!-- MODAL: NOVA VACINA -->
