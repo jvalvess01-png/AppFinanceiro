@@ -4247,3 +4247,263 @@ body.is-dragging-wish {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* ==========================================================================
+   TOPO LIMPO (SEM FUNDO COLORIDO) + CARD ÚNICO DESLIZÁVEL (FINANÇAS)
+   ========================================================================== */
+
+/* 1. Cabeçalho limpo com vidro fosco ao rolar (todas as abas) */
+.hero-banner,
+.hero-banner.no-dock,
+body.melinda-theme .hero-banner {
+  background: color-mix(in srgb, var(--bg-app) 86%, transparent) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text-main) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid transparent;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px !important;
+}
+
+.hero-banner.is-scrolled,
+body.melinda-theme .hero-banner.is-scrolled {
+  border-bottom-color: var(--border);
+  box-shadow: 0 8px 20px -12px rgba(0, 30, 36, 0.16) !important;
+}
+body.dark-mode .hero-banner.is-scrolled {
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.48) !important;
+}
+
+@media (max-width: 899px) {
+  .hero-banner.no-dock {
+    margin-bottom: 8px;
+  }
+  .floating-dock-wrap {
+    margin-top: 4px !important;
+    margin-bottom: 16px;
+    padding: 0 16px !important;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero-banner,
+  .hero-banner.no-dock,
+  body.melinda-theme .hero-banner {
+    background: transparent !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 4px 0 14px !important;
+  }
+  .floating-dock-wrap {
+    margin-top: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* Saudação na mesma cor dos títulos dos gráficos */
+.header-greeting {
+  color: var(--text-main) !important;
+  font-weight: 800;
+}
+
+.header-brand-btn:hover {
+  background: var(--primary-soft);
+}
+body.melinda-theme .header-brand-btn:hover {
+  background: var(--mel-soft);
+}
+
+/* Elementos do topo mantendo a cor do tema ativo (Logo, Olho, Ano e +Novo) */
+.header-logo,
+.hero-icon-btn,
+.hero-year-btn {
+  background: var(--primary-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent) !important;
+  color: var(--primary) !important;
+}
+.hero-icon-btn:hover,
+.hero-year-btn:hover {
+  background: color-mix(in srgb, var(--primary) 16%, var(--primary-soft)) !important;
+}
+
+body.melinda-theme .header-logo {
+  background: var(--mel-soft) !important;
+  border-color: var(--mel-border) !important;
+  color: var(--mel-primary) !important;
+}
+
+.btn-hero-solid {
+  background: var(--primary);
+  color: #ffffff;
+}
+.btn-hero-solid:hover {
+  background: var(--primary-hover);
+}
+body.melinda-theme .btn-hero-solid {
+  background: var(--mel-primary);
+}
+body.melinda-theme .btn-hero-solid:hover {
+  background: var(--mel-dark);
+}
+
+/* 2. Card Único Deslizável de Finanças (mesma linguagem de Saúde e Melinda) */
+.finance-hero-card {
+  background: var(--hero-grad);
+  color: #ffffff;
+  border-radius: 22px;
+  padding: 18px 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 14px 30px -10px color-mix(in srgb, var(--hero-bg) 48%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+.finance-hero-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.finance-hero-track::-webkit-scrollbar {
+  display: none;
+}
+
+.fh-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: 0 20px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+}
+
+.fh-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fh-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.fh-main-val {
+  font-size: clamp(1.85rem, 7.6vw, 2.35rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.03em;
+  margin: 6px 0 14px !important;
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums;
+}
+.fh-main-val.is-negative {
+  color: #fca5a5 !important;
+}
+
+/* Faixa em semi-destaque (Despesas / Total Caju) */
+.fh-sub-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.fh-sub-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fh-sub-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.fh-sub-icon.is-caju {
+  color: #fde68a;
+  background: rgba(253, 230, 138, 0.18);
+}
+.fh-sub-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fh-sub-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.2;
+}
+.fh-sub-hint {
+  font-size: 0.67rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 1px;
+}
+
+.fh-sub-val {
+  font-size: clamp(1.02rem, 4.2vw, 1.22rem) !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fh-sub-val.caju {
+  color: #fde68a !important;
+}
+
+/* Pontinhos indicadores de página */
+.fh-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 13px;
+}
+.fh-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: width 0.22s var(--ease), background 0.22s ease;
+}
+.fh-dot.active {
+  width: 20px;
+  background: #ffffff;
+}
+
+body.dark-mode .finance-hero-card {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 30px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
