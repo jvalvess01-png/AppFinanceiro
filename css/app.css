@@ -7427,3 +7427,183 @@ body.privacy-mode .plano-secret {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ==========================================================================
+   ROLETA (ODÔMETRO) DE BIG NUMBERS + MICROANIMAÇÕES SEMÂNTICAS DE ÍCONES
+   ========================================================================== */
+
+/* 1. Odômetro vertical por dígito (sem pulo horizontal) */
+.odo-static {
+  display: inline-block;
+  line-height: inherit;
+}
+
+.odo-digit {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.odo-track {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  will-change: transform;
+}
+
+.odo-track.is-rolling {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.odo-track > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+
+/* 2. Botão circular de confirmação "✓" (pop + verde + desenho do traço) */
+@keyframes confirmBtnPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.9); }
+  75% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+@keyframes checkStrokeDraw {
+  from { stroke-dashoffset: -26; }
+  to { stroke-dashoffset: 0; }
+}
+
+.modal-circle-action.is-confirming {
+  background: var(--success) !important;
+  box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.55) !important;
+  animation: confirmBtnPop 0.3s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+.modal-circle-action.is-confirming svg polyline {
+  stroke-dasharray: 26;
+  stroke-dashoffset: -26;
+  animation: checkStrokeDraw 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+/* 3. Check rápido em Registros e Compras */
+.pay-circle-btn.is-check-pop,
+.wish-check.is-check-pop {
+  background: var(--success) !important;
+  border-color: var(--success) !important;
+  color: #ffffff !important;
+  animation: confirmBtnPop 0.22s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+.pay-circle-btn.is-check-pop svg polyline,
+.wish-check.is-check-pop svg polyline {
+  stroke-dasharray: 26;
+  stroke-dashoffset: -26;
+  animation: checkStrokeDraw 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 4. Animações semânticas por tipo de ícone */
+@keyframes iconPlusSpin {
+  0% { transform: scale(1) rotate(0deg); }
+  45% { transform: scale(0.88) rotate(52deg); }
+  100% { transform: scale(1) rotate(90deg); }
+}
+.is-anim-plus svg {
+  animation: iconPlusSpin 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes iconGearTurn {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(60deg); }
+}
+.is-anim-gear svg {
+  animation: iconGearTurn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes iconEyeBlink {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.15); }
+}
+.is-anim-blink svg {
+  animation: iconEyeBlink 0.22s ease-in-out both;
+}
+
+@keyframes iconPencilTilt {
+  0% { transform: rotate(0deg) translate(0, 0); }
+  40% { transform: rotate(-14deg) translate(-1px, 1px); }
+  75% { transform: rotate(6deg) translate(1px, -1px); }
+  100% { transform: rotate(0deg) translate(0, 0); }
+}
+.is-anim-pencil svg {
+  animation: iconPencilTilt 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes iconTrashShake {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-11deg); }
+  65% { transform: rotate(9deg); }
+}
+.is-anim-trash svg {
+  animation: iconTrashShake 0.24s ease-in-out both;
+}
+
+@keyframes iconPinStamp {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-3px) rotate(-16deg) scale(1.1); }
+  75% { transform: translateY(1px) rotate(4deg) scale(0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+.is-anim-pin svg {
+  animation: iconPinStamp 0.26s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+@keyframes iconArrowNudge {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+.is-anim-advance svg {
+  animation: iconArrowNudge 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes iconCloseSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(90deg); }
+}
+.is-anim-close svg {
+  animation: iconCloseSpin 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes iconQuickPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.9); }
+  78% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.is-anim-pop {
+  animation: iconQuickPop 0.22s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+/* Acessibilidade: respeita preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .odo-track.is-rolling,
+  .modal-circle-action.is-confirming,
+  .modal-circle-action.is-confirming svg polyline,
+  .pay-circle-btn.is-check-pop,
+  .wish-check.is-check-pop,
+  .is-anim-plus svg,
+  .is-anim-gear svg,
+  .is-anim-blink svg,
+  .is-anim-pencil svg,
+  .is-anim-trash svg,
+  .is-anim-pin svg,
+  .is-anim-advance svg,
+  .is-anim-close svg,
+  .is-anim-pop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
