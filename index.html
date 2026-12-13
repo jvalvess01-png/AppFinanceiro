@@ -1115,7 +1115,7 @@
     <div class="modal-box">
       <div class="detail-header">
         <div>
-          <div class="detail-kicker">Compras / Desejos</div>
+          <div class="detail-kicker">Compras</div>
           <h2 class="detail-title" id="modal-compra-titulo">Novo Item</h2>
         </div>
         <div class="modal-header-actions">
@@ -1127,11 +1127,13 @@
           </button>
         </div>
       </div>
+
       <input type="hidden" id="compra-id" />
+      <input type="hidden" id="compra-prioridade" value="Média" />
 
       <div class="field-group">
-        <label class="field-label" for="compra-titulo">O que deseja comprar? *</label>
-        <input type="text" id="compra-titulo" class="soft-input" placeholder="Ex: Cadeira de alimentação, Fraldas..." />
+        <label class="field-label" for="compra-titulo">Item *</label>
+        <input type="text" id="compra-titulo" class="soft-input" placeholder="Ex: Óculos, Cadeira, Fone..." />
       </div>
 
       <div class="field-group">
@@ -1139,29 +1141,41 @@
         <select id="compra-grupo" class="soft-input"></select>
       </div>
 
+      <div class="field-group">
+        <label class="field-label">Prioridade</label>
+        <div class="prio-pills" id="compra-prio-pills">
+          <button type="button" class="prio-pill" data-prio="Baixa" onclick="selecionarPrioridadeCompra('Baixa')">
+            <span class="prio-pill-dot is-baixa"></span>
+            Baixa
+          </button>
+          <button type="button" class="prio-pill active" data-prio="Média" onclick="selecionarPrioridadeCompra('Média')">
+            <span class="prio-pill-dot is-media"></span>
+            Média
+          </button>
+          <button type="button" class="prio-pill" data-prio="Alta" onclick="selecionarPrioridadeCompra('Alta')">
+            <span class="prio-pill-dot is-alta"></span>
+            Alta
+          </button>
+        </div>
+      </div>
+
       <div class="row-2col">
         <div class="field-group">
-          <label class="field-label" for="compra-prioridade">Prioridade</label>
-          <select id="compra-prioridade" class="soft-input">
-            <option value="Alta">Alta</option>
-            <option value="Média" selected>Média</option>
-            <option value="Baixa">Baixa</option>
-          </select>
+          <label class="field-label" for="compra-prazo">Prazo</label>
+          <input type="date" id="compra-prazo" class="soft-input" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="compra-valor">Valor (R$)</label>
-          <input type="text" id="compra-valor" class="soft-input" inputmode="numeric" oninput="formatarMoeda(this)" placeholder="0,00" />
+          <label class="field-label" for="compra-valor">Valor</label>
+          <div class="compra-val-wrap">
+            <span class="compra-val-prefix">R$</span>
+            <input type="text" id="compra-valor" class="compra-val-input" inputmode="numeric" placeholder="0,00" oninput="formatarMoeda(this)" />
+          </div>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="compra-prazo">Prazo / Data prevista (opcional)</label>
-        <input type="date" id="compra-prazo" class="soft-input" />
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="compra-obs">Observações / Link (opcional)</label>
-        <textarea id="compra-obs" class="soft-input" rows="2" placeholder="Loja, modelo, cupom..."></textarea>
+        <label class="field-label" for="compra-obs">Observações (opcional)</label>
+        <textarea id="compra-obs" class="soft-input" rows="2" placeholder="Link, loja ou detalhes..."></textarea>
       </div>
 
       <div class="modal-center-action-wrap">
