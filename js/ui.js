@@ -9,7 +9,7 @@
     if (!currentUser || e.touches.length !== 1) return;
     if (abaAtual === 'plano-saude') return;
     if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
-    if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
+    if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .finance-hero-card, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     tracking = true;
@@ -682,10 +682,8 @@ function fecharMenuLateral() {
 function atualizarCorBarraStatus() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  const isMel = document.body.classList.contains('melinda-theme');
-  const appTheme = localStorage.getItem('gp_app_theme') || 'petroleo';
-  const melTheme = localStorage.getItem('gp_mel_theme') || 'rosa';
-  meta.setAttribute('content', isMel ? (CORES_META_MEL[melTheme] || '#5c163c') : (CORES_META_APP[appTheme] || '#003842'));
+  const dark = document.body.classList.contains('dark-mode');
+  meta.setAttribute('content', dark ? '#0b1316' : '#f3f8f9');
 }
 
 function aplicarPreferenciasVisuais() {
@@ -985,6 +983,32 @@ function selecionarAnoYP(valor) {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
+})();
+
+function irParaSlideFinancas(idx) {
+  const track = $('finance-hero-track');
+  if (!track) return;
+  haptic(6);
+  track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+  document.querySelectorAll('#finance-hero-dots .fh-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === idx);
+  });
+}
+
+(function initFinanceHeroCarousel() {
+  const track = $('finance-hero-track');
+  if (!track) return;
+  let timer;
+  track.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!track.clientWidth) return;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      document.querySelectorAll('#finance-hero-dots .fh-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === idx);
+      });
+    }, 55);
+  }, { passive: true });
 })();
 
 /* Registro do Service Worker (PWA) */
