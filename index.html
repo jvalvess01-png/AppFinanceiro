@@ -416,7 +416,8 @@
             <button type="button" class="sub-tab-btn" id="subtab-compras" onclick="trocarSubAbaNotas('compras')">Compras</button>
           </div>
           <!-- Sub-aba 1: Anotações Pessoais (Novo Layout) -->
-          <div id="painel-notas-pessoais" style="display:flex; flex-direction:column; gap:16px;">
+          <!-- Sub-aba 1: Anotações Pessoais -->
+          <div id="painel-notas-pessoais" style="display:flex; flex-direction:column; gap:14px;">
             <!-- Barra de Busca + Ditado -->
             <div class="notes-search-bar">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -426,41 +427,10 @@
               </button>
             </div>
 
-            <!-- Barra Compacta de 4 Ações Rápidas -->
-            <div class="notes-quick-row">
-              <button type="button" class="quick-mini-btn" onclick="abrirModalNota(null, 'voz')">
-                <div class="quick-mini-icon">
-                  <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-                </div>
-                <span>Texto</span>
-              </button>
+            <!-- Barra de navegação quando um grupo está expandido -->
+            <div id="notes-group-bar" class="notes-group-bar hidden"></div>
 
-              <button type="button" class="quick-mini-btn accent" onclick="abrirModalNota(null, 'voz')">
-                <div class="quick-mini-icon">
-                  <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
-                </div>
-                <span>Voz</span>
-              </button>
-
-              <button type="button" class="quick-mini-btn" onclick="abrirModalNota(null, 'imagem')">
-                <div class="quick-mini-icon">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                </div>
-                <span>Imagem</span>
-              </button>
-
-              <button type="button" class="quick-mini-btn" onclick="abrirModalNota(null, 'checklist')">
-                <div class="quick-mini-icon">
-                  <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                </div>
-                <span>Checklist</span>
-              </button>
-            </div>
-
-            <!-- Filtros por Tag -->
-            <div class="person-chips" id="notes-tag-chips"></div>
-
-            <!-- Mural de Notas Recentes (2 colunas) -->
+            <!-- Mural de Grupos / Notas (2 colunas) -->
             <div id="lista-notas" class="recent-notes-list"></div>
           </div>
 
@@ -1051,7 +1021,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ANOTAÇÃO (TEXTO, VOZ, OCR, CHECKLIST, TAGS E COR) -->
+  <!-- MODAL: ANOTAÇÃO (TEXTO + VOZ, ANEXOS, CHECKLIST, TAGS E COR) -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
@@ -1060,12 +1030,13 @@
           <h2 class="detail-title" id="modal-nota-titulo">Nova Anotação</h2>
         </div>
         <div class="modal-header-actions">
-          <button type="button" class="modal-icon-btn" id="btn-nota-voz" onclick="alternarDitadoNota()" title="Ditar por voz" aria-label="Ditar por voz">
-            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
-          </button>
-          <label class="modal-icon-btn" title="Extrair texto de imagem (OCR)" aria-label="OCR">
-            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-            <input type="file" id="nota-ocr-input" accept="image/*" class="hidden" onchange="lerTextoImagemNota(this.files)" />
+          <label class="modal-icon-btn" title="Anexar foto ou imagem" aria-label="Anexar foto">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            <input type="file" id="nota-input-img" accept="image/*" multiple class="hidden" onchange="adicionarAnexosNota(this.files)" />
+          </label>
+          <label class="modal-icon-btn" title="Anexar arquivo PDF" aria-label="Anexar PDF">
+            <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+            <input type="file" id="nota-input-pdf" accept="application/pdf" multiple class="hidden" onchange="adicionarAnexosNota(this.files)" />
           </label>
           <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-nota-modal" onclick="excluirNotaDoModal()" title="Excluir anotação" aria-label="Excluir">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
@@ -1086,7 +1057,18 @@
 
       <div class="field-group">
         <label class="field-label" for="nota-texto">Texto</label>
-        <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou toque no microfone para transcrever..."></textarea>
+        <div class="nota-texto-row">
+          <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou segure no botão ao lado para falar..."></textarea>
+          <button type="button" class="nota-voice-card" id="btn-nota-voz" aria-label="Segure ou toque para falar" ontouchstart="event.stopPropagation()">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            <span id="nota-voice-label">Falar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group hidden" id="nota-anexos-wrap">
+        <label class="field-label">Anexos</label>
+        <div id="nota-preview-grid" class="preview-grid"></div>
       </div>
 
       <div class="field-group">
@@ -1122,18 +1104,18 @@
       <div class="field-group">
         <label class="field-label">Cor do cartão</label>
         <div class="color-dots" id="nota-color-dots">
-          <button type="button" class="color-dot-btn active" data-cor="azul" style="background:#e8f4fd;" onclick="selecionarCorNota('azul')"></button>
-          <button type="button" class="color-dot-btn" data-cor="verde" style="background:#eaf7ee;" onclick="selecionarCorNota('verde')"></button>
-          <button type="button" class="color-dot-btn" data-cor="lavanda" style="background:#f1effe;" onclick="selecionarCorNota('lavanda')"></button>
-          <button type="button" class="color-dot-btn" data-cor="ambar" style="background:#fef6e4;" onclick="selecionarCorNota('ambar')"></button>
+          <button type="button" class="color-dot-btn active" data-cor="azul" style="background:#f0f6fb;" onclick="selecionarCorNota('azul')"></button>
+          <button type="button" class="color-dot-btn" data-cor="verde" style="background:#eff8f2;" onclick="selecionarCorNota('verde')"></button>
+          <button type="button" class="color-dot-btn" data-cor="lavanda" style="background:#f4f2fc;" onclick="selecionarCorNota('lavanda')"></button>
+          <button type="button" class="color-dot-btn" data-cor="ambar" style="background:#fdf8ec;" onclick="selecionarCorNota('ambar')"></button>
           <button type="button" class="color-dot-btn" data-cor="branco" style="background:#ffffff; border-color:#cbd5e1;" onclick="selecionarCorNota('branco')"></button>
-          <button type="button" class="color-dot-btn" data-cor="rosa" style="background:#fce4ec;" onclick="selecionarCorNota('rosa')"></button>
-          <button type="button" class="color-dot-btn" data-cor="pessego" style="background:#ffe8d6;" onclick="selecionarCorNota('pessego')"></button>
+          <button type="button" class="color-dot-btn" data-cor="rosa" style="background:#fcf1f5;" onclick="selecionarCorNota('rosa')"></button>
+          <button type="button" class="color-dot-btn" data-cor="pessego" style="background:#fdf3eb;" onclick="selecionarCorNota('pessego')"></button>
         </div>
       </div>
 
       <div class="modal-center-action-wrap">
-        <button type="button" class="modal-circle-action" onclick="salvarNota()" title="Salvar anotação" aria-label="Salvar">
+        <button type="button" class="modal-circle-action" id="btn-salvar-nota" onclick="salvarNota()" title="Salvar anotação" aria-label="Salvar">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
       </div>
@@ -2032,6 +2014,21 @@
           </div>
           <span>Pagos</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR FIXAR / DESAFIXAR GRUPO DE ANOTAÇÕES -->
+  <div id="modal-pin-grupo" class="modal-overlay pin-dialog-overlay" onclick="if(event.target===this) fecharModalPinGrupo()">
+    <div class="pin-dialog-box">
+      <div class="pin-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+      </div>
+      <h3 class="pin-dialog-title" id="pin-grupo-titulo">Fixar grupo no topo?</h3>
+      <p class="pin-dialog-msg" id="pin-grupo-msg">Este grupo aparecerá sempre primeiro no seu mural.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModalPinGrupo()">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="pin-grupo-confirm-btn" onclick="confirmarPinGrupo()">Fixar</button>
       </div>
     </div>
   </div>
