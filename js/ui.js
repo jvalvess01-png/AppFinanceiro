@@ -83,12 +83,17 @@
   overlays.forEach((overlay) => {
     obs.observe(overlay, { attributes: true, attributeFilter: ['class'] });
 
-    // Toque fora (no fundo borrado) fecha qualquer modal
+    // Toque fora (no fundo borrado) só fecha se o toque começou no fundo
+    let iniciouNoFundo = false;
+    overlay.addEventListener('pointerdown', (e) => {
+      iniciouNoFundo = (e.target === overlay);
+    });
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) {
+      if (e.target === overlay && iniciouNoFundo) {
         if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
         overlay.classList.remove('active');
       }
+      iniciouNoFundo = false;
     });
 
     // Arrastar o Bottom Sheet para baixo para fechar
