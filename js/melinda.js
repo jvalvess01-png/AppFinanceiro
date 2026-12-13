@@ -592,24 +592,70 @@ function selecionarQtdDosesNovaVacina(qtd) {
   haptic(6);
 }
 
-function alternarPrimeiraDoseNovaVacina(ativo) {
+let _novaVacStep = 1;
+let _novaVacDoses = [];
+
+function temDadosNaoSalvosNovaVacina() {
+  if ($('vac-novo-nome')?.value.trim()) return true;
+  if (_novaVacStep > 1) return true;
+  return _novaVacDoses.some((d) => d.data_aplicacao || d.data_proxima || d.lote || d.unidade || d.obs);
+}
+
+function tentarFecharNovaVacina() {
   window.fecharTecladoAtivo?.();
-  const wrap = $('vac-primeira-dose-wrap');
-  if (wrap) wrap.classList.toggle('is-open', Boolean(ativo));
-  haptic(6);
-  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
+  if (temDadosNaoSalvosNovaVacina()) {
+    haptic(12);
+    $('modal-descartar-vacina')?.classList.add('active');
+    return;
+  }
+  fecharModal('modal-melinda-vacina');
+}
+
+function fecharModalDescartarVacina() {
+  $('modal-descartar-vacina')?.classList.remove('active');
+}
+
+function confirmarDescartarNovaVacina() {
+  fecharModalDescartarVacina();
+  _novaVacStep = 1;
+  _novaVacDoses = [];
+  fecharModal('modal-melinda-vacina');
+}
+
+function sincronizarDosesNovaVacina(qtd) {
+  const total = Math.max(1, Math.min(6, parseInt(qtd, 10) || 1));
+  const lista = [];
+
+  for (let i = 0; i < total; i++) {
+    const existente = _novaVacDoses[i];
+    const nomePadrao = total === 1 ? 'Dose única' : `${i + 1}ª Dose`;
+
+    if (existente) {
+      let nomeFinal = existente.nome;
+      if (total > 1 && i === 0 && nomeFinal === 'Dose única') nomeFinal = '1ª Dose';
+      else if (total === 1 && i === 0 && nomeFinal === '1ª Dose') nomeFinal = 'Dose única';
+      lista.push({ ...existente, nome: nomeFinal });
+    } else {
+      lista.push({ nome: nomePadrao, data_aplicacao: '', data_proxima: '', lote: '', unidade: '', obs: '' });
+    }
+  }
+  _novaVacDoses = lista;
 }
 
 function abrirModalNovaVacina() {
+  _novaVacStep = 1;
+  _novaVacDoses = [];
+
   $('vac-novo-nome').value = '';
   selecionarCategoriaNovaVacina('Outras Vacinas');
   selecionarQtdDosesNovaVacina(1);
-  if ($('vac-novo-aplicada')) $('vac-novo-aplicada').checked = false;
-  $('vac-primeira-dose-wrap')?.classList.remove('is-open');
-  if ($('vac-novo-data')) $('vac-novo-data').value = '';
-  if ($('vac-novo-prox')) $('vac-novo-prox').value = '';
-  if ($('vac-novo-lote')) $('vac-novo-lote').value = '';
-  popularSelectUnidadeVacina('vac-novo-unidade', '');
+
+  $('vac-novo-kicker').textContent = 'Caderneta • 1 de 2';
+  $('vac-novo-modal-titulo').textContent = 'Nova Vacina';
+  $('btn-vac-novo-voltar')?.classList.add('hidden');
+  $('vac-novo-step-1')?.classList.remove('hidden');
+  $('vac-novo-step-2')?.classList.add('hidden');
+  $('vac-novo-step-3')?.classList.add('hidden');
 
   $('modal-melinda-vacina').classList.add('active');
   requestAnimationFrame(() => {
@@ -618,42 +664,187 @@ function abrirModalNovaVacina() {
   });
 }
 
+function renderizarDosesNovaVacina() {
+  const el = $('vac-novo-doses-lista');
+  if (!el) return;
+  el.innerHTML = _novaVacDoses.map((d, idx) => {
+    const aplicada = Boolean(d.data_aplicacao);
+    const detalhes = [
+      d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '',
+      d.unidade ? escHtml(d.unidade) : '',
+      d.lote ? `Lote ${escHtml(d.lote)}` : ''
+    ].filter(Boolean).join(' • ');
+
+    return `
+      <div class="dose-card ${aplicada ? 'is-applied' : 'is-pending'}" onclick="abrirFormDoseNovaVacina(${idx})">
+        <div class="dose-status-dot ${aplicada ? 'is-done' : ''}" aria-hidden="true">
+          ${aplicada ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+        </div>
+        <div class="dose-card-body">
+          <div class="dose-card-title">${escHtml(d.nome)}</div>
+          ${aplicada
+            ? `
+              <div class="dose-card-meta">${detalhes}</div>
+              ${d.data_proxima ? `<div class="dose-card-next">Próxima: ${formatarDataBR(d.data_proxima)}</div>` : ''}
+              ${d.obs ? `<div class="dose-card-obs">${escHtml(d.obs)}</div>` : ''}
+            `
+            : `<div class="dose-card-hint">Toque para registrar aplicação</div>`
+          }
+        </div>
+        <svg class="dose-card-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </div>`;
+  }).join('');
+}
+
+function avancarParaDosesNovaVacina() {
+  const nome = $('vac-novo-nome').value.trim();
+  if (!nome) {
+    $('vac-novo-nome').focus();
+    return showToast('Informe o nome da vacina.');
+  }
+
+  window.fecharTecladoAtivo?.();
+  sincronizarDosesNovaVacina($('vac-novo-qtd').value);
+  renderizarDosesNovaVacina();
+
+  animarAlturaModalMelinda('#modal-melinda-vacina', () => {
+    _novaVacStep = 2;
+    $('vac-novo-kicker').textContent = 'Doses • 2 de 2';
+    $('vac-novo-modal-titulo').textContent = nome;
+    $('btn-vac-novo-voltar')?.classList.remove('hidden');
+    $('vac-novo-step-1')?.classList.add('hidden');
+    $('vac-novo-step-3')?.classList.add('hidden');
+    $('vac-novo-step-2')?.classList.remove('hidden');
+    aplicarAnimacaoDirecional($('vac-novo-step-2'), 'anim-push-in');
+  });
+
+  haptic(8);
+  window._empilharHistorico?.();
+}
+
+function abrirFormDoseNovaVacina(idx) {
+  const d = _novaVacDoses[idx];
+  if (!d) return;
+  window.fecharTecladoAtivo?.();
+
+  $('vac-novo-dose-idx').value = idx;
+  $('vac-novo-dose-heading').textContent = d.nome;
+  $('vac-novo-dose-nome').value = d.nome || '';
+  $('vac-novo-data').value = d.data_aplicacao || '';
+  $('vac-novo-prox').value = d.data_proxima || '';
+  $('vac-novo-lote').value = d.lote || '';
+  $('vac-novo-obs').value = d.obs || '';
+  popularSelectUnidadeVacina('vac-novo-unidade', d.unidade || '');
+
+  animarAlturaModalMelinda('#modal-melinda-vacina', () => {
+    _novaVacStep = 3;
+    $('vac-novo-kicker').textContent = 'Registrar dose';
+    $('vac-novo-step-2')?.classList.add('hidden');
+    $('vac-novo-step-3')?.classList.remove('hidden');
+    aplicarAnimacaoDirecional($('vac-novo-step-3'), 'anim-push-in');
+  });
+
+  haptic(6);
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
+}
+
+function aplicarDoseNovaVacina() {
+  const idx = parseInt($('vac-novo-dose-idx').value, 10);
+  if (isNaN(idx) || !_novaVacDoses[idx]) return;
+
+  const nomeDose = $('vac-novo-dose-nome').value.trim();
+  if (!nomeDose) {
+    $('vac-novo-dose-nome').focus();
+    return showToast('Informe o nome da dose.');
+  }
+
+  const unidade = ($('vac-novo-unidade')?.value || '').trim();
+  if (unidade) registrarUnidadeVacinaLocal(unidade);
+
+  _novaVacDoses[idx] = {
+    nome: nomeDose,
+    data_aplicacao: $('vac-novo-data')?.value || '',
+    data_proxima: $('vac-novo-prox')?.value || '',
+    lote: ($('vac-novo-lote')?.value || '').trim(),
+    unidade,
+    obs: ($('vac-novo-obs')?.value || '').trim()
+  };
+
+  renderizarDosesNovaVacina();
+  haptic(8);
+  voltarEtapaNovaVacina();
+}
+
+function voltarEtapaNovaVacina() {
+  window.fecharTecladoAtivo?.();
+
+  if (_novaVacStep === 3) {
+    animarAlturaModalMelinda('#modal-melinda-vacina', () => {
+      _novaVacStep = 2;
+      $('vac-novo-kicker').textContent = 'Doses • 2 de 2';
+      $('vac-novo-step-3')?.classList.add('hidden');
+      $('vac-novo-step-2')?.classList.remove('hidden');
+      aplicarAnimacaoDirecional($('vac-novo-step-2'), 'anim-pop-in');
+    });
+    return;
+  }
+
+  if (_novaVacStep === 2) {
+    animarAlturaModalMelinda('#modal-melinda-vacina', () => {
+      _novaVacStep = 1;
+      $('vac-novo-kicker').textContent = 'Caderneta • 1 de 2';
+      $('vac-novo-modal-titulo').textContent = 'Nova Vacina';
+      $('btn-vac-novo-voltar')?.classList.add('hidden');
+      $('vac-novo-step-2')?.classList.add('hidden');
+      $('vac-novo-step-1')?.classList.remove('hidden');
+      aplicarAnimacaoDirecional($('vac-novo-step-1'), 'anim-pop-in');
+    });
+    requestAnimationFrame(() => window.atualizarSwapIndicadores?.(true));
+  }
+}
+
 async function salvarNovaVacina() {
   const nome = $('vac-novo-nome').value.trim();
-  if (!nome) { $('vac-novo-nome').focus(); return showToast('Informe o nome da vacina.'); }
+  if (!nome) {
+    voltarEtapaNovaVacina();
+    return showToast('Informe o nome da vacina.');
+  }
 
-  const qtd = Math.max(1, Math.min(6, parseInt($('vac-novo-qtd').value, 10) || 1));
-  const jaAplicou = Boolean($('vac-novo-aplicada')?.checked);
-  const corPadrao = getComputedStyle(document.body).getPropertyValue('--mel-primary').trim() || '#cc5295';
+  const btn = $('btn-salvar-nova-vacina');
+  const iconOrig = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-spinner"></span>';
+  }
 
-  const doses = Array.from({ length: qtd }, (_, i) => {
-    const nomeDose = qtd === 1 ? 'Dose única' : `${i + 1}ª Dose`;
-    if (i === 0 && jaAplicou) {
-      const unid = ($('vac-novo-unidade')?.value || '').trim();
-      if (unid) registrarUnidadeVacinaLocal(unid);
-      return {
-        nome: nomeDose,
-        data_aplicacao: $('vac-novo-data')?.value || '',
-        data_proxima: $('vac-novo-prox')?.value || '',
-        lote: ($('vac-novo-lote')?.value || '').trim(),
-        unidade: unid,
-        obs: ''
-      };
+  try {
+    if (_novaVacDoses.length === 0) {
+      sincronizarDosesNovaVacina($('vac-novo-qtd').value);
     }
-    return { nome: nomeDose, data_aplicacao: '', lote: '', unidade: '', data_proxima: '', obs: '' };
-  });
+    const corPadrao = getComputedStyle(document.body).getPropertyValue('--mel-primary').trim() || '#cc5295';
 
-  const { error } = await sb.from('melinda_vacinas').insert({
-    nome,
-    faixa: $('vac-novo-faixa').value || 'Outras Vacinas',
-    cor: corPadrao,
-    ordem: melindaVacinas.length,
-    doses
-  });
-  if (error) return showToast('Erro ao adicionar vacina.');
-  fecharModal('modal-melinda-vacina');
-  showToast('Vacina adicionada à caderneta!');
-  await carregarTodosOsDados();
+    const { error } = await sb.from('melinda_vacinas').insert({
+      nome,
+      faixa: $('vac-novo-faixa').value || 'Outras Vacinas',
+      cor: corPadrao,
+      ordem: melindaVacinas.length,
+      doses: _novaVacDoses
+    });
+    if (error) throw error;
+
+    _novaVacStep = 1;
+    _novaVacDoses = [];
+    fecharModal('modal-melinda-vacina');
+    showToast('Vacina adicionada à caderneta!');
+    await carregarTodosOsDados();
+  } catch {
+    showToast('Erro ao adicionar vacina.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = iconOrig;
+    }
+  }
 }
 
 function animarAlturaModalMelinda(modalSelector, fnTroca) {
