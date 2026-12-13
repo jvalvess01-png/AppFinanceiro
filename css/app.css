@@ -5503,3 +5503,58 @@ body.dark-mode .mel-vac-summary {
 body.dark-mode .mel-next-dose-card {
   border-top-color: var(--border) !important;
 }
+
+/* ==========================================================================
+   HERO BANNER: RODAPÉ DE STATUS MINIMALISTA (LINHA ÚNICA)
+   ========================================================================== */
+.fh-status-wrap {
+  padding: 10px 22px 0;
+}
+
+.fh-status-line {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-main);
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  transition: opacity 0.16s ease;
+}
+.fh-status-line:active {
+  opacity: 0.72;
+}
+
+.fh-status-text {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.74);
+  letter-spacing: 0.01em;
+}
+
+.fh-status-val {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: filter 0.22s ease;
+}
+
+.fh-status-line.is-all-paid .fh-status-text {
+  color: #6ee7b7;
+}
+
+.fh-status-line.is-empty .fh-status-text {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+body.privacy-mode .fh-status-val {
+  filter: blur(6px);
+  user-select: none;
+}
