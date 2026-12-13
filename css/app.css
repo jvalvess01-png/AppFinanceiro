@@ -5936,3 +5936,112 @@ body.melinda-theme #btn-melinda-config {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   ANOTAÇÕES CLEAN (CABEÇALHO FLAT + SUB-ABAS + PÍLULAS COMPACTAS + PASTÉIS)
+   ========================================================================== */
+
+/* 1. Botão voltar circular flat (sem borda) */
+.plano-back-btn {
+  background: var(--surface-subtle) !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-sec) !important;
+}
+.plano-back-btn:hover {
+  background: var(--border) !important;
+  color: var(--text-main) !important;
+}
+
+/* 2. Sub-abas (Notas | Compras) com alto contraste e indicador elástico */
+#aba-notas .sub-tabs {
+  background: var(--surface-subtle);
+  border: none;
+  border-radius: 14px;
+  padding: 4px;
+}
+#aba-notas .sub-tab-btn {
+  border-radius: 10px;
+  color: var(--text-sec);
+  padding: 9px 12px;
+}
+#aba-notas .sub-tab-btn.active {
+  background: var(--hero-bg);
+  color: #ffffff;
+  box-shadow: none;
+}
+#aba-notas .sub-tabs .swap-indicator {
+  background: var(--hero-bg);
+  border-radius: 10px;
+  box-shadow: none;
+}
+body.dark-mode #aba-notas .sub-tab-btn.active,
+body.dark-mode #aba-notas .sub-tabs .swap-indicator {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* 3. Ações rápidas em pílulas horizontais compactas e neutras */
+.notes-quick-row {
+  display: flex !important;
+  gap: 8px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.notes-quick-row::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-mini-btn,
+.quick-mini-btn.accent {
+  flex: 1 0 auto;
+  flex-direction: row !important;
+  justify-content: center;
+  gap: 6px !important;
+  padding: 8px 12px !important;
+  border-radius: 12px !important;
+  background: var(--surface-subtle) !important;
+  border: none !important;
+  color: var(--text-sec) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+.quick-mini-btn:hover,
+.quick-mini-btn.accent:hover {
+  background: var(--border) !important;
+  color: var(--text-main) !important;
+  transform: none;
+}
+
+.quick-mini-icon,
+.quick-mini-btn.accent .quick-mini-icon {
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  color: var(--text-sec) !important;
+  border-radius: 0 !important;
+}
+.quick-mini-icon svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* 4. Pino de fixar discreto quando não fixado */
+.note-pin-btn:not(.pinned) {
+  background: transparent;
+  opacity: 0.38;
+}
+.note-pin-btn:not(.pinned):hover {
+  opacity: 0.85;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 5. Tons pastéis ainda mais suaves e harmônicos */
+.note-bg-azul { background: #f0f6fb; }
+.note-bg-verde { background: #eff8f2; }
+.note-bg-lavanda { background: #f4f2fc; }
+.note-bg-ambar { background: #fdf8ec; }
+.note-bg-rosa { background: #fcf1f5; }
+.note-bg-pessego { background: #fdf3eb; }
