@@ -278,6 +278,14 @@
             </div>
 
             <div class="fh-dots" id="finance-hero-dots" aria-label="Alternar indicadores">
+              <div class="fh-status-wrap">
+                <button type="button" class="fh-status-pill" id="hero-status-pill" onclick="mostrarDetalhesStatusDespesas()" aria-label="Ver percentual pendente das despesas">
+                  <span class="fh-status-pct" id="hero-status-pct">0%</span>
+                  <div class="fh-status-track" aria-hidden="true">
+                    <div class="fh-status-fill" id="hero-status-fill" style="width: 0%;"></div>
+                  </div>
+                </button>
+              </div>  
               <button type="button" class="fh-dot active" onclick="irParaSlideFinancas(0)" aria-label="Ver líquido e despesas"></button>
               <button type="button" class="fh-dot" onclick="irParaSlideFinancas(1)" aria-label="Ver salário e Caju"></button>
             </div>
@@ -288,75 +296,66 @@
       <!-- SEÇÃO INFERIOR -->
       <div class="lower-content">
         <!-- PÁGINA 1: VISÃO GERAL -->
+        <!-- PÁGINA 1: VISÃO GERAL -->
         <section id="aba-visao-geral" class="tab-view active">
-          <div class="charts-grid">
-            <div class="card">
-              <h3 class="section-title title-with-icon" style="margin-bottom: 2px;">
-                <svg class="section-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                Status das Despesas
-              </h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Pago vs. Pendente no período</p>
-              <div class="battery-health-wrap" id="battery-status-wrap" onclick="mostrarDetalhesStatusDespesas()" role="button" tabindex="0" aria-label="Ver detalhes do status das despesas">
-                <div class="bh-metrics-row">
-                  <div class="bh-left">
-                    <span class="bh-pct" id="status-pct-label">0%</span>
-                    <span class="bh-pill" id="status-pill-label">Pago</span>
+          <div class="card">
+            <h3 class="section-title title-with-icon" style="margin-bottom: 2px;">
+              <svg class="section-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              Despesas por Categoria
+            </h3>
+            <p class="section-sub" style="margin-bottom: 14px;">Maior despesa em destaque no período</p>
+            <div id="lista-categorias-breakdown" class="cat-breakdown-list"></div>
+          </div>
+
+          <div class="consumo-section">
+            <div class="consumo-tabs" id="consumo-tabs" role="tablist" aria-label="Alternar gráfico de consumo">
+              <button type="button" class="consumo-tab-btn active" onclick="irParaSlideConsumo(0)">Energia</button>
+              <button type="button" class="consumo-tab-btn" onclick="irParaSlideConsumo(1)">Água</button>
+            </div>
+
+            <div class="consumo-carousel" id="consumo-carousel">
+              <div class="consumo-slide">
+                <div class="consumo-header">
+                  <div>
+                    <h3 class="section-title title-with-icon">
+                      <svg class="section-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consumo • Energia
+                    </h3>
+                    <p class="section-sub">Toque nas barras para mais detalhes</p>
                   </div>
-                  <span class="bh-pending-label" id="status-pending-label">Sem despesas</span>
+                  <span class="unit-pill">R$</span>
                 </div>
+                <div class="chart-box"><canvas id="chart-energia"></canvas></div>
+                <div class="custom-legend">
+                  <span class="legend-item"><span class="legend-dot" id="dot-legenda-energia" style="background:var(--primary);"></span>Consumo</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
+                  <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span></span>
+                </div>
+              </div>
 
-                <div class="bh-battery">
-                  <div class="bh-body" id="bh-bars-container"></div>
-                  <div class="bh-nub" aria-hidden="true"></div>
+              <div class="consumo-slide">
+                <div class="consumo-header">
+                  <div>
+                    <h3 class="section-title title-with-icon">
+                      <svg class="section-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                      Consumo • Água
+                    </h3>
+                    <p class="section-sub">Toque nas barras para mais detalhes</p>
+                  </div>
+                  <span class="unit-pill">R$</span>
+                </div>
+                <div class="chart-box"><canvas id="chart-agua"></canvas></div>
+                <div class="custom-legend">
+                  <span class="legend-item"><span class="legend-dot" id="dot-legenda-agua" style="background:var(--hero-mid);"></span>Consumo</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
+                  <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span></span>
                 </div>
               </div>
             </div>
 
-            <div class="card">
-              <h3 class="section-title title-with-icon" style="margin-bottom: 2px;">
-                <svg class="section-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                Despesas por Categoria
-              </h3>
-              <p class="section-sub" style="margin-bottom: 14px;">Maior despesa em destaque no período</p>
-              <div id="lista-categorias-breakdown" class="cat-breakdown-list"></div>
-            </div>
-
-            <div class="card">
-              <div class="consumo-header">
-                <div>
-                  <h3 class="section-title title-with-icon">
-                    <svg class="section-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                    Histórico de consumo • Energia
-                  </h3>
-                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
-                </div>
-                <span class="unit-pill">R$</span>
-              </div>
-              <div class="chart-box"><canvas id="chart-energia"></canvas></div>
-              <div class="custom-legend">
-                <span class="legend-item"><span class="legend-dot" id="dot-legenda-energia" style="background:var(--primary);"></span>Consumo</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
-                <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span></span>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="consumo-header">
-                <div>
-                  <h3 class="section-title title-with-icon">
-                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
-                    Histórico de consumo • Água
-                  </h3>
-                  <p class="section-sub">Toque nas barras para mais detalhes.</p>
-                </div>
-                <span class="unit-pill">R$</span>
-              </div>
-              <div class="chart-box"><canvas id="chart-agua"></canvas></div>
-              <div class="custom-legend">
-                <span class="legend-item"><span class="legend-dot" id="dot-legenda-agua" style="background:var(--hero-mid);"></span>Consumo</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
-                <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span></span>
-              </div>
+            <div class="consumo-dots" id="consumo-dots" aria-hidden="true">
+              <button type="button" class="consumo-dot active" onclick="irParaSlideConsumo(0)"></button>
+              <button type="button" class="consumo-dot" onclick="irParaSlideConsumo(1)"></button>
             </div>
           </div>
         </section>
