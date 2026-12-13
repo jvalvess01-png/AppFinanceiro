@@ -4922,3 +4922,37 @@ body.dark-mode .mobile-nav {
 .cat-breakdown-list {
   gap: 16px;
 }
+
+/* ==========================================================================
+   SELETOR DE MÊS CLEAN (CINZA CLARO --surface-subtle • SEM SUBTEXTO)
+   ========================================================================== */
+.month-nav-pill .dp-nav-btn,
+.month-nav-pill .month-nav-center {
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-subtle) !important;
+  color: var(--text-main);
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.month-nav-pill .dp-nav-btn {
+  width: 44px;
+  color: var(--text-sec);
+}
+
+.month-nav-pill .month-nav-center {
+  padding: 0 14px;
+}
+
+.month-nav-pill .month-nav-title {
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.month-nav-pill .dp-nav-btn:hover,
+.month-nav-pill .month-nav-center:hover {
+  filter: none;
+  background: var(--border) !important;
+}
