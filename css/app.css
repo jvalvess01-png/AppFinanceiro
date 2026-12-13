@@ -7004,3 +7004,44 @@ body.dark-mode .mel-seg-pill.active {
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+/* ==========================================================================
+   PALETA TROPICAL SUNRISE + PINK SORBET (ACENTOS E CONTRASTE)
+   ========================================================================== */
+
+/* Destaques amarelos/âmbar pontuais (Total Caju no Hero e indicador de prioridade média) */
+.fh-sub-label.is-caju,
+.fh-sub-val.caju,
+.dock-value.caju {
+  color: var(--caju-bright, #ffbf69) !important;
+}
+
+.wish-prio-dot.is-media,
+.prio-pill-dot.is-media {
+  background: var(--caju-accent, #ff9f1c);
+}
+
+/* Contraste nítido de ícones/badges sobre #FADDE1 (Pink Sorbet) no modo claro */
+body:not(.dark-mode) .vac-card .vac-badge:not(.is-complete):not(.badge-completa),
+body:not(.dark-mode) .mel-prog-pct,
+body:not(.dark-mode) .mel-next-kicker {
+  color: var(--mel-dark) !important;
+}
+
+body:not(.dark-mode).melinda-theme .header-logo,
+body:not(.dark-mode).melinda-theme #btn-melinda-config {
+  color: var(--mel-dark) !important;
+}
+
+/* Botão "+" com sombra suave combinando com o tema ativo */
+.mob-fab {
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--fab-grad) 55%, transparent);
+}
+body.melinda-theme .mob-fab {
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--mel-primary) 55%, transparent);
+}
+
+/* Grade 3x2 mais espaçosa para as 6 opções de tema nas Configurações */
+.theme-swatches {
+  grid-template-columns: repeat(3, 1fr);
+}
