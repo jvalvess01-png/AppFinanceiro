@@ -1058,3 +1058,136 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+/* ==========================================================================
+   MOTOR DE MICRO-ANIMAÇÕES: INDICADOR DESLIZANTE ELÁSTICO (SWAP PILL)
+   ========================================================================== */
+(function initSwapIndicators() {
+  const SELECTORS = [
+    { container: '.mobile-nav', item: '.mob-btn' },
+    { container: '.consumo-tabs', item: '.consumo-tab-btn' },
+    { container: '.person-chips', item: '.person-chip' },
+    { container: '.melinda-nav-cards', item: '.melinda-nav-card' },
+    { container: '.sub-tabs', item: '.sub-tab-btn' },
+    { container: '.reg-type-pills', item: '.reg-type-pill' }
+  ];
+
+  const lastRects = new WeakMap();
+  const isInternal = new WeakSet();
+
+  function getOrCreateIndicator(container) {
+    let ind = container.querySelector(':scope > .swap-indicator');
+    if (!ind) {
+      isInternal.add(container);
+      ind = document.createElement('span');
+      ind.className = 'swap-indicator';
+      ind.setAttribute('aria-hidden', 'true');
+      container.prepend(ind);
+      setTimeout(() => isInternal.delete(container), 0);
+    }
+    return ind;
+  }
+
+  function applyRect(ind, rect) {
+    ind.style.width = `${rect.width}px`;
+    ind.style.height = `${rect.height}px`;
+    ind.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
+    ind.style.opacity = '1';
+  }
+
+  function updateContainer(container, itemSel, instant = false) {
+    if (!container) return;
+    const active = container.querySelector(`:scope > ${itemSel}.active`);
+    if (!active || active.offsetWidth === 0 || active.offsetHeight === 0) return;
+
+    const target = {
+      left: active.offsetLeft,
+      top: active.offsetTop,
+      width: active.offsetWidth,
+      height: active.offsetHeight
+    };
+
+    const prev = lastRects.get(container);
+    const hadIndicator = Boolean(container.querySelector(':scope > .swap-indicator'));
+    const ind = getOrCreateIndicator(container);
+    container.classList.add('has-swap-ready');
+
+    // Se o container foi reconstruído via innerHTML (ex: chips de Saúde),
+    // reposiciona no local anterior sem animação e desliza suavemente até o novo.
+    if (!hadIndicator && prev && !instant) {
+      ind.classList.add('is-instant');
+      applyRect(ind, prev);
+      void ind.offsetWidth;
+      ind.classList.remove('is-instant');
+      applyRect(ind, target);
+    } else if (instant || !prev) {
+      ind.classList.add('is-instant');
+      applyRect(ind, target);
+      void ind.offsetWidth;
+      ind.classList.remove('is-instant');
+    } else {
+      applyRect(ind, target);
+    }
+
+    lastRects.set(container, target);
+  }
+
+  function syncAll(instant = false) {
+    SELECTORS.forEach(({ container: cSel, item: iSel }) => {
+      document.querySelectorAll(cSel).forEach((el) => updateContainer(el, iSel, instant));
+    });
+  }
+
+  const ro = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver((entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+          const cfg = SELECTORS.find((s) => el.matches(s.container));
+          if (cfg && entry.contentRect.width > 0) {
+            updateContainer(el, cfg.item, !lastRects.has(el));
+          }
+        });
+      })
+    : null;
+
+  function bindAll() {
+    SELECTORS.forEach(({ container: cSel, item: iSel }) => {
+      document.querySelectorAll(cSel).forEach((el) => {
+        if (el.dataset.swapBound) return;
+        el.dataset.swapBound = '1';
+
+        const mo = new MutationObserver((mutations) => {
+          if (isInternal.has(el)) return;
+          const relevant = mutations.some((m) => {
+            if (m.type === 'attributes') return m.target !== el && !m.target.classList?.contains('swap-indicator');
+            return true;
+          });
+          if (relevant) requestAnimationFrame(() => updateContainer(el, iSel, false));
+        });
+
+        mo.observe(el, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class']
+        });
+
+        if (ro) ro.observe(el);
+        updateContainer(el, iSel, true);
+      });
+    });
+  }
+
+  window.atualizarSwapIndicadores = syncAll;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindAll);
+  } else {
+    bindAll();
+  }
+
+  window.addEventListener('resize', () => syncAll(true));
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => syncAll(true));
+  }
+})();
