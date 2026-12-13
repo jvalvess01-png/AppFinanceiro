@@ -398,17 +398,29 @@ function rotuloContagemSaude(dataStr) {
   return '';
 }
 
-function renderizarSaude() {
+function renderizarSaude(direcaoFiltro = 0) {
   const pessoasFixas = ['Todos', 'João', 'Ana B.', 'Melinda'];
   const pessoasSet = new Set(pessoasFixas);
   historicoSaude.forEach((s) => { if (s.pessoa) pessoasSet.add(s.pessoa); });
   if (!pessoasSet.has(filtroPessoaSaude)) filtroPessoaSaude = 'Todos';
 
-  $('saude-person-chips').innerHTML = Array.from(pessoasSet).map((p) => `
-    <button type="button" class="person-chip ${filtroPessoaSaude === p ? 'active' : ''}" onclick="filtrarPessoaSaude('${escHtml(p)}')">
-      ${escHtml(p)}
-    </button>
-  `).join('');
+  const pessoasArr = Array.from(pessoasSet);
+  const chipsWrap = $('saude-person-chips');
+  const chavePessoas = pessoasArr.join('|');
+
+  // Só recria os botões se a lista de pessoas mudou (evita piscar a pílula elástica)
+  if (chipsWrap.dataset.pessoasKey !== chavePessoas) {
+    chipsWrap.dataset.pessoasKey = chavePessoas;
+    chipsWrap.innerHTML = pessoasArr.map((p) => `
+      <button type="button" class="person-chip ${filtroPessoaSaude === p ? 'active' : ''}" data-pessoa="${escHtml(p)}" onclick="filtrarPessoaSaude('${escHtml(p)}')">
+        ${escHtml(p)}
+      </button>
+    `).join('');
+  } else {
+    chipsWrap.querySelectorAll('.person-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pessoa === filtroPessoaSaude);
+    });
+  }
 
   const agora = Date.now();
   const filtrados = filtroPessoaSaude === 'Todos'
@@ -424,60 +436,105 @@ function renderizarSaude() {
     .sort((a, b) => dataHoraTimestamp(b) - dataHoraTimestamp(a));
 
   const heroSaude = $('saude-hero-body');
+  const alturaAntes = direcaoFiltro !== 0 ? heroSaude.offsetHeight : 0;
   const prox = proximos[0];
+
+  const animHeroCls = direcaoFiltro > 0
+    ? 'saude-swap-right'
+    : (direcaoFiltro < 0 ? 'saude-swap-left' : '');
+
   if (prox) {
     const mapsUrl = prox.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prox.endereco)}` : '';
     const countdown = rotuloContagemSaude(prox.data);
     heroSaude.onclick = () => abrirModalDetalhesSaude(prox.id);
     heroSaude.classList.add('is-clickable');
     heroSaude.innerHTML = `
-      <div class="hero-saude-top">
-        <span class="hero-saude-kicker">Próximo Compromisso</span>
-        <span class="hero-period-chip">${escHtml(prox.pessoa)}</span>
+      <div class="saude-hero-inner ${animHeroCls}">
+        <div class="hero-saude-top">
+          <span class="hero-saude-kicker">Próximo Compromisso</span>
+          <span class="hero-period-chip">${escHtml(prox.pessoa)}</span>
+        </div>
+        <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
+        <div class="hero-saude-meta">
+          <span>${formatarDataCurtaSaude(prox.data)}${prox.hora ? ` • ${escHtml(prox.hora)}` : ''}${countdown ? `<span class="saude-countdown">${countdown}</span>` : ''}</span>
+          ${prox.medico ? `<span>${escHtml(prox.medico)}</span>` : ''}
+        </div>
+        ${mapsUrl ? `
+          <div class="hero-saude-actions">
+            <a class="hero-maps-pill" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              Ver rota
+            </a>
+          </div>` : ''}
       </div>
-      <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
-      <div class="hero-saude-meta">
-        <span>${formatarDataCurtaSaude(prox.data)}${prox.hora ? ` • ${escHtml(prox.hora)}` : ''}${countdown ? `<span class="saude-countdown">${countdown}</span>` : ''}</span>
-        ${prox.medico ? `<span>${escHtml(prox.medico)}</span>` : ''}
-      </div>
-      ${mapsUrl ? `
-        <div class="hero-saude-actions">
-          <a class="hero-maps-pill" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            Ver rota
-          </a>
-        </div>` : ''}
     `;
   } else {
     heroSaude.onclick = null;
     heroSaude.classList.remove('is-clickable');
     heroSaude.innerHTML = `
-      <div class="hero-saude-top">
-        <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
-        <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
+      <div class="saude-hero-inner ${animHeroCls}">
+        <div class="hero-saude-top">
+          <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
+          <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
+        </div>
+        <div class="hero-saude-title">Nenhum agendamento futuro</div>
+        <div class="hero-saude-meta"><span>Tudo em dia por aqui.</span></div>
       </div>
-      <div class="hero-saude-title">Nenhum agendamento futuro</div>
-      <div class="hero-saude-meta"><span>Tudo em dia por aqui.</span></div>
     `;
   }
 
-  $('lista-saude-proximos').innerHTML = proximos.length === 0
+  // Transição suave de altura do Hero Card (evita salto brusco quando entra/sai o botão "Ver rota")
+  if (alturaAntes > 0) {
+    heroSaude.style.height = '';
+    const alturaDepois = heroSaude.offsetHeight;
+    if (alturaAntes !== alturaDepois) {
+      heroSaude.style.height = `${alturaAntes}px`;
+      heroSaude.style.overflow = 'hidden';
+      void heroSaude.offsetHeight;
+      heroSaude.style.transition = 'height 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      heroSaude.style.height = `${alturaDepois}px`;
+      clearTimeout(heroSaude._hTimer);
+      heroSaude._hTimer = setTimeout(() => {
+        heroSaude.style.height = '';
+        heroSaude.style.overflow = '';
+        heroSaude.style.transition = '';
+      }, 300);
+    }
+  }
+
+  const listaProx = $('lista-saude-proximos');
+  listaProx.innerHTML = proximos.length === 0
     ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma consulta ou exame agendado.</p>`
     : proximos.map((s) => montarLinhaSaudeHTML(s, false)).join('');
 
   const histCountEl = $('saude-hist-count');
-  if (histCountEl) histCountEl.textContent = historico.length > 0 ? `• ${historico.length}` : ''; 
-   
-  $('lista-saude-historico').innerHTML = historico.length === 0
+  if (histCountEl) histCountEl.textContent = historico.length > 0 ? `• ${historico.length}` : '';
+
+  const listaHist = $('lista-saude-historico');
+  listaHist.innerHTML = historico.length === 0
     ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum registro anterior encontrado.</p>`
     : historico.map((s) => montarLinhaSaudeHTML(s, true)).join('');
+
+  if (direcaoFiltro !== 0) {
+    const clsLista = direcaoFiltro > 0 ? 'saude-swap-right' : 'saude-swap-left';
+    [listaProx, listaHist].forEach((el) => {
+      el.classList.remove('saude-swap-right', 'saude-swap-left');
+      void el.offsetWidth;
+      el.classList.add(clsLista);
+    });
+  }
 }
 
 function filtrarPessoaSaude(pessoa) {
   if (filtroPessoaSaude === pessoa) return;
+  const chips = Array.from(document.querySelectorAll('#saude-person-chips .person-chip'));
+  const idxAnt = chips.findIndex((b) => b.dataset.pessoa === filtroPessoaSaude);
+  const idxNovo = chips.findIndex((b) => b.dataset.pessoa === pessoa);
+  const direcao = (idxAnt >= 0 && idxNovo >= 0) ? (idxNovo > idxAnt ? 1 : -1) : 1;
+
+  haptic(6);
   filtroPessoaSaude = pessoa;
-  renderizarSaude();
-  aplicarAnimacaoDirecional($('saude-hero-body'), 'anim-crossfade');
+  renderizarSaude(direcao);
 }
 
 function montarLinhaSaudeHTML(s, isPast) {
