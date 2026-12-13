@@ -105,6 +105,10 @@ function formatarMesRefCurto(mesRef) {
   return `${MESES_CURTOS[m] || m}/${String(a || '').slice(-2)}`;
 }
 
+let melDocsExistentes = [];
+let melDocsRemovidos = [];
+let melNovosDocs = [];
+
 function obterMedidasAtuaisMelinda(perfil) {
   const ordenados = [...(melindaCrescimento || [])]
     .filter((c) => c && c.mes_ref)
@@ -112,6 +116,7 @@ function obterMedidasAtuaisMelinda(perfil) {
 
   const regAltura = ordenados.find((c) => c.comprimento !== null && c.comprimento !== '' && c.comprimento !== undefined);
   const regPeso = ordenados.find((c) => c.peso !== null && c.peso !== '' && c.peso !== undefined);
+  const regPc = ordenados.find((c) => c.pc !== null && c.pc !== '' && c.pc !== undefined);
 
   const altura = regAltura
     ? `${formatarNumeroMedicao(regAltura.comprimento)} cm`
@@ -121,21 +126,23 @@ function obterMedidasAtuaisMelinda(perfil) {
     ? `${formatarNumeroMedicao(regPeso.peso)} kg`
     : (perfil.peso_kg ? `${escHtml(perfil.peso_kg)} kg` : '—');
 
-  const mesMaisRecente = [regAltura?.mes_ref, regPeso?.mes_ref].filter(Boolean).sort().pop();
+  const pc = regPc ? `${formatarNumeroMedicao(regPc.pc)} cm` : '—';
+
+  const mesMaisRecente = [regAltura?.mes_ref, regPeso?.mes_ref, regPc?.mes_ref].filter(Boolean).sort().pop();
   const legenda = mesMaisRecente
     ? `Última medição • ${formatarMesRefCurto(mesMaisRecente)}`
     : ((perfil.altura_cm || perfil.peso_kg) ? 'Ao nascer' : '');
 
-  return { altura, peso, legenda };
+  return { altura, peso, pc, legenda };
 }
 
 function renderizarMelinda() {
   const p = melindaPerfil || {
     nome: 'Melinda', data_nascimento: '', hora_nascimento: '',
-    altura_cm: '', peso_kg: '', hospital: '', medica: '', cpf: '', rg: ''
+    altura_cm: '', peso_kg: '', hospital: '', medica: '', cpf: '', rg: '', documentos: []
   };
 
-  const { altura, peso, legenda } = obterMedidasAtuaisMelinda(p);
+  const { altura, peso, pc, legenda } = obterMedidasAtuaisMelinda(p);
   const heroEl = $('melinda-hero-card');
   heroEl.classList.add('is-clickable');
   heroEl.onclick = () => abrirModalDetalhesMelinda();
@@ -156,6 +163,10 @@ function renderizarMelinda() {
         <div class="melinda-birth-label">Peso</div>
         <div class="melinda-birth-val">${peso}</div>
       </div>
+      <div class="melinda-birth-item">
+        <div class="melinda-birth-label">PC</div>
+        <div class="melinda-birth-val">${pc}</div>
+      </div>
     </div>
     ${legenda ? `<div class="melinda-measure-caption">${escHtml(legenda)}</div>` : ''}
   `;
@@ -165,10 +176,10 @@ function renderizarMelinda() {
   else renderizarNotasMelinda();
 }
 
-function abrirModalDetalhesMelinda() {
+async function abrirModalDetalhesMelinda() {
   const p = melindaPerfil || {
     nome: 'Melinda', data_nascimento: '', hora_nascimento: '',
-    altura_cm: '', peso_kg: '', hospital: '', medica: '', cpf: '', rg: ''
+    altura_cm: '', peso_kg: '', hospital: '', medica: '', cpf: '', rg: '', documentos: []
   };
 
   const btnCopiar = (valor, rotulo) => `
@@ -188,6 +199,30 @@ function abrirModalDetalhesMelinda() {
   const nascTxt = p.data_nascimento
     ? `${formatarDataBR(p.data_nascimento)}${p.hora_nascimento ? ` às ${escHtml(p.hora_nascimento)}` : ''}`
     : 'Não informado';
+
+  const docs = Array.isArray(p.documentos) ? p.documentos : [];
+  let anexosHtml = '';
+  if (docs.length > 0) {
+    const urls = await Promise.all(docs.map((path) => obterSignedUrl(path)));
+    anexosHtml = `
+      <div class="mel-detail-section-label">Anexos (${docs.length})</div>
+      <div class="attachments-strip" style="margin-bottom: 6px;">
+        ${docs.map((path, idx) => {
+          if (!urls[idx]) return '';
+          if (isPdfPath(path)) {
+            return `
+              <a class="att-pdf-tile" href="${urls[idx]}" target="_blank" rel="noopener" title="Abrir PDF">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span>PDF</span>
+              </a>`;
+          }
+          return `
+            <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(path)}')" title="Toque para ampliar">
+              <img src="${urls[idx]}" alt="Documento" />
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
 
   $('modal-melinda-detalhes-body').innerHTML = `
     <div class="detail-header">
@@ -210,6 +245,8 @@ function abrirModalDetalhesMelinda() {
       ${linhaDoc('CPF', p.cpf)}
       ${linhaDoc('RG', p.rg)}
     </div>
+
+    ${anexosHtml}
 
     <div class="mel-detail-section-label">Nascimento</div>
     <div class="mel-detail-group">
@@ -246,7 +283,7 @@ function abrirModalDetalhesMelinda() {
   $('modal-melinda-detalhes').classList.add('active');
 }
 
-function abrirModalPerfilMelinda() {
+async function abrirModalPerfilMelinda() {
   const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
   $('mel-p-nome').value = p.nome || 'Melinda';
   $('mel-p-cpf').value = p.cpf || '';
@@ -257,30 +294,173 @@ function abrirModalPerfilMelinda() {
   $('mel-p-peso').value = p.peso_kg || '';
   $('mel-p-hospital').value = p.hospital || '';
   $('mel-p-medica').value = p.medica || '';
+
+  melDocsExistentes = Array.isArray(p.documentos) ? [...p.documentos] : [];
+  melDocsRemovidos = [];
+  melNovosDocs = [];
+  if ($('mel-doc-galeria')) $('mel-doc-galeria').value = '';
+  if ($('mel-doc-camera')) $('mel-doc-camera').value = '';
+  if ($('mel-doc-pdf')) $('mel-doc-pdf').value = '';
+
+  await renderizarPreviewDocsMelinda();
   $('modal-melinda-perfil').classList.add('active');
 }
 
-async function salvarPerfilMelinda() {
-  const payload = {
-    nome: $('mel-p-nome').value.trim() || 'Melinda',
-    cpf: $('mel-p-cpf').value.trim(),
-    rg: $('mel-p-rg').value.trim(),
-    data_nascimento: $('mel-p-data').value || '',
-    hora_nascimento: $('mel-p-hora').value || '',
-    altura_cm: $('mel-p-altura').value.trim(),
-    peso_kg: $('mel-p-peso').value.trim(),
-    hospital: $('mel-p-hospital').value.trim(),
-    medica: $('mel-p-medica').value.trim()
-  };
-  const { error } = melindaPerfil?.id
-    ? await sb.from('melinda_perfil').update(payload).eq('id', melindaPerfil.id)
-    : await sb.from('melinda_perfil').insert(payload);
+function adicionarDocsMelinda(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  Array.from(fileList).forEach((file) => {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (file.type.startsWith('image/') || isPdf) {
+      const item = {
+        file,
+        isPdf,
+        name: file.name,
+        previewUrl: isPdf ? '' : URL.createObjectURL(file),
+        status: 'loading'
+      };
+      melNovosDocs.push(item);
 
-  if (error) return showToast('Erro ao salvar dados pessoais.');
-  fecharModal('modal-melinda-perfil');
-  showToast('Dados da Melinda atualizados!');
-  await carregarTodosOsDados();
+      setTimeout(() => {
+        if (!melNovosDocs.includes(item)) return;
+        item.status = 'done';
+        haptic(8);
+        renderizarPreviewDocsMelinda();
+        setTimeout(() => {
+          if (!melNovosDocs.includes(item)) return;
+          item.status = 'ready';
+          renderizarPreviewDocsMelinda();
+        }, 550);
+      }, 1200);
+    }
+  });
+  if ($('mel-doc-galeria')) $('mel-doc-galeria').value = '';
+  if ($('mel-doc-camera')) $('mel-doc-camera').value = '';
+  if ($('mel-doc-pdf')) $('mel-doc-pdf').value = '';
+  renderizarPreviewDocsMelinda();
 }
+
+function removerDocExistenteMelinda(idx) {
+  const [removido] = melDocsExistentes.splice(idx, 1);
+  if (removido) melDocsRemovidos.push(removido);
+  renderizarPreviewDocsMelinda();
+}
+
+function removerNovoDocMelinda(idx) {
+  const [removido] = melNovosDocs.splice(idx, 1);
+  if (removido?.previewUrl) URL.revokeObjectURL(removido.previewUrl);
+  renderizarPreviewDocsMelinda();
+}
+
+async function renderizarPreviewDocsMelinda() {
+  const grid = $('mel-doc-preview-grid');
+  if (!grid) return;
+  const svgX = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  let html = '';
+
+  for (let i = 0; i < melDocsExistentes.length; i++) {
+    const path = melDocsExistentes[i];
+    if (isPdfPath(path)) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:0.72rem;">
+          PDF
+          <button type="button" class="preview-remove" onclick="removerDocExistenteMelinda(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    } else {
+      const url = await obterSignedUrl(path);
+      html += `
+        <div class="preview-item">
+          <img src="${url}" alt="Documento salvo" />
+          <button type="button" class="preview-remove" onclick="removerDocExistenteMelinda(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    }
+  }
+
+  melNovosDocs.forEach((item, i) => {
+    const overlayHtml = item.status === 'loading'
+      ? '<div class="att-loading-overlay"><span class="att-mini-spinner"></span></div>'
+      : (item.status === 'done'
+        ? '<div class="att-loading-overlay is-done"><svg class="att-done-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+        : '');
+
+    if (item.isPdf) {
+      html += `
+        <div class="preview-item" style="display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:0.72rem;" title="${escHtml(item.name)}">
+          PDF
+          ${overlayHtml}
+          <button type="button" class="preview-remove" onclick="removerNovoDocMelinda(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    } else {
+      html += `
+        <div class="preview-item">
+          <img src="${item.previewUrl}" alt="Novo documento" />
+          ${overlayHtml}
+          <button type="button" class="preview-remove" onclick="removerNovoDocMelinda(${i})" aria-label="Remover">${svgX}</button>
+        </div>`;
+    }
+  });
+
+  grid.innerHTML = html;
+}
+
+async function salvarPerfilMelinda() {
+  const btn = $('btn-salvar-melinda-perfil');
+  const iconOrig = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-spinner"></span>';
+  }
+
+  try {
+    const novosPaths = await Promise.all(melNovosDocs.map(async (item) => {
+      const arquivoFinal = item.isPdf ? item.file : await comprimirArquivoImagem(item.file);
+      const ext = item.isPdf ? 'pdf' : 'jpg';
+      const path = `${currentUser.id}/melinda_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await sb.storage.from(BUCKET_SAUDE).upload(path, arquivoFinal, {
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (upErr) throw new Error('Falha ao enviar documento.');
+      return path;
+    }));
+
+    const pathsFinais = [...melDocsExistentes, ...novosPaths];
+
+    if (melDocsRemovidos.length > 0) {
+      await sb.storage.from(BUCKET_SAUDE).remove(melDocsRemovidos).catch(() => {});
+    }
+
+    const payload = {
+      nome: $('mel-p-nome').value.trim() || 'Melinda',
+      cpf: $('mel-p-cpf').value.trim(),
+      rg: $('mel-p-rg').value.trim(),
+      data_nascimento: $('mel-p-data').value || '',
+      hora_nascimento: $('mel-p-hora').value || '',
+      altura_cm: $('mel-p-altura').value.trim(),
+      peso_kg: $('mel-p-peso').value.trim(),
+      hospital: $('mel-p-hospital').value.trim(),
+      medica: $('mel-p-medica').value.trim(),
+      documentos: pathsFinais
+    };
+
+    const { error } = melindaPerfil?.id
+      ? await sb.from('melinda_perfil').update(payload).eq('id', melindaPerfil.id)
+      : await sb.from('melinda_perfil').insert(payload);
+
+    if (error) throw error;
+
+    fecharModal('modal-melinda-perfil');
+    showToast('Dados da Melinda atualizados!');
+    await carregarTodosOsDados();
+  } catch (err) {
+    showToast(err.message || 'Erro ao salvar dados pessoais.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = iconOrig;
+    }
+  }
+}
+
 /* VACINAS */
 function renderizarVacinasMelinda() {
   const resumoEl = $('mel-vac-resumo');
