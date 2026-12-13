@@ -1297,3 +1297,59 @@ if ('serviceWorker' in navigator) {
     }
   }, true);
 })();
+
+/* ==========================================================================
+   PLACEHOLDERS PADRONIZADOS EM TODOS OS CAMPOS DE DATA, HORA E MÊS
+   ========================================================================== */
+(function initPickerPlaceholders() {
+  const PLACEHOLDERS = {
+    date: '00/00/0000',
+    time: '00:00',
+    month: '00/0000'
+  };
+
+  const inputs = Array.from(
+    document.querySelectorAll('input[type="date"].soft-input, input[type="time"].soft-input, input[type="month"].soft-input')
+  );
+
+  function syncOne(input) {
+    const wrap = input.closest('.picker-field-wrap');
+    if (!wrap) return;
+    wrap.classList.toggle('is-empty', !input.value);
+  }
+
+  function syncAll() {
+    inputs.forEach(syncOne);
+  }
+
+  inputs.forEach((input) => {
+    if (input.closest('.picker-field-wrap')) return;
+    const wrap = document.createElement('span');
+    wrap.className = 'picker-field-wrap';
+
+    const ph = document.createElement('span');
+    ph.className = 'picker-placeholder';
+    ph.setAttribute('aria-hidden', 'true');
+    ph.textContent = input.dataset.placeholder || PLACEHOLDERS[input.type] || '';
+
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    wrap.appendChild(ph);
+
+    input.addEventListener('change', () => syncOne(input));
+    input.addEventListener('input', () => syncOne(input));
+    syncOne(input);
+  });
+
+  // Sincroniza sempre que qualquer modal abrir ou quando houver troca interna de formulário
+  const obs = new MutationObserver(() => requestAnimationFrame(syncAll));
+  document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+    obs.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.modal-box')) requestAnimationFrame(syncAll);
+  });
+
+  window.atualizarPlaceholdersPicker = syncAll;
+})();
