@@ -6989,3 +6989,18 @@ body.dark-mode .mel-seg-pill.active {
   color: var(--text-muted);
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   NOVA VACINA EM ETAPAS + DIÁLOGO DE DESCARTE
+   ========================================================================== */
+.vac-step-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: -4px 0 12px;
+  line-height: 1.4;
+}
+
+.pin-dialog-icon.is-warn {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
