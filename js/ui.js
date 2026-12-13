@@ -9,7 +9,7 @@
     if (!currentUser || e.touches.length !== 1) return;
     if (abaAtual === 'plano-saude') return;
     if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
-    if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .finance-hero-card, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
+    if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .finance-hero-card, .consumo-carousel, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     tracking = true;
@@ -1008,6 +1008,47 @@ function irParaSlideFinancas(idx) {
         dot.classList.toggle('active', i === idx);
       });
     }, 55);
+  }, { passive: true });
+})();
+
+function atualizarIndicadorConsumo(idx) {
+  document.querySelectorAll('#consumo-tabs .consumo-tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('#consumo-dots .consumo-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === idx);
+  });
+}
+
+function irParaSlideConsumo(idx) {
+  const track = $('consumo-carousel');
+  if (!track) return;
+  const slide = track.children[idx];
+  if (!slide) return;
+  haptic(6);
+  slide.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  atualizarIndicadorConsumo(idx);
+}
+
+(function initConsumoCarousel() {
+  const track = $('consumo-carousel');
+  if (!track) return;
+  let timer;
+  track.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const slides = Array.from(track.children);
+      if (!slides.length) return;
+      const centro = track.scrollLeft + track.clientWidth / 2;
+      let maisProximo = 0;
+      let menorDist = Infinity;
+      slides.forEach((s, i) => {
+        const c = s.offsetLeft + s.clientWidth / 2;
+        const d = Math.abs(c - centro);
+        if (d < menorDist) { menorDist = d; maisProximo = i; }
+      });
+      atualizarIndicadorConsumo(maisProximo);
+    }, 60);
   }, { passive: true });
 })();
 
