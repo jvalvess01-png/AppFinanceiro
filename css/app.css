@@ -6675,3 +6675,19 @@ body.dark-mode .prio-pill.active {
   outline: none;
   font-variant-numeric: tabular-nums;
 }
+
+/* ==========================================================================
+   FIX TECLADO VIRTUAL EM MODAIS (SEM TRAVAMENTO E SEM VAZAR O FUNDO)
+   ========================================================================== */
+@media (max-width: 639px) {
+  .modal-overlay {
+    inset: 0 !important;
+    height: auto !important;
+    padding-bottom: var(--kb-h, 0px) !important;
+    transition: opacity 0.22s ease, visibility 0.22s ease !important;
+  }
+
+  .modal-box {
+    max-height: calc(var(--vvh, 100dvh) - 24px) !important;
+  }
+}
