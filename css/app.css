@@ -7045,3 +7045,211 @@ body.melinda-theme .mob-fab {
 .theme-swatches {
   grid-template-columns: repeat(3, 1fr);
 }
+
+/* ==========================================================================
+   PLANO DE SAÚDE CLEAN (PÍLULAS ELÁSTICAS + GRADE 2 COLUNAS + OCR NO TOPO)
+   ========================================================================== */
+
+/* 1. Botão editar no cabeçalho (flat, mesmo padrão das outras abas) */
+.plano-top-edit-btn {
+  background: var(--surface-subtle) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  color: var(--text-sec) !important;
+}
+.plano-top-edit-btn:hover {
+  background: var(--border) !important;
+  color: var(--text-main) !important;
+}
+
+/* 2. Pílulas segmentadas com indicador elástico (página e modal) */
+.plano-benef-tabs,
+.plano-modal-pills {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+.plano-benef-btn,
+.plano-modal-pill {
+  position: relative;
+  z-index: 2;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 9px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+.plano-benef-btn:active,
+.plano-modal-pill:active {
+  transform: scale(0.96);
+}
+.plano-benef-btn.active,
+.plano-modal-pill.active {
+  background: var(--hero-bg);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.plano-benef-tabs.has-swap-ready .plano-benef-btn.active,
+.plano-modal-pills.has-swap-ready .plano-modal-pill.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.plano-benef-tabs .swap-indicator,
+.plano-modal-pills .swap-indicator {
+  background: var(--hero-bg);
+  border-radius: 10px;
+  box-shadow: none;
+}
+body.dark-mode .plano-benef-tabs .swap-indicator,
+body.dark-mode .plano-modal-pills .swap-indicator,
+body.dark-mode .plano-benef-btn.active,
+body.dark-mode .plano-modal-pill.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* 3. Cartão da carteirinha mais leve + código clicável */
+.plano-card-slide {
+  border-color: var(--border);
+  box-shadow: 0 8px 22px -12px rgba(13, 71, 161, 0.16);
+}
+.health-id-code {
+  display: inline-block;
+  border-radius: 8px;
+  transition: opacity 0.14s ease, filter 0.22s ease;
+}
+.health-id-code:active {
+  opacity: 0.65;
+}
+
+/* Modo discreto para código e CNS */
+.plano-secret {
+  transition: filter 0.22s ease;
+}
+body.privacy-mode .plano-secret {
+  filter: blur(7px);
+  user-select: none;
+}
+
+/* 4. Barra de ações rápidas flat abaixo do cartão */
+.plano-actions-row {
+  display: flex;
+  gap: 8px;
+  max-width: 440px;
+  margin: -6px auto 0;
+  width: 100%;
+}
+.plano-quick-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease, color 0.16s ease;
+}
+.plano-quick-btn:hover {
+  background: var(--border);
+  color: var(--text-main);
+}
+.plano-quick-btn:active {
+  transform: scale(0.97);
+}
+.plano-quick-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plano-quick-btn.is-copied {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* 5. Dados da carteirinha: micro-cabeçalhos + grade 2 colunas + copiar flat */
+.plano-section-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 18px 0 4px;
+}
+.plano-section-kicker:first-child {
+  margin-top: 2px;
+}
+
+.plano-info-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.plano-info-grid-2:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+.plano-info-cell {
+  min-width: 0;
+}
+
+.plano-info-card .copy-icon-btn {
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+}
+.plano-info-card .copy-icon-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.plano-info-card .copy-icon-btn.is-copied {
+  background: var(--success-soft);
+  color: var(--success);
+  transform: scale(1.06);
+}
+
+.plano-empty-state {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 14px 8px;
+  line-height: 1.45;
+}
+
+/* 6. Faixa discreta de progresso do OCR no modal (só aparece durante a leitura) */
+.ocr-status-banner {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 12px;
+  animation: softCrossfade 0.2s var(--ease) both;
+}
