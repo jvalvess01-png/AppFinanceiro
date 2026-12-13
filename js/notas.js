@@ -946,16 +946,23 @@ function renderizarCompras() {
   const concluidos = filtrados.filter((c) => c.concluido);
 
   const montarLinha = (c) => {
-    const prioClass = c.prioridade === 'Alta' ? 'prio-alta' : (c.prioridade === 'Baixa' ? 'prio-baixa' : 'prio-media');
-    const grupoItem = c.grupo || 'Geral';
+    const grupoItem = (c.grupo || 'Geral').trim();
+    const mostrarGrupo = filtroGrupoCompra === 'Todos' && grupoItem !== 'Geral';
+    const dataCurta = c.prazo ? formatarDataCurtaNota(c.prazo) : '';
+    const subTexto = [mostrarGrupo ? grupoItem : '', dataCurta].filter(Boolean).join(' • ');
+
+    const prioDot = !c.concluido && (c.prioridade === 'Alta' || c.prioridade === 'Média')
+      ? `<span class="wish-prio-dot ${c.prioridade === 'Alta' ? 'is-alta' : 'is-media'}" title="Prioridade ${escHtml(c.prioridade)}"></span>`
+      : '';
+
     return `
       <div class="wish-row ${c.concluido ? 'is-done' : ''}" data-wish-id="${c.id}">
         ${!c.concluido ? `
           <div class="drag-handle" title="Arrastar para reordenar" onpointerdown="iniciarArrasteCompra(event, '${c.id}')">
             <svg viewBox="0 0 24 24">
-              <circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle>
-              <circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle>
-              <circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle>
+              <circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle>
+              <circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle>
+              <circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle>
             </svg>
           </div>` : ''}
         <button type="button" class="wish-check ${c.concluido ? 'checked' : ''}" onclick="alternarConcluidoCompra('${c.id}', ${!c.concluido})" aria-label="Marcar como concluído">
@@ -963,25 +970,25 @@ function renderizarCompras() {
         </button>
         <div class="wish-main" onclick="abrirModalCompra('${c.id}')">
           <div class="wish-title-row">
+            ${prioDot}
             <span class="wish-title">${escHtml(c.titulo)}</span>
-            <span class="badge ${prioClass}">${escHtml(c.prioridade)}</span>
-            ${filtroGrupoCompra === 'Todos' && grupoItem !== 'Geral' ? `<span class="badge wish-group-badge">${escHtml(grupoItem)}</span>` : ''}
           </div>
-          <div class="wish-meta">
-            ${Number(c.valor) > 0 ? `<span><strong>${formatBRL(c.valor)}</strong></span>` : ''}
-            ${c.prazo ? `<span>Prazo: ${formatarDataBR(c.prazo)}</span>` : ''}
-          </div>
+          ${subTexto ? `<div class="wish-meta">${escHtml(subTexto)}</div>` : ''}
         </div>
+        ${Number(c.valor) > 0 ? `<div class="wish-val" onclick="abrirModalCompra('${c.id}')">${formatBRL(c.valor)}</div>` : ''}
       </div>`;
   };
 
   $('lista-compras-pendentes').innerHTML = pendentes.length === 0
-    ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum item pendente.</p>`
+    ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:18px 0;">Nenhum item pendente.</p>`
     : pendentes.map(montarLinha).join('');
 
-  $('lista-compras-concluidas').innerHTML = concluidos.length === 0
-    ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma compra concluída ainda.</p>`
-    : concluidos.map(montarLinha).join('');
+  const doneCard = $('wish-done-card');
+  const doneCount = $('wish-done-count');
+  if (doneCard) doneCard.classList.toggle('hidden', concluidos.length === 0);
+  if (doneCount) doneCount.textContent = concluidos.length > 0 ? `• ${concluidos.length}` : '';
+
+  $('lista-compras-concluidas').innerHTML = concluidos.map(montarLinha).join('');
 }
 
 function iniciarArrasteCompra(e, id) {
