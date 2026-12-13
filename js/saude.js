@@ -465,6 +465,9 @@ function renderizarSaude() {
     ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhuma consulta ou exame agendado.</p>`
     : proximos.map((s) => montarLinhaSaudeHTML(s, false)).join('');
 
+  const histCountEl = $('saude-hist-count');
+  if (histCountEl) histCountEl.textContent = historico.length > 0 ? `• ${historico.length}` : ''; 
+   
   $('lista-saude-historico').innerHTML = historico.length === 0
     ? `<p style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:16px 0;">Nenhum registro anterior encontrado.</p>`
     : historico.map((s) => montarLinhaSaudeHTML(s, true)).join('');
