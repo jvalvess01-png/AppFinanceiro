@@ -5856,3 +5856,83 @@ body.dark-mode #modal-config .sub-tabs .swap-indicator {
 body.melinda-theme #btn-melinda-config {
   animation: melGearIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* ==========================================================================
+   COREOGRAFIA SAÚDE <-> MELINDA (HERO SÓLIDO NA FRENTE + STAGGER 40MS)
+   ========================================================================== */
+
+/* 1. Desativa o fade no container pai para o fundo escuro do Hero nunca ficar transparente */
+#aba-saude.anim-slide-right,
+#aba-saude.anim-slide-left,
+#aba-melinda.anim-slide-right,
+#aba-melinda.anim-slide-left {
+  animation: none !important;
+}
+
+/* 2. Hero Card entra 100% sólido (opacity: 1) com deslize + micro-escala */
+@keyframes heroSolidRight {
+  from { opacity: 1; transform: translate3d(18px, 0, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes heroSolidLeft {
+  from { opacity: 1; transform: translate3d(-18px, 0, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes heroInnerFade {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+#aba-saude.anim-slide-right > .saude-hero-card,
+#aba-melinda.anim-slide-right > .melinda-hero-card {
+  animation: heroSolidRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+#aba-saude.anim-slide-left > .saude-hero-card,
+#aba-melinda.anim-slide-left > .melinda-hero-card {
+  animation: heroSolidLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+/* Fade suave apenas no conteúdo interno do Hero */
+#aba-saude.anim-slide-right > .saude-hero-card > *,
+#aba-saude.anim-slide-left > .saude-hero-card > *,
+#aba-melinda.anim-slide-right > .melinda-hero-card > *,
+#aba-melinda.anim-slide-left > .melinda-hero-card > * {
+  animation: heroInnerFade 0.16s ease-out both;
+}
+
+/* 3. Filtros e listas abaixo entram 40ms depois na mesma direção */
+@keyframes bodyStaggerRight {
+  from { opacity: 0; transform: translate3d(14px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bodyStaggerLeft {
+  from { opacity: 0; transform: translate3d(-14px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+#aba-saude.anim-slide-right > :not(.saude-hero-card),
+#aba-melinda.anim-slide-right > :not(.melinda-hero-card) {
+  animation: bodyStaggerRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  will-change: transform, opacity;
+}
+
+#aba-saude.anim-slide-left > :not(.saude-hero-card),
+#aba-melinda.anim-slide-left > :not(.melinda-hero-card) {
+  animation: bodyStaggerLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aba-saude.anim-slide-right > *,
+  #aba-saude.anim-slide-left > *,
+  #aba-melinda.anim-slide-right > *,
+  #aba-melinda.anim-slide-left > * {
+    animation: none !important;
+  }
+}
