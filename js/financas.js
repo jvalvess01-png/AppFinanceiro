@@ -251,7 +251,6 @@ function renderizarRegistrosMes() {
   if (!mes) return;
   atualizarIndicadoresCalendario();
 
-  $('titulo-registros').textContent = 'Registros';
   const [mPill, aPill] = mes.split('/');
   if ($('reg-pill-mes-titulo')) $('reg-pill-mes-titulo').textContent = `${NOMES_MESES[mPill] || mPill} ${aPill}`;
 
@@ -279,6 +278,107 @@ function renderizarRegistrosMes() {
       liquido: liquido
     });
   }
+
+  const pagasMes = despesasMes.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+  const pendentesMes = despesasMes.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
+  renderizarBateriaStatus(pagasMes, pendentesMes);
+
+  const despesasVisiveis = filtroStatusReg === 'todos'
+    ? despesasMes
+    : despesasMes.filter((d) => (d.status || 'PENDENTE') === filtroStatusReg);
+
+  const totalItensVisiveis = despesasVisiveis.length + (salario > 0 && filtroStatusReg === 'todos' ? 1 : 0);
+  if (totalItensVisiveis === 0) {
+    $('titulo-registros').textContent = 'Registros';
+  } else if (filtroStatusReg === 'PENDENTE') {
+    $('titulo-registros').textContent = `${totalItensVisiveis} ${totalItensVisiveis === 1 ? 'pendente' : 'pendentes'}`;
+  } else if (filtroStatusReg === 'PAGO') {
+    $('titulo-registros').textContent = `${totalItensVisiveis} ${totalItensVisiveis === 1 ? 'pago' : 'pagos'}`;
+  } else {
+    $('titulo-registros').textContent = `${totalItensVisiveis} ${totalItensVisiveis === 1 ? 'lançamento' : 'lançamentos'}`;
+  }
+
+  const hojeZero = new Date();
+  hojeZero.setHours(0, 0, 0, 0);
+
+  const analisarVencimento = (vencStr, isPago) => {
+    if (!vencStr || !vencStr.includes('/')) return { curto: '', vencida: false };
+    const partes = vencStr.split('/');
+    const curto = `${partes[0]}/${partes[1]}`;
+    if (isPago || partes.length < 3) return { curto, vencida: false };
+    const dt = new Date(Number(partes[2]), Number(partes[1]) - 1, Number(partes[0]));
+    return { curto, vencida: dt < hojeZero };
+  };
+
+  const container = $('lista-despesas');
+  let html = '';
+
+  if (salario > 0 && filtroStatusReg === 'todos') {
+    html += `
+      <div class="expense-item is-income-row" onclick="clicarCardRegistro(event, 'receita')">
+        <div class="expense-left">
+          <input type="checkbox" class="chk-select" value="receita" onclick="event.stopPropagation()" />
+          <div class="expense-info">
+            <div class="expense-name">Receita / Salário</div>
+            <div class="expense-meta">Entrada do mês</div>
+          </div>
+        </div>
+        <div class="expense-right">
+          <span class="expense-val is-income">+ ${formatBRL(salario)}</span>
+          <span class="pay-circle-done is-income" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </div>
+      </div>`;
+  }
+
+  if (despesasMes.length === 0 && salario === 0) {
+    html = `
+      <div class="empty-action-box">
+        <span>Nenhum registro em ${formatarCicloResumido(mes)}.</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="duplicarMesAnterior()">
+          Copiar despesas do mês anterior
+        </button>
+      </div>`;
+  } else if (despesasVisiveis.length === 0 && (filtroStatusReg !== 'todos' || salario === 0)) {
+    const rotulo = filtroStatusReg === 'PENDENTE' ? 'pendente' : 'paga';
+    html = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma despesa ${rotulo} neste mês.</p>`;
+  } else {
+    despesasVisiveis.forEach((d) => {
+      const isPago = d.status === 'PAGO';
+      const isCaju = isDespesaCaju(d);
+      const { curto, vencida } = analisarVencimento(d.vencimento, isPago);
+
+      const metaPartes = [];
+      if (curto) metaPartes.push(escHtml(curto));
+      if (vencida) metaPartes.push('<span class="meta-overdue">Vencida</span>');
+      if (isCaju) metaPartes.push('<span class="meta-caju">Caju</span>');
+      if (d.obs && !isCaju) metaPartes.push(escHtml(d.obs));
+
+      html += `
+        <div class="expense-item ${isPago ? 'is-paid-row' : ''}" onclick="clicarCardRegistro(event, '${d.id}')">
+          <div class="expense-left">
+            <input type="checkbox" class="chk-select" value="${d.id}" onclick="event.stopPropagation()" />
+            <div class="expense-info">
+              <div class="expense-name">${escHtml(d.nome)}</div>
+              ${metaPartes.length ? `<div class="expense-meta">${metaPartes.join(' • ')}</div>` : ''}
+            </div>
+          </div>
+          <div class="expense-right">
+            <span class="expense-val">${formatBRL(d.valor)}</span>
+            ${!isPago ? `
+              <button type="button" class="pay-circle-btn" onclick="event.stopPropagation(); marcarPago('${d.id}')" title="Marcar como pago" aria-label="Marcar como pago">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>` : `
+              <span class="pay-circle-done" title="Pago" aria-label="Pago">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>`}
+          </div>
+        </div>`;
+    });
+  }
+  container.innerHTML = html;
+}
 
   const pagasMes = despesasMes.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
   const pendentesMes = despesasMes.filter((d) => d.status !== 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
