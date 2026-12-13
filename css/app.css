@@ -5244,3 +5244,173 @@ body.privacy-mode .consumo-avg strong {
 #lista-saude-historico .health-row > :first-child {
   opacity: 0.76;
 }
+
+/* ==========================================================================
+   MELINDA CLEAN (HERO ALINHADO + PÍLULAS + RESUMO UNIFICADO + VACINAS)
+   ========================================================================== */
+
+/* 1. Hero Card alinhado com Finanças e Saúde + sem caixas extras */
+.melinda-hero-card {
+  padding: 24px 22px 20px !important;
+  border-radius: 22px !important;
+}
+
+@media (max-width: 899px) {
+  .melinda-hero-card {
+    margin-left: -6px;
+    margin-right: -6px;
+  }
+}
+
+.melinda-hero-card [class*="horario"],
+.melinda-hero-card [class*="hora"] {
+  display: none;
+}
+
+.melinda-hero-card [class*="stat"],
+.melinda-hero-card [class*="metric"],
+.melinda-hero-card [class*="pill"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 2. Navegação interna em pílulas compactas (Vacinas | Crescimento | Anotações) */
+.melinda-nav-grid,
+.mel-nav-tabs,
+.melinda-subnav {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  padding: 4px !important;
+  border-radius: 16px !important;
+  background: var(--surface-subtle) !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.melinda-nav-card,
+.melinda-nav-card:not(.active),
+.mel-nav-btn {
+  background: transparent !important;
+  color: var(--text-sec) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  padding: 8px 14px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  flex-direction: row !important;
+  gap: 7px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+}
+
+.melinda-nav-card svg,
+.mel-nav-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+}
+
+.melinda-nav-card.active,
+.mel-nav-btn.active {
+  background: var(--mel-dark) !important;
+  color: #ffffff !important;
+}
+body.dark-mode .melinda-nav-card.active,
+body.dark-mode .mel-nav-btn.active {
+  background: var(--mel-primary) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Cabeçalho de Caderneta de Vacinas com ações compactas à direita */
+.mel-vac-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mel-vac-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mel-vac-actions .icon-action-btn {
+  background: var(--surface-subtle);
+  border: none;
+  color: var(--text-sec);
+  border-radius: 12px;
+}
+.mel-vac-actions .icon-action-btn:hover {
+  background: var(--mel-soft);
+  color: var(--mel-primary);
+}
+
+/* 4. Unificação visual do progresso + próxima dose e busca sem borda */
+.vac-progress-card,
+.vac-next-card,
+.mel-vac-summary {
+  background: var(--mel-soft) !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+.vac-progress-fill,
+.mel-vac-fill {
+  background: var(--mel-primary) !important;
+}
+
+.vac-search-input,
+#busca-vacina,
+input[placeholder*="vacina" i] {
+  background: var(--surface-subtle) !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+/* 5. Lista de vacinas sem barras coloridas aleatórias + check circular */
+.vac-card [style*="border-left"],
+.vac-card [style*="background:"],
+.vac-card .vac-bar,
+.vac-card .vac-accent {
+  border-left: none !important;
+  background: transparent !important;
+}
+
+.vac-card .vac-badge.is-complete,
+.vac-card .badge-completa {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--success-soft) !important;
+  color: var(--success) !important;
+  font-size: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex-shrink: 0;
+}
+.vac-card .vac-badge.is-complete::after,
+.vac-card .badge-completa::after {
+  content: '✓';
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.vac-card .vac-badge:not(.is-complete):not(.badge-completa),
+.vac-card .vac-doses-pill {
+  background: var(--mel-soft) !important;
+  color: var(--mel-primary) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
