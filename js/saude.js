@@ -478,7 +478,7 @@ function filtrarPessoaSaude(pessoa) {
 }
 
 function montarLinhaSaudeHTML(s, isPast) {
-  const dataStr = `${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}`;
+  const dataStr = `${formatarDataCurtaSaude(s.data)}${s.hora ? ` ${escHtml(s.hora)}` : ''}`;
 
   return `
     <div class="health-row ${isPast ? 'is-past' : ''}" data-saude-id="${s.id}">
