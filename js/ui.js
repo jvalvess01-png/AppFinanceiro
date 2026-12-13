@@ -1419,3 +1419,292 @@ if ('serviceWorker' in navigator) {
 
   window.atualizarPlaceholdersPicker = syncAll;
 })();
+
+/* ==========================================================================
+   ROLETA (ODÔMETRO) POR DELTA NOS BIG NUMBERS
+   ========================================================================== */
+(function initBigNumberOdometer() {
+  const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const lastVisibleVal = new Map();
+  const internalMut = new WeakSet();
+
+  const DIRECT_IDS = [
+    'hero-liquido-val',
+    'dock-despesas-val',
+    'dock-salario-val',
+    'dock-caju-val',
+    'wish-total-pendente',
+    'wish-total-concluido'
+  ];
+
+  function extrairDigitos(str) {
+    return (String(str || '').match(/\d/g) || []).map(Number);
+  }
+
+  function animarElementoOdometro(el, key) {
+    if (!el || internalMut.has(el)) return;
+    const novoTexto = (el.textContent || '').trim();
+    if (!novoTexto || !/\d/.test(novoTexto)) return;
+
+    // Se estiver oculto, em Modo Discreto ou com movimento reduzido, não anima
+    const visivel = el.offsetParent !== null && el.getBoundingClientRect().width > 0;
+    if (!visivel) return;
+
+    const anterior = lastVisibleVal.get(key);
+    if (prefersReduced() || document.body.classList.contains('privacy-mode')) {
+      lastVisibleVal.set(key, novoTexto);
+      return;
+    }
+
+    // Não re-anima se o valor exibido não mudou desde a última visualização
+    if (anterior === novoTexto) return;
+
+    // Na primeira carga, evita girar enquanto ainda está no placeholder inicial "R$ 0,00" / "0%"
+    if (anterior === undefined && /^R\$\s*0,00$|^0%$/.test(novoTexto)) return;
+
+    const prevDigits = extrairDigitos(anterior || '');
+    const newDigits = extrairDigitos(novoTexto);
+    lastVisibleVal.set(key, novoTexto);
+
+    if (newDigits.length === 0) return;
+
+    clearTimeout(el._odoTimer);
+    internalMut.add(el);
+
+    const frag = document.createDocumentFragment();
+    let digitIdx = 0;
+    let animCount = 0;
+    const totalDigits = newDigits.length;
+    const tracksParaAnimar = [];
+
+    for (const ch of novoTexto) {
+      if (/\d/.test(ch)) {
+        const dNovo = Number(ch);
+        const posDireita = totalDigits - 1 - digitIdx;
+        const idxPrev = prevDigits.length - 1 - posDireita;
+        const dAnt = idxPrev >= 0 ? prevDigits[idxPrev] : 0;
+        digitIdx++;
+
+        if (dAnt === dNovo) {
+          const span = document.createElement('span');
+          span.className = 'odo-static';
+          span.textContent = ch;
+          frag.appendChild(span);
+        } else {
+          const delay = Math.min(animCount * 25, 150);
+          animCount++;
+
+          const slot = document.createElement('span');
+          slot.className = 'odo-digit';
+          slot.setAttribute('aria-hidden', 'true');
+
+          const track = document.createElement('span');
+          track.className = 'odo-track';
+          track.style.transform = `translate3d(0, ${-dAnt}em, 0)`;
+          track.style.transitionDelay = `${delay}ms`;
+
+          for (let n = 0; n <= 9; n++) {
+            const num = document.createElement('span');
+            num.textContent = String(n);
+            track.appendChild(num);
+          }
+
+          slot.appendChild(track);
+          frag.appendChild(slot);
+          tracksParaAnimar.push({ track, alvo: dNovo });
+        }
+      } else {
+        const span = document.createElement('span');
+        span.className = 'odo-static';
+        span.textContent = ch;
+        frag.appendChild(span);
+      }
+    }
+
+    if (tracksParaAnimar.length === 0) {
+      internalMut.delete(el);
+      return;
+    }
+
+    el.setAttribute('aria-label', novoTexto);
+    el.textContent = '';
+    el.appendChild(frag);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        tracksParaAnimar.forEach(({ track, alvo }) => {
+          track.classList.add('is-rolling');
+          track.style.transform = `translate3d(0, ${-alvo}em, 0)`;
+        });
+      });
+    });
+
+    // Restaura texto limpo após o pouso para não deixar nós extras no DOM
+    const tempoTotal = 500 + Math.min(animCount * 25, 150);
+    el._odoTimer = setTimeout(() => {
+      internalMut.add(el);
+      el.textContent = novoTexto;
+      el.removeAttribute('aria-label');
+      setTimeout(() => internalMut.delete(el), 0);
+    }, tempoTotal);
+
+    setTimeout(() => internalMut.delete(el), 0);
+  }
+
+  function verificarTodosBigNumbers() {
+    DIRECT_IDS.forEach((id) => animarElementoOdometro($(id), id));
+    document.querySelectorAll('#melinda-hero-card .melinda-birth-val').forEach((el, i) => {
+      animarElementoOdometro(el, `mel-birth-${i}`);
+    });
+    const melPct = document.querySelector('#mel-vac-resumo .mel-prog-pct');
+    if (melPct) animarElementoOdometro(melPct, 'mel-vac-pct');
+  }
+
+  // Observa atualizações diretas nos Big Numbers de Finanças e Compras
+  DIRECT_IDS.forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    const mo = new MutationObserver(() => {
+      if (internalMut.has(el)) return;
+      animarElementoOdometro(el, id);
+    });
+    mo.observe(el, { childList: true, characterData: true, subtree: true });
+  });
+
+  // Observa re-renderizações da Melinda (Hero + Progresso de Vacinas)
+  ['melinda-hero-card', 'mel-vac-resumo'].forEach((containerId) => {
+    const box = $(containerId);
+    if (!box) return;
+    const mo = new MutationObserver(() => {
+      requestAnimationFrame(verificarTodosBigNumbers);
+    });
+    mo.observe(box, { childList: true });
+  });
+
+  // Verifica ao trocar de aba ou sub-aba (anima apenas na 1ª visualização ou se mudou)
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.mob-btn, .nav-btn, .sub-tab-btn, .melinda-nav-card, .drawer-item')) {
+      setTimeout(verificarTodosBigNumbers, 60);
+    }
+  });
+
+  window.atualizarOdometros = verificarTodosBigNumbers;
+})();
+
+/* ==========================================================================
+   MICROANIMAÇÕES SEMÂNTICAS EM ÍCONES E BOTÕES (2 RITMOS)
+   ========================================================================== */
+(function initSemanticIconMotion() {
+  const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  function dispararAnimacao(btn, cls, duracao = 280) {
+    btn.classList.remove(cls);
+    void btn.offsetWidth;
+    btn.classList.add(cls);
+    clearTimeout(btn._iconAnimTimer);
+    btn._iconAnimTimer = setTimeout(() => btn.classList.remove(cls), duracao);
+  }
+
+  document.addEventListener('click', (e) => {
+    // Deixa cliques programáticos (do nosso bypass) seguirem direto
+    if (!e.isTrusted || prefersReduced()) return;
+
+    const btn = e.target.closest('button');
+    if (!btn || btn.disabled || btn.dataset.animLock === '1') return;
+
+    // 1. Ações síncronas (sem atraso): privacidade, pino e botão fechar "X"
+    if (btn.id === 'btn-privacy-toggle') {
+      dispararAnimacao(btn, 'is-anim-blink', 260);
+      return;
+    }
+    if (btn.classList.contains('note-pin-btn')) {
+      dispararAnimacao(btn, 'is-anim-pin', 280);
+      return;
+    }
+    if (btn.classList.contains('wish-dd-trigger')) {
+      dispararAnimacao(btn, 'is-anim-pop', 220);
+      return;
+    }
+    if (btn.matches('.modal-icon-btn[title="Fechar"], .reg-sheet-close:not(.danger)')) {
+      dispararAnimacao(btn, 'is-anim-close', 220);
+      return;
+    }
+
+    // Não atrasa ações que exigem gesto síncrono (copiar, voz)
+    if (btn.matches('.copy-icon-btn, .plano-quick-btn, .nota-voice-card, #btn-search-voice')) return;
+
+    // 2. Ritmo de Conclusão (~300ms): botão circular "✓" nos Bottom Sheets
+    if (btn.classList.contains('modal-circle-action')) {
+      const isCheck = Boolean(btn.querySelector('polyline[points*="20 6"]'));
+      const isAdvance = Boolean(btn.querySelector('polyline[points*="12 5 19 12"]'));
+      const isPlus = Boolean(btn.querySelector('line[x1="12"][y1="5"]'));
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      btn.dataset.animLock = '1';
+      haptic(10);
+
+      if (isCheck) {
+        btn.classList.add('is-confirming');
+        setTimeout(() => {
+          btn.click();
+          setTimeout(() => {
+            btn.classList.remove('is-confirming');
+            delete btn.dataset.animLock;
+          }, 220);
+        }, 300);
+      } else {
+        const cls = isAdvance ? 'is-anim-advance' : (isPlus ? 'is-anim-plus' : 'is-anim-pop');
+        dispararAnimacao(btn, cls, 260);
+        setTimeout(() => {
+          btn.click();
+          setTimeout(() => delete btn.dataset.animLock, 120);
+        }, 85);
+      }
+      return;
+    }
+
+    // 3. Ritmo de Conclusão rápida (~220ms): check de pagar despesa e concluir compra
+    if (btn.matches('.pay-circle-btn, .wish-check:not(.checked)')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      btn.dataset.animLock = '1';
+      haptic(10);
+      btn.classList.add('is-check-pop');
+      setTimeout(() => {
+        btn.click();
+        setTimeout(() => {
+          btn.classList.remove('is-check-pop');
+          delete btn.dataset.animLock;
+        }, 160);
+      }, 220);
+      return;
+    }
+
+    // 4. Ritmo de Abertura (~85ms): FAB "+", engrenagem, filtro, editar, lixeira, ano, checklist
+    let animCls = '';
+    if (btn.classList.contains('mob-fab')) {
+      animCls = 'is-anim-plus';
+    } else if (btn.id === 'btn-melinda-config') {
+      animCls = 'is-anim-gear';
+    } else if (btn.matches('.modal-icon-btn.danger, .icon-action-btn.danger, .reg-sheet-close.danger')) {
+      animCls = 'is-anim-trash';
+    } else if (btn.matches('#btn-plano-editar-topo, .modal-icon-btn[title*="Editar"], .icon-action-btn[title*="Editar"]')) {
+      animCls = 'is-anim-pencil';
+    } else if (btn.matches('.icon-action-btn, .hero-year-btn, .nota-chk-entry-btn')) {
+      animCls = 'is-anim-pop';
+    }
+
+    if (animCls) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      btn.dataset.animLock = '1';
+      haptic(8);
+      dispararAnimacao(btn, animCls, 280);
+      setTimeout(() => {
+        btn.click();
+        setTimeout(() => delete btn.dataset.animLock, 140);
+      }, 85);
+    }
+  }, true);
+})();
