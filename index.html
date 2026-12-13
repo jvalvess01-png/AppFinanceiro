@@ -287,14 +287,9 @@
       <!-- SEÇÃO INFERIOR -->
       <div class="lower-content">
         <!-- PÁGINA 1: VISÃO GERAL -->
-        <!-- PÁGINA 1: VISÃO GERAL -->
         <section id="aba-visao-geral" class="tab-view active">
           <div class="card">
-            <h3 class="section-title title-with-icon" style="margin-bottom: 2px;">
-              <svg class="section-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-              Despesas por Categoria
-            </h3>
-            <p class="section-sub" style="margin-bottom: 14px;">Maior despesa em destaque no período</p>
+            <h3 class="section-title" style="margin-bottom: 14px;">Despesas por Categoria</h3>
             <div id="lista-categorias-breakdown" class="cat-breakdown-list"></div>
           </div>
 
@@ -307,50 +302,28 @@
             <div class="consumo-carousel" id="consumo-carousel">
               <div class="consumo-slide">
                 <div class="consumo-header">
-                  <div>
-                    <h3 class="section-title title-with-icon">
-                      <svg class="section-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                      Consumo • Energia
-                    </h3>
-                    <p class="section-sub">Toque nas barras para mais detalhes</p>
-                  </div>
-                  <span class="unit-pill">R$</span>
+                  <h3 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    Energia
+                  </h3>
+                  <span class="consumo-avg">Média <strong id="media-energia-label">R$ 0,00</strong></span>
                 </div>
                 <div class="chart-box"><canvas id="chart-energia"></canvas></div>
-                <div class="custom-legend">
-                  <span class="legend-item"><span class="legend-dot" id="dot-legenda-energia" style="background:var(--primary);"></span>Consumo</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
-                  <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-energia-label">R$ 0,00</strong>)</span></span>
-                </div>
               </div>
 
               <div class="consumo-slide">
                 <div class="consumo-header">
-                  <div>
-                    <h3 class="section-title title-with-icon">
-                      <svg class="section-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
-                      Consumo • Água
-                    </h3>
-                    <p class="section-sub">Toque nas barras para mais detalhes</p>
-                  </div>
-                  <span class="unit-pill">R$</span>
+                  <h3 class="section-title title-with-icon">
+                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                    Água
+                  </h3>
+                  <span class="consumo-avg">Média <strong id="media-agua-label">R$ 0,00</strong></span>
                 </div>
                 <div class="chart-box"><canvas id="chart-agua"></canvas></div>
-                <div class="custom-legend">
-                  <span class="legend-item"><span class="legend-dot" id="dot-legenda-agua" style="background:var(--hero-mid);"></span>Consumo</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>Último Consumo</span>
-                  <span class="legend-item"><span class="legend-dash"></span><span>Média (<strong id="media-agua-label">R$ 0,00</strong>)</span></span>
-                </div>
               </div>
-            </div>
-
-            <div class="consumo-dots" id="consumo-dots" aria-hidden="true">
-              <button type="button" class="consumo-dot active" onclick="irParaSlideConsumo(0)"></button>
-              <button type="button" class="consumo-dot" onclick="irParaSlideConsumo(1)"></button>
             </div>
           </div>
         </section>
-
         <!-- PÁGINA 2: REGISTROS MENSAIS -->
         <section id="aba-registros" class="tab-view">
           <!-- Pílula de Navegação de Meses -->
