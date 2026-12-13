@@ -988,28 +988,49 @@ function selecionarAnoYP(valor) {
    ======================================================================== */
 (function initViewportAndStickyHeader() {
   const root = document.documentElement;
-  const atualizarViewport = () => {
+  let rafId = null;
+
+  const aplicarViewport = () => {
+    rafId = null;
     const vv = window.visualViewport;
     if (!vv) return;
-    root.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+
+    const vvh = Math.round(vv.height);
+    const kbH = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+
+    root.style.setProperty('--vvh', `${vvh}px`);
     root.style.setProperty('--vvt', `${Math.round(vv.offsetTop)}px`);
-    const tecladoAberto = vv.height < window.innerHeight * 0.78;
+    root.style.setProperty('--kb-h', `${kbH}px`);
+
+    const tecladoAberto = kbH > 80 || vv.height < window.innerHeight * 0.78;
     document.body.classList.toggle('keyboard-open', tecladoAberto);
   };
 
+  const agendarViewport = () => {
+    if (rafId) return;
+    rafId = requestAnimationFrame(aplicarViewport);
+  };
+
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', atualizarViewport);
-    window.visualViewport.addEventListener('scroll', atualizarViewport);
-    atualizarViewport();
+    window.visualViewport.addEventListener('resize', agendarViewport);
+    window.visualViewport.addEventListener('scroll', agendarViewport);
+    aplicarViewport();
   }
 
-  // Garante que o campo focado dentro de um modal fique visível acima do teclado
+  // Rola apenas o interior do modal se o campo focado ficar parcialmente oculto (sem mover a janela)
   document.addEventListener('focusin', (e) => {
     const campo = e.target;
-    if (!campo || !campo.matches('input, textarea') || !campo.closest('.modal-box')) return;
+    const box = campo?.closest?.('.modal-box');
+    if (!campo || !box || !campo.matches('input, textarea')) return;
+
     setTimeout(() => {
-      try { campo.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
-    }, 220);
+      const cRect = campo.getBoundingClientRect();
+      const bRect = box.getBoundingClientRect();
+      if (cRect.bottom > bRect.bottom - 12 || cRect.top < bRect.top + 12) {
+        const alvoTop = box.scrollTop + (cRect.top - bRect.top) - (bRect.height / 2) + (cRect.height / 2);
+        box.scrollTo({ top: Math.max(0, alvoTop), behavior: 'smooth' });
+      }
+    }, 260);
   });
 
   // Sombra sutil no cabeçalho fixo ao rolar a página
