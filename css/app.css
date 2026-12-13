@@ -5789,3 +5789,24 @@ body.dark-mode #modal-config .sub-tabs .swap-indicator {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   SAÚDE: TRANSIÇÃO SUAVE E DIRECIONAL NA TROCA DE FILTROS
+   ========================================================================== */
+@keyframes saudeSwapRight {
+  from { opacity: 0; transform: translate3d(12px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes saudeSwapLeft {
+  from { opacity: 0; transform: translate3d(-12px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.saude-swap-right {
+  animation: saudeSwapRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.saude-swap-left {
+  animation: saudeSwapLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
