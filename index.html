@@ -1010,27 +1010,30 @@
     </div>
   </div>
 
-  <!-- MODAL: ANOTAÇÃO (TEXTO + VOZ, ANEXOS, CHECKLIST, TAGS E COR) -->
+  <!-- MODAL: ANOTAÇÃO (ETAPA 1: DADOS • ETAPA 2: CHECKLIST) -->
   <div id="modal-nota" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
         <div>
-          <div class="detail-kicker">Anotações</div>
+          <div class="detail-kicker" id="nota-modal-kicker">Anotações</div>
           <h2 class="detail-title" id="modal-nota-titulo">Nova Anotação</h2>
         </div>
         <div class="modal-header-actions">
-          <label class="modal-icon-btn" title="Anexar foto ou imagem" aria-label="Anexar foto">
+          <button type="button" class="modal-icon-btn hidden" id="btn-nota-voltar" onclick="voltarParaNotaStep1()" title="Voltar para anotação" aria-label="Voltar">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          </button>
+          <label class="modal-icon-btn" id="btn-nota-anexo-img" title="Anexar foto ou imagem" aria-label="Anexar foto">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
             <input type="file" id="nota-input-img" accept="image/*" multiple class="hidden" onchange="adicionarAnexosNota(this.files)" />
           </label>
-          <label class="modal-icon-btn" title="Anexar arquivo PDF" aria-label="Anexar PDF">
+          <label class="modal-icon-btn" id="btn-nota-anexo-pdf" title="Anexar arquivo PDF" aria-label="Anexar PDF">
             <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
             <input type="file" id="nota-input-pdf" accept="application/pdf" multiple class="hidden" onchange="adicionarAnexosNota(this.files)" />
           </label>
           <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-nota-modal" onclick="excluirNotaDoModal()" title="Excluir anotação" aria-label="Excluir">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </button>
-          <button type="button" class="modal-icon-btn" onclick="pararDitadoNota(); fecharModal('modal-nota')" title="Fechar" aria-label="Fechar">
+          <button type="button" class="modal-icon-btn" onclick="tentarFecharModalNota()" title="Fechar" aria-label="Fechar">
             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -1039,74 +1042,100 @@
       <input type="hidden" id="nota-id" />
       <input type="hidden" id="nota-cor" value="azul" />
 
-      <div class="field-group">
-        <label class="field-label" for="nota-titulo">Título *</label>
-        <input type="text" id="nota-titulo" class="soft-input" placeholder="Ex: Rotina da semana, Ideias..." />
-      </div>
+      <!-- Etapa 1: Dados principais da anotação -->
+      <div id="nota-step-1">
+        <div class="field-group">
+          <label class="field-label" for="nota-titulo">Título *</label>
+          <input type="text" id="nota-titulo" class="soft-input" placeholder="Ex: Rotina da semana, Ideias..." />
+        </div>
 
-      <div class="field-group">
-        <label class="field-label" for="nota-texto">Texto</label>
-        <div class="nota-texto-row">
-          <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou segure no botão ao lado para falar..."></textarea>
-          <button type="button" class="nota-voice-card" id="btn-nota-voz" aria-label="Segure ou toque para falar" ontouchstart="event.stopPropagation()">
-            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-            <span id="nota-voice-label">Falar</span>
+        <div class="field-group">
+          <label class="field-label" for="nota-texto">Texto</label>
+          <div class="nota-texto-row">
+            <textarea id="nota-texto" class="soft-input" rows="4" placeholder="Escreva ou segure no botão ao lado para falar..."></textarea>
+            <button type="button" class="nota-voice-card" id="btn-nota-voz" aria-label="Segure ou toque para falar" ontouchstart="event.stopPropagation()">
+              <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+              <span id="nota-voice-label">Falar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group hidden" id="nota-anexos-wrap">
+          <label class="field-label">Anexos</label>
+          <div id="nota-preview-grid" class="preview-grid"></div>
+        </div>
+
+        <!-- Card de entrada para a sub-página de Checklist -->
+        <div class="field-group">
+          <button type="button" class="nota-chk-entry-btn" id="nota-chk-entry-btn" onclick="abrirChecklistStepNota()">
+            <div class="nota-chk-entry-left">
+              <div class="nota-chk-entry-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              </div>
+              <div class="nota-chk-entry-info">
+                <div class="nota-chk-entry-title">Checklist</div>
+                <div class="nota-chk-entry-sub" id="nota-chk-entry-sub">Opcional • Adicionar itens ou orçamento</div>
+              </div>
+            </div>
+            <svg class="nota-chk-entry-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Tags</label>
+          <div class="tags-pills-wrap" id="nota-tags-pills"></div>
+        </div>
+
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="nota-inicio">Início (opcional)</label>
+            <input type="date" id="nota-inicio" class="soft-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="nota-fim">Término (opcional)</label>
+            <input type="date" id="nota-fim" class="soft-input" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Cor do cartão</label>
+          <div class="color-dots" id="nota-color-dots">
+            <button type="button" class="color-dot-btn active" data-cor="azul" style="background:#f0f6fb;" onclick="selecionarCorNota('azul')"></button>
+            <button type="button" class="color-dot-btn" data-cor="verde" style="background:#eff8f2;" onclick="selecionarCorNota('verde')"></button>
+            <button type="button" class="color-dot-btn" data-cor="lavanda" style="background:#f4f2fc;" onclick="selecionarCorNota('lavanda')"></button>
+            <button type="button" class="color-dot-btn" data-cor="ambar" style="background:#fdf8ec;" onclick="selecionarCorNota('ambar')"></button>
+            <button type="button" class="color-dot-btn" data-cor="branco" style="background:#ffffff; border-color:#cbd5e1;" onclick="selecionarCorNota('branco')"></button>
+            <button type="button" class="color-dot-btn" data-cor="rosa" style="background:#fcf1f5;" onclick="selecionarCorNota('rosa')"></button>
+            <button type="button" class="color-dot-btn" data-cor="pessego" style="background:#fdf3eb;" onclick="selecionarCorNota('pessego')"></button>
+          </div>
+        </div>
+
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" id="btn-salvar-nota" onclick="salvarNota()" title="Salvar anotação" aria-label="Salvar">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
           </button>
         </div>
       </div>
 
-      <div class="field-group hidden" id="nota-anexos-wrap">
-        <label class="field-label">Anexos</label>
-        <div id="nota-preview-grid" class="preview-grid"></div>
-      </div>
+      <!-- Etapa 2: Sub-página dedicada ao Checklist -->
+      <div id="nota-step-2" class="hidden">
+        <div id="nota-checklist-editor" class="nota-chk-list"></div>
 
-      <div class="field-group">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-          <label class="field-label" style="margin:0;">Checklist (opcional)</label>
-          <button type="button" class="chk-add-square-btn" onclick="adicionarItemChecklistModal()" title="Adicionar item" aria-label="Adicionar item">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </button>
-        </div>
-        <div id="nota-checklist-editor"></div>
-        <div id="nota-checklist-total" class="chk-total-bar hidden">
-          <span>Total do checklist</span>
-          <strong id="nota-checklist-total-val">R$ 0,00</strong>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">Tags</label>
-        <div class="tags-pills-wrap" id="nota-tags-pills"></div>
-      </div>
-
-      <div class="row-2col">
-        <div class="field-group">
-          <label class="field-label" for="nota-inicio">Início (opcional)</label>
-          <input type="date" id="nota-inicio" class="soft-input" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="nota-fim">Término (opcional)</label>
-          <input type="date" id="nota-fim" class="soft-input" />
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">Cor do cartão</label>
-        <div class="color-dots" id="nota-color-dots">
-          <button type="button" class="color-dot-btn active" data-cor="azul" style="background:#f0f6fb;" onclick="selecionarCorNota('azul')"></button>
-          <button type="button" class="color-dot-btn" data-cor="verde" style="background:#eff8f2;" onclick="selecionarCorNota('verde')"></button>
-          <button type="button" class="color-dot-btn" data-cor="lavanda" style="background:#f4f2fc;" onclick="selecionarCorNota('lavanda')"></button>
-          <button type="button" class="color-dot-btn" data-cor="ambar" style="background:#fdf8ec;" onclick="selecionarCorNota('ambar')"></button>
-          <button type="button" class="color-dot-btn" data-cor="branco" style="background:#ffffff; border-color:#cbd5e1;" onclick="selecionarCorNota('branco')"></button>
-          <button type="button" class="color-dot-btn" data-cor="rosa" style="background:#fcf1f5;" onclick="selecionarCorNota('rosa')"></button>
-          <button type="button" class="color-dot-btn" data-cor="pessego" style="background:#fdf3eb;" onclick="selecionarCorNota('pessego')"></button>
-        </div>
-      </div>
-
-      <div class="modal-center-action-wrap">
-        <button type="button" class="modal-circle-action" id="btn-salvar-nota" onclick="salvarNota()" title="Salvar anotação" aria-label="Salvar">
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <button type="button" class="nota-chk-add-btn" onclick="adicionarItemChecklistModal()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Adicionar item
         </button>
+
+        <div id="nota-checklist-total" class="chk-total-bar hidden">
+          <span id="nota-checklist-status">0/0 concluídos</span>
+          <strong id="nota-checklist-total-val"></strong>
+        </div>
+
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" onclick="voltarParaNotaStep1()" title="Concluir checklist" aria-label="Concluir checklist">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2134,6 +2163,21 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL: CONFIRMAR DESCARTE DE ANOTAÇÃO -->
+  <div id="modal-descartar-nota" class="modal-overlay pin-dialog-overlay" onclick="if(event.target===this) fecharModalDescartarNota()">
+    <div class="pin-dialog-box">
+      <div class="pin-dialog-icon is-warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <h3 class="pin-dialog-title">Descartar alterações?</h3>
+      <p class="pin-dialog-msg">Os dados preenchidos ou alterados ainda não foram salvos e serão perdidos.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModalDescartarNota()">Continuar</button>
+        <button type="button" class="btn confirm-btn-danger" onclick="confirmarDescartarNota()">Descartar</button>
+      </div>
+    </div>
+  </div>  
 
   <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="modal-confirm" class="modal-overlay">
