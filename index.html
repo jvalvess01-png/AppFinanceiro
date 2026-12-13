@@ -1276,16 +1276,19 @@
     <div class="modal-box" id="modal-melinda-detalhes-body"></div>
   </div>
 
-  <!-- MODAL: NOVA VACINA (SEM COR + DOSES PREVISTAS + 1ª DOSE OPCIONAL) -->
+  <!-- MODAL: NOVA VACINA (FLUXO EM ETAPAS: DADOS -> DOSES -> REGISTRAR DOSE) -->
   <div id="modal-melinda-vacina" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
         <div>
-          <div class="detail-kicker">Caderneta</div>
-          <h2 class="detail-title">Nova Vacina</h2>
+          <div class="detail-kicker" id="vac-novo-kicker">Caderneta • 1 de 2</div>
+          <h2 class="detail-title" id="vac-novo-modal-titulo">Nova Vacina</h2>
         </div>
         <div class="modal-header-actions">
-          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-vacina')" title="Fechar" aria-label="Fechar">
+          <button type="button" class="modal-icon-btn hidden" id="btn-vac-novo-voltar" onclick="voltarEtapaNovaVacina()" title="Voltar" aria-label="Voltar">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" onclick="tentarFecharNovaVacina()" title="Fechar" aria-label="Fechar">
             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -1294,70 +1297,90 @@
       <input type="hidden" id="vac-novo-faixa" value="Outras Vacinas" />
       <input type="hidden" id="vac-novo-qtd" value="1" />
 
-      <div class="field-group">
-        <label class="field-label" for="vac-novo-nome">Nome da vacina *</label>
-        <input type="text" id="vac-novo-nome" class="soft-input" placeholder="Ex: Meningocócica B, Dengue..." />
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">Categoria</label>
-        <div class="mel-seg-pills mel-cat-pills" id="vac-cat-pills">
-          <button type="button" class="mel-seg-pill" data-val="Até 12 meses" onclick="selecionarCategoriaNovaVacina('Até 12 meses')">Até 12m</button>
-          <button type="button" class="mel-seg-pill" data-val="A partir de 12 meses" onclick="selecionarCategoriaNovaVacina('A partir de 12 meses')">12m+</button>
-          <button type="button" class="mel-seg-pill active" data-val="Outras Vacinas" onclick="selecionarCategoriaNovaVacina('Outras Vacinas')">Outras</button>
+      <!-- Etapa 1: Nome, Categoria e Doses Previstas -->
+      <div id="vac-novo-step-1">
+        <div class="field-group">
+          <label class="field-label" for="vac-novo-nome">Nome da vacina *</label>
+          <input type="text" id="vac-novo-nome" class="soft-input" placeholder="Ex: Meningocócica B, Dengue..." />
         </div>
-      </div>
 
-      <div class="field-group">
-        <label class="field-label">Doses previstas</label>
-        <div class="mel-seg-pills mel-doses-pills" id="vac-doses-pills">
-          <button type="button" class="mel-seg-pill active" data-qtd="1" onclick="selecionarQtdDosesNovaVacina(1)">1 dose</button>
-          <button type="button" class="mel-seg-pill" data-qtd="2" onclick="selecionarQtdDosesNovaVacina(2)">2 doses</button>
-          <button type="button" class="mel-seg-pill" data-qtd="3" onclick="selecionarQtdDosesNovaVacina(3)">3 doses</button>
-          <button type="button" class="mel-seg-pill" data-qtd="4" onclick="selecionarQtdDosesNovaVacina(4)">4 doses</button>
-        </div>
-      </div>
-
-      <div class="mel-toggle-row">
-        <div>
-          <div class="mel-toggle-title">Já aplicou a 1ª dose?</div>
-          <div class="mel-toggle-sub">Preencher data, lote e unidade agora</div>
-        </div>
-        <label class="switch-toggle">
-          <input type="checkbox" id="vac-novo-aplicada" onchange="alternarPrimeiraDoseNovaVacina(this.checked)" />
-          <span class="switch-slider"></span>
-        </label>
-      </div>
-
-      <div class="mel-collapse-wrap" id="vac-primeira-dose-wrap">
-        <div class="mel-collapse-inner">
-          <div class="row-2col">
-            <div class="field-group">
-              <label class="field-label" for="vac-novo-data">Data Aplicação</label>
-              <input type="date" id="vac-novo-data" class="soft-input" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="vac-novo-prox">Próx. Aplicação</label>
-              <input type="date" id="vac-novo-prox" class="soft-input" />
-            </div>
-          </div>
-          <div class="row-2col">
-            <div class="field-group">
-              <label class="field-label" for="vac-novo-lote">Lote</label>
-              <input type="text" id="vac-novo-lote" class="soft-input" placeholder="Ex: 2401A8" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="vac-novo-unidade">Unidade</label>
-              <select id="vac-novo-unidade" class="soft-input"></select>
-            </div>
+        <div class="field-group">
+          <label class="field-label">Categoria</label>
+          <div class="mel-seg-pills mel-cat-pills" id="vac-cat-pills">
+            <button type="button" class="mel-seg-pill" data-val="Até 12 meses" onclick="selecionarCategoriaNovaVacina('Até 12 meses')">Até 12m</button>
+            <button type="button" class="mel-seg-pill" data-val="A partir de 12 meses" onclick="selecionarCategoriaNovaVacina('A partir de 12 meses')">12m+</button>
+            <button type="button" class="mel-seg-pill active" data-val="Outras Vacinas" onclick="selecionarCategoriaNovaVacina('Outras Vacinas')">Outras</button>
           </div>
         </div>
+
+        <div class="field-group">
+          <label class="field-label">Doses previstas</label>
+          <div class="mel-seg-pills mel-doses-pills" id="vac-doses-pills">
+            <button type="button" class="mel-seg-pill active" data-qtd="1" onclick="selecionarQtdDosesNovaVacina(1)">1 dose</button>
+            <button type="button" class="mel-seg-pill" data-qtd="2" onclick="selecionarQtdDosesNovaVacina(2)">2 doses</button>
+            <button type="button" class="mel-seg-pill" data-qtd="3" onclick="selecionarQtdDosesNovaVacina(3)">3 doses</button>
+            <button type="button" class="mel-seg-pill" data-qtd="4" onclick="selecionarQtdDosesNovaVacina(4)">4 doses</button>
+          </div>
+        </div>
+
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" onclick="avancarParaDosesNovaVacina()" title="Avançar para doses" aria-label="Avançar">
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="modal-center-action-wrap">
-        <button type="button" class="modal-circle-action" onclick="salvarNovaVacina()" title="Adicionar vacina" aria-label="Adicionar">
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        </button>
+      <!-- Etapa 2: Lista de Doses (opcional preencher agora) -->
+      <div id="vac-novo-step-2" class="hidden">
+        <p class="vac-step-hint">Toque em uma dose para registrar agora ou conclua abaixo.</p>
+        <div id="vac-novo-doses-lista"></div>
+
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" id="btn-salvar-nova-vacina" onclick="salvarNovaVacina()" title="Concluir cadastro" aria-label="Concluir">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Etapa 3: Preencher uma Dose específica -->
+      <div id="vac-novo-step-3" class="hidden">
+        <h3 class="dose-form-heading" id="vac-novo-dose-heading">1ª Dose</h3>
+        <input type="hidden" id="vac-novo-dose-idx" />
+
+        <div class="field-group">
+          <label class="field-label" for="vac-novo-dose-nome">Nome da dose *</label>
+          <input type="text" id="vac-novo-dose-nome" class="soft-input" placeholder="Ex: 1ª Dose, Reforço, Dose Única" />
+        </div>
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="vac-novo-data">Data Aplicação</label>
+            <input type="date" id="vac-novo-data" class="soft-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="vac-novo-prox">Próx. Aplicação</label>
+            <input type="date" id="vac-novo-prox" class="soft-input" />
+          </div>
+        </div>
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="vac-novo-lote">Lote</label>
+            <input type="text" id="vac-novo-lote" class="soft-input" placeholder="Ex: 2401A8" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="vac-novo-unidade">Unidade</label>
+            <select id="vac-novo-unidade" class="soft-input"></select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="vac-novo-obs">Observações (opcional)</label>
+          <textarea id="vac-novo-obs" class="soft-input" rows="2" placeholder="Fabricante, validade, reação ou detalhes extras..."></textarea>
+        </div>
+
+        <div class="modal-center-action-wrap">
+          <button type="button" class="modal-circle-action" onclick="aplicarDoseNovaVacina()" title="Aplicar dose" aria-label="Aplicar dose">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2087,6 +2110,21 @@
       <div class="confirm-actions">
         <button type="button" class="btn btn-secondary" onclick="fecharModalPinGrupo()">Cancelar</button>
         <button type="button" class="btn btn-primary" id="pin-grupo-confirm-btn" onclick="confirmarPinGrupo()">Fixar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR DESCARTE DE NOVA VACINA -->
+  <div id="modal-descartar-vacina" class="modal-overlay pin-dialog-overlay is-melinda" onclick="if(event.target===this) fecharModalDescartarVacina()">
+    <div class="pin-dialog-box">
+      <div class="pin-dialog-icon is-warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <h3 class="pin-dialog-title">Descartar nova vacina?</h3>
+      <p class="pin-dialog-msg">Os dados preenchidos ainda não foram salvos e serão perdidos.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModalDescartarVacina()">Continuar</button>
+        <button type="button" class="btn confirm-btn-danger" onclick="confirmarDescartarNovaVacina()">Descartar</button>
       </div>
     </div>
   </div>
