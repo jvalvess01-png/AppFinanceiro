@@ -435,59 +435,47 @@
           </div>
 
           <!-- Sub-aba 2: Lista de Compras / Desejos -->
-          <div id="painel-notas-compras" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div id="painel-notas-compras" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
             <div class="wish-summary">
               <div class="wish-stat">
-                <div class="wish-stat-label">Total a comprar</div>
+                <div class="wish-stat-label">A comprar</div>
                 <div class="wish-stat-val" id="wish-total-pendente">R$ 0,00</div>
               </div>
               <div class="wish-stat">
-                <div class="wish-stat-label">Total concluído</div>
+                <div class="wish-stat-label">Concluído</div>
                 <div class="wish-stat-val done" id="wish-total-concluido">R$ 0,00</div>
               </div>
             </div>
 
-            <div class="wish-filters-bar">
-              <div class="wish-dd-wrap" id="wish-dd-grupo">
-                <button type="button" class="wish-dd-trigger" id="btn-wish-grupo" onclick="toggleWishDropdown(event, 'grupo')" title="Filtrar por grupo" aria-label="Filtrar por grupo">
-                  <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-                  <span class="filter-active-dot" id="dot-wish-grupo"></span>
-                </button>
-                <div class="wish-dd-menu" id="wish-dd-grupo-menu"></div>
-              </div>
-
-              <div class="wish-dd-wrap" id="wish-dd-prio">
-                <button type="button" class="wish-dd-trigger" id="btn-wish-prio" onclick="toggleWishDropdown(event, 'prio')" title="Filtrar por prioridade" aria-label="Filtrar por prioridade">
-                  <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
-                  <span class="filter-active-dot" id="dot-wish-prio"></span>
-                </button>
-                <div class="wish-dd-menu" id="wish-dd-prio-menu"></div>
-              </div>
-            </div>
-
             <div class="card">
-              <div class="section-top">
-                <div>
-                  <h2 class="section-title title-with-icon">
-                    <svg class="section-icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                    A Comprar
-                  </h2>
-                  <p class="section-sub">Segure na alça ⋮⋮ para reordenar</p>
+              <div class="section-top wish-section-top">
+                <h2 class="section-title" style="margin:0;">A Comprar</h2>
+                <div class="wish-header-actions">
+                  <div class="wish-dd-wrap" id="wish-dd-grupo">
+                    <button type="button" class="wish-dd-trigger" id="btn-wish-grupo" onclick="toggleWishDropdown(event, 'grupo')" title="Filtrar por grupo" aria-label="Filtrar por grupo">
+                      <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                      <span class="filter-active-dot" id="dot-wish-grupo"></span>
+                    </button>
+                    <div class="wish-dd-menu" id="wish-dd-grupo-menu"></div>
+                  </div>
+
+                  <div class="wish-dd-wrap" id="wish-dd-prio">
+                    <button type="button" class="wish-dd-trigger" id="btn-wish-prio" onclick="toggleWishDropdown(event, 'prio')" title="Filtrar por prioridade" aria-label="Filtrar por prioridade">
+                      <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                      <span class="filter-active-dot" id="dot-wish-prio"></span>
+                    </button>
+                    <div class="wish-dd-menu" id="wish-dd-prio-menu"></div>
+                  </div>
+
+                  <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalCompra()">+ Item</button>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm desktop-only-btn" onclick="abrirModalCompra()">+ Item</button>
               </div>
               <div id="lista-compras-pendentes" class="wish-list"></div>
             </div>
 
-            <div class="card">
-              <div class="section-top">
-                <div>
-                  <h2 class="section-title title-with-icon">
-                    <svg class="section-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                    Concluídos
-                  </h2>
-                  <p class="section-sub">Compras já realizadas</p>
-                </div>
+            <div class="card hidden" id="wish-done-card">
+              <div class="section-top" style="margin-bottom: 6px;">
+                <h2 class="section-title saude-hist-title">Concluídos <span id="wish-done-count" class="saude-hist-count"></span></h2>
               </div>
               <div id="lista-compras-concluidas" class="wish-list"></div>
             </div>
