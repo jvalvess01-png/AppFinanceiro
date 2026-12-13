@@ -90,10 +90,14 @@
     });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay && iniciouNoFundo) {
+        if (overlay.id === 'modal-melinda-vacina' && typeof tentarFecharNovaVacina === 'function') {
+          tentarFecharNovaVacina();
+          iniciouNoFundo = false;
+          return;
+        }
         if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
         overlay.classList.remove('active');
       }
-      iniciouNoFundo = false;
     });
 
     // Arrastar o Bottom Sheet para baixo para fechar
@@ -125,8 +129,12 @@
       box.style.transition = '';
       if (currentDy > 95) {
         haptic(8);
-        if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
-        overlay.classList.remove('active');
+        if (overlay.id === 'modal-melinda-vacina' && typeof tentarFecharNovaVacina === 'function') {
+          tentarFecharNovaVacina();
+        } else {
+          if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
+          overlay.classList.remove('active');
+        }
       }
       box.style.transform = '';
       currentDy = 0;
@@ -347,6 +355,12 @@ function confirmarDatePicker() {
       responderConfirmacao(false);
       return;
     }
+     
+    if ($('modal-descartar-vacina')?.classList.contains('active')) {
+      fecharModalDescartarVacina();
+      return;
+    } 
+     
     // Prioridade 2: Seletor de lista, horário ou calendário
     if ($('modal-select-picker')?.classList.contains('active')) {
       fecharModal('modal-select-picker');
@@ -379,6 +393,21 @@ function confirmarDatePicker() {
       empilharHistorico();
       return;
     }
+
+    // Modal Nova Vacina: volta etapa por etapa ou pede confirmação se houver dados
+    if ($('modal-melinda-vacina')?.classList.contains('active')) {
+      if (typeof _novaVacStep !== 'undefined' && _novaVacStep > 1) {
+        voltarEtapaNovaVacina();
+        empilharHistorico();
+        return;
+      }
+      if (typeof temDadosNaoSalvosNovaVacina === 'function' && temDadosNaoSalvosNovaVacina()) {
+        tentarFecharNovaVacina();
+        empilharHistorico();
+        return;
+      }
+    }  
+     
     // Prioridade 5: Qualquer outro modal aberto (fecha o último aberto)
     const modaisAbertos = Array.from(document.querySelectorAll('.modal-overlay.active'));
     if (modaisAbertos.length > 0) {
