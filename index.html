@@ -277,15 +277,16 @@
               </div>
             </div>
 
+            <div class="fh-status-wrap">
+              <button type="button" class="fh-status-pill" id="hero-status-pill" onclick="mostrarDetalhesStatusDespesas()" aria-label="Ver percentual pendente das despesas">
+                <span class="fh-status-pct" id="hero-status-pct">0%</span>
+                <div class="fh-status-track" aria-hidden="true">
+                  <div class="fh-status-fill" id="hero-status-fill" style="width: 0%;"></div>
+                </div>
+              </button>
+            </div>
+
             <div class="fh-dots" id="finance-hero-dots" aria-label="Alternar indicadores">
-              <div class="fh-status-wrap">
-                <button type="button" class="fh-status-pill" id="hero-status-pill" onclick="mostrarDetalhesStatusDespesas()" aria-label="Ver percentual pendente das despesas">
-                  <span class="fh-status-pct" id="hero-status-pct">0%</span>
-                  <div class="fh-status-track" aria-hidden="true">
-                    <div class="fh-status-fill" id="hero-status-fill" style="width: 0%;"></div>
-                  </div>
-                </button>
-              </div>  
               <button type="button" class="fh-dot active" onclick="irParaSlideFinancas(0)" aria-label="Ver líquido e despesas"></button>
               <button type="button" class="fh-dot" onclick="irParaSlideFinancas(1)" aria-label="Ver salário e Caju"></button>
             </div>
