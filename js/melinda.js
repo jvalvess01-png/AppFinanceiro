@@ -69,35 +69,95 @@ function trocarSubAbaMelinda(sub) {
   else renderizarNotasMelinda();
 }
 
+function formatarCpfMelinda(input) {
+  let v = (input.value || '').replace(/\D/g, '').slice(0, 11);
+  if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+  else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+  input.value = v;
+}
+
+function copiarDadoMelinda(valor, rotulo) {
+  if (!valor) return;
+  haptic(8);
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(valor).then(() => showToast(`${rotulo} copiado!`)).catch(() => showToast('Não foi possível copiar.'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = valor;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(`${rotulo} copiado!`);
+  }
+}
+
+function formatarNumeroMedicao(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return String(val);
+  return num.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+}
+
+function formatarMesRefCurto(mesRef) {
+  if (!mesRef || !mesRef.includes('-')) return '';
+  const [a, m] = mesRef.split('-');
+  return `${MESES_CURTOS[m] || m}/${String(a || '').slice(-2)}`;
+}
+
+function obterMedidasAtuaisMelinda(perfil) {
+  const ordenados = [...(melindaCrescimento || [])]
+    .filter((c) => c && c.mes_ref)
+    .sort((a, b) => (b.mes_ref || '').localeCompare(a.mes_ref || ''));
+
+  const regAltura = ordenados.find((c) => c.comprimento !== null && c.comprimento !== '' && c.comprimento !== undefined);
+  const regPeso = ordenados.find((c) => c.peso !== null && c.peso !== '' && c.peso !== undefined);
+
+  const altura = regAltura
+    ? `${formatarNumeroMedicao(regAltura.comprimento)} cm`
+    : (perfil.altura_cm ? `${escHtml(perfil.altura_cm)} cm` : '—');
+
+  const peso = regPeso
+    ? `${formatarNumeroMedicao(regPeso.peso)} kg`
+    : (perfil.peso_kg ? `${escHtml(perfil.peso_kg)} kg` : '—');
+
+  const mesMaisRecente = [regAltura?.mes_ref, regPeso?.mes_ref].filter(Boolean).sort().pop();
+  const legenda = mesMaisRecente
+    ? `Última medição • ${formatarMesRefCurto(mesMaisRecente)}`
+    : ((perfil.altura_cm || perfil.peso_kg) ? 'Ao nascer' : '');
+
+  return { altura, peso, legenda };
+}
+
 function renderizarMelinda() {
   const p = melindaPerfil || {
     nome: 'Melinda', data_nascimento: '', hora_nascimento: '',
-    altura_cm: '', peso_kg: '', hospital: '', medica: ''
+    altura_cm: '', peso_kg: '', hospital: '', medica: '', cpf: '', rg: ''
   };
 
-  const extras = [p.hospital ? `Hospital: ${p.hospital}` : '', p.medica ? `Médica: ${p.medica}` : ''].filter(Boolean).join(' • ');
+  const { altura, peso, legenda } = obterMedidasAtuaisMelinda(p);
+  const heroEl = $('melinda-hero-card');
+  heroEl.classList.add('is-clickable');
+  heroEl.onclick = () => abrirModalDetalhesMelinda();
 
-  $('melinda-hero-card').innerHTML = `
+  heroEl.innerHTML = `
     <div class="melinda-hero-top">
       <div>
         <div class="melinda-name">${escHtml(p.nome || 'Melinda')}</div>
-        <div class="melinda-age">${calcularIdadeMelinda(p.data_nascimento)} • Nascida em ${formatarDataBR(p.data_nascimento)}${p.hora_nascimento ? ` às ${escHtml(p.hora_nascimento)}` : ''}</div>
+        <div class="melinda-age">${calcularIdadeMelinda(p.data_nascimento)}${p.data_nascimento ? ` • Nascida em ${formatarDataBR(p.data_nascimento)}${p.hora_nascimento ? ` às ${escHtml(p.hora_nascimento)}` : ''}` : ''}</div>
       </div>
-      <button type="button" class="melinda-edit-btn" onclick="abrirModalPerfilMelinda()" title="Editar dados" aria-label="Editar dados">
-        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-      </button>
     </div>
     <div class="melinda-birth-grid">
       <div class="melinda-birth-item">
         <div class="melinda-birth-label">Altura</div>
-        <div class="melinda-birth-val">${p.altura_cm ? `${escHtml(p.altura_cm)} cm` : '—'}</div>
+        <div class="melinda-birth-val">${altura}</div>
       </div>
       <div class="melinda-birth-item">
         <div class="melinda-birth-label">Peso</div>
-        <div class="melinda-birth-val">${p.peso_kg ? `${escHtml(p.peso_kg)} kg` : '—'}</div>
+        <div class="melinda-birth-val">${peso}</div>
       </div>
     </div>
-    ${extras ? `<div class="melinda-birth-extra">${escHtml(extras)}</div>` : ''}
+    ${legenda ? `<div class="melinda-measure-caption">${escHtml(legenda)}</div>` : ''}
   `;
 
   if (subAbaMelinda === 'vacinas') renderizarVacinasMelinda();
@@ -105,9 +165,92 @@ function renderizarMelinda() {
   else renderizarNotasMelinda();
 }
 
+function abrirModalDetalhesMelinda() {
+  const p = melindaPerfil || {
+    nome: 'Melinda', data_nascimento: '', hora_nascimento: '',
+    altura_cm: '', peso_kg: '', hospital: '', medica: '', cpf: '', rg: ''
+  };
+
+  const btnCopiar = (valor, rotulo) => `
+    <button type="button" class="copy-icon-btn" onclick="copiarDadoMelinda('${escHtml(valor)}', '${rotulo}')" title="Copiar ${rotulo}" aria-label="Copiar ${rotulo}">
+      <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+    </button>`;
+
+  const linhaDoc = (rotulo, valor) => `
+    <div class="plano-info-row">
+      <div style="min-width:0;">
+        <div class="plano-info-label">${rotulo}</div>
+        <div class="plano-info-val">${valor ? escHtml(valor) : 'Não informado'}</div>
+      </div>
+      ${valor ? btnCopiar(valor, rotulo) : ''}
+    </div>`;
+
+  const nascTxt = p.data_nascimento
+    ? `${formatarDataBR(p.data_nascimento)}${p.hora_nascimento ? ` às ${escHtml(p.hora_nascimento)}` : ''}`
+    : 'Não informado';
+
+  $('modal-melinda-detalhes-body').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-kicker">Informações Pessoais</div>
+        <h2 class="detail-title">${escHtml(p.nome || 'Melinda')}</h2>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-detalhes'); abrirModalPerfilMelinda()" title="Editar dados" aria-label="Editar dados">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        </button>
+        <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-detalhes')" title="Fechar" aria-label="Fechar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mel-detail-section-label">Documentos</div>
+    <div class="mel-detail-group">
+      ${linhaDoc('CPF', p.cpf)}
+      ${linhaDoc('RG', p.rg)}
+    </div>
+
+    <div class="mel-detail-section-label">Nascimento</div>
+    <div class="mel-detail-group">
+      <div class="plano-info-row">
+        <div>
+          <div class="plano-info-label">Data e horário</div>
+          <div class="plano-info-val">${nascTxt}</div>
+        </div>
+      </div>
+      <div class="plano-info-row">
+        <div>
+          <div class="plano-info-label">Altura e peso ao nascer</div>
+          <div class="plano-info-val">${p.altura_cm ? `${escHtml(p.altura_cm)} cm` : '—'} • ${p.peso_kg ? `${escHtml(p.peso_kg)} kg` : '—'}</div>
+        </div>
+      </div>
+      ${p.hospital ? `
+      <div class="plano-info-row">
+        <div>
+          <div class="plano-info-label">Hospital / Maternidade</div>
+          <div class="plano-info-val">${escHtml(p.hospital)}</div>
+        </div>
+      </div>` : ''}
+      ${p.medica ? `
+      <div class="plano-info-row">
+        <div>
+          <div class="plano-info-label">Médica / Obstetra</div>
+          <div class="plano-info-val">${escHtml(p.medica)}</div>
+        </div>
+      </div>` : ''}
+    </div>
+  `;
+
+  haptic(8);
+  $('modal-melinda-detalhes').classList.add('active');
+}
+
 function abrirModalPerfilMelinda() {
   const p = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
   $('mel-p-nome').value = p.nome || 'Melinda';
+  $('mel-p-cpf').value = p.cpf || '';
+  $('mel-p-rg').value = p.rg || '';
   $('mel-p-data').value = p.data_nascimento || '';
   $('mel-p-hora').value = p.hora_nascimento || '';
   $('mel-p-altura').value = p.altura_cm || '';
@@ -120,6 +263,8 @@ function abrirModalPerfilMelinda() {
 async function salvarPerfilMelinda() {
   const payload = {
     nome: $('mel-p-nome').value.trim() || 'Melinda',
+    cpf: $('mel-p-cpf').value.trim(),
+    rg: $('mel-p-rg').value.trim(),
     data_nascimento: $('mel-p-data').value || '',
     hora_nascimento: $('mel-p-hora').value || '',
     altura_cm: $('mel-p-altura').value.trim(),
@@ -131,12 +276,11 @@ async function salvarPerfilMelinda() {
     ? await sb.from('melinda_perfil').update(payload).eq('id', melindaPerfil.id)
     : await sb.from('melinda_perfil').insert(payload);
 
-  if (error) return showToast('Erro ao salvar dados do nascimento.');
+  if (error) return showToast('Erro ao salvar dados pessoais.');
   fecharModal('modal-melinda-perfil');
-  showToast('Dados do nascimento atualizados!');
+  showToast('Dados da Melinda atualizados!');
   await carregarTodosOsDados();
 }
-
 /* VACINAS */
 function renderizarVacinasMelinda() {
   const resumoEl = $('mel-vac-resumo');
