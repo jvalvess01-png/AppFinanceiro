@@ -1199,6 +1199,24 @@ function iniciarArrasteCompra(e, id) {
   window.addEventListener('contextmenu', cancelarContextMenu);
 }
 
+function registrarGrupoCompraLocal(nome) {
+  const limpo = String(nome || '').trim();
+  if (!limpo) return;
+  const grupos = obterGruposCompras();
+  if (!grupos.some((g) => normalizarTexto(g) === normalizarTexto(limpo))) {
+    grupos.push(limpo);
+    localStorage.setItem('gp_grupos_compras', JSON.stringify(grupos));
+  }
+}
+
+function selecionarPrioridadeCompra(prio) {
+  $('compra-prioridade').value = prio;
+  document.querySelectorAll('#compra-prio-pills .prio-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.prio === prio);
+  });
+  haptic(6);
+}
+
 function abrirModalCompra(id = null) {
   const item = id ? listaCompras.find((c) => c.id === id) : null;
   const grupos = obterGruposCompras();
@@ -1211,12 +1229,19 @@ function abrirModalCompra(id = null) {
   $('modal-compra-titulo').textContent = item ? 'Editar Item' : 'Novo Item';
   $('compra-id').value = item ? item.id : '';
   $('compra-titulo').value = item ? item.titulo : '';
-  $('compra-prioridade').value = item ? item.prioridade : 'Média';
-  $('compra-valor').value = item && Number(item.valor) > 0 ? Number(item.valor).toFixed(2).replace('.', ',') : '';
+  selecionarPrioridadeCompra(item ? (item.prioridade || 'Média') : 'Média');
+  $('compra-valor').value = item && Number(item.valor) > 0
+    ? Number(item.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : '';
   $('compra-prazo').value = item ? (item.prazo || '') : '';
   $('compra-obs').value = item ? (item.obs || '') : '';
   $('btn-excluir-compra').classList.toggle('hidden', !item);
   $('modal-compra').classList.add('active');
+
+  requestAnimationFrame(() => window.atualizarSwapIndicadores?.(true));
+  if (!item) {
+    setTimeout(() => $('compra-titulo')?.focus(), 220);
+  }
 }
 
 async function salvarCompra() {
