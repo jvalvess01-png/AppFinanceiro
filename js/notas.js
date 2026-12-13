@@ -454,7 +454,6 @@ function abrirModalNovaTag() {
   }
 
   $('modal-nova-tag').classList.add('active');
-  setTimeout(() => $('nova-tag-input').focus(), 180);
 }
 
 function adicionarTagDireta(nome) {
@@ -857,7 +856,6 @@ function filtrarGrupoCompra(grupo) {
 function abrirModalNovoGrupoCompra() {
   $('novo-grupo-input').value = '';
   $('modal-novo-grupo').classList.add('active');
-  setTimeout(() => $('novo-grupo-input').focus(), 180);
 }
 
 function salvarNovoGrupoCompra() {
@@ -1239,9 +1237,6 @@ function abrirModalCompra(id = null) {
   $('modal-compra').classList.add('active');
 
   requestAnimationFrame(() => window.atualizarSwapIndicadores?.(true));
-  if (!item) {
-    setTimeout(() => $('compra-titulo')?.focus(), 220);
-  }
 }
 
 async function salvarCompra() {
