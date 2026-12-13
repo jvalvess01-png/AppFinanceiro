@@ -95,7 +95,11 @@
           iniciouNoFundo = false;
           return;
         }
-        if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
+        if (overlay.id === 'modal-nota' && typeof tentarFecharModalNota === 'function') {
+          tentarFecharModalNota();
+          iniciouNoFundo = false;
+          return;
+        }
         overlay.classList.remove('active');
       }
     });
@@ -131,8 +135,9 @@
         haptic(8);
         if (overlay.id === 'modal-melinda-vacina' && typeof tentarFecharNovaVacina === 'function') {
           tentarFecharNovaVacina();
+        } else if (overlay.id === 'modal-nota' && typeof tentarFecharModalNota === 'function') {
+          tentarFecharModalNota();
         } else {
-          if (overlay.id === 'modal-nota' && typeof pararDitadoNota === 'function') pararDitadoNota();
           overlay.classList.remove('active');
         }
       }
@@ -360,6 +365,11 @@ function confirmarDatePicker() {
       fecharModalDescartarVacina();
       return;
     } 
+
+    if ($('modal-descartar-nota')?.classList.contains('active')) {
+      fecharModalDescartarNota();
+      return;
+    } 
      
     // Prioridade 2: Seletor de lista, horário ou calendário
     if ($('modal-select-picker')?.classList.contains('active')) {
@@ -406,7 +416,21 @@ function confirmarDatePicker() {
         empilharHistorico();
         return;
       }
-    }  
+    } 
+
+    // Modal Anotação: volta do Checklist para a tela principal ou pede confirmação se houve alterações
+    if ($('modal-nota')?.classList.contains('active')) {
+      if (typeof _notaStep !== 'undefined' && _notaStep === 2) {
+        voltarParaNotaStep1();
+        empilharHistorico();
+        return;
+      }
+      if (typeof temAlteracoesNaoSalvasNota === 'function' && temAlteracoesNaoSalvasNota()) {
+        tentarFecharModalNota();
+        empilharHistorico();
+        return;
+      }
+    } 
      
     // Prioridade 5: Qualquer outro modal aberto (fecha o último aberto)
     const modaisAbertos = Array.from(document.querySelectorAll('.modal-overlay.active'));
