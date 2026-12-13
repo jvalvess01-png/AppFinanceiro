@@ -683,7 +683,7 @@ function atualizarCorBarraStatus() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
   const dark = document.body.classList.contains('dark-mode');
-  meta.setAttribute('content', dark ? '#0b1316' : '#f3f8f9');
+  meta.setAttribute('content', dark ? '#0b1316' : '#ffffff');
 }
 
 function aplicarPreferenciasVisuais() {
