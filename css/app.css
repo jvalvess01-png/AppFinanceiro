@@ -6370,3 +6370,174 @@ body.dark-mode .note-stack-card:not(.note-bg-branco) .note-stack-count { color: 
   color: var(--danger);
   animation: pulse 1.1s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   COMPRAS CLEAN (RESUMO UNIFICADO + FILTROS NO TÍTULO + VALOR À DIREITA)
+   ========================================================================== */
+
+/* 1. Resumo financeiro unificado em um único bloco flat sem borda */
+.wish-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 !important;
+  padding: 14px 4px;
+  border-radius: 18px;
+  background: var(--surface-subtle);
+}
+.wish-stat {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 14px !important;
+  box-shadow: none !important;
+}
+.wish-stat + .wish-stat {
+  border-left: 1px solid var(--border) !important;
+}
+.wish-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.wish-stat-val {
+  font-size: 1.12rem;
+  font-weight: 800;
+  margin-top: 3px;
+}
+
+/* 2. Cabeçalho "A Comprar" com botões de filtro compactos à direita */
+.wish-section-top {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  margin-bottom: 8px !important;
+}
+.wish-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.wish-dd-trigger {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: var(--surface-subtle) !important;
+  color: var(--text-sec) !important;
+  box-shadow: none !important;
+}
+.wish-dd-trigger:hover {
+  background: var(--border) !important;
+  color: var(--text-main) !important;
+}
+.wish-dd-trigger.has-filter,
+.wish-dd-wrap.open .wish-dd-trigger {
+  background: var(--primary-soft) !important;
+  color: var(--primary) !important;
+}
+
+/* 3. Linhas limpas: alça sutil + check circular + ponto de prioridade + valor à direita */
+.drag-handle {
+  width: 18px;
+  opacity: 0.36;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+.drag-handle:hover,
+.drag-handle:active {
+  opacity: 0.9;
+}
+
+.wish-check {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  border: 1.7px solid var(--border-strong) !important;
+  background: transparent !important;
+  color: transparent !important;
+}
+.wish-check.checked {
+  background: var(--success-soft) !important;
+  border-color: transparent !important;
+  color: var(--success) !important;
+}
+
+.wish-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.wish-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wish-prio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.wish-prio-dot.is-alta {
+  background: var(--danger);
+}
+.wish-prio-dot.is-media {
+  background: #d97706;
+}
+
+.wish-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wish-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 8px;
+  cursor: pointer;
+  transition: filter 0.22s ease;
+}
+.wish-row.is-done .wish-val {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+body.privacy-mode .wish-val {
+  filter: blur(8px);
+  user-select: none;
+}
+
+/* 4. Faixa divisória de 8px acima de Concluídos (padrão Histórico de Saúde) */
+#painel-notas-compras .card + .card {
+  position: relative;
+  border-top: none !important;
+  padding-top: 26px !important;
+  margin-top: 4px;
+}
+#painel-notas-compras .card + .card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -22px;
+  right: -22px;
+  height: 8px;
+  background: var(--surface-subtle);
+}
+@media (min-width: 900px) {
+  #painel-notas-compras .card + .card::before {
+    left: 0;
+    right: 0;
+    border-radius: 999px;
+  }
+}
