@@ -4860,3 +4860,65 @@ body.dark-mode .mobile-nav {
     flex: none;
   }
 }
+
+/* ==========================================================================
+   REFINO DE RESPIRO: HERO CARD LIMPO + MARGEM LATERAL 22PX (TODAS AS ABAS)
+   ========================================================================== */
+
+/* 1. Mais presença e respiro interno no Hero Card de Finanças */
+.finance-hero-card {
+  padding: 24px 0 18px;
+}
+.fh-slide {
+  padding: 0 22px;
+}
+.fh-main-val {
+  margin: 10px 0 20px !important;
+}
+
+/* Remove a caixa/pílula em volta de Total de Despesas e Total Caju */
+.fh-sub-box {
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  padding: 15px 0 2px;
+}
+.fh-sub-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.fh-sub-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.fh-sub-label.is-caju {
+  color: #fde68a;
+}
+
+/* Barra de status mais fina e espaçada no rodapé do Hero */
+.fh-status-wrap {
+  padding: 18px 22px 0;
+}
+.fh-status-track {
+  height: 10px;
+}
+.fh-dots {
+  margin-top: 16px;
+}
+
+/* 2. Margem lateral (sangria) de 22px nas listas e mais ar entre categorias */
+@media (max-width: 899px) {
+  .lower-content {
+    padding: 0 22px;
+  }
+  .consumo-carousel {
+    margin: 0 -22px;
+    padding: 0 22px;
+  }
+}
+
+.cat-breakdown-list {
+  gap: 16px;
+}
