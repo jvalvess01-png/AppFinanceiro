@@ -6691,3 +6691,38 @@ body.dark-mode .prio-pill.active {
     max-height: calc(var(--vvh, 100dvh) - 24px) !important;
   }
 }
+
+/* ==========================================================================
+   PLACEHOLDERS EM CAMPOS DE DATA, HORA E MÊS (00/00/0000 • 00:00 • 00/0000)
+   ========================================================================== */
+.picker-field-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.picker-placeholder {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.14s ease;
+}
+
+.picker-field-wrap:not(.is-empty) .picker-placeholder {
+  opacity: 0;
+}
+
+/* Evita sobreposição com o texto nativo "dd/mm/aaaa" no computador quando vazio */
+.picker-field-wrap.is-empty input.soft-input,
+.picker-field-wrap.is-empty input.soft-input::-webkit-datetime-edit {
+  color: transparent !important;
+}
