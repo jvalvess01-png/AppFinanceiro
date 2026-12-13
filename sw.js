@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestao-pessoal-v49';
+const CACHE_NAME = 'gestao-pessoal-v50';
 const ASSETS = [
   '/',
   '/index.html',
