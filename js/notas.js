@@ -380,25 +380,139 @@ function parseValorBR(str) {
   return parseFloat(String(str || '').replace(/\./g, '').replace(',', '.')) || 0;
 }
 
+let _notaStep = 1;
+let _notaSnapshotInicial = '';
+
+function animarAlturaModalNota(fnTroca) {
+  const box = document.querySelector('#modal-nota .modal-box');
+  const aberto = $('modal-nota')?.classList.contains('active');
+  const hAntes = box && aberto ? box.offsetHeight : 0;
+
+  fnTroca();
+
+  if (box && hAntes > 0) {
+    const hDepois = box.offsetHeight;
+    if (Math.abs(hAntes - hDepois) > 4) {
+      box.style.height = `${hAntes}px`;
+      box.style.overflow = 'hidden';
+      void box.offsetHeight;
+      box.style.transition = 'height 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      box.style.height = `${hDepois}px`;
+      setTimeout(() => {
+        box.style.height = '';
+        box.style.overflow = '';
+        box.style.transition = '';
+      }, 260);
+    }
+  }
+}
+
+function obterChecklistValidoTemp() {
+  return checklistModalTemp
+    .filter((c) => String(c.texto || '').trim().length > 0 || String(c.valor || '').trim().length > 0)
+    .map((c) => ({
+      texto: String(c.texto || '').trim(),
+      valor: String(c.valor || '').trim(),
+      feito: Boolean(c.feito)
+    }));
+}
+
+function obterSnapshotNotaAtual() {
+  return JSON.stringify({
+    titulo: ($('nota-titulo')?.value || '').trim(),
+    texto: ($('nota-texto')?.value || '').trim(),
+    inicio: $('nota-inicio')?.value || '',
+    fim: $('nota-fim')?.value || '',
+    cor: $('nota-cor')?.value || 'azul',
+    tags: [...tagsModalTemp],
+    checklist: obterChecklistValidoTemp(),
+    anexosExistentes: [...notaAnexosExistentes],
+    novosAnexos: notaNovosAnexos.length
+  });
+}
+
+function temAlteracoesNaoSalvasNota() {
+  if (!_notaSnapshotInicial) return false;
+  return obterSnapshotNotaAtual() !== _notaSnapshotInicial;
+}
+
+function tentarFecharModalNota() {
+  pararDitadoNota();
+  window.fecharTecladoAtivo?.();
+  if (temAlteracoesNaoSalvasNota()) {
+    haptic(12);
+    $('modal-descartar-nota')?.classList.add('active');
+    return;
+  }
+  _notaStep = 1;
+  fecharModal('modal-nota');
+}
+
+function fecharModalDescartarNota() {
+  $('modal-descartar-nota')?.classList.remove('active');
+}
+
+function confirmarDescartarNota() {
+  fecharModalDescartarNota();
+  pararDitadoNota();
+  _notaStep = 1;
+  _notaSnapshotInicial = '';
+  fecharModal('modal-nota');
+}
+
+function atualizarResumoChecklistCard() {
+  const subEl = $('nota-chk-entry-sub');
+  const btnEl = $('nota-chk-entry-btn');
+  if (!subEl) return;
+
+  const validos = obterChecklistValidoTemp();
+  if (validos.length === 0) {
+    subEl.textContent = 'Opcional • Adicionar itens ou orçamento';
+    btnEl?.classList.remove('has-items');
+    return;
+  }
+
+  const feitos = validos.filter((c) => c.feito).length;
+  const total = validos.reduce((s, item) => s + parseValorBR(item.valor), 0);
+  const partes = [`${feitos}/${validos.length} ${validos.length === 1 ? 'concluído' : 'concluídos'}`];
+  if (total > 0) partes.push(formatBRL(total));
+
+  subEl.textContent = partes.join(' • ');
+  btnEl?.classList.add('has-items');
+}
+
 function atualizarTotalChecklistModal() {
-  const total = checklistModalTemp.reduce((s, item) => s + parseValorBR(item.valor), 0);
+  const validos = obterChecklistValidoTemp();
+  const feitos = validos.filter((c) => c.feito).length;
+  const total = validos.reduce((s, item) => s + parseValorBR(item.valor), 0);
   const wrap = $('nota-checklist-total');
-  if (!wrap) return;
-  wrap.classList.toggle('hidden', total <= 0);
-  $('nota-checklist-total-val').textContent = formatBRL(total);
+
+  if (wrap) {
+    wrap.classList.toggle('hidden', validos.length === 0 && total <= 0);
+    if ($('nota-checklist-status')) {
+      $('nota-checklist-status').textContent = `${feitos}/${validos.length} ${validos.length === 1 ? 'concluído' : 'concluídos'}`;
+    }
+    if ($('nota-checklist-total-val')) {
+      $('nota-checklist-total-val').textContent = total > 0 ? `Total ${formatBRL(total)}` : '';
+    }
+  }
+  atualizarResumoChecklistCard();
 }
 
 function renderizarChecklistEditor() {
   const el = $('nota-checklist-editor');
+  if (!el) return;
   el.innerHTML = checklistModalTemp.map((item, idx) => `
     <div class="modal-chk-row">
-      <input type="checkbox" ${item.feito ? 'checked' : ''} onchange="checklistModalTemp[${idx}].feito = this.checked" />
-      <input type="text" class="soft-input chk-txt-input" value="${escHtml(item.texto)}" placeholder="Item da lista..." oninput="checklistModalTemp[${idx}].texto = this.value" />
+      <input type="checkbox" ${item.feito ? 'checked' : ''} onchange="checklistModalTemp[${idx}].feito = this.checked; atualizarTotalChecklistModal()" />
+      <input type="text" class="soft-input chk-txt-input" value="${escHtml(item.texto)}" placeholder="Item da lista..." oninput="checklistModalTemp[${idx}].texto = this.value; atualizarTotalChecklistModal()" />
       <div class="chk-val-wrap">
         <span class="chk-val-prefix">R$</span>
         <input type="text" class="chk-val-input" inputmode="numeric" value="${escHtml(item.valor || '')}" placeholder="0,00" oninput="formatarMoeda(this); checklistModalTemp[${idx}].valor = this.value; atualizarTotalChecklistModal()" />
       </div>
-      <button type="button" class="icon-action-btn danger" style="width:32px;height:32px;" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()" aria-label="Remover item"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <button type="button" class="nota-chk-remove-btn" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()" aria-label="Remover item">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
   `).join('');
   atualizarTotalChecklistModal();
@@ -406,7 +520,65 @@ function renderizarChecklistEditor() {
 
 function adicionarItemChecklistModal() {
   checklistModalTemp.push({ texto: '', valor: '', feito: false });
+  haptic(6);
   renderizarChecklistEditor();
+}
+
+function abrirChecklistStepNota() {
+  pararDitadoNota();
+  window.fecharTecladoAtivo?.();
+
+  // Se estiver vazio, já abre com 1 linha em branco pronta para preencher (sem abrir teclado sozinho)
+  if (checklistModalTemp.length === 0) {
+    checklistModalTemp.push({ texto: '', valor: '', feito: false });
+  }
+  renderizarChecklistEditor();
+
+  const tituloAtual = ($('nota-titulo')?.value || '').trim();
+
+  animarAlturaModalNota(() => {
+    _notaStep = 2;
+    if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações • Checklist';
+    $('modal-nota-titulo').textContent = tituloAtual || 'Checklist';
+    $('btn-nota-voltar')?.classList.remove('hidden');
+    $('btn-nota-anexo-img')?.classList.add('hidden');
+    $('btn-nota-anexo-pdf')?.classList.add('hidden');
+    $('btn-excluir-nota-modal')?.classList.add('hidden');
+    $('nota-step-1')?.classList.add('hidden');
+    $('nota-step-2')?.classList.remove('hidden');
+    aplicarAnimacaoDirecional($('nota-step-2'), 'anim-push-in');
+  });
+
+  haptic(8);
+  window._empilharHistorico?.();
+}
+
+function voltarParaNotaStep1() {
+  window.fecharTecladoAtivo?.();
+
+  // Remove linhas totalmente vazias ao voltar para a tela principal
+  checklistModalTemp = checklistModalTemp.filter(
+    (c) => String(c.texto || '').trim().length > 0 || String(c.valor || '').trim().length > 0
+  );
+  atualizarResumoChecklistCard();
+
+  const editando = Boolean($('nota-id')?.value);
+
+  animarAlturaModalNota(() => {
+    _notaStep = 1;
+    if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações';
+    $('modal-nota-titulo').textContent = editando ? 'Editar Anotação' : 'Nova Anotação';
+    $('btn-nota-voltar')?.classList.add('hidden');
+    $('btn-nota-anexo-img')?.classList.remove('hidden');
+    $('btn-nota-anexo-pdf')?.classList.remove('hidden');
+    $('btn-excluir-nota-modal')?.classList.toggle('hidden', !editando);
+    $('nota-step-2')?.classList.add('hidden');
+    $('nota-step-1')?.classList.remove('hidden');
+    aplicarAnimacaoDirecional($('nota-step-1'), 'anim-pop-in');
+  });
+
+  haptic(6);
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
 function renderizarTagsNotaModal() {
@@ -580,8 +752,17 @@ async function renderizarPreviewAnexosNota() {
 
 async function abrirModalNota(id = null) {
   pararDitadoNota();
+  _notaStep = 1;
+
   const nota = id ? todasNotas.find((n) => n.id === id) : null;
+  if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações';
   $('modal-nota-titulo').textContent = nota ? 'Editar Anotação' : 'Nova Anotação';
+  $('btn-nota-voltar')?.classList.add('hidden');
+  $('btn-nota-anexo-img')?.classList.remove('hidden');
+  $('btn-nota-anexo-pdf')?.classList.remove('hidden');
+  $('nota-step-1')?.classList.remove('hidden');
+  $('nota-step-2')?.classList.add('hidden');
+
   $('nota-id').value = nota ? nota.id : '';
   $('nota-inicio').value = nota ? (nota.data_inicio || '') : '';
   $('nota-fim').value = nota ? (nota.data_fim || '') : '';
@@ -608,7 +789,10 @@ async function abrirModalNota(id = null) {
   await renderizarPreviewAnexosNota();
 
   $('btn-excluir-nota-modal').classList.toggle('hidden', !nota);
+  _notaSnapshotInicial = obterSnapshotNotaAtual();
   $('modal-nota').classList.add('active');
+
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
 /* CARD DE VOZ: SEGURAR PARA FALAR + TOQUE RÁPIDO CONTÍNUO */
