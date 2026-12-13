@@ -7432,36 +7432,41 @@ body.privacy-mode .plano-secret {
    ROLETA (ODÔMETRO) DE BIG NUMBERS + MICROANIMAÇÕES SEMÂNTICAS DE ÍCONES
    ========================================================================== */
 
-/* 1. Odômetro vertical por dígito (sem pulo horizontal) */
-.odo-static {
+/* 1. Odômetro vertical por dígito (alinhamento 0px + pouso suave) */
+.odo-digit {
+  position: relative;
   display: inline-block;
+  line-height: inherit;
+  vertical-align: baseline;
+  overflow: clip;
+  font-variant-numeric: tabular-nums;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.odo-spacer {
+  display: block;
+  visibility: hidden;
   line-height: inherit;
 }
 
-.odo-digit {
-  display: inline-block;
-  height: 1em;
-  line-height: 1;
-  overflow: hidden;
-  vertical-align: -0.06em;
-  font-variant-numeric: tabular-nums;
-}
-
 .odo-track {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
   will-change: transform;
 }
 
 .odo-track.is-rolling {
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .odo-track > span {
   display: block;
-  height: 1em;
-  line-height: 1;
+  height: 100%;
+  line-height: inherit;
   text-align: center;
 }
 
