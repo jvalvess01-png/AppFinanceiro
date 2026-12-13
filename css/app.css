@@ -4701,3 +4701,162 @@ body.dark-mode .melinda-nav-card:not(.active) {
 body.dark-mode .mobile-nav {
   background: rgba(19, 30, 34, 0.96);
 }
+
+/* ==========================================================================
+   ETAPA 2: PÍLULA DE STATUS NO HERO + CARROSSEL DE ENERGIA E ÁGUA
+   ========================================================================== */
+
+/* 1. Barra de Status das Despesas no rodapé do Hero Card (estilo pílula flat) */
+.fh-status-wrap {
+  padding: 12px 20px 0;
+}
+
+.fh-status-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: var(--font-main);
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+.fh-status-pill:active {
+  transform: scale(0.985);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.fh-status-pct {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: left;
+  letter-spacing: -0.01em;
+}
+
+.fh-status-track {
+  flex: 1;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  padding: 2px;
+}
+
+.fh-status-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: width 0.55s var(--ease);
+}
+
+.fh-status-pill.is-empty .fh-status-pct {
+  opacity: 0.7;
+}
+
+/* 2. Carrossel horizontal de Consumo (Energia e Água) */
+.consumo-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.consumo-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+}
+
+.consumo-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.consumo-tab-btn.active {
+  background: var(--hero-bg);
+  color: #ffffff;
+}
+
+.consumo-carousel {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.consumo-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.consumo-slide {
+  flex: 0 0 calc(100% - 22px);
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  background: var(--surface-subtle);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.consumo-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.consumo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 0.22s var(--ease), background 0.22s ease;
+}
+.consumo-dot.active {
+  width: 20px;
+  background: var(--primary);
+}
+
+@media (min-width: 820px) {
+  .consumo-tabs,
+  .consumo-dots {
+    display: none;
+  }
+  .consumo-carousel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .consumo-slide {
+    flex: none;
+  }
+}
