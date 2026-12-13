@@ -579,14 +579,21 @@ function abrirSelectPicker(selectEl) {
   $('sp-kicker').textContent = 'Selecionar';
   $('sp-title').textContent = titulo;
 
-  const permiteNovoGrupo = selectEl.id === 'compra-grupo';
-  $('sp-custom-wrap').classList.toggle('hidden', !permiteNovoGrupo);
-  if (permiteNovoGrupo) {
+  const isGrupoCompra = selectEl.id === 'compra-grupo';
+  const isUnidadeVac = selectEl.id === 'dose-unidade-select' || selectEl.id === 'vac-novo-unidade';
+  const permiteCustom = isGrupoCompra || isUnidadeVac;
+
+  $('sp-custom-wrap').classList.toggle('hidden', !permiteCustom);
+  if (permiteCustom) {
     $('sp-custom-input').value = '';
-    $('sp-custom-input').placeholder = 'Ou digite um novo grupo...';
+    $('sp-custom-input').placeholder = isUnidadeVac
+      ? 'Ou digite outra unidade (ex: UBS Galba)...'
+      : 'Ou digite um novo grupo...';
   }
 
-  const opcoes = Array.from(selectEl.options).map((o) => ({ value: o.value, label: o.textContent.trim() }));
+  const opcoes = Array.from(selectEl.options)
+    .filter((o) => !(isUnidadeVac && o.value === ''))
+    .map((o) => ({ value: o.value, label: o.textContent.trim() }));
   renderizarOpcoesSP(opcoes, atual);
 
   const isMel = document.body.classList.contains('melinda-theme') || Boolean(selectEl.closest('[id^="modal-melinda"]'));
@@ -648,6 +655,9 @@ function selecionarOpcaoSP(valor) {
     if (_spTargetSelect.id === 'compra-grupo' && typeof registrarGrupoCompraLocal === 'function') {
       registrarGrupoCompraLocal(valorFinal);
     }
+    if ((_spTargetSelect.id === 'dose-unidade-select' || _spTargetSelect.id === 'vac-novo-unidade') && typeof registrarUnidadeVacinaLocal === 'function') {
+      registrarUnidadeVacinaLocal(valorFinal);
+    }
 
     _spTargetSelect.value = valorFinal;
     _spTargetSelect.dispatchEvent(new Event('change', { bubbles: true }));
@@ -657,7 +667,6 @@ function selecionarOpcaoSP(valor) {
   }
   fecharModal('modal-select-picker');
 }
-
 (function initCustomSelects() {
   // 1. Substituir TODOS os <select> nativos pelo modal personalizado sem abrir teclado
   document.querySelectorAll('select').forEach((sel) => {
@@ -1127,7 +1136,9 @@ if ('serviceWorker' in navigator) {
     { container: '.melinda-nav-cards', item: '.melinda-nav-card' },
     { container: '.sub-tabs', item: '.sub-tab-btn' },
     { container: '.reg-type-pills', item: '.reg-type-pill' },
-    { container: '.prio-pills', item: '.prio-pill' }
+    { container: '.prio-pills', item: '.prio-pill' },
+    { container: '.mel-cat-pills', item: '.mel-seg-pill' },
+    { container: '.mel-doses-pills', item: '.mel-seg-pill' }
   ];
 
   const lastRects = new WeakMap();
@@ -1290,7 +1301,7 @@ if ('serviceWorker' in navigator) {
     if (!ativo || !ativo.matches('input, textarea, [contenteditable="true"]')) return;
 
     const clicouEmCampoDigitavel = e.target.closest(
-      'input:not([type="date"]):not([type="time"]):not([type="month"]):not([type="checkbox"]):not([type="radio"]):not([readonly]), textarea, [contenteditable="true"], .compra-val-wrap, .chk-val-wrap, .nota-voice-card'
+      'input:not([type="date"]):not([type="time"]):not([type="month"]):not([type="checkbox"]):not([type="radio"]):not([readonly]), textarea, [contenteditable="true"], .compra-val-wrap, .chk-val-wrap, .unit-input-wrap, .nota-voice-card'
     );
     if (!clicouEmCampoDigitavel) {
       ativo.blur();
