@@ -6726,3 +6726,266 @@ body.dark-mode .prio-pill.active {
 .picker-field-wrap.is-empty input.soft-input::-webkit-datetime-edit {
   color: transparent !important;
 }
+
+/* ==========================================================================
+   MODAIS MELINDA CLEAN (SEM BORDA TOPO + PÍLULAS + DOSES + GRADE 3 COLUNAS)
+   ========================================================================== */
+
+/* 1. Remove a faixa rosa de 4px do topo de todos os modais da Melinda */
+#modal-melinda-doses .modal-box,
+#modal-melinda-perfil .modal-box,
+#modal-melinda-vacina .modal-box,
+#modal-melinda-crescimento .modal-box,
+#modal-melinda-nota .modal-box,
+#modal-melinda-download .modal-box,
+#modal-melinda-ocr .modal-box,
+#modal-melinda-detalhes .modal-box,
+#modal-datepicker.is-melinda .modal-box,
+#modal-timepicker.is-melinda .modal-box,
+#modal-monthpicker.is-melinda .modal-box,
+#modal-select-picker.is-melinda .modal-box,
+#modal-confirm.is-melinda .modal-box {
+  border-top: none !important;
+}
+
+/* Alça superior com toque sutil da paleta Melinda */
+#modal-melinda-doses .modal-box::before,
+#modal-melinda-perfil .modal-box::before,
+#modal-melinda-vacina .modal-box::before,
+#modal-melinda-crescimento .modal-box::before,
+#modal-melinda-nota .modal-box::before,
+#modal-melinda-download .modal-box::before,
+#modal-melinda-ocr .modal-box::before,
+#modal-melinda-detalhes .modal-box::before {
+  background: var(--mel-border-strong);
+}
+
+/* 2. Pílulas segmentadas com indicador elástico (Categoria e Doses Previstas) */
+.mel-seg-pills {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+.mel-cat-pills { grid-template-columns: repeat(3, 1fr); }
+.mel-doses-pills { grid-template-columns: repeat(4, 1fr); }
+
+.mel-seg-pill {
+  position: relative;
+  z-index: 2;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 9px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+.mel-seg-pill:active { transform: scale(0.96); }
+.mel-seg-pill.active {
+  background: var(--mel-dark);
+  color: #ffffff;
+  font-weight: 700;
+}
+.mel-seg-pills.has-swap-ready .mel-seg-pill.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.mel-seg-pills .swap-indicator {
+  background: var(--mel-dark);
+  border-radius: 10px;
+  box-shadow: none;
+}
+body.dark-mode .mel-seg-pills .swap-indicator,
+body.dark-mode .mel-seg-pill.active {
+  background: var(--mel-primary);
+  color: #ffffff;
+}
+
+/* 3. Toggle e expansão fluida da 1ª dose em Nova Vacina */
+.mel-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  margin-bottom: 6px;
+}
+.mel-toggle-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.mel-toggle-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.mel-collapse-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-top 0.24s ease;
+  margin-top: 0;
+}
+.mel-collapse-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 12px;
+}
+.mel-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 4. Cards minimalistas na Lista de Doses (card inteiro clicável + check circular) */
+.dose-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  border: 1px solid transparent;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease;
+}
+.dose-card:active {
+  transform: scale(0.985);
+}
+.dose-card.is-pending {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.dose-status-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.7px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+}
+.dose-status-dot.is-done {
+  border-color: transparent;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.dose-status-dot svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dose-card-body {
+  flex: 1;
+  min-width: 0;
+}
+.dose-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+.dose-card-meta {
+  font-size: 0.77rem;
+  color: var(--text-sec);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.dose-card-next {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--mel-primary);
+  margin-top: 2px;
+}
+.dose-card-obs {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dose-card-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.dose-card-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: var(--text-muted);
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+
+.dose-form-heading {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+
+/* 5. Grade de 3 colunas com unidade fixa interna (Modal Crescimento) */
+.mel-medidas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.unit-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.unit-input-wrap:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.unit-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.unit-input-suffix {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
