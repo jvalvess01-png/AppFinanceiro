@@ -97,7 +97,6 @@ function renderizarMelinda() {
         <div class="melinda-birth-val">${p.peso_kg ? `${escHtml(p.peso_kg)} kg` : '—'}</div>
       </div>
       <div class="melinda-birth-item">
-        <div class="melinda-birth-label">Horário</div>
         <div class="melinda-birth-val">${p.hora_nascimento ? escHtml(p.hora_nascimento) : '—'}</div>
       </div>
     </div>
