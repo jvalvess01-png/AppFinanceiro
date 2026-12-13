@@ -365,6 +365,39 @@ function dataHoraTimestamp(item) {
   return new Date(`${item.data}T${hora}:00`).getTime();
 }
 
+function parsearDataSaude(dataStr) {
+  if (!dataStr) return null;
+  if (dataStr.includes('-')) {
+    const [a, m, d] = dataStr.split('-').map(Number);
+    if (a && m && d) return { d, m, a };
+  } else if (dataStr.includes('/')) {
+    const [d, m, a] = dataStr.split('/').map(Number);
+    if (a && m && d) return { d, m, a };
+  }
+  return null;
+}
+
+function formatarDataCurtaSaude(dataStr) {
+  const p = parsearDataSaude(dataStr);
+  if (!p) return formatarDataBR(dataStr);
+  const dd = String(p.d).padStart(2, '0');
+  const mm = String(p.m).padStart(2, '0');
+  return p.a === new Date().getFullYear() ? `${dd}/${mm}` : `${dd}/${mm}/${p.a}`;
+}
+
+function rotuloContagemSaude(dataStr) {
+  const p = parsearDataSaude(dataStr);
+  if (!p) return '';
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const alvo = new Date(p.a, p.m - 1, p.d);
+  const diff = Math.round((alvo - hoje) / 86400000);
+  if (diff === 0) return 'Hoje';
+  if (diff === 1) return 'Amanhã';
+  if (diff > 1) return `Em ${diff} dias`;
+  return '';
+}
+
 function renderizarSaude() {
   const pessoasFixas = ['Todos', 'João', 'Ana B.', 'Melinda'];
   const pessoasSet = new Set(pessoasFixas);
@@ -394,6 +427,7 @@ function renderizarSaude() {
   const prox = proximos[0];
   if (prox) {
     const mapsUrl = prox.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prox.endereco)}` : '';
+    const countdown = rotuloContagemSaude(prox.data);
     heroSaude.onclick = () => abrirModalDetalhesSaude(prox.id);
     heroSaude.classList.add('is-clickable');
     heroSaude.innerHTML = `
@@ -403,8 +437,8 @@ function renderizarSaude() {
       </div>
       <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
       <div class="hero-saude-meta">
-        <span>${formatarDataBR(prox.data)}${prox.hora ? ` às ${escHtml(prox.hora)}` : ''}</span>
-        ${prox.medico ? `<span>• ${escHtml(prox.medico)}</span>` : ''}
+        <span>${formatarDataCurtaSaude(prox.data)}${prox.hora ? ` • ${escHtml(prox.hora)}` : ''}${countdown ? `<span class="saude-countdown">${countdown}</span>` : ''}</span>
+        ${prox.medico ? `<span>${escHtml(prox.medico)}</span>` : ''}
       </div>
       ${mapsUrl ? `
         <div class="hero-saude-actions">
@@ -423,7 +457,7 @@ function renderizarSaude() {
         <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
       </div>
       <div class="hero-saude-title">Nenhum agendamento futuro</div>
-      <div class="hero-saude-meta"><span>Toque em "+" para registrar consultas, exames ou anexar receitas.</span></div>
+      <div class="hero-saude-meta"><span>Tudo em dia por aqui.</span></div>
     `;
   }
 
