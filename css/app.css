@@ -6541,3 +6541,34 @@ body.privacy-mode .wish-val {
     border-radius: 999px;
   }
 }
+
+/* ==========================================================================
+   COMPRAS: FIX DO DESLOCAMENTO NO TÍTULO "A COMPRAR" AO ARRASTAR
+   ========================================================================== */
+.wish-drop-zone {
+  position: relative;
+}
+
+.wish-drop-zone.is-drag-active,
+.wish-drop-zone.is-drag-outside {
+  padding: 2px 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.wish-drop-zone.is-drag-active::after {
+  content: '';
+  position: absolute;
+  inset: -10px -12px;
+  border-radius: 18px;
+  border: 1.5px dashed var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+  pointer-events: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wish-drop-zone.is-drag-outside::after {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
