@@ -382,6 +382,13 @@ function confirmarDatePicker() {
       ultimo.classList.remove('active');
       return;
     }
+
+    // Se estiver dentro de um grupo de anotações expandido, volta para os grupos
+    if (abaAtual === 'notas' && typeof grupoNotaAberto !== 'undefined' && grupoNotaAberto) {
+      fecharGrupoNota();
+      return;
+    }  
+     
     // Prioridade 6: Voltar para a aba anterior ou Visão Geral
     if (abaAtual !== 'visao-geral') {
       const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'visao-geral') : 'visao-geral';
