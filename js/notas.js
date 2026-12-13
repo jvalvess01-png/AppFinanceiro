@@ -383,12 +383,19 @@ function parseValorBR(str) {
 let _notaStep = 1;
 let _notaSnapshotInicial = '';
 
-function animarAlturaModalNota(fnTroca) {
+function animarAlturaModalNota(fnTroca, elAnimar = null, animCls = '') {
   const box = document.querySelector('#modal-nota .modal-box');
   const aberto = $('modal-nota')?.classList.contains('active');
   const hAntes = box && aberto ? box.offsetHeight : 0;
 
   fnTroca();
+
+  const dispararSlide = () => {
+    if (!elAnimar || !animCls) return;
+    elAnimar.classList.remove('nota-swap-push', 'nota-swap-pop');
+    void elAnimar.offsetWidth;
+    elAnimar.classList.add(animCls);
+  };
 
   if (box && hAntes > 0) {
     const hDepois = box.offsetHeight;
@@ -396,15 +403,24 @@ function animarAlturaModalNota(fnTroca) {
       box.style.height = `${hAntes}px`;
       box.style.overflow = 'hidden';
       void box.offsetHeight;
-      box.style.transition = 'height 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
-      box.style.height = `${hDepois}px`;
-      setTimeout(() => {
+
+      requestAnimationFrame(() => {
+        box.style.transition = 'height 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+        box.style.height = `${hDepois}px`;
+        dispararSlide();
+      });
+
+      clearTimeout(box._notaHeightTimer);
+      box._notaHeightTimer = setTimeout(() => {
         box.style.height = '';
         box.style.overflow = '';
         box.style.transition = '';
-      }, 260);
+      }, 320);
+      return;
     }
   }
+
+  requestAnimationFrame(dispararSlide);
 }
 
 function obterChecklistValidoTemp() {
@@ -526,37 +542,40 @@ function adicionarItemChecklistModal() {
 
 function abrirChecklistStepNota() {
   pararDitadoNota();
+  const tecladoEstavaAberto = document.body.classList.contains('keyboard-open');
   window.fecharTecladoAtivo?.();
 
-  // Se estiver vazio, já abre com 1 linha em branco pronta para preencher (sem abrir teclado sozinho)
-  if (checklistModalTemp.length === 0) {
-    checklistModalTemp.push({ texto: '', valor: '', feito: false });
-  }
-  renderizarChecklistEditor();
+  const executar = () => {
+    if (checklistModalTemp.length === 0) {
+      checklistModalTemp.push({ texto: '', valor: '', feito: false });
+    }
+    renderizarChecklistEditor();
 
-  const tituloAtual = ($('nota-titulo')?.value || '').trim();
+    const tituloAtual = ($('nota-titulo')?.value || '').trim();
 
-  animarAlturaModalNota(() => {
-    _notaStep = 2;
-    if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações • Checklist';
-    $('modal-nota-titulo').textContent = tituloAtual || 'Checklist';
-    $('btn-nota-voltar')?.classList.remove('hidden');
-    $('btn-nota-anexo-img')?.classList.add('hidden');
-    $('btn-nota-anexo-pdf')?.classList.add('hidden');
-    $('btn-excluir-nota-modal')?.classList.add('hidden');
-    $('nota-step-1')?.classList.add('hidden');
-    $('nota-step-2')?.classList.remove('hidden');
-    aplicarAnimacaoDirecional($('nota-step-2'), 'anim-push-in');
-  });
+    animarAlturaModalNota(() => {
+      _notaStep = 2;
+      if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações • Checklist';
+      $('modal-nota-titulo').textContent = tituloAtual || 'Checklist';
+      $('btn-nota-voltar')?.classList.remove('hidden');
+      $('btn-nota-anexo-img')?.classList.add('hidden');
+      $('btn-nota-anexo-pdf')?.classList.add('hidden');
+      $('btn-excluir-nota-modal')?.classList.add('hidden');
+      $('nota-step-1')?.classList.add('hidden');
+      $('nota-step-2')?.classList.remove('hidden');
+    }, $('nota-step-2'), 'nota-swap-push');
 
-  haptic(8);
-  window._empilharHistorico?.();
+    haptic(8);
+    window._empilharHistorico?.();
+  };
+
+  if (tecladoEstavaAberto) setTimeout(executar, 90);
+  else executar();
 }
 
 function voltarParaNotaStep1() {
   window.fecharTecladoAtivo?.();
 
-  // Remove linhas totalmente vazias ao voltar para a tela principal
   checklistModalTemp = checklistModalTemp.filter(
     (c) => String(c.texto || '').trim().length > 0 || String(c.valor || '').trim().length > 0
   );
@@ -574,8 +593,7 @@ function voltarParaNotaStep1() {
     $('btn-excluir-nota-modal')?.classList.toggle('hidden', !editando);
     $('nota-step-2')?.classList.add('hidden');
     $('nota-step-1')?.classList.remove('hidden');
-    aplicarAnimacaoDirecional($('nota-step-1'), 'anim-pop-in');
-  });
+  }, $('nota-step-1'), 'nota-swap-pop');
 
   haptic(6);
   requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
@@ -588,14 +606,14 @@ function renderizarTagsNotaModal() {
     <span class="tag-edit-pill">
       <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
       <span>${escHtml(tag)}</span>
-      <button type="button" class="tag-remove-x" onclick="removerTagModal(${idx})" title="Remover tag" aria-label="Remover tag">
+      <button type="button" class="tag-remove-x" onclick="event.stopPropagation(); removerTagModal(${idx})" title="Remover tag" aria-label="Remover tag">
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </span>
   `).join('');
 
   el.innerHTML = `${pillsHtml}
-    <button type="button" class="tag-add-btn" onclick="abrirModalNovaTag()">
+    <button type="button" class="tag-add-btn" onclick="event.stopPropagation(); abrirModalNovaTag()">
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       Adicionar
     </button>`;
@@ -608,24 +626,42 @@ function removerTagModal(idx) {
 }
 
 function abrirModalNovaTag() {
-  $('nova-tag-input').value = '';
+  window.fecharTecladoAtivo?.();
+  const modal = $('modal-nova-tag');
+  const input = $('nova-tag-input');
+  if (!modal || !input) return;
+
+  input.value = '';
   const existentes = new Set();
-  todasNotas.forEach((n) => {
-    if (Array.isArray(n.tags)) n.tags.forEach((t) => { if (t && t.trim()) existentes.add(t.trim()); });
+  (todasNotas || []).forEach((n) => {
+    if (Array.isArray(n.tags)) {
+      n.tags.forEach((t) => {
+        const limpo = String(t || '').trim();
+        if (limpo) existentes.add(limpo);
+      });
+    }
   });
-  const disponiveis = Array.from(existentes).filter((t) => !tagsModalTemp.some((x) => normalizarTexto(x) === normalizarTexto(t)));
+
+  const disponiveis = Array.from(existentes).filter(
+    (t) => !tagsModalTemp.some((x) => normalizarTexto(x) === normalizarTexto(t))
+  );
 
   const wrap = $('nova-tag-sugestoes-wrap');
-  if (disponiveis.length > 0) {
-    wrap.classList.remove('hidden');
-    $('nova-tag-sugestoes').innerHTML = disponiveis.map((t) => `
-      <button type="button" class="person-chip" onclick="adicionarTagDireta('${escHtml(t).replace(/'/g, "\\'")}')">${escHtml(t)}</button>
-    `).join('');
-  } else {
-    wrap.classList.add('hidden');
+  const listaEl = $('nova-tag-sugestoes');
+  if (wrap && listaEl) {
+    if (disponiveis.length > 0) {
+      wrap.classList.remove('hidden');
+      listaEl.innerHTML = disponiveis.map((t) => `
+        <button type="button" class="tag-sugestao-chip" onclick="adicionarTagDireta('${escHtml(t).replace(/'/g, "\\'")}')">${escHtml(t)}</button>
+      `).join('');
+    } else {
+      wrap.classList.add('hidden');
+      listaEl.innerHTML = '';
+    }
   }
 
-  $('modal-nova-tag').classList.add('active');
+  haptic(8);
+  modal.classList.add('active');
 }
 
 function adicionarTagDireta(nome) {
