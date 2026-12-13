@@ -5160,3 +5160,87 @@ body.privacy-mode .consumo-avg strong {
 .health-row span:empty {
   display: none;
 }
+
+/* ==========================================================================
+   SAÚDE — OPÇÃO 2 (FAIXA DIVISÓRIA 8PX NUBANK + CABEÇALHO DE ARQUIVO)
+   ========================================================================== */
+
+/* Reduz o espaço vazio entre os títulos e o primeiro item das listas */
+#aba-saude .section-title {
+  margin-bottom: 6px !important;
+}
+#aba-saude .health-list {
+  margin-top: 0 !important;
+}
+
+/* Troca a linha fina de 1px por uma faixa horizontal de 8px ponta a ponta */
+#aba-saude .card + .card {
+  position: relative;
+  border-top: none !important;
+  padding-top: 28px !important;
+  margin-top: 4px;
+}
+
+#aba-saude .card + .card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -22px;
+  right: -22px;
+  height: 8px;
+  background: var(--surface-subtle);
+}
+
+@media (min-width: 900px) {
+  #aba-saude .card + .card::before {
+    left: 0;
+    right: 0;
+    border-radius: 999px;
+  }
+}
+
+/* Cabeçalho discreto de arquivo (estilo seção iOS / Nubank) */
+.saude-hist-title {
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted) !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.saude-hist-count {
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+/* Itens do histórico com check circular discreto e contraste mais suave */
+#lista-saude-historico .health-row {
+  gap: 12px;
+}
+
+#lista-saude-historico .health-row::before {
+  content: '✓';
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+#lista-saude-historico .health-row > :first-child {
+  flex: 1;
+  min-width: 0;
+  margin-right: auto;
+}
+
+#lista-saude-historico .health-row > :first-child {
+  opacity: 0.76;
+}
