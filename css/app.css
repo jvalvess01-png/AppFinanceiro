@@ -5558,3 +5558,97 @@ body.privacy-mode .fh-status-val {
   filter: blur(6px);
   user-select: none;
 }
+
+/* ==========================================================================
+   MELINDA: ENGRENAGEM NO TOPO + HERO CLICÁVEL + DETALHES + SELECT ANO + CONFIG
+   ========================================================================== */
+
+/* 1. Botão de engrenagem visível apenas na aba Melinda */
+#btn-melinda-config {
+  display: none;
+}
+body.melinda-theme #btn-melinda-config {
+  display: grid;
+  background: var(--mel-soft) !important;
+  border-color: var(--mel-border) !important;
+  color: var(--mel-primary) !important;
+}
+
+/* 2. Hero Card clicável + legenda discreta da última medição */
+.melinda-hero-card.is-clickable {
+  cursor: pointer;
+  transition: transform 0.16s var(--ease);
+}
+.melinda-hero-card.is-clickable:active {
+  transform: scale(0.985);
+}
+.melinda-measure-caption {
+  margin-top: 12px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* 3. Bottom Sheet de detalhes da Melinda (tema Melinda + seções limpas) */
+#modal-melinda-detalhes {
+  --primary: var(--mel-primary);
+  --primary-hover: var(--mel-dark);
+  --primary-soft: var(--mel-soft);
+  --hero-bg: var(--mel-dark);
+  --border: var(--mel-border);
+  --border-strong: var(--mel-border-strong);
+}
+#modal-melinda-detalhes .modal-box {
+  border-top: 4px solid var(--mel-primary);
+}
+body.dark-mode #modal-melinda-detalhes {
+  --border: #2b3d45;
+  --border-strong: #3b525c;
+  --primary-soft: color-mix(in srgb, var(--mel-primary) 20%, transparent);
+}
+.mel-detail-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 14px 0 4px;
+}
+.mel-detail-section-label:first-of-type {
+  margin-top: 0;
+}
+.mel-detail-group {
+  margin-bottom: 4px;
+}
+
+/* 4. Corrige a setinha sobreposta no filtro "Todos os anos" (Crescimento) */
+.mel-year-select {
+  width: auto !important;
+  padding: 7px 34px 7px 12px !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  border-radius: 12px !important;
+  background-color: var(--surface-subtle) !important;
+  border: none !important;
+}
+
+/* 5. Destaque nítido na opção selecionada em Configurações (Perfil | App) */
+#modal-config .sub-tabs {
+  background: var(--surface-subtle);
+  border: none;
+  border-radius: 14px;
+  padding: 4px;
+}
+#modal-config .sub-tab-btn {
+  border-radius: 10px;
+  color: var(--text-sec);
+}
+#modal-config .sub-tab-btn.active {
+  background: var(--hero-bg);
+  color: #ffffff;
+  box-shadow: none;
+}
+body.dark-mode #modal-config .sub-tab-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
