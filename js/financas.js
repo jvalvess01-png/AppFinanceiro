@@ -117,29 +117,41 @@ function renderizarBateriaStatus(pagas, pendentes) {
   const pctPendente = total > 0 ? 100 - pctPago : 0;
   _ultimoStatusDespesas = { pagas, pendentes, total, pctPago, pctPendente };
 
-  const pctEl = $('hero-status-pct');
-  const fillEl = $('hero-status-fill');
-  const pillEl = $('hero-status-pill');
+  const btnEl = $('hero-status-pill');
+  const textEl = $('hero-status-text');
+  const valEl = $('hero-status-val');
+  if (!btnEl || !textEl || !valEl) return;
 
-  if (pctEl) pctEl.textContent = `${pctPago}%`;
-  if (fillEl) {
-    const largura = total > 0 && pctPago > 0 ? Math.max(8, pctPago) : 0;
-    fillEl.style.width = `${largura}%`;
+  btnEl.classList.remove('is-empty', 'is-all-paid');
+
+  if (total <= 0) {
+    btnEl.classList.add('is-empty');
+    textEl.textContent = 'Sem despesas no período';
+    valEl.textContent = '';
+    return;
   }
-  if (pillEl) {
-    pillEl.classList.toggle('is-empty', total <= 0);
+
+  if (pendentes <= 0 || pctPendente <= 0) {
+    btnEl.classList.add('is-all-paid');
+    textEl.textContent = '100% pago';
+    valEl.textContent = '';
+    return;
   }
+
+  textEl.textContent = `${pctPago}% pago | ${pctPendente}% pendente`;
+  valEl.textContent = formatBRL(pendentes);
 }
 
 function mostrarDetalhesStatusDespesas() {
   haptic(8);
   const { pendentes, total, pctPendente } = _ultimoStatusDespesas;
   if (total <= 0) return showToast('Nenhuma despesa registrada no período.');
-  if (pendentes <= 0 || pctPendente <= 0) return showToast('Tudo pago • 0% pendente');
+  if (pendentes <= 0 || pctPendente <= 0) return showToast('Todas as despesas do período estão pagas.');
   if (document.body.classList.contains('privacy-mode')) {
-    return showToast(`${pctPendente}% ainda pendente`);
+    return showToast(`${pctPendente}% das despesas ainda estão pendentes`);
   }
-  showToast(`${pctPendente}% pendente • Restam ${formatBRL(pendentes)}`);
+  const suf = pctPendente === 1 ? 'a 1% pendente' : `aos ${pctPendente}% pendentes`;
+  showToast(`${formatBRL(pendentes)} refere-se ${suf}`);
 }
 
 function hexParaRgba(hex, alpha) {
