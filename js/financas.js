@@ -51,9 +51,6 @@ function renderizarVisaoGeral() {
 
   const csApp = getComputedStyle(document.body);
   const corTemaPrim = csApp.getPropertyValue('--primary').trim() || '#007E94';
-  const corTemaMid = csApp.getPropertyValue('--hero-mid').trim() || '#005867';
-  const corTemaDark = csApp.getPropertyValue('--hero-bg').trim() || '#003842';
-  const coresBreakdown = [corTemaPrim, corTemaMid, corTemaDark, '#059669', '#d97706', '#64828a'];
 
   const iconeCategoria = (nome) => {
     const n = normalizarTexto(nome);
@@ -72,10 +69,10 @@ function renderizarVisaoGeral() {
     bdEl.innerHTML = catsOrdenadas.map(([nome, valor], idx) => {
       const pctBarra = maiorCat > 0 ? Math.max(6, Math.round((valor / maiorCat) * 100)) : 0;
       const pctTotal = totalCatGeral > 0 ? Math.round((valor / totalCatGeral) * 100) : 0;
-      const cor = coresBreakdown[idx % coresBreakdown.length];
+      const opacidadeBarra = idx === 0 ? 1 : 0.58;
       return `
         <div class="cat-bd-row">
-          <div class="cat-bd-icon" style="background:${cor}18; color:${cor};">
+          <div class="cat-bd-icon">
             <svg viewBox="0 0 24 24">${iconeCategoria(nome)}</svg>
           </div>
           <div class="cat-bd-mid">
@@ -84,7 +81,7 @@ function renderizarVisaoGeral() {
               <span class="cat-bd-val">${formatBRL(valor)}</span>
             </div>
             <div class="cat-bd-track">
-              <div class="cat-bd-fill" style="width:${pctBarra}%; background:${cor};"></div>
+              <div class="cat-bd-fill" style="width:${pctBarra}%; background:${corTemaPrim}; opacity:${opacidadeBarra};"></div>
             </div>
           </div>
         </div>`;
@@ -106,7 +103,7 @@ function renderizarVisaoGeral() {
     instanciaAtual: chartAgua,
     despesas: despesasFiltradas,
     palavraChave: 'agua',
-    corPadrao: corTemaMid,
+    corPadrao: corTemaPrim,
     mediaLabelId: 'media-agua-label',
     mostrarAnoNoEixo: filtroAno === 'todos'
   });
@@ -145,6 +142,15 @@ function mostrarDetalhesStatusDespesas() {
   showToast(`${pctPendente}% pendente • Restam ${formatBRL(pendentes)}`);
 }
 
+function hexParaRgba(hex, alpha) {
+  const limpo = String(hex || '').replace('#', '').trim();
+  if (limpo.length !== 6) return hex;
+  const r = parseInt(limpo.slice(0, 2), 16);
+  const g = parseInt(limpo.slice(2, 4), 16);
+  const b = parseInt(limpo.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave, corPadrao, mediaLabelId, mostrarAnoNoEixo }) {
   const filtradas = despesas.filter((d) => normalizarTexto(d.nome).includes(palavraChave));
 
@@ -164,7 +170,10 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
     return mostrarAnoNoEixo ? `${MESES_CURTOS[mes] || mes}/${String(ano).slice(-2)}` : (MESES_CURTOS[mes] || mes);
   });
 
-  const coresBarras = valores.map((_, idx) => (idx === valores.length - 1 ? '#0284c7' : corPadrao));
+  const dark = document.body.classList.contains('dark-mode');
+  const corSuave = hexParaRgba(corPadrao, dark ? 0.42 : 0.34);
+  const corMedia = dark ? 'rgba(226, 238, 242, 0.42)' : 'rgba(66, 93, 101, 0.42)';
+  const coresBarras = valores.map((_, idx) => (idx === valores.length - 1 ? corPadrao : corSuave));
   const linhaMedia = valores.map(() => media);
 
   if (instanciaAtual) instanciaAtual.destroy();
@@ -178,9 +187,9 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
           type: 'line',
           label: 'Média',
           data: linhaMedia,
-          borderColor: '#d97706',
-          borderWidth: 2.5,
-          borderDash: [6, 5],
+          borderColor: corMedia,
+          borderWidth: 2,
+          borderDash: [5, 5],
           pointRadius: 0,
           pointHoverRadius: 0,
           fill: false,
@@ -217,24 +226,24 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
               const mesRaw = mesesOrdenados[idx];
               return mesRaw ? formatarRotuloCiclo(mesRaw) : '';
             },
-            label: (ctx) => `Valor: ${formatBRL(ctx.parsed.y)}`
+            label: (ctx) => formatBRL(ctx.parsed.y)
           }
         }
       },
       scales: {
         y: {
           beginAtZero: true,
-          grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9' },
+          grid: { color: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(12, 35, 41, 0.06)' },
           ticks: {
-            color: document.body.classList.contains('dark-mode') ? '#9fb5bd' : '#64828a',
+            color: dark ? '#9fb5bd' : '#6f8890',
             font: { family: 'Inter', size: 11 },
-            callback: (val) => `R$ ${val}`
+            callback: (val) => val
           }
         },
         x: {
           grid: { display: false },
           ticks: {
-            color: document.body.classList.contains('dark-mode') ? '#9fb5bd' : '#64828a',
+            color: dark ? '#9fb5bd' : '#6f8890',
             font: { family: 'Inter', size: 11 }
           }
         }
@@ -242,7 +251,6 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
     }
   });
 }
-
 /* REGISTROS MENSAIS */
 let filtroStatusReg = 'todos';
 
