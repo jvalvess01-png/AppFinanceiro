@@ -96,9 +96,6 @@ function renderizarMelinda() {
         <div class="melinda-birth-label">Peso</div>
         <div class="melinda-birth-val">${p.peso_kg ? `${escHtml(p.peso_kg)} kg` : '—'}</div>
       </div>
-      <div class="melinda-birth-item">
-        <div class="melinda-birth-val">${p.hora_nascimento ? escHtml(p.hora_nascimento) : '—'}</div>
-      </div>
     </div>
     ${extras ? `<div class="melinda-birth-extra">${escHtml(extras)}</div>` : ''}
   `;
@@ -198,16 +195,21 @@ function renderizarVacinasMelinda() {
     const doses = Array.isArray(v.doses) ? v.doses : [];
     const aplicadas = doses.filter((d) => d.data_aplicacao).length;
     const completa = doses.length > 0 && aplicadas === doses.length;
+    const faixa = escHtml(v.faixa || 'Calendário Nacional');
+    const infoDose = completa
+      ? (doses.length === 1 ? '1 dose' : `${doses.length} doses`)
+      : '';
+    const subVacina = [faixa, infoDose].filter(Boolean).join(' • ');
+
     return `
       <div class="vac-card" onclick="abrirModalDoses('${v.id}')">
         <div class="vac-left">
-          <div class="vac-color-bar" style="background:${escHtml(v.cor || 'var(--mel-primary)')};"></div>
           <div style="min-width:0;">
             <div class="vac-name">${escHtml(v.nome)}</div>
-            <div class="vac-meta">${escHtml(v.faixa || 'Calendário Nacional')} • ${aplicadas}/${doses.length} dose(s)</div>
+            <div class="vac-meta">${subVacina}</div>
           </div>
         </div>
-        <span class="badge ${completa ? 'badge-pago' : (aplicadas > 0 ? 'badge-recebido' : 'prio-baixa')}">
+        <span class="badge vac-badge ${completa ? 'badge-pago is-complete' : (aplicadas > 0 ? 'badge-recebido' : 'prio-baixa')}">
           ${completa ? 'Completa' : `${aplicadas}/${doses.length}`}
         </span>
       </div>`;
@@ -579,15 +581,12 @@ async function processarOcrVacina(fileList, origem) {
     await new Promise((r) => setTimeout(r, 650));
 
     if (identificados.length === 1) {
-      // Comportamento mantido para 1 única vacina: abre o formulário preenchido para revisão
       ocrVacinaDadosTemp = identificados[0];
       fecharModal('modal-melinda-ocr');
       aplicarDadosOcrNaVacina(identificados[0].vacina.id);
     } else if (identificados.length > 1) {
-      // Múltiplas vacinas: exibe lista para confirmação em lote
       mostrarConfirmacaoLoteOcr(identificados);
     } else {
-      // Nenhuma vacina reconhecida pelo nome: abre seletor manual com os dados lidos
       ocrVacinaDadosTemp = registros[0] || { data_aplicacao: '', data_proxima: '', lote: '', unidade: '', obs: '' };
       mostrarSeletorVacinaOcr(ocrVacinaDadosTemp);
     }
@@ -690,7 +689,6 @@ async function confirmarLoteOcrVacinas() {
   btn.disabled = true;
 
   try {
-    // Agrupa alterações por vacina para salvar apenas 1 vez por card no Supabase
     const mapaVacinas = new Map();
 
     selecionados.forEach((item) => {
@@ -701,7 +699,6 @@ async function confirmarLoteOcrVacinas() {
       }
       const doses = mapaVacinas.get(v.id);
 
-      // Tenta achar a dose correspondente pelo nome (ex: "2ª Dose") ou a próxima pendente
       const normDose = normalizarTexto(item.dose_nome);
       let idxDose = doses.findIndex((d) => normDose && normalizarTexto(d.nome).includes(normDose));
       if (idxDose < 0) idxDose = doses.findIndex((d) => !d.data_aplicacao);
@@ -801,11 +798,9 @@ function baixarCarteiraVacinas(formato = 'png') {
 
   const corTopoMelinda = getComputedStyle(document.body).getPropertyValue('--mel-dark').trim() || '#5c163c';
 
-  // Fundo limpo
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(0, 0, width, height);
 
-  // Faixa superior na cor do tema ativo da Melinda
   ctx.fillStyle = corTopoMelinda;
   ctx.fillRect(0, 0, width, 118);
 
@@ -817,14 +812,12 @@ function baixarCarteiraVacinas(formato = 'png') {
   ctx.font = '600 22px Inter, sans-serif';
   ctx.fillText(`Nome: ${p.nome || 'Melinda'}   •   Data de Nascimento: ${formatarDataBR(p.data_nascimento)}`, padX, 94);
 
-  // Grade de Vacinas (suporta qualquer quantidade de doses em fileiras de até 3)
   melindaVacinas.forEach((v, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
     const x = padX + col * (cardW + gap);
     const y = headerH + row * (cardH + gap);
 
-    // Cartão branco com borda
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 2;
@@ -833,7 +826,6 @@ function baixarCarteiraVacinas(formato = 'png') {
     ctx.fill();
     ctx.stroke();
 
-    // Cabeçalho colorido da vacina
     ctx.fillStyle = v.cor || '#cc5295';
     ctx.beginPath();
     ctx.roundRect(x, y, cardW, 54, [16, 16, 0, 0]);
@@ -848,7 +840,6 @@ function baixarCarteiraVacinas(formato = 'png') {
     const faixaText = v.faixa || '';
     ctx.fillText(faixaText, x + cardW - ctx.measureText(faixaText).width - 18, y + 34);
 
-    // Doses (todas, organizadas em linhas de até 3)
     const doses = Array.isArray(v.doses) ? v.doses : [];
     const totalLinhasVac = Math.ceil(doses.length / 3);
 
@@ -1115,4 +1106,3 @@ async function excluirNotaMelindaModal() {
   showToast('Anotação excluída.');
   await carregarTodosOsDados();
 }
-
