@@ -573,7 +573,13 @@ function abrirSelectPicker(selectEl) {
 
   $('sp-kicker').textContent = 'Selecionar';
   $('sp-title').textContent = titulo;
-  $('sp-custom-wrap').classList.add('hidden');
+
+  const permiteNovoGrupo = selectEl.id === 'compra-grupo';
+  $('sp-custom-wrap').classList.toggle('hidden', !permiteNovoGrupo);
+  if (permiteNovoGrupo) {
+    $('sp-custom-input').value = '';
+    $('sp-custom-input').placeholder = 'Ou digite um novo grupo...';
+  }
 
   const opcoes = Array.from(selectEl.options).map((o) => ({ value: o.value, label: o.textContent.trim() }));
   renderizarOpcoesSP(opcoes, atual);
@@ -621,19 +627,30 @@ function renderizarOpcoesSP(opcoes, valorAtual) {
 function selecionarOpcaoSP(valor) {
   haptic(8);
   if (_spTargetSelect) {
-    _spTargetSelect.value = valor;
+    const limpo = String(valor || '').trim();
+    const existente = Array.from(_spTargetSelect.options).find(
+      (o) => normalizarTexto(o.value) === normalizarTexto(limpo)
+    );
+    const valorFinal = existente ? existente.value : limpo;
+
+    if (!existente && valorFinal) {
+      const opt = document.createElement('option');
+      opt.value = valorFinal;
+      opt.textContent = valorFinal;
+      _spTargetSelect.appendChild(opt);
+    }
+
+    if (_spTargetSelect.id === 'compra-grupo' && typeof registrarGrupoCompraLocal === 'function') {
+      registrarGrupoCompraLocal(valorFinal);
+    }
+
+    _spTargetSelect.value = valorFinal;
     _spTargetSelect.dispatchEvent(new Event('change', { bubbles: true }));
   } else if (_spTargetInput) {
     _spTargetInput.value = valor;
     _spTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
   }
   fecharModal('modal-select-picker');
-}
-
-function confirmarCustomSP() {
-  const txt = $('sp-custom-input').value.trim();
-  if (!txt) return $('sp-custom-input').focus();
-  selecionarOpcaoSP(txt);
 }
 
 (function initCustomSelects() {
@@ -1076,7 +1093,8 @@ if ('serviceWorker' in navigator) {
     { container: '.person-chips', item: '.person-chip' },
     { container: '.melinda-nav-cards', item: '.melinda-nav-card' },
     { container: '.sub-tabs', item: '.sub-tab-btn' },
-    { container: '.reg-type-pills', item: '.reg-type-pill' }
+    { container: '.reg-type-pills', item: '.reg-type-pill' },
+    { container: '.prio-pills', item: '.prio-pill' }
   ];
 
   const lastRects = new WeakMap();
