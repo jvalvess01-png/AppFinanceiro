@@ -654,16 +654,22 @@ function selecionarOpcaoSP(valor) {
 }
 
 (function initCustomSelects() {
-  // 1. Substituir TODOS os <select> nativos pelo modal personalizado
+  // 1. Substituir TODOS os <select> nativos pelo modal personalizado sem abrir teclado
   document.querySelectorAll('select').forEach((sel) => {
     sel.addEventListener('mousedown', (e) => {
       e.preventDefault();
+      window.fecharTecladoAtivo?.();
       sel.blur();
       abrirSelectPicker(sel);
+    });
+    sel.addEventListener('click', (e) => {
+      e.preventDefault();
+      sel.blur();
     });
     sel.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault();
+        window.fecharTecladoAtivo?.();
         abrirSelectPicker(sel);
       }
     });
@@ -676,6 +682,7 @@ function selecionarOpcaoSP(valor) {
     saudeTitulo.style.cursor = 'pointer';
     saudeTitulo.addEventListener('click', (e) => {
       e.preventDefault();
+      window.fecharTecladoAtivo?.();
       saudeTitulo.blur();
       abrirSaudeTituloPicker();
     });
@@ -1215,4 +1222,52 @@ if ('serviceWorker' in navigator) {
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => syncAll(true));
   }
+})();
+
+/* ==========================================================================
+   CONTROLE INTELIGENTE DE TECLADO (SÓ ABRE AO TOCAR EM CAMPO DIGITÁVEL)
+   ========================================================================== */
+(function initSmartKeyboardControl() {
+  function fecharTecladoAtivo() {
+    const ativo = document.activeElement;
+    if (!ativo) return;
+    if (ativo.matches('input, textarea, select, [contenteditable="true"]')) {
+      ativo.blur();
+    }
+  }
+
+  window.fecharTecladoAtivo = fecharTecladoAtivo;
+
+  // 1. Recolhe o teclado sempre que qualquer modal/seletor for aberto
+  const obsModais = new MutationObserver((muts) => {
+    muts.forEach((m) => {
+      const el = m.target;
+      const abriu = el.classList.contains('active');
+      const estava = el.dataset.kbWasActive === '1';
+      if (abriu && !estava) {
+        el.dataset.kbWasActive = '1';
+        fecharTecladoAtivo();
+        requestAnimationFrame(fecharTecladoAtivo);
+      } else if (!abriu && estava) {
+        el.dataset.kbWasActive = '0';
+      }
+    });
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+    obsModais.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // 2. Recolhe o teclado ao tocar em pílulas, seletores ou áreas neutras (fora de campos digitáveis)
+  document.addEventListener('pointerdown', (e) => {
+    const ativo = document.activeElement;
+    if (!ativo || !ativo.matches('input, textarea, [contenteditable="true"]')) return;
+
+    const clicouEmCampoDigitavel = e.target.closest(
+      'input:not([type="date"]):not([type="time"]):not([type="month"]):not([type="checkbox"]):not([type="radio"]):not([readonly]), textarea, [contenteditable="true"], .compra-val-wrap, .chk-val-wrap, .nota-voice-card'
+    );
+    if (!clicouEmCampoDigitavel) {
+      ativo.blur();
+    }
+  }, true);
 })();
