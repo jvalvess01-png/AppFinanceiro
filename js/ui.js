@@ -1167,7 +1167,9 @@ if ('serviceWorker' in navigator) {
     { container: '.reg-type-pills', item: '.reg-type-pill' },
     { container: '.prio-pills', item: '.prio-pill' },
     { container: '.mel-cat-pills', item: '.mel-seg-pill' },
-    { container: '.mel-doses-pills', item: '.mel-seg-pill' }
+    { container: '.mel-doses-pills', item: '.mel-seg-pill' },
+    { container: '.plano-benef-tabs', item: '.plano-benef-btn' },
+    { container: '.plano-modal-pills', item: '.plano-modal-pill' }
   ];
 
   const lastRects = new WeakMap();
