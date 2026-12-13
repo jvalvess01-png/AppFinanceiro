@@ -540,27 +540,144 @@ function renderizarVacinasMelinda() {
   }).join('');
 }
 
+function obterUnidadesVacina() {
+  const set = new Set(['UBS', 'Clínica']);
+  try {
+    const salvos = JSON.parse(localStorage.getItem('gp_unidades_vacina') || '[]');
+    if (Array.isArray(salvos)) salvos.forEach((u) => { if (u && u.trim()) set.add(u.trim()); });
+  } catch {}
+  (melindaVacinas || []).forEach((v) => {
+    (Array.isArray(v.doses) ? v.doses : []).forEach((d) => {
+      if (d.unidade && d.unidade.trim()) set.add(d.unidade.trim());
+    });
+  });
+  return Array.from(set);
+}
+
+function registrarUnidadeVacinaLocal(nome) {
+  const limpo = String(nome || '').trim();
+  if (!limpo) return;
+  const lista = obterUnidadesVacina();
+  if (!lista.some((u) => normalizarTexto(u) === normalizarTexto(limpo))) {
+    lista.push(limpo);
+    localStorage.setItem('gp_unidades_vacina', JSON.stringify(lista));
+  }
+}
+
+function popularSelectUnidadeVacina(selectId, valorAtual = '') {
+  const sel = $(selectId);
+  if (!sel) return;
+  const unidades = obterUnidadesVacina();
+  const limpo = String(valorAtual || '').trim();
+  if (limpo && !unidades.some((u) => normalizarTexto(u) === normalizarTexto(limpo))) {
+    unidades.push(limpo);
+  }
+  sel.innerHTML = `<option value="">Selecione...</option>` + unidades.map((u) => `<option value="${escHtml(u)}">${escHtml(u)}</option>`).join('');
+  sel.value = limpo;
+}
+
+function selecionarCategoriaNovaVacina(cat) {
+  $('vac-novo-faixa').value = cat;
+  document.querySelectorAll('#vac-cat-pills .mel-seg-pill').forEach((b) => {
+    b.classList.toggle('active', b.dataset.val === cat);
+  });
+  haptic(6);
+}
+
+function selecionarQtdDosesNovaVacina(qtd) {
+  $('vac-novo-qtd').value = String(qtd);
+  document.querySelectorAll('#vac-doses-pills .mel-seg-pill').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.qtd) === Number(qtd));
+  });
+  haptic(6);
+}
+
+function alternarPrimeiraDoseNovaVacina(ativo) {
+  window.fecharTecladoAtivo?.();
+  const wrap = $('vac-primeira-dose-wrap');
+  if (wrap) wrap.classList.toggle('is-open', Boolean(ativo));
+  haptic(6);
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
+}
+
 function abrirModalNovaVacina() {
   $('vac-novo-nome').value = '';
-  $('vac-novo-faixa').value = 'Outras Vacinas';
-  $('vac-novo-cor').value = getComputedStyle(document.body).getPropertyValue('--mel-primary').trim() || '#cc5295';
+  selecionarCategoriaNovaVacina('Outras Vacinas');
+  selecionarQtdDosesNovaVacina(1);
+  if ($('vac-novo-aplicada')) $('vac-novo-aplicada').checked = false;
+  $('vac-primeira-dose-wrap')?.classList.remove('is-open');
+  if ($('vac-novo-data')) $('vac-novo-data').value = '';
+  if ($('vac-novo-prox')) $('vac-novo-prox').value = '';
+  if ($('vac-novo-lote')) $('vac-novo-lote').value = '';
+  popularSelectUnidadeVacina('vac-novo-unidade', '');
+
   $('modal-melinda-vacina').classList.add('active');
+  requestAnimationFrame(() => {
+    window.atualizarSwapIndicadores?.(true);
+    window.atualizarPlaceholdersPicker?.();
+  });
 }
 
 async function salvarNovaVacina() {
   const nome = $('vac-novo-nome').value.trim();
   if (!nome) { $('vac-novo-nome').focus(); return showToast('Informe o nome da vacina.'); }
+
+  const qtd = Math.max(1, Math.min(6, parseInt($('vac-novo-qtd').value, 10) || 1));
+  const jaAplicou = Boolean($('vac-novo-aplicada')?.checked);
+  const corPadrao = getComputedStyle(document.body).getPropertyValue('--mel-primary').trim() || '#cc5295';
+
+  const doses = Array.from({ length: qtd }, (_, i) => {
+    const nomeDose = qtd === 1 ? 'Dose única' : `${i + 1}ª Dose`;
+    if (i === 0 && jaAplicou) {
+      const unid = ($('vac-novo-unidade')?.value || '').trim();
+      if (unid) registrarUnidadeVacinaLocal(unid);
+      return {
+        nome: nomeDose,
+        data_aplicacao: $('vac-novo-data')?.value || '',
+        data_proxima: $('vac-novo-prox')?.value || '',
+        lote: ($('vac-novo-lote')?.value || '').trim(),
+        unidade: unid,
+        obs: ''
+      };
+    }
+    return { nome: nomeDose, data_aplicacao: '', lote: '', unidade: '', data_proxima: '', obs: '' };
+  });
+
   const { error } = await sb.from('melinda_vacinas').insert({
     nome,
-    faixa: $('vac-novo-faixa').value,
-    cor: $('vac-novo-cor').value,
+    faixa: $('vac-novo-faixa').value || 'Outras Vacinas',
+    cor: corPadrao,
     ordem: melindaVacinas.length,
-    doses: [{ nome: '1ª Dose', data_aplicacao: '', lote: '', unidade: '', data_proxima: '' }]
+    doses
   });
   if (error) return showToast('Erro ao adicionar vacina.');
   fecharModal('modal-melinda-vacina');
   showToast('Vacina adicionada à caderneta!');
   await carregarTodosOsDados();
+}
+
+function animarAlturaModalMelinda(modalSelector, fnTroca) {
+  const box = document.querySelector(`${modalSelector} .modal-box`);
+  const aberto = document.querySelector(modalSelector)?.classList.contains('active');
+  const hAntes = box && aberto ? box.offsetHeight : 0;
+
+  fnTroca();
+
+  if (box && hAntes > 0) {
+    const hDepois = box.offsetHeight;
+    if (Math.abs(hAntes - hDepois) > 4) {
+      box.style.height = `${hAntes}px`;
+      box.style.overflow = 'hidden';
+      void box.offsetHeight;
+      box.style.transition = 'height 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      box.style.height = `${hDepois}px`;
+      setTimeout(() => {
+        box.style.height = '';
+        box.style.overflow = '';
+        box.style.transition = '';
+      }, 260);
+    }
+  }
 }
 
 function abrirModalDoses(vacId) {
@@ -570,81 +687,87 @@ function abrirModalDoses(vacId) {
   $('doses-modal-faixa').textContent = v.faixa || 'Calendário Nacional';
   $('doses-modal-titulo').textContent = v.nome;
   renderizarListaDosesModal(v);
-  cancelarFormDose();
+  cancelarFormDose(false);
   $('modal-melinda-doses').classList.add('active');
 }
 
 function renderizarListaDosesModal(v) {
   const doses = Array.isArray(v.doses) ? v.doses : [];
   $('doses-modal-lista').innerHTML = doses.length === 0
-    ? `<p style="color:var(--text-muted); font-size:0.83rem; text-align:center; padding:12px 0;">Nenhuma dose cadastrada.</p>`
-    : doses.map((d, idx) => `
-      <div class="dose-card">
-        <div class="dose-card-top">
-          <div class="dose-card-title">
-            ${escHtml(d.nome)}
-            <span class="badge ${d.data_aplicacao ? 'badge-pago' : 'prio-baixa'}" style="margin-left:6px;">
-              ${d.data_aplicacao ? 'Aplicada' : 'Pendente'}
-            </span>
+    ? `<p style="color:var(--text-muted); font-size:0.83rem; text-align:center; padding:14px 0;">Nenhuma dose cadastrada.</p>`
+    : doses.map((d, idx) => {
+      const aplicada = Boolean(d.data_aplicacao);
+      const detalhes = [
+        d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '',
+        d.unidade ? escHtml(d.unidade) : '',
+        d.lote ? `Lote ${escHtml(d.lote)}` : ''
+      ].filter(Boolean).join(' • ');
+
+      return `
+        <div class="dose-card ${aplicada ? 'is-applied' : 'is-pending'}" onclick="abrirFormDose(${idx})">
+          <div class="dose-status-dot ${aplicada ? 'is-done' : ''}" aria-hidden="true">
+            ${aplicada ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
           </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="dose-icon-btn" onclick="abrirFormDose(${idx})" title="Editar dose" aria-label="Editar dose">
-              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-            </button>
-            <button type="button" class="dose-icon-btn danger" onclick="excluirDoseVacina(${idx})" title="Excluir dose" aria-label="Excluir dose">
-              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
-            </button>
+          <div class="dose-card-body">
+            <div class="dose-card-title">${escHtml(d.nome)}</div>
+            ${aplicada
+              ? `
+                <div class="dose-card-meta">${detalhes}</div>
+                ${d.data_proxima ? `<div class="dose-card-next">Próxima: ${formatarDataBR(d.data_proxima)}</div>` : ''}
+                ${d.obs ? `<div class="dose-card-obs">${escHtml(d.obs)}</div>` : ''}
+              `
+              : `<div class="dose-card-hint">Toque para registrar aplicação</div>`
+            }
           </div>
-        </div>
-        <div class="dose-card-grid">
-          <div><strong>Aplicação:</strong> ${d.data_aplicacao ? formatarDataBR(d.data_aplicacao) : '—'}</div>
-          <div><strong>Lote:</strong> ${escHtml(d.lote || '—')}</div>
-          <div><strong>Unidade:</strong> ${escHtml(d.unidade || '—')}</div>
-          <div><strong>Próx. Aplic.:</strong> ${d.data_proxima ? formatarDataBR(d.data_proxima) : '—'}</div>
-        </div>
-        ${d.obs ? `<div class="dose-obs-line"><strong>Obs.:</strong> ${escHtml(d.obs)}</div>` : ''}
-      </div>
-    `).join('');
+          <svg class="dose-card-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>`;
+    }).join('');
 }
 
 function abrirFormDose(idx, dadosOcr = null) {
   const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
   if (!v) return;
+  window.fecharTecladoAtivo?.();
+
   const d = idx >= 0 && v.doses[idx] ? v.doses[idx] : null;
   $('dose-edit-idx').value = idx;
-  $('dose-form-titulo').textContent = d ? `Editar • ${d.nome}` : 'Nova Dose';
+  $('dose-form-titulo').textContent = d ? 'Editar Dose' : 'Nova Dose';
   $('dose-nome').value = d ? d.nome : `${(v.doses?.length || 0) + 1}ª Dose`;
   $('dose-data-aplic').value = dadosOcr?.data_aplicacao || d?.data_aplicacao || '';
   $('dose-data-prox').value = dadosOcr?.data_proxima || d?.data_proxima || '';
   $('dose-lote').value = dadosOcr?.lote || d?.lote || '';
   $('dose-obs').value = dadosOcr?.obs || d?.obs || '';
 
-  const unidadesPadrao = ['', 'UBS', 'Clínica'];
   const unidVal = dadosOcr?.unidade || d?.unidade || '';
-  if (unidadesPadrao.includes(unidVal)) {
-    $('dose-unidade-select').value = unidVal;
-    $('wrap-dose-unidade-texto').classList.add('hidden');
-    $('dose-unidade-texto').value = '';
-  } else {
-    $('dose-unidade-select').value = 'Outros';
-    $('wrap-dose-unidade-texto').classList.remove('hidden');
-    $('dose-unidade-texto').value = unidVal;
-  }
+  popularSelectUnidadeVacina('dose-unidade-select', unidVal);
 
-  $('doses-modal-lista').classList.add('hidden');
-  $('doses-add-wrap').classList.add('hidden');
-  $('btn-doses-excluir').classList.add('hidden');
-  $('btn-doses-voltar').classList.remove('hidden');
-  $('dose-form-wrap').classList.remove('hidden');
-  $('dose-nome').focus();
+  animarAlturaModalMelinda('#modal-melinda-doses', () => {
+    $('doses-modal-lista').classList.add('hidden');
+    $('doses-add-wrap').classList.add('hidden');
+    $('btn-doses-excluir').classList.add('hidden');
+    $('btn-doses-voltar').classList.remove('hidden');
+    $('btn-dose-excluir')?.classList.toggle('hidden', !d);
+    $('dose-form-wrap').classList.remove('hidden');
+    aplicarAnimacaoDirecional($('dose-form-wrap'), 'anim-push-in');
+  });
+
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
-function cancelarFormDose() {
-  $('dose-form-wrap').classList.add('hidden');
-  $('btn-doses-voltar').classList.add('hidden');
-  $('btn-doses-excluir').classList.remove('hidden');
-  $('doses-modal-lista').classList.remove('hidden');
-  $('doses-add-wrap').classList.remove('hidden');
+function cancelarFormDose(animar = true) {
+  window.fecharTecladoAtivo?.();
+  const aplicar = () => {
+    $('dose-form-wrap').classList.add('hidden');
+    $('btn-doses-voltar').classList.add('hidden');
+    $('btn-dose-excluir')?.classList.add('hidden');
+    $('btn-doses-excluir').classList.remove('hidden');
+    $('doses-modal-lista').classList.remove('hidden');
+    $('doses-add-wrap').classList.remove('hidden');
+    if (animar) aplicarAnimacaoDirecional($('doses-modal-lista'), 'anim-pop-in');
+  };
+
+  if (animar) animarAlturaModalMelinda('#modal-melinda-doses', aplicar);
+  else aplicar();
 }
 
 async function salvarDoseVacina() {
@@ -652,15 +775,16 @@ async function salvarDoseVacina() {
   if (!v) return;
   const idx = parseInt($('dose-edit-idx').value, 10);
   const nome = $('dose-nome').value.trim();
-  if (!nome) return showToast('Informe o nome da dose.');
+  if (!nome) { $('dose-nome').focus(); return showToast('Informe o nome da dose.'); }
+
+  const unidade = ($('dose-unidade-select').value || '').trim();
+  if (unidade) registrarUnidadeVacinaLocal(unidade);
 
   const novaDose = {
     nome,
     data_aplicacao: $('dose-data-aplic').value || '',
     lote: $('dose-lote').value.trim(),
-    unidade: $('dose-unidade-select').value === 'Outros'
-      ? $('dose-unidade-texto').value.trim()
-      : $('dose-unidade-select').value,
+    unidade,
     data_proxima: $('dose-data-prox').value || '',
     obs: $('dose-obs').value.trim()
   };
@@ -672,21 +796,27 @@ async function salvarDoseVacina() {
   const { error } = await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
   if (error) return showToast('Erro ao salvar dose.');
   v.doses = dosesAtualizadas;
-  cancelarFormDose();
   renderizarListaDosesModal(v);
+  cancelarFormDose(true);
   renderizarVacinasMelinda();
   showToast('Dose salva!');
 }
 
-async function excluirDoseVacina(idx) {
+async function excluirDoseEmEdicao() {
+  const idx = parseInt($('dose-edit-idx').value, 10);
+  if (isNaN(idx) || idx < 0) return;
+  await excluirDoseVacina(idx, true);
+}
+
+async function excluirDoseVacina(idx, voltandoDoForm = false) {
   const v = melindaVacinas.find((item) => item.id === vacinaAbertaId);
   if (!v || !await confirmarAcao('Excluir esta dose?')) return;
-  const cards = $('doses-modal-lista')?.querySelectorAll('.dose-card');
-  if (cards && cards[idx]) await animarExclusaoElemento(cards[idx]);
   const dosesAtualizadas = v.doses.filter((_, i) => i !== idx);
-  await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
+  const { error } = await sb.from('melinda_vacinas').update({ doses: dosesAtualizadas }).eq('id', v.id);
+  if (error) return showToast('Erro ao excluir dose.');
   v.doses = dosesAtualizadas;
   renderizarListaDosesModal(v);
+  if (voltandoDoForm) cancelarFormDose(true);
   renderizarVacinasMelinda();
   showToast('Dose removida.');
 }
@@ -966,6 +1096,7 @@ function renderizarListaLoteOcr() {
 function abrirEditorItemLoteOcr(idx) {
   const item = ocrLoteResultados[idx];
   if (!item) return;
+  window.fecharTecladoAtivo?.();
   $('ocr-edit-idx').value = idx;
   $('ocr-vac-modal-titulo').textContent = `Editar • ${item.vacina.nome}`;
   $('ocr-edit-dose').value = item.dose_nome || '';
@@ -978,9 +1109,11 @@ function abrirEditorItemLoteOcr(idx) {
   $('ocr-vac-batch-wrap').classList.add('hidden');
   $('btn-ocr-edit-voltar').classList.remove('hidden');
   $('ocr-vac-edit-wrap').classList.remove('hidden');
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
 function voltarParaLoteOcr() {
+  window.fecharTecladoAtivo?.();
   renderizarListaLoteOcr();
 }
 
@@ -1375,7 +1508,94 @@ async function excluirCrescimentoModal() {
   await carregarTodosOsDados();
 }
 
-/* ANOTAÇÕES DA MELINDA */
+/* ANOTAÇÕES DA MELINDA (+ CARD DE VOZ) */
+let _melVozRec = null;
+let _melDitando = false;
+let _melVozBase = '';
+let _melVozStopTimer = null;
+
+function iniciarDitadoMelinda() {
+  clearTimeout(_melVozStopTimer);
+  if (_melDitando) return;
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return showToast('Seu navegador não suporta ditado por voz.');
+
+  const campo = $('mel-nota-texto');
+  _melVozBase = campo ? campo.value.trim() : '';
+
+  _melVozRec = new SpeechRec();
+  _melVozRec.lang = 'pt-BR';
+  _melVozRec.continuous = true;
+  _melVozRec.interimResults = true;
+
+  _melVozRec.onstart = () => {
+    _melDitando = true;
+    $('btn-mel-nota-voz')?.classList.add('recording');
+    if ($('mel-voice-label')) $('mel-voice-label').textContent = 'Ouvindo';
+    haptic(10);
+  };
+
+  _melVozRec.onresult = (event) => {
+    let finalTxt = '';
+    let interimTxt = '';
+    for (let i = 0; i < event.results.length; i++) {
+      const trecho = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalTxt += trecho + ' ';
+      else interimTxt += trecho;
+    }
+    const transcrito = (finalTxt + interimTxt).trim();
+    if (campo) {
+      campo.value = [_melVozBase, transcrito].filter(Boolean).join(_melVozBase ? ' ' : '');
+    }
+  };
+
+  _melVozRec.onerror = () => pararDitadoMelinda();
+  _melVozRec.onend = () => {
+    _melDitando = false;
+    $('btn-mel-nota-voz')?.classList.remove('recording');
+    if ($('mel-voice-label')) $('mel-voice-label').textContent = 'Falar';
+  };
+
+  try { _melVozRec.start(); } catch {}
+}
+
+function pararDitadoMelinda() {
+  clearTimeout(_melVozStopTimer);
+  if (_melVozRec) { try { _melVozRec.stop(); } catch {} }
+  _melDitando = false;
+  $('btn-mel-nota-voz')?.classList.remove('recording');
+  if ($('mel-voice-label')) $('mel-voice-label').textContent = 'Falar';
+}
+
+(function initMelindaVoiceCard() {
+  const btn = $('btn-mel-nota-voz');
+  if (!btn) return;
+  let pressStart = 0;
+  let estavaGravando = false;
+
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    pressStart = Date.now();
+    estavaGravando = _melDitando;
+    if (!_melDitando) iniciarDitadoMelinda();
+  });
+
+  const finalizar = (e) => {
+    if (!pressStart) return;
+    e.stopPropagation();
+    const duracao = Date.now() - pressStart;
+    pressStart = 0;
+    if (estavaGravando) { pararDitadoMelinda(); return; }
+    if (duracao >= 320) _melVozStopTimer = setTimeout(() => pararDitadoMelinda(), 350);
+  };
+
+  btn.addEventListener('pointerup', finalizar);
+  btn.addEventListener('pointercancel', finalizar);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+
 function renderizarNotasMelinda() {
   const el = $('lista-notas-melinda');
   if (melindaNotas.length === 0) {
@@ -1394,18 +1614,22 @@ function renderizarNotasMelinda() {
 }
 
 function abrirModalNotaMelinda(id = null) {
+  pararDitadoMelinda();
   const item = id ? melindaNotas.find((n) => n.id === id) : null;
+  if ($('mel-nota-modal-titulo')) $('mel-nota-modal-titulo').textContent = item ? 'Editar Anotação' : 'Nova Anotação';
   $('mel-nota-id').value = item ? item.id : '';
   $('mel-nota-titulo').value = item ? item.titulo : '';
   $('mel-nota-data').value = item ? (item.data || '') : '';
   $('mel-nota-texto').value = item ? (item.texto || '') : '';
   $('btn-excluir-mel-nota').classList.toggle('hidden', !item);
   $('modal-melinda-nota').classList.add('active');
+  requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
 async function salvarNotaMelinda() {
+  pararDitadoMelinda();
   const titulo = $('mel-nota-titulo').value.trim();
-  if (!titulo) return showToast('Informe o título da anotação.');
+  if (!titulo) { $('mel-nota-titulo').focus(); return showToast('Informe o título da anotação.'); }
   const id = $('mel-nota-id').value;
   const payload = {
     titulo,
@@ -1423,6 +1647,7 @@ async function salvarNotaMelinda() {
 }
 
 async function excluirNotaMelindaModal() {
+  pararDitadoMelinda();
   const id = $('mel-nota-id').value;
   if (!id || !await confirmarAcao('Excluir esta anotação?')) return;
   await sb.from('melinda_notas').delete().eq('id', id);
