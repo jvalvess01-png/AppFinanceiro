@@ -5652,3 +5652,19 @@ body.dark-mode #modal-config .sub-tab-btn.active {
   background: var(--primary);
   color: #ffffff;
 }
+
+/* ==========================================================================
+   HERO DA MELINDA: 3 COLUNAS ALINHADAS (ALTURA | PESO | PC)
+   ========================================================================== */
+.melinda-birth-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.melinda-birth-item {
+  min-width: 0;
+}
+.melinda-birth-val {
+  font-size: clamp(0.92rem, 3.8vw, 1.05rem) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
