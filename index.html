@@ -1276,7 +1276,7 @@
     <div class="modal-box" id="modal-melinda-detalhes-body"></div>
   </div>
 
-  <!-- MODAL: NOVA VACINA -->
+  <!-- MODAL: NOVA VACINA (SEM COR + DOSES PREVISTAS + 1ª DOSE OPCIONAL) -->
   <div id="modal-melinda-vacina" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
@@ -1290,24 +1290,70 @@
           </button>
         </div>
       </div>
+
+      <input type="hidden" id="vac-novo-faixa" value="Outras Vacinas" />
+      <input type="hidden" id="vac-novo-qtd" value="1" />
+
       <div class="field-group">
         <label class="field-label" for="vac-novo-nome">Nome da vacina *</label>
         <input type="text" id="vac-novo-nome" class="soft-input" placeholder="Ex: Meningocócica B, Dengue..." />
       </div>
-      <div class="row-2col">
-        <div class="field-group">
-          <label class="field-label" for="vac-novo-faixa">Categoria</label>
-          <select id="vac-novo-faixa" class="soft-input">
-            <option value="Até 12 meses">Até 12 meses</option>
-            <option value="A partir de 12 meses">A partir de 12 meses</option>
-            <option value="Outras Vacinas" selected>Outras Vacinas</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="vac-novo-cor">Cor na carteira</label>
-          <input type="color" id="vac-novo-cor" class="soft-input" value="#CC5295" style="height:42px; padding:4px;" />
+
+      <div class="field-group">
+        <label class="field-label">Categoria</label>
+        <div class="mel-seg-pills mel-cat-pills" id="vac-cat-pills">
+          <button type="button" class="mel-seg-pill" data-val="Até 12 meses" onclick="selecionarCategoriaNovaVacina('Até 12 meses')">Até 12m</button>
+          <button type="button" class="mel-seg-pill" data-val="A partir de 12 meses" onclick="selecionarCategoriaNovaVacina('A partir de 12 meses')">12m+</button>
+          <button type="button" class="mel-seg-pill active" data-val="Outras Vacinas" onclick="selecionarCategoriaNovaVacina('Outras Vacinas')">Outras</button>
         </div>
       </div>
+
+      <div class="field-group">
+        <label class="field-label">Doses previstas</label>
+        <div class="mel-seg-pills mel-doses-pills" id="vac-doses-pills">
+          <button type="button" class="mel-seg-pill active" data-qtd="1" onclick="selecionarQtdDosesNovaVacina(1)">1 dose</button>
+          <button type="button" class="mel-seg-pill" data-qtd="2" onclick="selecionarQtdDosesNovaVacina(2)">2 doses</button>
+          <button type="button" class="mel-seg-pill" data-qtd="3" onclick="selecionarQtdDosesNovaVacina(3)">3 doses</button>
+          <button type="button" class="mel-seg-pill" data-qtd="4" onclick="selecionarQtdDosesNovaVacina(4)">4 doses</button>
+        </div>
+      </div>
+
+      <div class="mel-toggle-row">
+        <div>
+          <div class="mel-toggle-title">Já aplicou a 1ª dose?</div>
+          <div class="mel-toggle-sub">Preencher data, lote e unidade agora</div>
+        </div>
+        <label class="switch-toggle">
+          <input type="checkbox" id="vac-novo-aplicada" onchange="alternarPrimeiraDoseNovaVacina(this.checked)" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="mel-collapse-wrap" id="vac-primeira-dose-wrap">
+        <div class="mel-collapse-inner">
+          <div class="row-2col">
+            <div class="field-group">
+              <label class="field-label" for="vac-novo-data">Data Aplicação</label>
+              <input type="date" id="vac-novo-data" class="soft-input" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="vac-novo-prox">Próx. Aplicação</label>
+              <input type="date" id="vac-novo-prox" class="soft-input" />
+            </div>
+          </div>
+          <div class="row-2col">
+            <div class="field-group">
+              <label class="field-label" for="vac-novo-lote">Lote</label>
+              <input type="text" id="vac-novo-lote" class="soft-input" placeholder="Ex: 2401A8" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="vac-novo-unidade">Unidade</label>
+              <select id="vac-novo-unidade" class="soft-input"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-center-action-wrap">
         <button type="button" class="modal-circle-action" onclick="salvarNovaVacina()" title="Adicionar vacina" aria-label="Adicionar">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -1328,6 +1374,9 @@
           <button type="button" class="modal-icon-btn hidden" id="btn-doses-voltar" onclick="cancelarFormDose()" title="Voltar para doses" aria-label="Voltar">
             <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           </button>
+          <button type="button" class="modal-icon-btn danger hidden" id="btn-dose-excluir" onclick="excluirDoseEmEdicao()" title="Excluir dose" aria-label="Excluir dose">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
           <button type="button" class="modal-icon-btn danger" id="btn-doses-excluir" onclick="excluirVacinaAtual()" title="Excluir vacina" aria-label="Excluir vacina">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </button>
@@ -1346,7 +1395,7 @@
       </div>
 
       <div id="dose-form-wrap" class="hidden">
-        <h3 class="section-title" style="font-size:0.9rem; margin-bottom:12px;" id="dose-form-titulo">Editar Dose</h3>
+        <h3 class="dose-form-heading" id="dose-form-titulo">Editar Dose</h3>
         <input type="hidden" id="dose-edit-idx" />
         <div class="field-group">
           <label class="field-label" for="dose-nome">Nome da dose *</label>
@@ -1358,7 +1407,7 @@
             <input type="date" id="dose-data-aplic" class="soft-input" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="dose-data-prox">Data Próx. Aplicação</label>
+            <label class="field-label" for="dose-data-prox">Próx. Aplicação</label>
             <input type="date" id="dose-data-prox" class="soft-input" />
           </div>
         </div>
@@ -1369,16 +1418,8 @@
           </div>
           <div class="field-group">
             <label class="field-label" for="dose-unidade-select">Unidade</label>
-            <select id="dose-unidade-select" class="soft-input" onchange="verificarOutros('dose-unidade-select','dose-unidade-texto')">
-              <option value="">Selecione...</option>
-              <option value="UBS">UBS</option>
-              <option value="Clínica">Clínica</option>
-              <option value="Outros">Outros (Digitar)</option>
-            </select>
+            <select id="dose-unidade-select" class="soft-input"></select>
           </div>
-        </div>
-        <div class="field-group hidden" id="wrap-dose-unidade-texto">
-          <input type="text" id="dose-unidade-texto" class="soft-input" placeholder="Digite o nome da unidade..." />
         </div>
         <div class="field-group">
           <label class="field-label" for="dose-obs">Observações (opcional)</label>
@@ -1557,19 +1598,28 @@
         <label class="field-label" for="cresc-mes">Mês de referência *</label>
         <input type="month" id="cresc-mes" class="soft-input" required />
       </div>
-      <div class="row-2col">
+      <div class="mel-medidas-grid">
         <div class="field-group">
-          <label class="field-label" for="cresc-comp">Comprimento (cm)</label>
-          <input type="number" step="0.1" id="cresc-comp" class="soft-input" placeholder="Ex: 72.5" />
+          <label class="field-label" for="cresc-comp">Altura</label>
+          <div class="unit-input-wrap">
+            <input type="number" step="0.1" inputmode="decimal" id="cresc-comp" class="unit-input" placeholder="0,0" />
+            <span class="unit-input-suffix">cm</span>
+          </div>
         </div>
         <div class="field-group">
-          <label class="field-label" for="cresc-peso">Peso (kg)</label>
-          <input type="number" step="0.01" id="cresc-peso" class="soft-input" placeholder="Ex: 8.65" />
+          <label class="field-label" for="cresc-peso">Peso</label>
+          <div class="unit-input-wrap">
+            <input type="number" step="0.01" inputmode="decimal" id="cresc-peso" class="unit-input" placeholder="0,00" />
+            <span class="unit-input-suffix">kg</span>
+          </div>
         </div>
-      </div>
-      <div class="field-group">
-        <label class="field-label" for="cresc-pc">Perímetro Cefálico / PC (cm)</label>
-        <input type="number" step="0.1" id="cresc-pc" class="soft-input" placeholder="Ex: 44.5" />
+        <div class="field-group">
+          <label class="field-label" for="cresc-pc">PC</label>
+          <div class="unit-input-wrap">
+            <input type="number" step="0.1" inputmode="decimal" id="cresc-pc" class="unit-input" placeholder="0,0" />
+            <span class="unit-input-suffix">cm</span>
+          </div>
+        </div>
       </div>
       <div class="field-group">
         <label class="field-label" for="cresc-obs">Observações (opcional)</label>
@@ -1583,19 +1633,19 @@
     </div>
   </div>
 
-  <!-- MODAL: ANOTAÇÃO DA MELINDA -->
+  <!-- MODAL: ANOTAÇÃO DA MELINDA (COM CARD DE VOZ) -->
   <div id="modal-melinda-nota" class="modal-overlay">
     <div class="modal-box">
       <div class="detail-header">
         <div>
           <div class="detail-kicker">Melinda</div>
-          <h2 class="detail-title">Anotação</h2>
+          <h2 class="detail-title" id="mel-nota-modal-titulo">Nova Anotação</h2>
         </div>
         <div class="modal-header-actions">
           <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-mel-nota" onclick="excluirNotaMelindaModal()" title="Excluir anotação" aria-label="Excluir">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </button>
-          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-melinda-nota')" title="Fechar" aria-label="Fechar">
+          <button type="button" class="modal-icon-btn" onclick="pararDitadoMelinda(); fecharModal('modal-melinda-nota')" title="Fechar" aria-label="Fechar">
             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -1611,7 +1661,13 @@
       </div>
       <div class="field-group">
         <label class="field-label" for="mel-nota-texto">Detalhes</label>
-        <textarea id="mel-nota-texto" class="soft-input" rows="4" placeholder="Escreva os detalhes..."></textarea>
+        <div class="nota-texto-row">
+          <textarea id="mel-nota-texto" class="soft-input" rows="4" placeholder="Escreva ou segure no botão ao lado para falar..."></textarea>
+          <button type="button" class="nota-voice-card" id="btn-mel-nota-voz" aria-label="Segure ou toque para falar" ontouchstart="event.stopPropagation()">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            <span id="mel-voice-label">Falar</span>
+          </button>
+        </div>
       </div>
       <div class="modal-center-action-wrap">
         <button type="button" class="modal-circle-action" onclick="salvarNotaMelinda()" title="Salvar anotação" aria-label="Salvar">
