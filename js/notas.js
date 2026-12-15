@@ -117,6 +117,8 @@ async function confirmarPinGrupo() {
 
 let modoReordenarNotas = false;
 let _arrasteNotaAtivo = false;
+let filtroTagNota = 'Todas';
+let _ultimasChavesMural = [];
 
 function obterOrdemMuralNotas() {
   const meta = currentUser?.user_metadata?.notes_mural_order;
@@ -151,46 +153,121 @@ function ordenarItensMural(itens) {
   });
 }
 
-function estimarPesoCardMural(item) {
-  if (item.tipo === 'grupo') {
-    const qtdPrev = Math.min(item.notas.length, 3);
-    return 115 + qtdPrev * 22 + (item.notas.length > 3 ? 18 : 0);
-  }
-  const n = item.nota;
-  const textoLen = (n.texto || '').trim().length;
-  const linhasTexto = textoLen > 0 ? Math.min(5, Math.ceil(textoLen / 24)) : 0;
-  const temChk = Array.isArray(n.checklist) && n.checklist.length > 0;
-  return 96 + linhasTexto * 19 + (temChk ? 30 : 0);
+function obterChavesVisiveisOrdenadas() {
+  return [..._ultimasChavesMural];
 }
 
-function renderizarEmColunasMasonry(container, itens, animar = false) {
-  if (itens.length === 0) return;
+function mesclarOrdemMural(novasVisiveis) {
+  const antiga = obterOrdemMuralNotas();
+  const setNovas = new Set(novasVisiveis);
+  const restantes = antiga.filter((k) => !setNovas.has(k));
+  return [...novasVisiveis, ...restantes];
+}
 
-  const numCols = window.innerWidth >= 760 ? 3 : 2;
-  const colunas = Array.from({ length: numCols }, () => ({ altura: 0, html: [] }));
-
-  itens.forEach((item, idx) => {
-    let menorCol = colunas[0];
-    for (let i = 1; i < colunas.length; i++) {
-      if (colunas[i].altura < menorCol.altura) menorCol = colunas[i];
+function obterTagsExtrasNotas() {
+  const fixas = new Set(['pessoal', 'trabalho']);
+  const mapa = new Map();
+  (todasNotas || []).forEach((n) => {
+    if (Array.isArray(n.tags)) {
+      n.tags.forEach((t) => {
+        const limpo = String(t || '').trim();
+        const norm = normalizarTexto(limpo);
+        if (limpo && !fixas.has(norm) && !mapa.has(norm)) {
+          mapa.set(norm, limpo);
+        }
+      });
     }
-    const html = item.tipo === 'grupo'
-      ? montarCardGrupoHTML(item, animar ? idx : -1)
-      : montarCardNotaHTML(item.nota, animar ? idx : -1);
+  });
+  return Array.from(mapa.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
 
-    menorCol.html.push(html);
-    menorCol.altura += estimarPesoCardMural(item);
+function fecharNotesOutrosDropdown() {
+  $('notes-filter-bar')?.classList.remove('is-outros-open');
+}
+
+function atualizarPillsFiltroNotas() {
+  const isFixa = filtroTagNota === 'Todas' || filtroTagNota === 'Pessoal' || filtroTagNota === 'Trabalho';
+  document.querySelectorAll('#notes-filter-pills .notes-filter-pill').forEach((btn) => {
+    const f = btn.dataset.filter;
+    const ativo = f === 'Outros' ? !isFixa : (f === filtroTagNota);
+    btn.classList.toggle('active', ativo);
   });
 
-  container.classList.add('is-masonry');
-  container.innerHTML = colunas.map((col) => `
-    <div class="notes-masonry-col">${col.html.join('')}</div>
-  `).join('');
+  const labelOutros = $('notes-outros-label');
+  if (labelOutros) {
+    labelOutros.textContent = isFixa ? 'Outros' : filtroTagNota;
+  }
 }
+
+function renderizarMenuOutrosNotas() {
+  const menu = $('notes-outros-menu');
+  if (!menu) return;
+
+  const extras = obterTagsExtrasNotas();
+  const checkSvg = '<svg class="wish-dd-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  if (extras.length === 0) {
+    menu.innerHTML = `
+      <div class="wish-dd-header">Outras tags</div>
+      <div class="notes-outros-empty">Nenhuma outra tag criada ainda.</div>
+    `;
+    return;
+  }
+
+  menu.innerHTML = `
+    <div class="wish-dd-header">Filtrar por tag</div>
+    ${extras.map((tag) => {
+      const sel = normalizarTexto(filtroTagNota) === normalizarTexto(tag);
+      const tagEsc = escHtml(tag).replace(/'/g, "\\'");
+      return `
+        <button type="button" class="wish-dd-item ${sel ? 'is-selected' : ''}" onclick="selecionarTagOutrosNota('${tagEsc}')">
+          <span class="wish-dd-item-left">${escHtml(tag)}</span>
+          ${sel ? checkSvg : ''}
+        </button>`;
+    }).join('')}
+  `;
+}
+
+function selecionarFiltroNota(cat) {
+  fecharNotesOutrosDropdown();
+  if (filtroTagNota === cat) return;
+  filtroTagNota = cat;
+  haptic(6);
+  atualizarPillsFiltroNotas();
+  renderizarAnotacoesPorAno(true);
+}
+
+function toggleNotesOutrosDropdown(e) {
+  e.stopPropagation();
+  const bar = $('notes-filter-bar');
+  if (!bar) return;
+  const estavaAberto = bar.classList.contains('is-outros-open');
+  if (!estavaAberto) {
+    renderizarMenuOutrosNotas();
+    bar.classList.add('is-outros-open');
+    haptic(6);
+  } else {
+    bar.classList.remove('is-outros-open');
+  }
+}
+
+function selecionarTagOutrosNota(tag) {
+  filtroTagNota = tag;
+  fecharNotesOutrosDropdown();
+  haptic(6);
+  atualizarPillsFiltroNotas();
+  renderizarAnotacoesPorAno(true);
+  requestAnimationFrame(() => window.atualizarSwapIndicadores?.(false));
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#notes-filter-bar')) fecharNotesOutrosDropdown();
+});
 
 function entrarModoReordenarNotas() {
   if (modoReordenarNotas) return;
   modoReordenarNotas = true;
+  fecharNotesOutrosDropdown();
   $('notes-reorder-bar')?.classList.remove('hidden');
   $('lista-notas')?.classList.add('is-reordering-notes');
   window._empilharHistorico?.();
@@ -216,7 +293,6 @@ function iniciarArrasteCardMural(card, startEvent) {
   const offsetX = startEvent.clientX - rect.left;
   const offsetY = startEvent.clientY - rect.top;
 
-  // Cria clone flutuante no body para sobreviver à re-renderização do Masonry durante o arraste
   const ghost = card.cloneNode(true);
   ghost.className = `${card.className} note-drag-ghost`;
   ghost.style.width = `${rect.width}px`;
@@ -237,7 +313,6 @@ function iniciarArrasteCardMural(card, startEvent) {
   let ordemAtual = Array.from(document.querySelectorAll('#lista-notas [data-mural-key]'))
     .map((el) => ({ key: el.dataset.muralKey, fixado: el.dataset.muralPinned === '1' }));
 
-  // Mantém a ordem lógica atual do array salvo/exibido
   let chavesAtuais = obterChavesVisiveisOrdenadas();
   let lastClientY = startEvent.clientY;
   let scrollFrame = null;
@@ -325,19 +400,6 @@ function iniciarArrasteCardMural(card, startEvent) {
   window.addEventListener('pointercancel', onUp);
 }
 
-let _ultimasChavesMural = [];
-
-function obterChavesVisiveisOrdenadas() {
-  return [..._ultimasChavesMural];
-}
-
-function mesclarOrdemMural(novasVisiveis) {
-  const antiga = obterOrdemMuralNotas();
-  const setNovas = new Set(novasVisiveis);
-  const restantes = antiga.filter((k) => !setNovas.has(k));
-  return [...novasVisiveis, ...restantes];
-}
-
 function vincularInteracoesMural() {
   const cards = document.querySelectorAll('#lista-notas [data-mural-key]');
   cards.forEach((card) => {
@@ -355,16 +417,13 @@ function vincularInteracoesMural() {
     };
 
     const onPreMove = (ev) => {
-      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) {
-        cancelarHold();
-      }
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) cancelarHold();
     };
 
     card.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
       if (e.target.closest('button')) return;
-      const buscaAtiva = Boolean(($('notes-search-input')?.value || '').trim());
-      if (buscaAtiva) return;
+      if (($('notes-search-input')?.value || '').trim()) return;
 
       arrastou = false;
       startX = e.clientX;
@@ -395,47 +454,14 @@ function vincularInteracoesMural() {
         arrastou = false;
         return;
       }
-      if (card.dataset.groupTag) {
-        abrirGrupoNota(card.dataset.groupTag);
-      } else if (card.dataset.noteId) {
-        abrirModalNota(card.dataset.noteId);
-      }
+      if (card.dataset.noteId) abrirModalNota(card.dataset.noteId);
     });
   });
 }
 
-function montarCardGrupoHTML(g, idxStagger = -1) {
-  const principal = g.notas[0];
-  const corClass = `note-bg-${principal?.cor || 'azul'}`;
-  const previews = g.notas.slice(0, 3);
-  const restantes = Math.max(0, g.notas.length - 3);
-  const staggerAttr = idxStagger >= 0 ? `style="--stagger:${Math.min(idxStagger, 6)}"` : '';
-  const animCls = idxStagger >= 0 ? 'note-card-enter' : '';
-  const tagEsc = escHtml(g.tag).replace(/'/g, "\\'");
-
-  return `
-    <div class="note-stack-card ${corClass} ${animCls}" ${staggerAttr} data-group-tag="${escHtml(g.tag)}" data-mural-key="${escHtml(g.key)}" data-mural-pinned="${g.fixado ? '1' : '0'}">
-      <div class="note-stack-top">
-        <div class="note-stack-title">${escHtml(g.tag)}</div>
-        <button type="button" class="note-pin-btn ${g.fixado ? 'pinned' : ''}" onclick="event.stopPropagation(); abrirModalPinGrupo('${tagEsc}')" title="${g.fixado ? 'Desafixar grupo' : 'Fixar grupo no topo'}" aria-label="Fixar grupo">
-          <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
-        </button>
-      </div>
-
-      <div class="note-stack-previews">
-        ${previews.map((item) => `<div class="note-stack-preview-line">• ${escHtml(item.titulo)}</div>`).join('')}
-        ${restantes > 0 ? `<div class="note-stack-more">+${restantes} ${restantes === 1 ? 'outra' : 'outras'}</div>` : ''}
-      </div>
-
-      <div class="note-stack-footer">
-        <span class="note-stack-count">${g.notas.length} notas</span>
-      </div>
-    </div>`;
-}
-
 function montarCardNotaHTML(n, idxStagger = -1) {
   const corClass = `note-bg-${n.cor || 'azul'}`;
-  const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
+  const tags = Array.isArray(n.tags) ? n.tags.map((t) => String(t).trim()).filter(Boolean) : [];
   const checklistCompleto = Array.isArray(n.checklist) ? n.checklist : [];
   const feitosChk = checklistCompleto.filter((c) => c.feito).length;
   const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
@@ -446,6 +472,7 @@ function montarCardNotaHTML(n, idxStagger = -1) {
 
   const staggerAttr = idxStagger >= 0 ? `style="--stagger:${Math.min(idxStagger, 6)}"` : '';
   const animCls = idxStagger >= 0 ? 'note-card-enter' : '';
+  const tagExibir = filtroTagNota === 'Todas' ? tags[0] : '';
 
   return `
     <div class="recent-note-card ${corClass} ${animCls}" ${staggerAttr} data-note-id="${escHtml(n.id)}" data-mural-key="note:${escHtml(n.id)}" data-mural-pinned="${n.fixada ? '1' : '0'}">
@@ -467,7 +494,7 @@ function montarCardNotaHTML(n, idxStagger = -1) {
 
       <div class="recent-note-footer">
         <div class="note-tags-row">
-          ${tags.map((t) => `<span class="note-tag-pill">${escHtml(t)}</span>`).join('')}
+          ${tagExibir ? `<span class="note-tag-pill">${escHtml(tagExibir)}</span>` : ''}
           ${qtdAnexos > 0 ? `
             <span class="note-att-badge" title="${qtdAnexos} anexo(s)">
               <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
@@ -481,126 +508,61 @@ function montarCardNotaHTML(n, idxStagger = -1) {
 
 function renderizarAnotacoesPorAno(animar = false) {
   const container = $('lista-notas');
-  const groupBar = $('notes-group-bar');
-  const busca = normalizarTexto($('notes-search-input')?.value || '');
+  if (!container) return;
 
-  // 1. Modo busca
+  // Se uma tag selecionada em "Outros" não existe mais, volta para "Todas"
+  if (filtroTagNota !== 'Todas' && filtroTagNota !== 'Pessoal' && filtroTagNota !== 'Trabalho') {
+    const extras = obterTagsExtrasNotas();
+    if (!extras.some((t) => normalizarTexto(t) === normalizarTexto(filtroTagNota))) {
+      filtroTagNota = 'Todas';
+    }
+  }
+  atualizarPillsFiltroNotas();
+
+  const busca = normalizarTexto($('notes-search-input')?.value || '');
+  let lista = [...(todasNotas || [])];
+
   if (busca) {
     if (modoReordenarNotas) sairModoReordenarNotas();
-    if (groupBar) groupBar.classList.add('hidden');
-    const filtradas = todasNotas
-      .filter((n) => {
-        const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
-        const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
-        return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
-      })
-      .map((n) => ({ tipo: 'nota', nota: n, key: `note:${n.id}`, fixado: Boolean(n.fixada), fallbackSort: n.titulo || '' }));
-
-    if (filtradas.length === 0) {
-      container.classList.remove('is-masonry');
-      container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`;
-      return;
-    }
-
-    const ordenadas = ordenarItensMural(filtradas);
-    _ultimasChavesMural = ordenadas.map((x) => x.key);
-    renderizarEmColunasMasonry(container, ordenadas, false);
-    vincularInteracoesMural();
-    return;
-  }
-
-  // 2. Modo grupo expandido
-  if (grupoNotaAberto) {
-    const doGrupo = todasNotas
-      .filter((n) => Array.isArray(n.tags) && n.tags.map((t) => String(t).trim()).includes(grupoNotaAberto))
-      .map((n) => ({ tipo: 'nota', nota: n, key: `note:${n.id}`, fixado: Boolean(n.fixada), fallbackSort: n.titulo || '' }));
-
-    if (doGrupo.length === 0) {
-      grupoNotaAberto = null;
-    } else {
-      const fixados = obterGruposFixadosNotas();
-      const estaFixado = fixados.includes(grupoNotaAberto);
-      if (groupBar) {
-        groupBar.classList.remove('hidden');
-        groupBar.innerHTML = `
-          <button type="button" class="notes-group-back" onclick="fecharGrupoNota()">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            Voltar
-          </button>
-          <div class="notes-group-info">
-            <span class="notes-group-name">${escHtml(grupoNotaAberto)}</span>
-            <span class="notes-group-count">${doGrupo.length} ${doGrupo.length === 1 ? 'nota' : 'notas'}</span>
-          </div>
-          <button type="button" class="note-pin-btn ${estaFixado ? 'pinned' : ''}" onclick="abrirModalPinGrupo('${escHtml(grupoNotaAberto).replace(/'/g, "\\'")}')" title="${estaFixado ? 'Desafixar grupo' : 'Fixar grupo'}" aria-label="Fixar grupo">
-            <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
-          </button>
-        `;
-      }
-      const ordenadas = ordenarItensMural(doGrupo);
-      _ultimasChavesMural = ordenadas.map((x) => x.key);
-      renderizarEmColunasMasonry(container, ordenadas, animar);
-      container.classList.toggle('is-reordering-notes', modoReordenarNotas);
-      vincularInteracoesMural();
-      return;
-    }
-  }
-
-  // 3. Modo mural padrão (grupos + notas individuais)
-  if (groupBar) groupBar.classList.add('hidden');
-
-  if (todasNotas.length === 0) {
-    container.classList.remove('is-masonry');
-    container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação criada ainda.</p>`;
-    return;
-  }
-
-  const mapaTags = new Map();
-  todasNotas.forEach((n) => {
-    const tagsLimpas = Array.isArray(n.tags)
-      ? Array.from(new Set(n.tags.map((t) => String(t).trim()).filter(Boolean)))
-      : [];
-    tagsLimpas.forEach((t) => {
-      if (!mapaTags.has(t)) mapaTags.set(t, []);
-      mapaTags.get(t).push(n);
+    lista = lista.filter((n) => {
+      const tagsTxt = Array.isArray(n.tags) ? n.tags.join(' ') : '';
+      const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
+      return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
     });
-  });
+  } else if (filtroTagNota !== 'Todas') {
+    const alvoNorm = normalizarTexto(filtroTagNota);
+    lista = lista.filter((n) =>
+      Array.isArray(n.tags) && n.tags.some((t) => normalizarTexto(t) === alvoNorm)
+    );
+  }
 
-  const gruposFixados = obterGruposFixadosNotas();
-  const itensMural = [];
-  const tagsEmpilhadasSet = new Set();
+  container.classList.remove('is-masonry');
+  container.classList.add('notes-sym-grid');
 
-  mapaTags.forEach((notasGrupo, tag) => {
-    if (notasGrupo.length >= 2) {
-      tagsEmpilhadasSet.add(tag);
-      const ordenadas = [...notasGrupo].sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
-      itensMural.push({
-        tipo: 'grupo',
-        tag,
-        key: `group:${tag}`,
-        notas: ordenadas,
-        fixado: gruposFixados.includes(tag),
-        fallbackSort: tag
-      });
-    }
-  });
+  if (lista.length === 0) {
+    const msg = busca
+      ? 'Nenhuma anotação encontrada.'
+      : (filtroTagNota === 'Todas'
+        ? 'Nenhuma anotação criada ainda.'
+        : `Nenhuma anotação em "${escHtml(filtroTagNota)}".`);
+    container.innerHTML = `<p class="notes-empty-msg">${msg}</p>`;
+    return;
+  }
 
-  todasNotas.forEach((n) => {
-    const tagsLimpas = Array.isArray(n.tags) ? n.tags.map((t) => String(t).trim()).filter(Boolean) : [];
-    const ehIndividual = tagsLimpas.length === 0 || tagsLimpas.some((t) => !tagsEmpilhadasSet.has(t));
-    if (ehIndividual) {
-      itensMural.push({
-        tipo: 'nota',
-        nota: n,
-        key: `note:${n.id}`,
-        fixado: Boolean(n.fixada),
-        fallbackSort: n.titulo || ''
-      });
-    }
-  });
+  const itens = lista.map((n) => ({
+    nota: n,
+    key: `note:${n.id}`,
+    fixado: Boolean(n.fixada),
+    fallbackSort: n.titulo || ''
+  }));
 
-  const ordenados = ordenarItensMural(itensMural);
+  const ordenados = ordenarItensMural(itens);
   _ultimasChavesMural = ordenados.map((x) => x.key);
-  renderizarEmColunasMasonry(container, ordenados, animar);
+
+  container.innerHTML = ordenados
+    .map((item, idx) => montarCardNotaHTML(item.nota, animar ? idx : -1))
+    .join('');
+
   container.classList.toggle('is-reordering-notes', modoReordenarNotas);
   vincularInteracoesMural();
 }
@@ -855,12 +817,20 @@ function obterTodasTagsExistentesNotas() {
     if (!mapa.has(chave)) mapa.set(chave, limpo);
   };
 
+  registrar('Pessoal');
+  registrar('Trabalho');
+
   (todasNotas || []).forEach((n) => {
     if (Array.isArray(n.tags)) n.tags.forEach(registrar);
   });
   (tagsModalTemp || []).forEach(registrar);
 
-  return Array.from(mapa.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const fixas = ['Pessoal', 'Trabalho'];
+  const extras = Array.from(mapa.values())
+    .filter((t) => !fixas.some((f) => normalizarTexto(f) === normalizarTexto(t)))
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  return [...fixas, ...extras];
 }
 
 function alternarTagNotaModal(nomeTag) {
@@ -1093,11 +1063,11 @@ async function abrirModalNota(id = null) {
   $('nota-texto').value = nota ? (nota.texto || '') : '';
   selecionarCorNota(nota?.cor || 'azul');
 
-  // Pré-seleciona a tag do grupo aberto quando estiver criando nova nota dentro de um grupo
+  // Pré-seleciona automaticamente a tag do filtro ativo ao criar nova nota
   if (nota) {
     tagsModalTemp = Array.isArray(nota.tags) ? nota.tags.map((t) => String(t).trim()).filter(Boolean) : [];
   } else {
-    tagsModalTemp = grupoNotaAberto ? [grupoNotaAberto] : [];
+    tagsModalTemp = (filtroTagNota && filtroTagNota !== 'Todas') ? [filtroTagNota] : [];
   }
   renderizarTagsNotaModal();
 
