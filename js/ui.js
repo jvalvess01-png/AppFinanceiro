@@ -9,6 +9,7 @@
     if (!currentUser || e.touches.length !== 1) return;
     if (abaAtual === 'plano-saude') return;
     if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
+    if (typeof modoReordenarNotas !== 'undefined' && modoReordenarNotas) return; 
     if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .finance-hero-card, .consumo-carousel, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
@@ -440,6 +441,12 @@ function confirmarDatePicker() {
       ultimo.classList.remove('active');
       return;
     }
+
+    // Se estiver no modo de reordenação (shake) em Anotações, encerra o modo
+    if (abaAtual === 'notas' && typeof modoReordenarNotas !== 'undefined' && modoReordenarNotas) {
+      sairModoReordenarNotas();
+      return;
+    } 
 
     // Se estiver dentro de um grupo de anotações expandido, volta para os grupos
     if (abaAtual === 'notas' && typeof grupoNotaAberto !== 'undefined' && grupoNotaAberto) {
