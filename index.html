@@ -437,8 +437,28 @@
               <button type="button" class="notes-reorder-done-btn" onclick="sairModoReordenarNotas()">Concluir</button>
             </div>
 
-            <!-- Barra de navegação quando um grupo está expandido -->
-            <div id="notes-group-bar" class="notes-group-bar hidden"></div>
+            <!-- Barra de filtros: Todas | Pessoal | Trabalho | Outros ▾ -->
+            <div class="notes-filter-bar" id="notes-filter-bar">
+              <div class="notes-filter-pills" id="notes-filter-pills">
+                <button type="button" class="notes-filter-pill active" data-filter="Todas" onclick="selecionarFiltroNota('Todas')">Todas</button>
+                <button type="button" class="notes-filter-pill" data-filter="Pessoal" onclick="selecionarFiltroNota('Pessoal')">Pessoal</button>
+                <button type="button" class="notes-filter-pill" data-filter="Trabalho" onclick="selecionarFiltroNota('Trabalho')">Trabalho</button>
+                <button type="button" class="notes-filter-pill is-outros" id="btn-notes-outros" data-filter="Outros" onclick="toggleNotesOutrosDropdown(event)">
+                  <span id="notes-outros-label">Outros</span>
+                  <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+              </div>
+              <div class="notes-outros-menu" id="notes-outros-menu"></div>
+            </div>
+
+            <!-- Barra exibida durante o modo de reordenação (shake) -->
+            <div id="notes-reorder-bar" class="notes-reorder-bar hidden">
+              <span class="notes-reorder-hint">Arraste para reordenar</span>
+              <button type="button" class="notes-reorder-done-btn" onclick="sairModoReordenarNotas()">Concluir</button>
+            </div>
+
+            <!-- Mural simétrico em 2 colunas -->
+            <div id="lista-notas" class="recent-notes-list notes-sym-grid"></div>
 
             <!-- Mural de Grupos / Notas (2 colunas) -->
             <div id="lista-notas" class="recent-notes-list"></div>
