@@ -1257,13 +1257,25 @@ async function salvarNota() {
 }
 
 async function excluirNotaDoModal() {
-  const id = $('nota-id').value;
-  if (!id || !await confirmarAcao('Deseja excluir esta anotação?')) return;
+  pararDitadoNota();
+  window.fecharTecladoAtivo?.();
+
+  const id = $('nota-id')?.value;
+  if (!id) return;
+
+  const confirmou = await confirmarAcao('Deseja excluir esta anotação?');
+  if (!confirmou) return;
+
   const nota = todasNotas.find((n) => n.id === id);
   if (nota && Array.isArray(nota.anexos) && nota.anexos.length > 0) {
     try { await sb.storage.from(BUCKET_SAUDE).remove(nota.anexos); } catch {}
   }
-  await sb.from('notas').delete().eq('id', id);
+
+  const { error } = await sb.from('notas').delete().eq('id', id);
+  if (error) return showToast('Erro ao excluir anotação.');
+
+  _notaStep = 1;
+  _notaSnapshotInicial = '';
   fecharModal('modal-nota');
   showToast('Anotação excluída.');
   await carregarTodosOsDados($('seletor-mes').value);
