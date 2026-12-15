@@ -1200,7 +1200,7 @@ if ('serviceWorker' in navigator) {
     { container: '.mel-cat-pills', item: '.mel-seg-pill' },
     { container: '.mel-doses-pills', item: '.mel-seg-pill' },
     { container: '.plano-benef-tabs', item: '.plano-benef-btn' },
-    { container: '.plano-modal-pills', item: '.plano-modal-pill' }
+    { container: '.plano-modal-pills', item: '.plano-modal-pill' },
     { container: '.notes-filter-pills', item: '.notes-filter-pill' } 
   ];
 
