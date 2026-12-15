@@ -115,60 +115,329 @@ async function confirmarPinGrupo() {
   showToast(jaFixado ? `Grupo "${tag}" desafixado.` : `Grupo "${tag}" fixado no topo!`);
 }
 
-function vincularLongPressGrupos() {
-  document.querySelectorAll('#lista-notas .note-stack-card').forEach((card) => {
-    const tag = card.dataset.groupTag;
-    if (!tag) return;
+let modoReordenarNotas = false;
+let _arrasteNotaAtivo = false;
 
-    let timer = null;
+function obterOrdemMuralNotas() {
+  const meta = currentUser?.user_metadata?.notes_mural_order;
+  if (Array.isArray(meta) && meta.length > 0) return meta.map(String);
+  try {
+    const local = JSON.parse(localStorage.getItem('gp_notes_mural_order') || '[]');
+    return Array.isArray(local) ? local.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarOrdemMuralNotas(listaChaves) {
+  const unicos = Array.from(new Set(listaChaves.map(String).filter(Boolean)));
+  localStorage.setItem('gp_notes_mural_order', JSON.stringify(unicos));
+  if (currentUser) {
+    currentUser.user_metadata = { ...(currentUser.user_metadata || {}), notes_mural_order: unicos };
+    sb.auth.updateUser({ data: { notes_mural_order: unicos } }).catch(() => {});
+  }
+}
+
+function ordenarItensMural(itens) {
+  const ordemSalva = obterOrdemMuralNotas();
+  const mapaIdx = new Map(ordemSalva.map((k, i) => [k, i]));
+
+  return [...itens].sort((a, b) => {
+    if (a.fixado !== b.fixado) return Number(b.fixado) - Number(a.fixado);
+    const idxA = mapaIdx.has(a.key) ? mapaIdx.get(a.key) : Number.MAX_SAFE_INTEGER;
+    const idxB = mapaIdx.has(b.key) ? mapaIdx.get(b.key) : Number.MAX_SAFE_INTEGER;
+    if (idxA !== idxB) return idxA - idxB;
+    return a.fallbackSort.localeCompare(b.fallbackSort, 'pt-BR');
+  });
+}
+
+function estimarPesoCardMural(item) {
+  if (item.tipo === 'grupo') {
+    const qtdPrev = Math.min(item.notas.length, 3);
+    return 115 + qtdPrev * 22 + (item.notas.length > 3 ? 18 : 0);
+  }
+  const n = item.nota;
+  const textoLen = (n.texto || '').trim().length;
+  const linhasTexto = textoLen > 0 ? Math.min(5, Math.ceil(textoLen / 24)) : 0;
+  const temChk = Array.isArray(n.checklist) && n.checklist.length > 0;
+  return 96 + linhasTexto * 19 + (temChk ? 30 : 0);
+}
+
+function renderizarEmColunasMasonry(container, itens, animar = false) {
+  if (itens.length === 0) return;
+
+  const numCols = window.innerWidth >= 760 ? 3 : 2;
+  const colunas = Array.from({ length: numCols }, () => ({ altura: 0, html: [] }));
+
+  itens.forEach((item, idx) => {
+    let menorCol = colunas[0];
+    for (let i = 1; i < colunas.length; i++) {
+      if (colunas[i].altura < menorCol.altura) menorCol = colunas[i];
+    }
+    const html = item.tipo === 'grupo'
+      ? montarCardGrupoHTML(item, animar ? idx : -1)
+      : montarCardNotaHTML(item.nota, animar ? idx : -1);
+
+    menorCol.html.push(html);
+    menorCol.altura += estimarPesoCardMural(item);
+  });
+
+  container.classList.add('is-masonry');
+  container.innerHTML = colunas.map((col) => `
+    <div class="notes-masonry-col">${col.html.join('')}</div>
+  `).join('');
+}
+
+function entrarModoReordenarNotas() {
+  if (modoReordenarNotas) return;
+  modoReordenarNotas = true;
+  $('notes-reorder-bar')?.classList.remove('hidden');
+  $('lista-notas')?.classList.add('is-reordering-notes');
+  window._empilharHistorico?.();
+}
+
+function sairModoReordenarNotas() {
+  if (!modoReordenarNotas) return;
+  modoReordenarNotas = false;
+  $('notes-reorder-bar')?.classList.add('hidden');
+  $('lista-notas')?.classList.remove('is-reordering-notes');
+  haptic(6);
+}
+
+function iniciarArrasteCardMural(card, startEvent) {
+  const keyArrastada = card.dataset.muralKey;
+  if (!keyArrastada) return;
+
+  _arrasteNotaAtivo = true;
+  entrarModoReordenarNotas();
+  haptic(16);
+
+  const rect = card.getBoundingClientRect();
+  const offsetX = startEvent.clientX - rect.left;
+  const offsetY = startEvent.clientY - rect.top;
+
+  // Cria clone flutuante no body para sobreviver à re-renderização do Masonry durante o arraste
+  const ghost = card.cloneNode(true);
+  ghost.className = `${card.className} note-drag-ghost`;
+  ghost.style.width = `${rect.width}px`;
+  ghost.style.height = `${rect.height}px`;
+  ghost.style.left = `${rect.left}px`;
+  ghost.style.top = `${rect.top}px`;
+  ghost.style.margin = '0';
+  document.body.appendChild(ghost);
+
+  document.body.classList.add('is-dragging-note');
+  const marcarOrigem = () => {
+    document.querySelectorAll('#lista-notas [data-mural-key]').forEach((el) => {
+      el.classList.toggle('is-drag-source', el.dataset.muralKey === keyArrastada);
+    });
+  };
+  marcarOrigem();
+
+  let ordemAtual = Array.from(document.querySelectorAll('#lista-notas [data-mural-key]'))
+    .map((el) => ({ key: el.dataset.muralKey, fixado: el.dataset.muralPinned === '1' }));
+
+  // Mantém a ordem lógica atual do array salvo/exibido
+  let chavesAtuais = obterChavesVisiveisOrdenadas();
+  let lastClientY = startEvent.clientY;
+  let scrollFrame = null;
+
+  const autoScroll = () => {
+    const margem = 76;
+    if (lastClientY < margem) window.scrollBy(0, -8);
+    else if (lastClientY > window.innerHeight - margem) window.scrollBy(0, 8);
+    scrollFrame = requestAnimationFrame(autoScroll);
+  };
+  scrollFrame = requestAnimationFrame(autoScroll);
+
+  const bloquearTouchScroll = (ev) => {
+    if (_arrasteNotaAtivo) ev.preventDefault();
+  };
+  const cancelarMenu = (ev) => ev.preventDefault();
+
+  window.addEventListener('touchmove', bloquearTouchScroll, { passive: false });
+  window.addEventListener('contextmenu', cancelarMenu);
+
+  const onMove = (ev) => {
+    lastClientY = ev.clientY;
+    const dx = (ev.clientX - offsetX) - rect.left;
+    const dy = (ev.clientY - offsetY) - rect.top;
+    ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.04)`;
+
+    const cards = Array.from(document.querySelectorAll('#lista-notas [data-mural-key]'));
+    const infoOrigem = ordemAtual.find((x) => x.key === keyArrastada);
+
+    let alvo = null;
+    for (const c of cards) {
+      if (c.dataset.muralKey === keyArrastada) continue;
+      if (infoOrigem && (c.dataset.muralPinned === '1') !== infoOrigem.fixado) continue;
+      const b = c.getBoundingClientRect();
+      if (ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom) {
+        alvo = c;
+        break;
+      }
+    }
+
+    if (alvo) {
+      const keyAlvo = alvo.dataset.muralKey;
+      const idxOrig = chavesAtuais.indexOf(keyArrastada);
+      const idxAlvo = chavesAtuais.indexOf(keyAlvo);
+      if (idxOrig >= 0 && idxAlvo >= 0 && idxOrig !== idxAlvo) {
+        chavesAtuais.splice(idxOrig, 1);
+        chavesAtuais.splice(idxAlvo, 0, keyArrastada);
+        salvarOrdemMuralNotas(mesclarOrdemMural(chavesAtuais));
+        haptic(6);
+        renderizarAnotacoesPorAno(false);
+        marcarOrigem();
+        ordemAtual = Array.from(document.querySelectorAll('#lista-notas [data-mural-key]'))
+          .map((el) => ({ key: el.dataset.muralKey, fixado: el.dataset.muralPinned === '1' }));
+      }
+    }
+  };
+
+  const onUp = () => {
+    _arrasteNotaAtivo = false;
+    cancelAnimationFrame(scrollFrame);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    window.removeEventListener('touchmove', bloquearTouchScroll);
+    window.removeEventListener('contextmenu', cancelarMenu);
+    document.body.classList.remove('is-dragging-note');
+
+    const cardDestino = document.querySelector(`#lista-notas [data-mural-key="${CSS.escape(keyArrastada)}"]`);
+    if (cardDestino) {
+      const destRect = cardDestino.getBoundingClientRect();
+      ghost.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+      ghost.style.transform = `translate3d(${destRect.left - rect.left}px, ${destRect.top - rect.top}px, 0) scale(1)`;
+      setTimeout(() => {
+        ghost.remove();
+        cardDestino.classList.remove('is-drag-source');
+      }, 220);
+    } else {
+      ghost.remove();
+    }
+    haptic(10);
+  };
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+}
+
+let _ultimasChavesMural = [];
+
+function obterChavesVisiveisOrdenadas() {
+  return [..._ultimasChavesMural];
+}
+
+function mesclarOrdemMural(novasVisiveis) {
+  const antiga = obterOrdemMuralNotas();
+  const setNovas = new Set(novasVisiveis);
+  const restantes = antiga.filter((k) => !setNovas.has(k));
+  return [...novasVisiveis, ...restantes];
+}
+
+function vincularInteracoesMural() {
+  const cards = document.querySelectorAll('#lista-notas [data-mural-key]');
+  cards.forEach((card) => {
+    let holdTimer = null;
     let startX = 0;
     let startY = 0;
-    let segurou = false;
+    let arrastou = false;
 
-    const cancelar = () => {
-      clearTimeout(timer);
+    const cancelarHold = () => {
+      clearTimeout(holdTimer);
       card.classList.remove('is-pressing');
+      window.removeEventListener('pointermove', onPreMove);
+      window.removeEventListener('pointerup', cancelarHold);
+      window.removeEventListener('pointercancel', cancelarHold);
+    };
+
+    const onPreMove = (ev) => {
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) {
+        cancelarHold();
+      }
     };
 
     card.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
-      segurou = false;
+      if (e.target.closest('button')) return;
+      const buscaAtiva = Boolean(($('notes-search-input')?.value || '').trim());
+      if (buscaAtiva) return;
+
+      arrastou = false;
       startX = e.clientX;
       startY = e.clientY;
       card.classList.add('is-pressing');
-      timer = setTimeout(() => {
-        segurou = true;
-        card.classList.remove('is-pressing');
-        abrirModalPinGrupo(tag);
-      }, 450);
+
+      const delay = modoReordenarNotas ? 120 : 400;
+      const evSnapshot = { clientX: e.clientX, clientY: e.clientY };
+
+      holdTimer = setTimeout(() => {
+        cancelarHold();
+        arrastou = true;
+        iniciarArrasteCardMural(card, evSnapshot);
+      }, delay);
+
+      window.addEventListener('pointermove', onPreMove);
+      window.addEventListener('pointerup', cancelarHold);
+      window.addEventListener('pointercancel', cancelarHold);
     });
 
-    card.addEventListener('pointermove', (e) => {
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) cancelar();
-    });
-
-    card.addEventListener('pointerup', cancelar);
-    card.addEventListener('pointercancel', cancelar);
     card.addEventListener('contextmenu', (e) => e.preventDefault());
 
     card.addEventListener('click', (e) => {
-      if (segurou) {
+      if (e.target.closest('button')) return;
+      if (arrastou || modoReordenarNotas) {
         e.preventDefault();
         e.stopPropagation();
-        segurou = false;
+        arrastou = false;
         return;
       }
-      abrirGrupoNota(tag);
+      if (card.dataset.groupTag) {
+        abrirGrupoNota(card.dataset.groupTag);
+      } else if (card.dataset.noteId) {
+        abrirModalNota(card.dataset.noteId);
+      }
     });
   });
+}
+
+function montarCardGrupoHTML(g, idxStagger = -1) {
+  const principal = g.notas[0];
+  const corClass = `note-bg-${principal?.cor || 'azul'}`;
+  const previews = g.notas.slice(0, 3);
+  const restantes = Math.max(0, g.notas.length - 3);
+  const staggerAttr = idxStagger >= 0 ? `style="--stagger:${Math.min(idxStagger, 6)}"` : '';
+  const animCls = idxStagger >= 0 ? 'note-card-enter' : '';
+  const tagEsc = escHtml(g.tag).replace(/'/g, "\\'");
+
+  return `
+    <div class="note-stack-card ${corClass} ${animCls}" ${staggerAttr} data-group-tag="${escHtml(g.tag)}" data-mural-key="${escHtml(g.key)}" data-mural-pinned="${g.fixado ? '1' : '0'}">
+      <div class="note-stack-top">
+        <div class="note-stack-title">${escHtml(g.tag)}</div>
+        <button type="button" class="note-pin-btn ${g.fixado ? 'pinned' : ''}" onclick="event.stopPropagation(); abrirModalPinGrupo('${tagEsc}')" title="${g.fixado ? 'Desafixar grupo' : 'Fixar grupo no topo'}" aria-label="Fixar grupo">
+          <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+        </button>
+      </div>
+
+      <div class="note-stack-previews">
+        ${previews.map((item) => `<div class="note-stack-preview-line">• ${escHtml(item.titulo)}</div>`).join('')}
+        ${restantes > 0 ? `<div class="note-stack-more">+${restantes} ${restantes === 1 ? 'outra' : 'outras'}</div>` : ''}
+      </div>
+
+      <div class="note-stack-footer">
+        <span class="note-stack-count">${g.notas.length} notas</span>
+      </div>
+    </div>`;
 }
 
 function montarCardNotaHTML(n, idxStagger = -1) {
   const corClass = `note-bg-${n.cor || 'azul'}`;
   const tags = Array.isArray(n.tags) ? n.tags.filter(Boolean).slice(0, 2) : [];
   const checklistCompleto = Array.isArray(n.checklist) ? n.checklist : [];
-  const checklist = checklistCompleto.slice(0, 4);
-  const restantesChk = Math.max(0, checklistCompleto.length - 4);
+  const feitosChk = checklistCompleto.filter((c) => c.feito).length;
   const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
   const qtdAnexos = Array.isArray(n.anexos) ? n.anexos.length : 0;
   const dataLabel = (n.data_inicio && n.data_fim)
@@ -179,7 +448,7 @@ function montarCardNotaHTML(n, idxStagger = -1) {
   const animCls = idxStagger >= 0 ? 'note-card-enter' : '';
 
   return `
-    <div class="recent-note-card ${corClass} ${animCls}" ${staggerAttr} onclick="abrirModalNota('${n.id}')">
+    <div class="recent-note-card ${corClass} ${animCls}" ${staggerAttr} data-note-id="${escHtml(n.id)}" data-mural-key="note:${escHtml(n.id)}" data-mural-pinned="${n.fixada ? '1' : '0'}">
       <div class="recent-note-top">
         <div class="recent-note-title">${escHtml(n.titulo)}</div>
         <button type="button" class="note-pin-btn ${n.fixada ? 'pinned' : ''}" onclick="event.stopPropagation(); alternarFixadaNota('${n.id}')" title="${n.fixada ? 'Desafixar' : 'Fixar no topo'}" aria-label="Fixar nota">
@@ -187,24 +456,14 @@ function montarCardNotaHTML(n, idxStagger = -1) {
         </button>
       </div>
 
-      ${checklist.length > 0 ? `
-        <div class="note-checklist">
-          ${checklist.map((item, idx) => `
-            <div class="note-chk-item ${item.feito ? 'done' : ''}" onclick="event.stopPropagation(); alternarChecklistNota('${n.id}', ${idx})">
-              <div class="note-chk-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-              <span style="flex:1; min-width:0;">${escHtml(item.texto)}</span>
-              ${item.valor ? `<span class="note-chk-val">R$ ${escHtml(item.valor)}</span>` : ''}
-            </div>
-          `).join('')}
-        </div>` : ''}
-
-      ${(restantesChk > 0 || totalValorChk > 0) ? `
-        <div class="note-chk-summary">
-          ${restantesChk > 0 ? `<span>+${restantesChk} ${restantesChk === 1 ? 'item' : 'itens'}</span>` : '<span>Total</span>'}
-          ${totalValorChk > 0 ? `<span class="note-chk-summary-val">${formatBRL(totalValorChk)}</span>` : ''}
-        </div>` : ''}
-
       ${n.texto ? `<div class="recent-note-body">${escHtml(n.texto)}</div>` : ''}
+
+      ${checklistCompleto.length > 0 ? `
+        <div class="note-chk-pill-summary">
+          <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>${feitosChk}/${checklistCompleto.length}</span>
+          ${totalValorChk > 0 ? `<span class="note-chk-pill-val">• ${formatBRL(totalValorChk)}</span>` : ''}
+        </div>` : ''}
 
       <div class="recent-note-footer">
         <div class="note-tags-row">
@@ -225,8 +484,9 @@ function renderizarAnotacoesPorAno(animar = false) {
   const groupBar = $('notes-group-bar');
   const busca = normalizarTexto($('notes-search-input')?.value || '');
 
-  // 1. Modo busca: desempilha automaticamente e exibe todas as notas correspondentes
+  // 1. Modo busca
   if (busca) {
+    if (modoReordenarNotas) sairModoReordenarNotas();
     if (groupBar) groupBar.classList.add('hidden');
     const filtradas = todasNotas
       .filter((n) => {
@@ -234,19 +494,26 @@ function renderizarAnotacoesPorAno(animar = false) {
         const chkTxt = Array.isArray(n.checklist) ? n.checklist.map((c) => c.texto).join(' ') : '';
         return normalizarTexto(`${n.titulo} ${n.texto} ${tagsTxt} ${chkTxt}`).includes(busca);
       })
-      .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
+      .map((n) => ({ tipo: 'nota', nota: n, key: `note:${n.id}`, fixado: Boolean(n.fixada), fallbackSort: n.titulo || '' }));
 
-    container.innerHTML = filtradas.length === 0
-      ? `<p style="grid-column:1/-1; color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`
-      : filtradas.map((n) => montarCardNotaHTML(n)).join('');
+    if (filtradas.length === 0) {
+      container.classList.remove('is-masonry');
+      container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação encontrada.</p>`;
+      return;
+    }
+
+    const ordenadas = ordenarItensMural(filtradas);
+    _ultimasChavesMural = ordenadas.map((x) => x.key);
+    renderizarEmColunasMasonry(container, ordenadas, false);
+    vincularInteracoesMural();
     return;
   }
 
-  // 2. Modo grupo expandido: exibe apenas notas daquela tag + barra de voltar
+  // 2. Modo grupo expandido
   if (grupoNotaAberto) {
     const doGrupo = todasNotas
       .filter((n) => Array.isArray(n.tags) && n.tags.map((t) => String(t).trim()).includes(grupoNotaAberto))
-      .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
+      .map((n) => ({ tipo: 'nota', nota: n, key: `note:${n.id}`, fixado: Boolean(n.fixada), fallbackSort: n.titulo || '' }));
 
     if (doGrupo.length === 0) {
       grupoNotaAberto = null;
@@ -269,16 +536,21 @@ function renderizarAnotacoesPorAno(animar = false) {
           </button>
         `;
       }
-      container.innerHTML = doGrupo.map((n, i) => montarCardNotaHTML(n, animar ? i : -1)).join('');
+      const ordenadas = ordenarItensMural(doGrupo);
+      _ultimasChavesMural = ordenadas.map((x) => x.key);
+      renderizarEmColunasMasonry(container, ordenadas, animar);
+      container.classList.toggle('is-reordering-notes', modoReordenarNotas);
+      vincularInteracoesMural();
       return;
     }
   }
 
-  // 3. Modo mural padrão: empilha tags com 2+ notas (multi-tag aparece em todos os seus grupos)
+  // 3. Modo mural padrão (grupos + notas individuais)
   if (groupBar) groupBar.classList.add('hidden');
 
   if (todasNotas.length === 0) {
-    container.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação criada ainda.</p>`;
+    container.classList.remove('is-masonry');
+    container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:22px 0;">Nenhuma anotação criada ainda.</p>`;
     return;
   }
 
@@ -294,70 +566,43 @@ function renderizarAnotacoesPorAno(animar = false) {
   });
 
   const gruposFixados = obterGruposFixadosNotas();
-  const gruposEmpilhados = [];
+  const itensMural = [];
   const tagsEmpilhadasSet = new Set();
 
   mapaTags.forEach((notasGrupo, tag) => {
     if (notasGrupo.length >= 2) {
       tagsEmpilhadasSet.add(tag);
       const ordenadas = [...notasGrupo].sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
-      gruposEmpilhados.push({
+      itensMural.push({
+        tipo: 'grupo',
         tag,
+        key: `group:${tag}`,
         notas: ordenadas,
-        fixado: gruposFixados.includes(tag)
+        fixado: gruposFixados.includes(tag),
+        fallbackSort: tag
       });
     }
   });
 
-  gruposEmpilhados.sort((a, b) => {
-    if (a.fixado !== b.fixado) return Number(b.fixado) - Number(a.fixado);
-    return a.tag.localeCompare(b.tag, 'pt-BR');
+  todasNotas.forEach((n) => {
+    const tagsLimpas = Array.isArray(n.tags) ? n.tags.map((t) => String(t).trim()).filter(Boolean) : [];
+    const ehIndividual = tagsLimpas.length === 0 || tagsLimpas.some((t) => !tagsEmpilhadasSet.has(t));
+    if (ehIndividual) {
+      itensMural.push({
+        tipo: 'nota',
+        nota: n,
+        key: `note:${n.id}`,
+        fixado: Boolean(n.fixada),
+        fallbackSort: n.titulo || ''
+      });
+    }
   });
 
-  // Cards individuais: notas sem tag OU notas que têm alguma tag com apenas 1 nota
-  const notasIndividuais = todasNotas
-    .filter((n) => {
-      const tagsLimpas = Array.isArray(n.tags) ? n.tags.map((t) => String(t).trim()).filter(Boolean) : [];
-      if (tagsLimpas.length === 0) return true;
-      return tagsLimpas.some((t) => !tagsEmpilhadasSet.has(t));
-    })
-    .sort((a, b) => Number(Boolean(b.fixada)) - Number(Boolean(a.fixada)));
-
-  let idxAnim = 0;
-
-  const htmlGrupos = gruposEmpilhados.map((g) => {
-    const principal = g.notas[0];
-    const corClass = `note-bg-${principal?.cor || 'azul'}`;
-    const previews = g.notas.slice(0, 3);
-    const restantes = Math.max(0, g.notas.length - 3);
-    const staggerAttr = animar ? `style="--stagger:${Math.min(idxAnim++, 6)}"` : '';
-    const animCls = animar ? 'note-card-enter' : '';
-
-    return `
-      <div class="note-stack-card ${corClass} ${animCls}" ${staggerAttr} data-group-tag="${escHtml(g.tag)}">
-        <div class="note-stack-top">
-          <div class="note-stack-title">${escHtml(g.tag)}</div>
-          ${g.fixado ? `
-            <span class="note-stack-pin-badge" title="Grupo fixado">
-              <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
-            </span>` : ''}
-        </div>
-
-        <div class="note-stack-previews">
-          ${previews.map((item) => `<div class="note-stack-preview-line">• ${escHtml(item.titulo)}</div>`).join('')}
-          ${restantes > 0 ? `<div class="note-stack-more">+${restantes} ${restantes === 1 ? 'outra' : 'outras'}</div>` : ''}
-        </div>
-
-        <div class="note-stack-footer">
-          <span class="note-stack-count">${g.notas.length} notas</span>
-        </div>
-      </div>`;
-  }).join('');
-
-  const htmlIndividuais = notasIndividuais.map((n) => montarCardNotaHTML(n, animar ? idxAnim++ : -1)).join('');
-
-  container.innerHTML = htmlGrupos + htmlIndividuais;
-  vincularLongPressGrupos();
+  const ordenados = ordenarItensMural(itensMural);
+  _ultimasChavesMural = ordenados.map((x) => x.key);
+  renderizarEmColunasMasonry(container, ordenados, animar);
+  container.classList.toggle('is-reordering-notes', modoReordenarNotas);
+  vincularInteracoesMural();
 }
 
 async function alternarChecklistNota(notaId, idx) {
@@ -599,24 +844,103 @@ function voltarParaNotaStep1() {
   requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
+let _criandoTagInline = false;
+
+function obterTodasTagsExistentesNotas() {
+  const mapa = new Map();
+  const registrar = (t) => {
+    const limpo = String(t || '').trim();
+    if (!limpo) return;
+    const chave = normalizarTexto(limpo);
+    if (!mapa.has(chave)) mapa.set(chave, limpo);
+  };
+
+  (todasNotas || []).forEach((n) => {
+    if (Array.isArray(n.tags)) n.tags.forEach(registrar);
+  });
+  (tagsModalTemp || []).forEach(registrar);
+
+  return Array.from(mapa.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+function alternarTagNotaModal(nomeTag) {
+  const limpo = String(nomeTag || '').trim();
+  if (!limpo) return;
+  const idx = tagsModalTemp.findIndex((t) => normalizarTexto(t) === normalizarTexto(limpo));
+  if (idx >= 0) tagsModalTemp.splice(idx, 1);
+  else tagsModalTemp.push(limpo);
+
+  haptic(6);
+  renderizarTagsNotaModal();
+}
+
 function renderizarTagsNotaModal() {
   const el = $('nota-tags-pills');
   if (!el) return;
-  const pillsHtml = tagsModalTemp.map((tag, idx) => `
-    <span class="tag-edit-pill">
-      <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-      <span>${escHtml(tag)}</span>
-      <button type="button" class="tag-remove-x" onclick="event.stopPropagation(); removerTagModal(${idx})" title="Remover tag" aria-label="Remover tag">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </span>
-  `).join('');
 
-  el.innerHTML = `${pillsHtml}
-    <button type="button" class="tag-add-btn" onclick="event.stopPropagation(); abrirModalNovaTag()">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-      Adicionar
-    </button>`;
+  const todasTags = obterTodasTagsExistentesNotas();
+
+  const pillsHtml = todasTags.map((tag) => {
+    const ativa = tagsModalTemp.some((t) => normalizarTexto(t) === normalizarTexto(tag));
+    const tagEsc = escHtml(tag).replace(/'/g, "\\'");
+    return `
+      <button type="button" class="tag-choice-pill ${ativa ? 'is-active' : ''}" onclick="event.stopPropagation(); alternarTagNotaModal('${tagEsc}')">
+        <svg viewBox="0 0 24 24">${ativa
+          ? '<polyline points="20 6 9 17 4 12"></polyline>'
+          : '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line>'
+        }</svg>
+        <span>${escHtml(tag)}</span>
+      </button>`;
+  }).join('');
+
+  const addHtml = _criandoTagInline
+    ? `
+      <div class="tag-inline-wrap" onclick="event.stopPropagation()">
+        <input type="text" id="tag-inline-input" class="tag-inline-input" placeholder="Nova tag..." maxlength="24"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmarTagInline(); } else if(event.key==='Escape'){ cancelarTagInline(); }" />
+        <button type="button" class="tag-inline-ok" onclick="confirmarTagInline()" title="Adicionar tag" aria-label="Confirmar tag">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+        <button type="button" class="tag-inline-cancel" onclick="cancelarTagInline()" title="Cancelar" aria-label="Cancelar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>`
+    : `
+      <button type="button" class="tag-add-btn" onclick="event.stopPropagation(); abrirTagInline()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Adicionar
+      </button>`;
+
+  el.innerHTML = `${pillsHtml}${addHtml}`;
+}
+
+function abrirTagInline() {
+  _criandoTagInline = true;
+  haptic(6);
+  renderizarTagsNotaModal();
+  setTimeout(() => $('tag-inline-input')?.focus(), 40);
+}
+
+function cancelarTagInline() {
+  _criandoTagInline = false;
+  window.fecharTecladoAtivo?.();
+  renderizarTagsNotaModal();
+}
+
+function confirmarTagInline() {
+  const input = $('tag-inline-input');
+  const val = (input?.value || '').trim();
+  if (!val) {
+    cancelarTagInline();
+    return;
+  }
+  if (!tagsModalTemp.some((t) => normalizarTexto(t) === normalizarTexto(val))) {
+    tagsModalTemp.push(val);
+  }
+  _criandoTagInline = false;
+  window.fecharTecladoAtivo?.();
+  haptic(8);
+  renderizarTagsNotaModal();
 }
 
 function removerTagModal(idx) {
@@ -626,42 +950,7 @@ function removerTagModal(idx) {
 }
 
 function abrirModalNovaTag() {
-  window.fecharTecladoAtivo?.();
-  const modal = $('modal-nova-tag');
-  const input = $('nova-tag-input');
-  if (!modal || !input) return;
-
-  input.value = '';
-  const existentes = new Set();
-  (todasNotas || []).forEach((n) => {
-    if (Array.isArray(n.tags)) {
-      n.tags.forEach((t) => {
-        const limpo = String(t || '').trim();
-        if (limpo) existentes.add(limpo);
-      });
-    }
-  });
-
-  const disponiveis = Array.from(existentes).filter(
-    (t) => !tagsModalTemp.some((x) => normalizarTexto(x) === normalizarTexto(t))
-  );
-
-  const wrap = $('nova-tag-sugestoes-wrap');
-  const listaEl = $('nova-tag-sugestoes');
-  if (wrap && listaEl) {
-    if (disponiveis.length > 0) {
-      wrap.classList.remove('hidden');
-      listaEl.innerHTML = disponiveis.map((t) => `
-        <button type="button" class="tag-sugestao-chip" onclick="adicionarTagDireta('${escHtml(t).replace(/'/g, "\\'")}')">${escHtml(t)}</button>
-      `).join('');
-    } else {
-      wrap.classList.add('hidden');
-      listaEl.innerHTML = '';
-    }
-  }
-
-  haptic(8);
-  modal.classList.add('active');
+  abrirTagInline();
 }
 
 function adicionarTagDireta(nome) {
@@ -672,13 +961,10 @@ function adicionarTagDireta(nome) {
   }
   haptic(8);
   renderizarTagsNotaModal();
-  fecharModal('modal-nova-tag');
 }
 
 function confirmarNovaTag() {
-  const val = $('nova-tag-input').value.trim();
-  if (!val) { $('nova-tag-input').focus(); return showToast('Digite o nome da tag.'); }
-  adicionarTagDireta(val);
+  confirmarTagInline();
 }
 
 /* ANEXOS (FOTOS E PDFS) NA ANOTAÇÃO */
@@ -789,6 +1075,7 @@ async function renderizarPreviewAnexosNota() {
 async function abrirModalNota(id = null) {
   pararDitadoNota();
   _notaStep = 1;
+  _criandoTagInline = false;  
 
   const nota = id ? todasNotas.find((n) => n.id === id) : null;
   if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações';
