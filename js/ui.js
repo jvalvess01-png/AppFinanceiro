@@ -1634,7 +1634,24 @@ if ('serviceWorker' in navigator) {
     // Não atrasa ações que exigem gesto síncrono (copiar, voz)
     if (btn.matches('.copy-icon-btn, .plano-quick-btn, .nota-voice-card, #btn-search-voice')) return;
 
-    // 2. Ritmo de Conclusão (~300ms): botão circular "✓" nos Bottom Sheets
+    // 2. Botão "Excluir / Descartar" dentro dos modais de confirmação (~180ms de microanimação)
+    if (btn.classList.contains('confirm-btn-danger')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      btn.dataset.animLock = '1';
+      haptic(12);
+      dispararAnimacao(btn, 'is-anim-danger-confirm', 240);
+      setTimeout(() => {
+        try {
+          btn.click();
+        } finally {
+          setTimeout(() => delete btn.dataset.animLock, 180);
+        }
+      }, 180);
+      return;
+    }
+
+    // 3. Ritmo de Conclusão (~300ms): botão circular "✓" nos Bottom Sheets
     if (btn.classList.contains('modal-circle-action')) {
       const isCheck = Boolean(btn.querySelector('polyline[points*="20 6"]'));
       const isAdvance = Boolean(btn.querySelector('polyline[points*="12 5 19 12"]'));
@@ -1648,24 +1665,30 @@ if ('serviceWorker' in navigator) {
       if (isCheck) {
         btn.classList.add('is-confirming');
         setTimeout(() => {
-          btn.click();
-          setTimeout(() => {
-            btn.classList.remove('is-confirming');
-            delete btn.dataset.animLock;
-          }, 220);
+          try {
+            btn.click();
+          } finally {
+            setTimeout(() => {
+              btn.classList.remove('is-confirming');
+              delete btn.dataset.animLock;
+            }, 220);
+          }
         }, 300);
       } else {
         const cls = isAdvance ? 'is-anim-advance' : (isPlus ? 'is-anim-plus' : 'is-anim-pop');
         dispararAnimacao(btn, cls, 260);
         setTimeout(() => {
-          btn.click();
-          setTimeout(() => delete btn.dataset.animLock, 120);
+          try {
+            btn.click();
+          } finally {
+            setTimeout(() => delete btn.dataset.animLock, 120);
+          }
         }, 85);
       }
       return;
     }
 
-    // 3. Ritmo de Conclusão rápida (~220ms): check de pagar despesa e concluir compra
+    // 4. Ritmo de Conclusão rápida (~220ms): check de pagar despesa e concluir compra
     if (btn.matches('.pay-circle-btn, .wish-check:not(.checked)')) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -1673,16 +1696,19 @@ if ('serviceWorker' in navigator) {
       haptic(10);
       btn.classList.add('is-check-pop');
       setTimeout(() => {
-        btn.click();
-        setTimeout(() => {
-          btn.classList.remove('is-check-pop');
-          delete btn.dataset.animLock;
-        }, 160);
+        try {
+          btn.click();
+        } finally {
+          setTimeout(() => {
+            btn.classList.remove('is-check-pop');
+            delete btn.dataset.animLock;
+          }, 160);
+        }
       }, 220);
       return;
     }
 
-    // 4. Ritmo de Abertura (~85ms): FAB "+", engrenagem, filtro, editar, lixeira, ano, checklist
+    // 5. Ritmo de Abertura (~85ms | Lixeira ~130ms): FAB "+", engrenagem, lixeira, editar, filtro
     let animCls = '';
     if (btn.classList.contains('mob-fab')) {
       animCls = 'is-anim-plus';
@@ -1702,10 +1728,14 @@ if ('serviceWorker' in navigator) {
       btn.dataset.animLock = '1';
       haptic(8);
       dispararAnimacao(btn, animCls, 280);
+      const atraso = animCls === 'is-anim-trash' ? 130 : 85;
       setTimeout(() => {
-        btn.click();
-        setTimeout(() => delete btn.dataset.animLock, 140);
-      }, 85);
+        try {
+          btn.click();
+        } finally {
+          setTimeout(() => delete btn.dataset.animLock, 160);
+        }
+      }, atraso);
     }
   }, true);
 })();
