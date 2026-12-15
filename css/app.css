@@ -8139,3 +8139,73 @@ body.dark-mode .notes-filter-pills .notes-filter-pill.active {
 body.dark-mode .recent-notes-list.notes-sym-grid .recent-note-card {
   border-color: var(--border);
 }
+
+/* ==========================================================================
+   MODAL DE CONFIRMAÇÃO FLUIDO (ENTRADA/SAÍDA) + MICROANIMAÇÕES DE EXCLUSÃO
+   ========================================================================== */
+#modal-confirm {
+  z-index: 380 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  transition: opacity 0.24s var(--ease), visibility 0.24s ease !important;
+}
+
+#modal-confirm .modal-box {
+  max-width: 330px !important;
+  border-radius: 24px !important;
+  padding: 24px 20px 20px !important;
+  opacity: 0;
+  transform: scale(0.86) translateY(16px) !important;
+  transition: transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.2s ease !important;
+}
+
+#modal-confirm.active .modal-box {
+  opacity: 1;
+  transform: scale(1) translateY(0) !important;
+}
+
+#modal-confirm .modal-box::before {
+  display: none !important;
+}
+
+/* Micro-pop no ícone da lixeira ao abrir o modal de confirmação */
+@keyframes confirmIconIn {
+  0%   { opacity: 0; transform: scale(0.6) rotate(-14deg); }
+  65%  { opacity: 1; transform: scale(1.08) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+#modal-confirm.active .confirm-icon {
+  animation: confirmIconIn 0.36s cubic-bezier(0.34, 1.45, 0.64, 1) 0.05s both;
+}
+
+/* Reação tátil + balanço na lixeira do cabeçalho antes de abrir a confirmação */
+@keyframes iconTrashPress {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(0.86); }
+  75%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.is-anim-trash {
+  animation: iconTrashPress 0.24s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+/* Microanimação no botão "Excluir" dentro do modal de confirmação */
+@keyframes dangerConfirmPop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(0.92); filter: brightness(0.92); }
+  75%  { transform: scale(1.03); filter: brightness(1.06); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.is-anim-danger-confirm {
+  animation: dangerConfirmPop 0.22s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modal-confirm.active .confirm-icon,
+  .is-anim-trash,
+  .is-anim-danger-confirm {
+    animation: none !important;
+  }
+}
