@@ -7684,3 +7684,257 @@ body.privacy-mode .plano-secret {
 .tag-sugestao-chip:active {
   transform: scale(0.95);
 }
+
+/* ==========================================================================
+   ANOTAÇÕES: MASONRY 2 COLUNAS + SHAKE DRAG & DROP + TAGS INLINE + CARD LIMPO
+   ========================================================================== */
+
+/* 1. Mural em colunas Masonry (elimina buracos verticais entre cards) */
+.recent-notes-list.is-masonry {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 11px;
+}
+@media (min-width: 760px) {
+  .recent-notes-list.is-masonry {
+    gap: 14px;
+  }
+}
+
+.notes-masonry-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+@media (min-width: 760px) {
+  .notes-masonry-col {
+    gap: 14px;
+  }
+}
+
+.recent-notes-list.is-masonry .recent-note-card,
+.recent-notes-list.is-masonry .note-stack-card {
+  width: 100%;
+  min-height: 118px;
+}
+
+/* 2. Resumo compacto de checklist no card (somente leitura — evita clique acidental) */
+.note-chk-pill-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 4px 9px;
+  margin-bottom: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-sec);
+  font-variant-numeric: tabular-nums;
+}
+.note-chk-pill-summary svg {
+  width: 12px;
+  height: 12px;
+  stroke: var(--primary);
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.note-chk-pill-val {
+  color: var(--text-main);
+}
+body.dark-mode .recent-note-card:not(.note-bg-branco) .note-chk-pill-summary,
+body.dark-mode .recent-note-card:not(.note-bg-branco) .note-chk-pill-val {
+  color: #1e293b;
+}
+
+/* 3. Barra do modo Reordenar + animação Shake em loop (estilo nativo iOS) */
+.notes-reorder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  animation: noteCardEnter 0.22s var(--ease) both;
+}
+.notes-reorder-hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.notes-reorder-done-btn {
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+.notes-reorder-done-btn:active {
+  transform: scale(0.95);
+}
+
+@keyframes noteCardShake {
+  0%   { transform: rotate(-1.15deg) translate3d(0, 0, 0); }
+  50%  { transform: rotate(1.15deg) translate3d(0, -1px, 0); }
+  100% { transform: rotate(-1.15deg) translate3d(0, 0, 0); }
+}
+
+.is-reordering-notes .recent-note-card,
+.is-reordering-notes .note-stack-card {
+  animation: noteCardShake 0.3s ease-in-out infinite !important;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.is-reordering-notes .notes-masonry-col:nth-child(2n) .recent-note-card,
+.is-reordering-notes .notes-masonry-col:nth-child(2n) .note-stack-card {
+  animation-delay: -0.14s !important;
+  animation-duration: 0.33s !important;
+}
+.is-reordering-notes .recent-note-card:nth-child(2n),
+.is-reordering-notes .note-stack-card:nth-child(2n) {
+  animation-direction: reverse !important;
+}
+
+/* Card de origem vira slot pontilhado enquanto o clone flutua */
+.is-drag-source {
+  animation: none !important;
+  opacity: 0.35 !important;
+  border: 1.5px dashed var(--primary) !important;
+  box-shadow: none !important;
+}
+
+/* Clone flutuante acompanhando o dedo */
+.note-drag-ghost {
+  position: fixed !important;
+  z-index: 600 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  box-shadow: 0 22px 44px -10px rgba(13, 71, 161, 0.34) !important;
+  border-color: var(--primary) !important;
+  will-change: transform;
+  opacity: 0.96;
+}
+.note-drag-ghost::before,
+.note-drag-ghost::after {
+  display: none !important;
+}
+
+body.is-dragging-note {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 4. Tags inline no modal de Anotação (existentes à esquerda + criação inline) */
+.tag-choice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.tag-choice-pill:active {
+  transform: scale(0.95);
+}
+.tag-choice-pill.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+.tag-choice-pill svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.tag-inline-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.tag-inline-input {
+  width: 112px;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.tag-inline-ok,
+.tag-inline-cancel {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+.tag-inline-ok:active,
+.tag-inline-cancel:active {
+  transform: scale(0.9);
+}
+.tag-inline-ok {
+  background: var(--primary);
+  color: #ffffff;
+}
+.tag-inline-cancel {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+.tag-inline-ok svg,
+.tag-inline-cancel svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-reordering-notes .recent-note-card,
+  .is-reordering-notes .note-stack-card {
+    animation: none !important;
+    outline: 1.5px dashed var(--primary);
+  }
+}
