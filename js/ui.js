@@ -1429,7 +1429,7 @@ if ('serviceWorker' in navigator) {
 })();
 
 /* ==========================================================================
-   ROLETA (ODÔMETRO) POR DELTA NOS BIG NUMBERS — POUSO SUAVE SEM SALTO
+   ROLETA (ODÔMETRO) POR DELTA NOS BIG NUMBERS — POUSO SUAVE E BLINDADO
    ========================================================================== */
 (function initBigNumberOdometer() {
   const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1451,6 +1451,11 @@ if ('serviceWorker' in navigator) {
 
   function animarElementoOdometro(el, key) {
     if (!el || internalMut.has(el)) return;
+
+    // Bloqueio crítico: se o elemento ainda está com os spans da roleta ativos,
+    // ignora para nunca ler a trilha "0123456789" como se fosse o valor real.
+    if (el.querySelector('.odo-digit')) return;
+
     const novoTexto = (el.textContent || '').trim();
     if (!novoTexto || !/\d/.test(novoTexto)) return;
 
@@ -1499,7 +1504,6 @@ if ('serviceWorker' in navigator) {
           slot.className = 'odo-digit';
           slot.setAttribute('aria-hidden', 'true');
 
-          // Espaçador invisível mantém altura e baseline 100% idênticos ao texto real
           const spacer = document.createElement('span');
           spacer.className = 'odo-spacer';
           spacer.textContent = ch;
@@ -1534,7 +1538,6 @@ if ('serviceWorker' in navigator) {
     el.textContent = '';
     el.appendChild(frag);
 
-    // Força layout inicial antes de disparar o giro suave
     void el.offsetHeight;
 
     requestAnimationFrame(() => {
@@ -1544,9 +1547,9 @@ if ('serviceWorker' in navigator) {
       });
     });
 
-    // Só restaura texto puro após a curva de desaceleração concluir 100%
     const maxDelay = Math.min(Math.max(0, animCount - 1) * 28, 160);
     el._odoTimer = setTimeout(() => {
+      if (!el.isConnected || !el.querySelector('.odo-digit')) return;
       internalMut.add(el);
       el.textContent = novoTexto;
       el.removeAttribute('aria-label');
