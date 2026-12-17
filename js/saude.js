@@ -743,19 +743,32 @@ async function alternarConcluidoSaude(id, concluir) {
   }
 }
 
+function formatarDataHumanaSaude(dataStr) {
+  const p = parsearDataSaude(dataStr);
+  if (!p) return formatarDataBR(dataStr);
+  const dt = new Date(p.a, p.m - 1, p.d);
+  const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const dd = String(p.d).padStart(2, '0');
+  const anoSuffix = p.a === new Date().getFullYear() ? '' : ` ${p.a}`;
+  return `${diasSem[dt.getDay()]}, ${dd} ${meses[p.m - 1]}${anoSuffix}`;
+}
+
 async function abrirModalDetalhesSaude(id) {
   const s = historicoSaude.find((item) => item.id === id);
   if (!s) return;
 
   const anexos = Array.isArray(s.anexos) ? s.anexos : [];
   const mapsUrl = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
+  const countdown = !s.concluido ? rotuloContagemSaude(s.data) : '';
+  const dataHumana = `${formatarDataHumanaSaude(s.data)}${s.hora ? ` • ${escHtml(s.hora)}` : ''}`;
 
   let anexosHtml = '';
   if (anexos.length > 0) {
     const urls = await Promise.all(anexos.map((p) => obterSignedUrl(p)));
     anexosHtml = `
-      <div class="detail-row">
-        <span class="detail-label">Anexos (${anexos.length})</span>
+      <div class="saude-det-att-block">
+        <div class="saude-det-kicker">Anexos (${anexos.length})</div>
         <div class="attachments-strip">
           ${anexos.map((p, idx) => {
             if (!urls[idx]) return '';
@@ -775,11 +788,23 @@ async function abrirModalDetalhesSaude(id) {
       </div>`;
   }
 
+  const ctaCls = s.concluido ? 'is-reopen' : 'is-complete';
+  const ctaIcon = s.concluido
+    ? '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>'
+    : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const ctaLabel = s.concluido ? 'Reabrir agendamento' : 'Marcar como realizada';
+
   $('modal-saude-detalhes-body').innerHTML = `
-    <div class="detail-header">
-      <div>
-        <div class="detail-kicker">${escHtml(s.tipo)} • ${escHtml(s.pessoa)}</div>
-        <h2 class="detail-title">${escHtml(s.titulo)}</h2>
+    <div class="detail-header saude-det-header">
+      <div style="min-width:0;">
+        <h2 class="detail-title saude-det-title">${escHtml(s.titulo)}</h2>
+        <div class="saude-det-pills">
+          <span class="saude-det-pill">${escHtml(s.pessoa)}</span>
+          <span class="saude-det-pill">${escHtml(s.tipo)}</span>
+          ${s.concluido
+            ? '<span class="saude-det-pill is-done">Realizada</span>'
+            : (countdown ? `<span class="saude-det-pill is-urgent">${escHtml(countdown)}</span>` : '')}
+        </div>
       </div>
       <div class="modal-header-actions">
         <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude-detalhes'); abrirModalSaude('${s.id}')" title="Editar" aria-label="Editar">
@@ -794,41 +819,56 @@ async function abrirModalDetalhesSaude(id) {
       </div>
     </div>
 
-    <div class="detail-list">
-      <div class="detail-row">
-        <span class="detail-label">Data e Horário</span>
-        <span class="detail-val">${formatarDataBR(s.data)}${s.hora ? ` às ${escHtml(s.hora)}` : ''}</span>
+    <div class="saude-det-card">
+      <div class="saude-det-row">
+        <span class="saude-det-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        </span>
+        <div class="saude-det-info">
+          <div class="saude-det-label">Data e horário</div>
+          <div class="saude-det-val">${dataHumana}</div>
+        </div>
       </div>
 
       ${s.medico ? `
-        <div class="detail-row">
-          <span class="detail-label">Médico(a) / Clínica</span>
-          <span class="detail-val">${escHtml(s.medico)}</span>
+        <div class="saude-det-row">
+          <span class="saude-det-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </span>
+          <div class="saude-det-info">
+            <div class="saude-det-label">Médico(a) / Clínica</div>
+            <div class="saude-det-val">${escHtml(s.medico)}</div>
+          </div>
         </div>` : ''}
 
       ${s.endereco ? `
-        <div class="detail-row">
-          <span class="detail-label">Endereço</span>
-          <span class="detail-val">${escHtml(s.endereco)}</span>
-          <a class="maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Abrir rota no Google Maps →</a>
+        <div class="saude-det-row">
+          <span class="saude-det-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <div class="saude-det-info">
+            <div class="saude-det-label">Endereço</div>
+            <div class="saude-det-val">${escHtml(s.endereco)}</div>
+          </div>
+          <a class="saude-det-maps-pill" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+            Rotas
+          </a>
         </div>` : ''}
-
-      ${s.obs ? `
-        <div class="detail-row">
-          <span class="detail-label">Observações</span>
-          <span class="detail-val">${escHtml(s.obs)}</span>
-        </div>` : ''}
-
-      ${anexosHtml}
     </div>
 
-    <div class="modal-center-action-wrap">
-      <button type="button" class="modal-circle-action ${s.concluido ? 'is-soft' : ''}" onclick="fecharModal('modal-saude-detalhes'); alternarConcluidoSaude('${s.id}', ${!s.concluido})" title="${s.concluido ? 'Reabrir agendamento' : 'Marcar como concluído'}" aria-label="${s.concluido ? 'Reabrir agendamento' : 'Marcar como concluído'}">
-        ${s.concluido
-          ? '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>'
-          : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>'}
-      </button>
-    </div>
+    ${s.obs ? `
+      <div class="saude-det-obs-card">
+        <div class="saude-det-kicker">Observações</div>
+        <div class="saude-det-obs-text">${escHtml(s.obs)}</div>
+      </div>` : ''}
+
+    ${anexosHtml}
+
+    <button type="button" class="saude-det-cta-btn ${ctaCls}" onclick="fecharModal('modal-saude-detalhes'); alternarConcluidoSaude('${s.id}', ${!s.concluido})">
+      ${ctaIcon}
+      <span>${ctaLabel}</span>
+    </button>
   `;
 
   $('modal-saude-detalhes').classList.add('active');
@@ -856,21 +896,49 @@ function fecharLightbox(e) {
   $('lightbox-img').src = '';
 }
 
+function selecionarTipoSaudeModal(tipo) {
+  $('saude-tipo').value = tipo;
+  document.querySelectorAll('#saude-tipo-pills .saude-tipo-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tipo === tipo);
+  });
+  haptic(6);
+}
+
+function selecionarPessoaSaudeModal(pessoa) {
+  $('saude-pessoa-select').value = pessoa;
+  document.querySelectorAll('#saude-pessoa-pills [data-pessoa]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.pessoa === pessoa);
+  });
+  const isOutro = pessoa === 'Outros';
+  $('wrap-saude-pessoa-texto')?.classList.toggle('hidden', !isOutro);
+  haptic(6);
+  if (isOutro) setTimeout(() => $('saude-pessoa-texto')?.focus(), 40);
+}
+
 async function abrirModalSaude(id = null) {
   const item = id ? historicoSaude.find((s) => s.id === id) : null;
-  $('modal-saude-titulo').textContent = item ? 'Editar Registro de Saúde' : 'Novo Registro de Saúde';
+  $('modal-saude-titulo').textContent = item ? 'Editar Registro' : 'Novo Registro';
   $('saude-id').value = item ? item.id : '';
-  $('saude-tipo').value = item ? item.tipo : 'Consulta';
+  $('btn-excluir-saude-modal')?.classList.toggle('hidden', !item);
+
+  selecionarTipoSaudeModal(item ? (item.tipo || 'Consulta') : 'Consulta');
 
   const pessoasPadrao = ['João', 'Ana B.', 'Melinda'];
   if (!item || pessoasPadrao.includes(item.pessoa)) {
-    $('saude-pessoa-select').value = item ? item.pessoa : 'João';
-    $('wrap-saude-pessoa-texto').classList.add('hidden');
-    $('saude-pessoa-texto').value = '';
+    const pessoaPadrao = item ? item.pessoa : (filtroPessoaSaude !== 'Todos' && pessoasPadrao.includes(filtroPessoaSaude) ? filtroPessoaSaude : 'João');
+    $('saude-pessoa-select').value = pessoaPadrao;
+    document.querySelectorAll('#saude-pessoa-pills [data-pessoa]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pessoa === pessoaPadrao);
+    });
+    $('wrap-saude-pessoa-texto')?.classList.add('hidden');
+    if ($('saude-pessoa-texto')) $('saude-pessoa-texto').value = '';
   } else {
     $('saude-pessoa-select').value = 'Outros';
-    $('wrap-saude-pessoa-texto').classList.remove('hidden');
-    $('saude-pessoa-texto').value = item.pessoa;
+    document.querySelectorAll('#saude-pessoa-pills [data-pessoa]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pessoa === 'Outros');
+    });
+    $('wrap-saude-pessoa-texto')?.classList.remove('hidden');
+    if ($('saude-pessoa-texto')) $('saude-pessoa-texto').value = item.pessoa;
   }
 
   const hojeISO = new Date().toISOString().split('T')[0];
@@ -884,11 +952,17 @@ async function abrirModalSaude(id = null) {
   anexosExistentesModal = item && Array.isArray(item.anexos) ? [...item.anexos] : [];
   anexosRemovidosModal = [];
   novosArquivosModal = [];
-  $('saude-input-galeria').value = '';
-  $('saude-input-camera').value = '';
+  if ($('saude-input-galeria')) $('saude-input-galeria').value = '';
+  if ($('saude-input-camera')) $('saude-input-camera').value = '';
+  if ($('saude-input-pdf')) $('saude-input-pdf').value = '';
 
   await renderizarPreviewAnexosModal();
   $('modal-saude').classList.add('active');
+
+  requestAnimationFrame(() => {
+    window.atualizarSwapIndicadores?.(true);
+    window.atualizarPlaceholdersPicker?.();
+  });
 }
 
 const isPdfPath = (p) => String(p || '').toLowerCase().endsWith('.pdf');
@@ -917,11 +991,11 @@ function adicionarArquivosSaude(fileList) {
           item.status = 'ready';
           renderizarPreviewAnexosModal();
         }, 550);
-      }, 1200);
+      }, 900);
     }
   });
-  $('saude-input-galeria').value = '';
-  $('saude-input-camera').value = '';
+  if ($('saude-input-galeria')) $('saude-input-galeria').value = '';
+  if ($('saude-input-camera')) $('saude-input-camera').value = '';
   if ($('saude-input-pdf')) $('saude-input-pdf').value = '';
   renderizarPreviewAnexosModal();
 }
@@ -939,7 +1013,17 @@ function removerNovoArquivo(idx) {
 }
 
 async function renderizarPreviewAnexosModal() {
+  const wrap = $('saude-anexos-wrap');
   const grid = $('saude-preview-grid');
+  if (!grid) return;
+
+  const total = anexosExistentesModal.length + novosArquivosModal.length;
+  if (wrap) wrap.classList.toggle('hidden', total === 0);
+  if (total === 0) {
+    grid.innerHTML = '';
+    return;
+  }
+
   const svgX = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
   let html = '';
 
@@ -1079,8 +1163,16 @@ async function salvarSaude() {
   }
 }
 
+async function excluirSaudeDoModal() {
+  window.fecharTecladoAtivo?.();
+  const id = $('saude-id')?.value;
+  if (!id) return;
+  const ok = await excluirSaude(id);
+  if (ok) fecharModal('modal-saude');
+}
+
 async function excluirSaude(id) {
-  if (!await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return;
+  if (!await confirmarAcao('Deseja excluir este registro de saúde e seus anexos?')) return false;
   const item = historicoSaude.find((s) => s.id === id);
   const cardEl = document.querySelector(`.health-row[data-saude-id="${id}"]`);
 
@@ -1091,11 +1183,13 @@ async function excluirSaude(id) {
   }
 
   const { error } = await sb.from('saude').delete().eq('id', id);
-  if (error) return showToast(error.message || 'Erro ao excluir registro de saúde.');
+  if (error) {
+    showToast(error.message || 'Erro ao excluir registro de saúde.');
+    return false;
+  }
 
   historicoSaude = historicoSaude.filter((s) => s.id !== id);
   renderizarSaude();
   showToast('Registro de saúde excluído.');
+  return true;
 }
-
-/* ANOTAÇÕES */
