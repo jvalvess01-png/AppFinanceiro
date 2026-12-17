@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MÓDULO ANOTAÇÕES (GRUPOS EMPILHADOS, VOZ, ANEXOS, CHECKLIST R$, TAGS)
+   MÓDULO ANOTAÇÕES (GRID SIMÉTRICO, VOZ, ANEXOS, CHECKLIST R$, TAGS E COMPRAS)
    ========================================================================== */
 
 let checklistModalTemp = [];
@@ -701,7 +701,7 @@ function obterSnapshotNotaAtual() {
     inicio: $('nota-inicio')?.value || '',
     fim: $('nota-fim')?.value || '',
     cor: $('nota-cor')?.value || 'azul',
-    fixada: $('nota-fixada')?.value === '1', 
+    fixada: $('nota-fixada')?.value === '1',
     tags: [...tagsModalTemp],
     checklist: obterChecklistValidoTemp(),
     anexosExistentes: [...notaAnexosExistentes],
@@ -820,12 +820,12 @@ function abrirChecklistStepNota() {
       if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações • Checklist';
       $('modal-nota-titulo').textContent = tituloAtual || 'Checklist';
       $('btn-nota-voltar')?.classList.remove('hidden');
+      $('btn-pin-nota-modal')?.classList.add('hidden');
       $('btn-nota-anexo-img')?.classList.add('hidden');
       $('btn-nota-anexo-pdf')?.classList.add('hidden');
       $('btn-excluir-nota-modal')?.classList.add('hidden');
       $('nota-step-1')?.classList.add('hidden');
       $('nota-step-2')?.classList.remove('hidden');
-      $('btn-pin-nota-modal')?.classList.add('hidden');
     }, $('nota-step-2'), 'nota-swap-push');
 
     haptic(8);
@@ -851,12 +851,12 @@ function voltarParaNotaStep1() {
     if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações';
     $('modal-nota-titulo').textContent = editando ? 'Editar Anotação' : 'Nova Anotação';
     $('btn-nota-voltar')?.classList.add('hidden');
+    $('btn-pin-nota-modal')?.classList.remove('hidden');
     $('btn-nota-anexo-img')?.classList.remove('hidden');
     $('btn-nota-anexo-pdf')?.classList.remove('hidden');
     $('btn-excluir-nota-modal')?.classList.toggle('hidden', !editando);
     $('nota-step-2')?.classList.add('hidden');
     $('nota-step-1')?.classList.remove('hidden');
-    $('btn-pin-nota-modal')?.classList.remove('hidden'); 
   }, $('nota-step-1'), 'nota-swap-pop');
 
   haptic(6);
@@ -1102,7 +1102,7 @@ async function renderizarPreviewAnexosNota() {
 async function abrirModalNota(id = null) {
   pararDitadoNota();
   _notaStep = 1;
-  _criandoTagInline = false;  
+  _criandoTagInline = false;
 
   const nota = id ? todasNotas.find((n) => n.id === id) : null;
   if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações';
@@ -1110,15 +1110,21 @@ async function abrirModalNota(id = null) {
   $('btn-nota-voltar')?.classList.add('hidden');
   $('btn-nota-anexo-img')?.classList.remove('hidden');
   $('btn-nota-anexo-pdf')?.classList.remove('hidden');
+
   const estaFixada = Boolean(nota?.fixada);
   if ($('nota-fixada')) $('nota-fixada').value = estaFixada ? '1' : '0';
   $('btn-pin-nota-modal')?.classList.remove('hidden');
-  $('btn-pin-nota-modal')?.classList.toggle('is-pinned', estaFixada); 
+  $('btn-pin-nota-modal')?.classList.toggle('is-pinned', estaFixada);
+
   $('nota-step-1')?.classList.remove('hidden');
   $('nota-step-2')?.classList.add('hidden');
+
   $('nota-id').value = nota ? nota.id : '';
   $('nota-inicio').value = nota ? (nota.data_inicio || '') : '';
   $('nota-fim').value = nota ? (nota.data_fim || '') : '';
+  atualizarResumoPeriodoNota();
+  togglePeriodoNotaModal(Boolean(nota?.data_inicio || nota?.data_fim));
+
   $('nota-titulo').value = nota ? nota.titulo : '';
   $('nota-texto').value = nota ? (nota.texto || '') : '';
   selecionarCorNota(nota?.cor || 'azul');
@@ -1228,7 +1234,6 @@ function pararDitadoNota() {
       pararDitadoNota();
       return;
     }
-    // Se segurou por mais de 320ms, para automaticamente com folga de 350ms para não cortar a última palavra
     if (duracao >= 320) {
       _vozPararTimer = setTimeout(() => pararDitadoNota(), 350);
     }
@@ -1295,6 +1300,7 @@ async function salvarNota() {
       titulo: $('nota-titulo').value.trim() || 'Sem título',
       texto: $('nota-texto').value.trim(),
       cor: $('nota-cor').value || 'azul',
+      fixada: $('nota-fixada')?.value === '1',
       tags: [...tagsModalTemp],
       checklist,
       anexos: anexosFinais
@@ -1303,6 +1309,8 @@ async function salvarNota() {
     const { error } = id ? await sb.from('notas').update(payload).eq('id', id) : await sb.from('notas').insert(payload);
     if (error) throw error;
 
+    _notaStep = 1;
+    _notaSnapshotInicial = '';
     fecharModal('modal-nota');
     showToast('Anotação salva!');
     await carregarTodosOsDados($('seletor-mes').value);
@@ -1342,7 +1350,7 @@ async function excluirNotaDoModal() {
 }
 
 /* ========================================================================
-   MÓDULO: ANOTAÇÕES + LISTA DE COMPRAS / DESEJOS (GRUPOS + DRAG HANDLE ⋮⋮)
+   MÓDULO: LISTA DE COMPRAS / DESEJOS (ESTILO APPLE LEMBRETES + LONG-PRESS)
    ======================================================================== */
 function trocarSubAbaNotas(sub) {
   const mudou = sub !== subAbaNotas;
@@ -1384,6 +1392,7 @@ function filtrarPrioCompra(prio) {
 }
 
 let filtroGrupoCompra = 'Todos';
+let _compraArrastouRecente = false;
 
 function obterGruposCompras() {
   const set = new Set(['Geral']);
@@ -1492,37 +1501,50 @@ function renderizarCompras() {
   const pendentes = filtrados.filter((c) => !c.concluido);
   const concluidos = filtrados.filter((c) => c.concluido);
 
+  // Pílulas discretas de filtros ativos (Grupo / Prioridade)
+  const filtrosAtivosEl = $('wish-active-filters');
+  if (filtrosAtivosEl) {
+    const chips = [];
+    if (filtroGrupoCompra !== 'Todos') {
+      chips.push(`
+        <button type="button" class="wish-active-chip" onclick="filtrarGrupoCompra('Todos')">
+          <span>${escHtml(filtroGrupoCompra)}</span>
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>`);
+    }
+    if (filtroPrioCompra !== 'Todas') {
+      chips.push(`
+        <button type="button" class="wish-active-chip" onclick="filtrarPrioCompra('Todas')">
+          <span>Prioridade ${escHtml(filtroPrioCompra)}</span>
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>`);
+    }
+    filtrosAtivosEl.classList.toggle('hidden', chips.length === 0);
+    filtrosAtivosEl.innerHTML = chips.join('');
+  }
+
   const montarLinha = (c) => {
     const grupoItem = (c.grupo || 'Geral').trim();
     const mostrarGrupo = filtroGrupoCompra === 'Todos' && grupoItem !== 'Geral';
     const dataCurta = c.prazo ? formatarDataCurtaNota(c.prazo) : '';
     const subTexto = [mostrarGrupo ? grupoItem : '', dataCurta].filter(Boolean).join(' • ');
 
-    const prioDot = !c.concluido && (c.prioridade === 'Alta' || c.prioridade === 'Média')
-      ? `<span class="wish-prio-dot ${c.prioridade === 'Alta' ? 'is-alta' : 'is-media'}" title="Prioridade ${escHtml(c.prioridade)}"></span>`
+    const prioCls = !c.concluido
+      ? (c.prioridade === 'Alta' ? 'is-prio-alta' : (c.prioridade === 'Média' ? 'is-prio-media' : 'is-prio-baixa'))
       : '';
 
     return `
-      <div class="wish-row ${c.concluido ? 'is-done' : ''}" data-wish-id="${c.id}">
-        ${!c.concluido ? `
-          <div class="drag-handle" title="Arrastar para reordenar" onpointerdown="iniciarArrasteCompra(event, '${c.id}')">
-            <svg viewBox="0 0 24 24">
-              <circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle>
-              <circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle>
-              <circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle>
-            </svg>
-          </div>` : ''}
-        <button type="button" class="wish-check ${c.concluido ? 'checked' : ''}" onclick="alternarConcluidoCompra('${c.id}', ${!c.concluido})" aria-label="Marcar como concluído">
+      <div class="wish-row ${c.concluido ? 'is-done' : ''}" data-wish-id="${c.id}" ${!c.concluido ? `onpointerdown="iniciarArrasteCompra(event, '${c.id}')"` : ''}>
+        <button type="button" class="wish-check ${c.concluido ? 'checked' : ''} ${prioCls}" onclick="event.stopPropagation(); alternarConcluidoCompra('${c.id}', ${!c.concluido})" aria-label="Marcar como concluído">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
-        <div class="wish-main" onclick="abrirModalCompra('${c.id}')">
+        <div class="wish-main" onclick="if(!_compraArrastouRecente) abrirModalCompra('${c.id}')">
           <div class="wish-title-row">
-            ${prioDot}
             <span class="wish-title">${escHtml(c.titulo)}</span>
           </div>
           ${subTexto ? `<div class="wish-meta">${escHtml(subTexto)}</div>` : ''}
         </div>
-        ${Number(c.valor) > 0 ? `<div class="wish-val" onclick="abrirModalCompra('${c.id}')">${formatBRL(c.valor)}</div>` : ''}
+        ${Number(c.valor) > 0 ? `<div class="wish-val" onclick="if(!_compraArrastouRecente) abrirModalCompra('${c.id}')">${formatBRL(c.valor)}</div>` : ''}
       </div>`;
   };
 
@@ -1540,6 +1562,7 @@ function renderizarCompras() {
 
 function iniciarArrasteCompra(e, id) {
   if (e.button && e.button !== 0) return;
+  if (e.target.closest('button, .wish-check')) return;
 
   const container = $('lista-compras-pendentes');
   const dropZone = container?.closest('.card');
@@ -1574,6 +1597,7 @@ function iniciarArrasteCompra(e, id) {
   const ativarArraste = () => {
     cancelarEspera();
     arrasteAtivo = true;
+    _compraArrastouRecente = true;
     haptic(18);
 
     const rect = row.getBoundingClientRect();
@@ -1591,13 +1615,11 @@ function iniciarArrasteCompra(e, id) {
     window.addEventListener('touchmove', bloquearTouchScroll, { passive: false });
     window.addEventListener('contextmenu', cancelarContextMenu);
 
-    // Placeholder pontilhado na posição original do card
     const placeholder = document.createElement('div');
     placeholder.className = 'wish-placeholder';
     placeholder.style.height = `${rect.height}px`;
     container.insertBefore(placeholder, row);
 
-    // Eleva o card exatamente onde está (compensa ancestrais com transform/animação)
     row.classList.add('is-floating');
     row.style.width = `${rect.width}px`;
     row.style.left = `${rect.left}px`;
@@ -1687,6 +1709,7 @@ function iniciarArrasteCompra(e, id) {
       window.removeEventListener('touchmove', bloquearTouchScroll);
       window.removeEventListener('contextmenu', cancelarContextMenu);
       document.body.classList.remove('is-dragging-wish');
+      setTimeout(() => { _compraArrastouRecente = false; }, 260);
 
       if (estaFora) {
         if (origNextSibling && origNextSibling.parentNode === container) {
@@ -1813,11 +1836,18 @@ async function salvarCompra() {
   await carregarTodosOsDados();
 }
 
-
 async function alternarConcluidoCompra(id, concluido) {
   const item = listaCompras.find((c) => c.id === id);
   if (!item) return;
   const anterior = Boolean(item.concluido);
+
+  if (concluido) {
+    const rowEl = document.querySelector(`.wish-row[data-wish-id="${id}"]`);
+    if (rowEl) {
+      rowEl.classList.add('is-completing');
+      await new Promise((r) => setTimeout(r, 260));
+    }
+  }
 
   item.concluido = concluido;
   renderizarCompras();
@@ -1845,4 +1875,3 @@ async function excluirCompraModal() {
   showToast('Item excluído.');
   await carregarTodosOsDados();
 }
-
