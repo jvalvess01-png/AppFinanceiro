@@ -180,74 +180,14 @@ async function garantirJsPDF() {
   await carregarScriptSobDemanda('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
 }
 
-/* ========================================================================
-   CONTROLADOR DA SPLASH SCREEN VITTAHUB (MESH GRADIENT + FOCUS PULL)
-   ======================================================================== */
-let loaderInterval = null;
-let loaderProgress = 0;
-let _splashStartTime = Date.now();
-
-function iniciarLoader(alvoMaximo = 88, forcarReset = false) {
-  clearInterval(loaderInterval);
-  const overlay = $('app-loader');
-  if (!overlay) return;
-  const jaAtivo = overlay.classList.contains('active') && !overlay.classList.contains('exiting');
-  overlay.classList.remove('exiting');
-  overlay.classList.add('active');
-
-  if (forcarReset || !jaAtivo) {
-    _splashStartTime = Date.now();
-    loaderProgress = 0;
-    atualizarBarraLoader(0);
-  }
-
-  loaderInterval = setInterval(() => {
-    if (loaderProgress < alvoMaximo) {
-      const passo = loaderProgress < 50 ? 5 : (loaderProgress < 75 ? 3 : 1);
-      loaderProgress = Math.min(alvoMaximo, loaderProgress + passo);
-      atualizarBarraLoader(loaderProgress);
-    }
-  }, 45);
+/* Wrappers de compatibilidade com a nova Splash GSAP (js/splash.js) */
+function iniciarLoader() {}
+function finalizarLoader(mode = 'home') {
+  window.notificarSplashAppPronto?.(mode);
+  return Promise.resolve();
 }
-
-function atualizarBarraLoader(valor) {
-  const v = Math.round(valor);
-  if ($('loader-fill')) $('loader-fill').style.width = `${v}%`;
-  if ($('loader-pct')) $('loader-pct').textContent = `${v}%`;
-}
-
-function finalizarLoader() {
-  return new Promise((resolve) => {
-    clearInterval(loaderInterval);
-    const overlay = $('app-loader');
-    if (!overlay || !overlay.classList.contains('active')) return resolve();
-
-    // Garante tempo mínimo suave (~950ms) para a coreografia da Splash aparecer sem cortes
-    const decorrido = Date.now() - _splashStartTime;
-    const esperaMin = Math.max(0, 950 - decorrido);
-
-    setTimeout(() => {
-      const stepTo100 = setInterval(() => {
-        loaderProgress = Math.min(100, loaderProgress + 10);
-        atualizarBarraLoader(loaderProgress);
-        if (loaderProgress >= 100) {
-          clearInterval(stepTo100);
-          setTimeout(() => {
-            overlay.classList.add('exiting');
-            setTimeout(() => {
-              overlay.classList.remove('active', 'exiting');
-              resolve();
-            }, 460);
-          }, 160);
-        }
-      }, 22);
-    }, esperaMin);
-  });
-}
-
 function ocultarLoaderImediato() {
-  clearInterval(loaderInterval);
-  $('app-loader')?.classList.remove('active', 'exiting');
+  window.notificarSplashAppPronto?.('auth');
 }
 
 function fecharTodosKebabs() {
@@ -488,20 +428,29 @@ async function fazerLogout() {
   $('profile-wrap')?.classList.remove('open');
   const uidAnterior = currentUser?.id;
   isLoggingOut = true;
-  iniciarLoader(90, true);
-  await new Promise((r) => setTimeout(r, 650));
+  haptic(10);
+
+  const layout = $('app-layout');
+  if (layout) {
+    layout.style.transition = 'opacity 0.24s ease';
+    layout.style.opacity = '0';
+  }
+  await new Promise((r) => setTimeout(r, 240));
+
   if (uidAnterior) {
     try { localStorage.removeItem(`gp_data_cache_${uidAnterior}`); } catch {}
   }
   await sb.auth.signOut();
-  $('app-layout').classList.remove('active');
+
+  if (layout) {
+    layout.classList.remove('active');
+    layout.style.opacity = '';
+    layout.style.transition = '';
+  }
   $('auth-screen').classList.remove('hidden');
-  await finalizarLoader();
   isLoggingOut = false;
   showToast('Sessão encerrada.');
 }
-
-iniciarLoader(82);
 
 sb.auth.onAuthStateChange(async (event, session) => {
   if (event === 'PASSWORD_RECOVERY') $('modal-nova-senha').classList.add('active');
@@ -516,17 +465,16 @@ sb.auth.onAuthStateChange(async (event, session) => {
     if (!jaLogadoMesmoUsuario) {
       const usouCache = carregarCacheLocalDados(session.user.id);
       if (usouCache) {
-        await finalizarLoader();
+        requestAnimationFrame(() => window.notificarSplashAppPronto?.('home'));
         carregarTodosOsDados(null, 'todos', true).catch((err) => console.warn('Sync em segundo plano:', err));
       } else {
-        iniciarLoader(92);
         try {
           await carregarTodosOsDados(null, 'todos');
         } catch (err) {
           console.error(err);
           showToast('Erro ao carregar: ' + (err?.message || 'verifique o console'));
         } finally {
-          await finalizarLoader();
+          requestAnimationFrame(() => window.notificarSplashAppPronto?.('home'));
         }
       }
     }
@@ -535,7 +483,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
     if (!isLoggingOut) {
       $('app-layout').classList.remove('active');
       $('auth-screen').classList.remove('hidden');
-      ocultarLoaderImediato();
+      window.notificarSplashAppPronto?.('auth');
     }
   }
 });
@@ -596,7 +544,6 @@ function trocarSubAbaFinancas(sub, animar = true) {
 }
 
 function trocarAba(nome, viaPopstate = false) {
-  // Compatibilidade com chamadas legadas ('visao-geral' e 'registros')
   if (nome === 'visao-geral') {
     nome = 'financas';
     subAbaFinancas = 'visao';
