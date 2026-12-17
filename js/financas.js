@@ -25,7 +25,7 @@ function renderizarVisaoGeral() {
 
   const liquidoTotal = salarioTotal - (totalDespesas - totalCaju);
 
-  if (abaAtual === 'visao-geral') {
+  if (abaAtual === 'financas' && subAbaFinancas === 'visao') {
     atualizarHeroCards({
       subtitulo: 'Saldo livre acumulado • Salário − (Despesas − Caju)',
       salarioLabel: 'Salário Acumulado',
@@ -261,6 +261,7 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
     }
   });
 }
+
 /* REGISTROS MENSAIS */
 let filtroStatusReg = 'todos';
 
@@ -285,7 +286,7 @@ function renderizarRegistrosMes() {
 
   const liquido = salario - (totalDespesas - totalCaju);
 
-  if (abaAtual === 'registros') {
+  if (abaAtual === 'financas' && subAbaFinancas === 'registros') {
     atualizarHeroCards({
       subtitulo: 'Sobra prevista do salário no mês selecionado',
       salarioLabel: 'Último Salário',
@@ -539,7 +540,7 @@ async function salvarRegistro() {
   }
   fecharModal('modal-registro');
   showToast('Registro salvo na nuvem!');
-  await carregarTodosOsDados(mes);
+  await carregarTodosOsDados(mes, 'financas');
 }
 
 async function excluirRegistroDoModal() {
@@ -552,13 +553,13 @@ async function excluirRegistroDoModal() {
     await sb.from('receitas').delete().eq('mes', mes);
     fecharModal('modal-registro');
     showToast('Receita excluída.');
-    await carregarTodosOsDados(mes);
+    await carregarTodosOsDados(mes, 'financas');
   } else {
     if (!await confirmarAcao('Deseja excluir esta despesa?')) return;
     await sb.from('despesas').delete().eq('id', id);
     fecharModal('modal-registro');
     showToast('Despesa excluída.');
-    await carregarTodosOsDados(mes);
+    await carregarTodosOsDados(mes, 'financas');
   }
 }
 
@@ -576,7 +577,7 @@ async function excluirSelecionados() {
   if (despIds.length > 0) await sb.from('despesas').delete().in('id', despIds);
   toggleSelecao(false);
   showToast('Registros excluídos.');
-  await carregarTodosOsDados(mes);
+  await carregarTodosOsDados(mes, 'financas');
 }
 
 /* ========================================================================
@@ -675,11 +676,13 @@ async function marcarPago(id) {
   item.status = 'PAGO';
   item.data_pagamento = hoje;
   renderizarRegistrosMes();
+  if (typeof renderizarInicio === 'function') renderizarInicio();
 
   showToast('Despesa marcada como paga!', async () => {
     item.status = statusAnt;
     item.data_pagamento = dataAnt;
     renderizarRegistrosMes();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
     await sb.from('despesas').update({ status: statusAnt, data_pagamento: dataAnt }).eq('id', id);
     showToast('Pagamento desfeito.');
   });
@@ -689,6 +692,7 @@ async function marcarPago(id) {
     item.status = statusAnt;
     item.data_pagamento = dataAnt;
     renderizarRegistrosMes();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
     showToast('Erro ao sincronizar pagamento.');
   }
 }
@@ -739,13 +743,14 @@ async function duplicarMesAnterior() {
   if (error) return showToast('Erro ao duplicar despesas.');
 
   haptic(12);
-  await carregarTodosOsDados(mesDestino, 'registros');
+  await carregarTodosOsDados(mesDestino, 'financas');
   const idsCriados = (inseridos || []).map((r) => r.id);
 
   showToast(`${novosRegistros.length} despesa(s) copiada(s)!`, idsCriados.length ? async () => {
     await sb.from('despesas').delete().in('id', idsCriados);
     historicoDespesas = historicoDespesas.filter((d) => !idsCriados.includes(d.id));
     renderizarRegistrosMes();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
     showToast('Duplicação desfeita.');
   } : null);
 }
