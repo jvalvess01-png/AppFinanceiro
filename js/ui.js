@@ -964,9 +964,11 @@ function obterNomeExibicao(user) {
   return (localStorage.getItem('gp_user_name') || '').trim();
 }
 
-function atualizarSaudacaoHeader(user = currentUser) {
+function atualizarSaudacaoHeader() {
   const el = $('header-greeting');
   if (!el) return;
+  el.classList.add('vh-header-brand');
+  el.innerHTML = '<strong>Vitta</strong><span>Hub</span>';
   const nome = obterNomeExibicao(user);
   el.textContent = nome ? `Olá, ${nome}.` : 'Olá!';
 }
