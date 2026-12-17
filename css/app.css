@@ -8812,3 +8812,99 @@ body.dark-mode .nota-canvas:not([data-cor="branco"]) .nota-canvas-body::placehol
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   CALENDÁRIO ESTILO APPLE / iOS (DATA CENTRAL + DIA CIRCULAR + SLIDE DE MÊS)
+   ========================================================================== */
+#modal-datepicker .dp-header {
+  margin-bottom: 10px;
+}
+
+#modal-datepicker .dp-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  transition: transform 0.14s var(--ease), background 0.16s ease, color 0.16s ease;
+}
+#modal-datepicker .dp-nav-btn:hover {
+  background: var(--border);
+  color: var(--text-main);
+}
+
+#modal-datepicker .dp-date-input {
+  width: 168px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: var(--surface-subtle);
+  color: var(--text-main);
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 8px 14px;
+  cursor: text;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s var(--ease);
+}
+#modal-datepicker .dp-date-input:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* Grade e dias circulares (Apple Calendar) */
+#modal-datepicker .dp-weekdays {
+  margin: 8px 0 6px;
+}
+#modal-datepicker .dp-days-grid {
+  gap: 5px;
+  justify-items: center;
+}
+#modal-datepicker .dp-day {
+  width: 38px;
+  height: 38px;
+  max-height: 38px;
+  border-radius: 50%;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+#modal-datepicker .dp-day.is-selected {
+  box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--hero-bg) 45%, transparent);
+}
+#modal-datepicker.is-melinda .dp-day.is-selected {
+  box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--mel-dark) 45%, transparent);
+}
+
+@keyframes dpDaySpringPop {
+  0%   { transform: scale(0.78); }
+  65%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+#modal-datepicker .dp-day.is-selected.is-pop {
+  animation: dpDaySpringPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Transição direcional suave ao trocar de mês */
+@keyframes dpMonthSlideRight {
+  from { opacity: 0.25; transform: translate3d(18px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes dpMonthSlideLeft {
+  from { opacity: 0.25; transform: translate3d(-18px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.dp-days-grid.dp-slide-right {
+  animation: dpMonthSlideRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dp-days-grid.dp-slide-left {
+  animation: dpMonthSlideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modal-datepicker .dp-day.is-selected.is-pop,
+  .dp-days-grid.dp-slide-right,
+  .dp-days-grid.dp-slide-left {
+    animation: none !important;
+  }
+}
