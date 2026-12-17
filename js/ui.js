@@ -164,7 +164,31 @@ let _dpViewYear = new Date().getFullYear();
 let _dpViewMonth = new Date().getMonth();
 let _dpSelectedISO = '';
 
-const DP_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const DP_MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+function formatarDataExtensoDP(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [a, m, d] = iso.split('-').map(Number);
+  const dd = String(d).padStart(2, '0');
+  return `${dd} ${DP_MESES_CURTOS[m - 1] || ''}, ${a}`;
+}
+
+function atualizarDisplayDP() {
+  const input = $('dp-date-input');
+  if (!input || document.activeElement === input) return;
+  input.value = formatarDataExtensoDP(_dpSelectedISO);
+}
+
+function focarDataManualDP(el) {
+  el.value = formatarDataBR(_dpSelectedISO);
+  requestAnimationFrame(() => {
+    try { el.setSelectionRange(0, el.value.length); } catch {}
+  });
+}
+
+function sairDataManualDP(el) {
+  el.value = formatarDataExtensoDP(_dpSelectedISO);
+}
 
 function abrirDatePicker(inputEl) {
   _dpTargetInput = inputEl;
@@ -176,22 +200,24 @@ function abrirDatePicker(inputEl) {
     _dpViewYear = a;
     _dpViewMonth = m - 1;
     _dpSelectedISO = val;
-    $('dp-date-input').value = formatarDataBR(val);
   } else {
     _dpViewYear = hoje.getFullYear();
     _dpViewMonth = hoje.getMonth();
     _dpSelectedISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
-    $('dp-date-input').value = formatarDataBR(_dpSelectedISO);
   }
+
+  const inputDP = $('dp-date-input');
+  if (inputDP) inputDP.value = formatarDataExtensoDP(_dpSelectedISO);
 
   const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
   $('modal-datepicker').classList.toggle('is-melinda', isMel);
-  renderizarDatePicker();
+  renderizarDatePicker(0);
   $('modal-datepicker').classList.add('active');
 }
 
-function renderizarDatePicker() {
-  $('dp-month-caption').textContent = `${DP_MESES[_dpViewMonth]} ${_dpViewYear}`;
+function renderizarDatePicker(direcao = 0) {
+  const grid = $('dp-days-grid');
+  if (!grid) return;
 
   const primeiroDiaSemana = new Date(_dpViewYear, _dpViewMonth, 1).getDay();
   const diasNoMes = new Date(_dpViewYear, _dpViewMonth + 1, 0).getDate();
@@ -228,24 +254,49 @@ function renderizarDatePicker() {
 
     html += `<button type="button" class="${classes}" onclick="selecionarDiaDP('${iso}')">${dia}</button>`;
   }
-  $('dp-days-grid').innerHTML = html;
+
+  grid.innerHTML = html;
+
+  if (direcao !== 0) {
+    const cls = direcao > 0 ? 'dp-slide-right' : 'dp-slide-left';
+    grid.classList.remove('dp-slide-right', 'dp-slide-left');
+    void grid.offsetWidth;
+    grid.classList.add(cls);
+  }
 }
 
 function navegarMesDP(delta) {
   _dpViewMonth += delta;
   if (_dpViewMonth < 0) { _dpViewMonth = 11; _dpViewYear--; }
   else if (_dpViewMonth > 11) { _dpViewMonth = 0; _dpViewYear++; }
-  renderizarDatePicker();
+
+  // Mantém o dia selecionado sincronizado (ajustando dias 29/30/31 para o limite do mês)
+  const diaAtual = _dpSelectedISO ? parseInt(_dpSelectedISO.split('-')[2], 10) : 1;
+  const maxDiaMes = new Date(_dpViewYear, _dpViewMonth + 1, 0).getDate();
+  const diaFinal = Math.min(diaAtual || 1, maxDiaMes);
+  _dpSelectedISO = `${_dpViewYear}-${String(_dpViewMonth + 1).padStart(2, '0')}-${String(diaFinal).padStart(2, '0')}`;
+
+  atualizarDisplayDP();
+  haptic(6);
+  renderizarDatePicker(delta);
 }
 
 function selecionarDiaDP(iso) {
   _dpSelectedISO = iso;
   const [a, m] = iso.split('-').map(Number);
+  const mudouMes = a !== _dpViewYear || (m - 1) !== _dpViewMonth;
+  const direcao = mudouMes ? (a > _dpViewYear || (a === _dpViewYear && (m - 1) > _dpViewMonth) ? 1 : -1) : 0;
+
   _dpViewYear = a;
   _dpViewMonth = m - 1;
-  $('dp-date-input').value = formatarDataBR(iso);
+  atualizarDisplayDP();
   haptic(8);
-  renderizarDatePicker();
+  renderizarDatePicker(direcao);
+
+  const selBtn = $('dp-days-grid')?.querySelector('.dp-day.is-selected');
+  if (selBtn) {
+    selBtn.classList.add('is-pop');
+  }
 }
 
 function editarDataManualDP(el) {
@@ -264,7 +315,7 @@ function editarDataManualDP(el) {
       _dpViewYear = a;
       _dpViewMonth = m - 1;
       _dpSelectedISO = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      renderizarDatePicker();
+      renderizarDatePicker(0);
     }
   }
 }
@@ -290,6 +341,30 @@ function confirmarDatePicker() {
   }
   fecharModal('modal-datepicker');
 }
+
+/* Swipe horizontal direto sobre a grade de dias para alternar o mês */
+(function initDatePickerSwipe() {
+  const grid = $('dp-days-grid');
+  if (!grid) return;
+  let sx = 0, sy = 0, tracking = false;
+
+  grid.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  grid.addEventListener('touchend', (e) => {
+    if (!tracking || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      navegarMesDP(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
 
 
 (function initInputsAndBackGesture() {
