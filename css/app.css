@@ -10062,3 +10062,216 @@ body.is-home-tab .header-greeting {
 .inicio-bento-root {
   padding-bottom: 14px;
 }
+
+/* ==========================================================================
+   HEROES UNIFICADOS (MESH POR TEMA) + BENTO GRID iOS + QUICK ACTION SHEET
+   ========================================================================== */
+
+/* 1. Variáveis de Mesh Gradient por tema (padrão = azul oficial VittaHub) */
+:root,
+body[data-app-theme="azul"] {
+  --hero-mesh-bg: linear-gradient(155deg, #062c6e 0%, #0a46a4 48%, #27379b 100%);
+  --hero-orb-1: rgba(24, 100, 216, 0.56);
+  --hero-orb-2: rgba(67, 56, 202, 0.52);
+  --hero-orb-3: rgba(14, 165, 233, 0.34);
+  --hero-shadow: rgba(10, 70, 164, 0.45);
+}
+
+body[data-app-theme="petroleo"] {
+  --hero-mesh-bg: linear-gradient(155deg, #04323c 0%, #006678 50%, #0a4d68 100%);
+  --hero-orb-1: rgba(6, 182, 212, 0.44);
+  --hero-orb-2: rgba(14, 116, 144, 0.52);
+  --hero-orb-3: rgba(45, 212, 191, 0.28);
+  --hero-shadow: rgba(0, 102, 120, 0.42);
+}
+
+body[data-app-theme="indigo"] {
+  --hero-mesh-bg: linear-gradient(155deg, #1e1b4b 0%, #3730a3 50%, #5b21b6 100%);
+  --hero-orb-1: rgba(99, 102, 241, 0.54);
+  --hero-orb-2: rgba(139, 92, 246, 0.48);
+  --hero-orb-3: rgba(56, 189, 248, 0.26);
+  --hero-shadow: rgba(55, 48, 163, 0.45);
+}
+
+body[data-app-theme="esmeralda"] {
+  --hero-mesh-bg: linear-gradient(155deg, #042f2e 0%, #047857 50%, #0f766e 100%);
+  --hero-orb-1: rgba(16, 185, 129, 0.48);
+  --hero-orb-2: rgba(13, 148, 136, 0.5);
+  --hero-orb-3: rgba(52, 211, 153, 0.28);
+  --hero-shadow: rgba(4, 120, 87, 0.42);
+}
+
+body[data-app-theme="grafite"] {
+  --hero-mesh-bg: linear-gradient(155deg, #0f172a 0%, #1e293b 52%, #334155 100%);
+  --hero-orb-1: rgba(71, 85, 105, 0.54);
+  --hero-orb-2: rgba(59, 130, 246, 0.28);
+  --hero-orb-3: rgba(148, 163, 184, 0.22);
+  --hero-shadow: rgba(15, 23, 42, 0.48);
+}
+
+body[data-app-theme="terracota"] {
+  --hero-mesh-bg: linear-gradient(155deg, #431407 0%, #9a3412 50%, #b45309 100%);
+  --hero-orb-1: rgba(234, 88, 12, 0.5);
+  --hero-orb-2: rgba(217, 119, 6, 0.44);
+  --hero-orb-3: rgba(251, 146, 60, 0.28);
+  --hero-shadow: rgba(154, 52, 18, 0.44);
+}
+
+/* 2. Aplica o Mesh unificado no Hero do Início, Finanças e Saúde (exceto Melinda) */
+.bento-hero,
+.finance-hero-card,
+.saude-hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px !important;
+  background: var(--hero-mesh-bg) !important;
+  box-shadow: 0 14px 30px -14px var(--hero-shadow) !important;
+}
+
+.bento-hero-mesh,
+.finance-hero-card::before,
+.saude-hero-card::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 20%, var(--hero-orb-1) 0%, transparent 48%),
+    radial-gradient(circle at 84% 84%, var(--hero-orb-2) 0%, transparent 50%),
+    radial-gradient(circle at 64% 24%, var(--hero-orb-3) 0%, transparent 44%);
+  animation: vhHeroMeshDrift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes vhHeroMeshDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-4%, 3%, 0) scale(1.06); }
+}
+
+.finance-hero-card > *,
+.saude-hero-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Glassmorphism unificado nos elementos internos de Finanças e Saúde */
+.finance-hero-card .hero-period-chip,
+.saude-hero-card .hero-period-chip,
+.saude-hero-card .hero-maps-pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.finance-hero-card .fh-sub-box {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.finance-hero-card .fh-status-line {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 3. Fundo System Grouped (Apple Saúde/Wallet) na tela Início */
+body.is-home-tab:not(.dark-mode) {
+  background: #f2f4f8;
+}
+body.is-home-tab:not(.dark-mode) .bento-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.045);
+  box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+/* Feedback tátil estilo Widget iOS ao pressionar qualquer card */
+.bento-card {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background-color 0.16s ease;
+}
+.bento-card:active {
+  transform: scale(0.968);
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.12);
+}
+
+/* Hierarquia tipográfica refinada em Saúde e Compras */
+.bento-card-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.bento-compras-val {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+/* Animação fluida no preenchimento das barras do Bento Grid */
+#inicio-bento-root .bento-prog-fill {
+  transition: width 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4. Quick Action Sheet (Botão + no Início) */
+.inicio-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.inicio-quick-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+.inicio-quick-tile:active {
+  transform: scale(0.96);
+  background: var(--border);
+}
+
+.inicio-quick-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.inicio-quick-text strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+.inicio-quick-text span {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-hero-mesh,
+  .finance-hero-card::before,
+  .saude-hero-card::before {
+    animation: none !important;
+  }
+}
