@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SPLASH SCREEN VITTAHUB — GSAP 3 (SLOW-MO 0.5x + RACK FOCUS + MORPHING)
+   SPLASH SCREEN VITTAHUB — GSAP 3 (0.68x + RACK FOCUS + MORPHING + STATUSBAR)
    ========================================================================== */
 (function () {
   const _appReadyState = { ready: false, mode: 'unknown' };
@@ -31,14 +31,20 @@
     _readyListeners.push(disparar);
   }
 
+  function definirThemeColorSplash(cor) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', cor);
+  }
+
   function initVittaHubSplash(options = {}) {
     const splash = document.getElementById('vh-splash');
     if (!splash) return;
 
-    document.body.classList.add('vh-splash-lock');
+    document.body.classList.add('vh-splash-lock', 'vh-splash-active');
+    definirThemeColorSplash('#062c6e');
 
     const CONFIG = {
-      speed: 0.5, // Slow-Mo padrão aprovado
+      speed: 0.68, // Ritmo cinematográfico equilibrado (~4.5s–5s no total)
       acceleratedSpeed: 2.2, // Velocidade suave ao tocar na tela
       heroCardSelector: options.heroCardSelector || '.bento-hero',
       heroContentSelector: options.heroContentSelector || '.bento-hero-content',
@@ -46,14 +52,25 @@
     };
 
     let finished = false;
+    let statusRestaurado = false;
     let ambientCtx = null;
     let currentSpeed = CONFIG.speed;
     let acelerado = false;
     let activeTimeline = null;
 
+    const restaurarBarraStatus = () => {
+      if (statusRestaurado) return;
+      statusRestaurado = true;
+      document.body.classList.remove('vh-splash-active');
+      if (typeof window.atualizarCorBarraStatus === 'function') {
+        window.atualizarCorBarraStatus();
+      }
+    };
+
     const finishSplash = () => {
       if (finished) return;
       finished = true;
+      restaurarBarraStatus();
       document.body.classList.remove('vh-splash-lock');
       if (ambientCtx) {
         try { ambientCtx.revert(); } catch {}
@@ -90,7 +107,8 @@
     mm.add('(prefers-reduced-motion: reduce)', () => {
       aguardarAppPronto(() => {
         const tl = gsap.timeline({ onComplete: finishSplash });
-        tl.to(splash, { autoAlpha: 0, duration: 0.45, delay: 0.25, ease: 'power2.out' });
+        tl.call(restaurarBarraStatus)
+          .to(splash, { autoAlpha: 0, duration: 0.45, delay: 0.2, ease: 'power2.out' });
       }, 1500);
     });
 
@@ -144,7 +162,7 @@
           duration: 4.8, repeat: -1, yoyo: true, ease: 'sine.inOut'
         });
 
-        // FASE 1: Atos 1 e 2 (desenho do símbolo + rack focus com desfoque intermediário)
+        // FASE 1: Atos 1 e 2 (desenho do símbolo + rack focus intermediário)
         const tlIntro = gsap.timeline({
           defaults: { ease: 'power3.out' },
           onComplete: () => {
@@ -158,41 +176,41 @@
         // ATO 1: Desenho orgânico do símbolo
         tlIntro
           .to('.vh-logo-track', {
-            scale: 1, autoAlpha: 1, duration: 0.65, ease: 'power2.out'
+            scale: 1, autoAlpha: 1, duration: 0.6, ease: 'power2.out'
           })
-          .to(head, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut' }, '-=0.4')
-          .to(shoulders, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut' }, '-=0.35')
-          .to(arc, { strokeDashoffset: 0, rotation: -90, duration: 0.9, ease: 'power3.inOut' }, '-=0.55')
-          .to('.vh-splash__logo', { scale: 1.045, duration: 0.22, ease: 'power2.out' }, '-=0.12')
-          .to('.vh-splash__logo', { scale: 1, duration: 0.35, ease: 'power2.inOut' })
+          .to(head, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, '-=0.38')
+          .to(shoulders, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, '-=0.32')
+          .to(arc, { strokeDashoffset: 0, rotation: -90, duration: 0.82, ease: 'power3.inOut' }, '-=0.5')
+          .to('.vh-splash__logo', { scale: 1.045, duration: 0.2, ease: 'power2.out' }, '-=0.12')
+          .to('.vh-splash__logo', { scale: 1, duration: 0.3, ease: 'power2.inOut' })
 
-          // ATO 2: Rack Focus na tipografia + desfoque intermediário (troca de foco do vídeo)
+          // ATO 2: Rack Focus na tipografia + desfoque intermediário
           .to('.vh-splash__wordmark', {
-            y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.62, ease: 'power3.out'
-          }, '-=0.45')
+            y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.58, ease: 'power3.out'
+          }, '-=0.42')
           .to('.vh-splash__tagline', {
-            y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.52, ease: 'power2.out'
-          }, '-=0.38')
+            y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.48, ease: 'power2.out'
+          }, '-=0.35')
 
           // Pulso intermediário de foco (logo ganha destaque leve enquanto texto desfoca e volta nítido)
           .to('.vh-splash__logo', {
-            scale: 1.055, duration: 0.26, ease: 'power2.out'
-          }, '+=0.08')
+            scale: 1.055, duration: 0.24, ease: 'power2.out'
+          }, '+=0.06')
           .to(['.vh-splash__wordmark', '.vh-splash__tagline'], {
-            filter: 'blur(5px)', opacity: 0.55, scale: 0.985, duration: 0.26, ease: 'power2.inOut'
+            filter: 'blur(5px)', opacity: 0.55, scale: 0.985, duration: 0.24, ease: 'power2.inOut'
           }, '<')
           .to('.vh-splash__logo', {
-            scale: 1, duration: 0.32, ease: 'power2.inOut'
+            scale: 1, duration: 0.28, ease: 'power2.inOut'
           })
           .to(['.vh-splash__wordmark', '.vh-splash__tagline'], {
-            filter: 'blur(0px)', opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out'
+            filter: 'blur(0px)', opacity: 1, scale: 1, duration: 0.3, ease: 'power2.out'
           }, '<')
 
           // Pausa breve de leitura antes de sair
-          .to({}, { duration: 0.22 });
+          .to({}, { duration: 0.16 });
       }, splash);
 
-      // FASE 2: Atos 3 e 4 (saída da marca + Shared-Element Morphing calculado no momento real)
+      // FASE 2: Atos 3 e 4 (saída da marca + Shared-Element Morphing)
       function executarSaidaSplash(mode) {
         if (finished || !splash.isConnected) return;
 
@@ -230,10 +248,10 @@
 
         // ATO 3: Saída da marca central
         tlExit.to(splash.querySelector('.vh-splash__brand'), {
-          y: -14, scale: 0.94, autoAlpha: 0, filter: 'blur(6px)', duration: 0.36, ease: 'power2.in'
+          y: -14, scale: 0.94, autoAlpha: 0, filter: 'blur(6px)', duration: 0.34, ease: 'power2.in'
         });
 
-        // ATO 4: Shared-Element Morphing para o .bento-hero (ou fallback na tela de login)
+        // ATO 4: Shared-Element Morphing + liberação da cor da barra de status no exato momento da contração
         if (podeFazerMorph) {
           const topInset = Math.max(0, Math.round(rect.top));
           const rightInset = Math.max(0, Math.round(window.innerWidth - rect.right));
@@ -244,41 +262,44 @@
           gsap.set(splash, { clipPath: 'inset(0px 0px 0px 0px round 0px)' });
 
           tlExit
+            .call(restaurarBarraStatus, null, '-=0.14')
             .to(splash, {
               clipPath: `inset(${topInset}px ${rightInset}px ${bottomInset}px ${leftInset}px round ${radius})`,
               duration: 0.62,
               ease: 'power3.inOut'
-            }, '-=0.16')
+            }, '<')
             .to(splash, {
               autoAlpha: 0,
               duration: 0.28,
               ease: 'power2.out'
             }, '-=0.16');
 
-          // Revelação coordenada do texto do Hero Card após o pouso do morphing
+          // Revelação coordenada do texto do Hero Card após o pouso
           if (heroContent) {
             tlExit.to(heroContent, {
               y: 0,
               autoAlpha: 1,
-              duration: 0.4,
+              duration: 0.38,
               ease: 'power3.out'
             }, '-=0.26');
           }
 
-          // Cascata suave nos cards do Bento Grid abaixo
+          // Cascata suave nos cards do Bento Grid
           if (cards.length > 0) {
             tlExit.to(cards, {
               y: 0,
               autoAlpha: 1,
-              duration: 0.45,
+              duration: 0.44,
               stagger: 0.06,
               ease: 'power3.out'
             }, '-=0.34');
           }
         } else {
-          tlExit.to(splash, {
-            scale: 1.06, autoAlpha: 0, duration: 0.5, ease: 'power3.inOut'
-          }, '-=0.16');
+          tlExit
+            .call(restaurarBarraStatus, null, '-=0.14')
+            .to(splash, {
+              scale: 1.06, autoAlpha: 0, duration: 0.5, ease: 'power3.inOut'
+            }, '<');
         }
       }
     });
