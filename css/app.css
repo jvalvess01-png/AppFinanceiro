@@ -8501,3 +8501,314 @@ body.dark-mode .nota-canvas:not([data-cor="branco"]) .nota-canvas-body::placehol
   text-decoration: line-through;
   color: var(--text-muted);
 }
+
+/* ==========================================================================
+   CHECKLIST ESTILO APPLE LEMBRETES (INSET GROUPED) + TAGS # MINIMALISTAS
+   ========================================================================== */
+
+/* 1. Lista agrupada do Checklist (sem bordas individuais nem tracejados) */
+.nota-chk-group {
+  background: var(--surface-subtle);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+#nota-step-2 .nota-chk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+@keyframes chkRowIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nota-chk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.16s ease;
+}
+.nota-chk-row.is-new {
+  animation: chkRowIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Círculo de check estilo iOS com spring pop */
+@keyframes chkCircleSpring {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(0.84); }
+  75%  { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.nota-chk-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.8px solid var(--border-strong);
+  background: transparent;
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  position: relative;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.nota-chk-circle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.nota-chk-circle svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nota-chk-circle.is-done {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.nota-chk-circle.is-spring {
+  animation: chkCircleSpring 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Campo de texto limpo direto na linha */
+.nota-chk-text-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: 4px 0;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+.nota-chk-text-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.68;
+}
+.nota-chk-row.is-done .nota-chk-text-input {
+  text-decoration: line-through;
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+/* Chip sutil de valor R$ à direita */
+.nota-chk-val-chip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 102px;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+.nota-chk-val-chip.has-val {
+  background: var(--surface);
+}
+.nota-chk-val-chip:focus-within {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+.nota-chk-val-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nota-chk-val-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+.nota-chk-row.is-done .nota-chk-val-input {
+  color: var(--text-muted);
+}
+
+/* Botão × minimalista para remover item */
+.nota-chk-del-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.55;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.nota-chk-del-btn:hover,
+.nota-chk-del-btn:active {
+  opacity: 1;
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.nota-chk-del-btn:active {
+  transform: scale(0.9);
+}
+.nota-chk-del-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Linha integrada "+ Adicionar item" na base do bloco */
+.nota-chk-add-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.nota-chk-add-row:active {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.nota-chk-add-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.nota-chk-add-icon svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Resumo limpo abaixo da lista agrupada */
+.nota-chk-footer-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.nota-chk-footer-summary strong {
+  color: var(--text-main);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Tags estilo Apple Notas (#Pessoal • #Trabalho • +) */
+.tag-choice-pill {
+  border: none !important;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  padding: 7px 12px;
+  gap: 1px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: transform 0.14s var(--ease), background 0.18s ease, color 0.18s ease;
+}
+.tag-hash {
+  font-weight: 700;
+  opacity: 0.52;
+}
+.tag-choice-pill.is-active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+.tag-choice-pill.is-active .tag-hash {
+  opacity: 0.78;
+}
+
+/* Botão circular compacto "+" para nova tag */
+.tag-add-plus-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+.tag-add-plus-btn:active {
+  transform: scale(0.9);
+}
+.tag-add-plus-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Campo inline com # fixo e entrada suave */
+.tag-inline-wrap {
+  border: none !important;
+  background: var(--surface-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+  padding: 4px 4px 4px 10px;
+  gap: 3px;
+  animation: noteCardEnter 0.18s var(--ease) both;
+}
+.tag-inline-hash {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nota-chk-row.is-new,
+  .nota-chk-circle.is-spring,
+  .tag-inline-wrap {
+    animation: none !important;
+  }
+}
