@@ -466,9 +466,15 @@ function montarCardNotaHTML(n, idxStagger = -1) {
   const feitosChk = checklistCompleto.filter((c) => c.feito).length;
   const totalValorChk = checklistCompleto.reduce((s, item) => s + parseValorBR(item.valor), 0);
   const qtdAnexos = Array.isArray(n.anexos) ? n.anexos.length : 0;
-  const dataLabel = (n.data_inicio && n.data_fim)
-    ? `${formatarDataCurtaNota(n.data_inicio)} – ${formatarDataCurtaNota(n.data_fim)}`
-    : (n.data_inicio ? formatarDataCurtaNota(n.data_inicio) : (n.data_fim ? formatarDataCurtaNota(n.data_fim) : ''));
+
+  let dataLabel = '';
+  if (n.data_inicio && n.data_fim) {
+    dataLabel = n.data_inicio === n.data_fim
+      ? formatarDataCurtaNota(n.data_inicio)
+      : `${formatarDataCurtaNota(n.data_inicio)} – ${formatarDataCurtaNota(n.data_fim)}`;
+  } else if (n.data_inicio || n.data_fim) {
+    dataLabel = formatarDataCurtaNota(n.data_inicio || n.data_fim);
+  }
 
   const staggerAttr = idxStagger >= 0 ? `style="--stagger:${Math.min(idxStagger, 6)}"` : '';
   const animCls = idxStagger >= 0 ? 'note-card-enter' : '';
@@ -478,9 +484,10 @@ function montarCardNotaHTML(n, idxStagger = -1) {
     <div class="recent-note-card ${corClass} ${animCls}" ${staggerAttr} data-note-id="${escHtml(n.id)}" data-mural-key="note:${escHtml(n.id)}" data-mural-pinned="${n.fixada ? '1' : '0'}">
       <div class="recent-note-top">
         <div class="recent-note-title">${escHtml(n.titulo)}</div>
-        <button type="button" class="note-pin-btn ${n.fixada ? 'pinned' : ''}" onclick="event.stopPropagation(); alternarFixadaNota('${n.id}')" title="${n.fixada ? 'Desafixar' : 'Fixar no topo'}" aria-label="Fixar nota">
-          <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
-        </button>
+        ${n.fixada ? `
+          <span class="note-pin-indicator" title="Nota fixada" aria-label="Nota fixada">
+            <svg viewBox="0 0 24 24"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+          </span>` : ''}
       </div>
 
       ${n.texto ? `<div class="recent-note-body">${escHtml(n.texto)}</div>` : ''}
@@ -577,10 +584,57 @@ async function alternarChecklistNota(notaId, idx) {
 }
 
 function selecionarCorNota(cor) {
-  $('nota-cor').value = cor;
+  const corFinal = cor || 'azul';
+  $('nota-cor').value = corFinal;
+  $('nota-canvas')?.setAttribute('data-cor', corFinal);
   document.querySelectorAll('#nota-color-dots .color-dot-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.cor === cor);
+    b.classList.toggle('active', b.dataset.cor === corFinal);
   });
+}
+
+function alternarPinNotaModal() {
+  const input = $('nota-fixada');
+  if (!input) return;
+  const novoEstado = input.value !== '1';
+  input.value = novoEstado ? '1' : '0';
+  $('btn-pin-nota-modal')?.classList.toggle('is-pinned', novoEstado);
+  haptic(8);
+}
+
+function atualizarResumoPeriodoNota() {
+  const ini = $('nota-inicio')?.value || '';
+  const fim = $('nota-fim')?.value || '';
+  const subEl = $('nota-periodo-sub');
+  const toggleEl = $('nota-periodo-toggle');
+  if (!subEl) return;
+
+  if (!ini && !fim) {
+    subEl.textContent = 'Opcional • Definir início e término';
+    toggleEl?.classList.remove('has-items');
+    return;
+  }
+
+  let texto = '';
+  if (ini && fim) {
+    texto = ini === fim
+      ? formatarDataCurtaNota(ini)
+      : `${formatarDataCurtaNota(ini)} – ${formatarDataCurtaNota(fim)}`;
+  } else {
+    texto = formatarDataCurtaNota(ini || fim);
+  }
+  subEl.textContent = texto;
+  toggleEl?.classList.add('has-items');
+}
+
+function togglePeriodoNotaModal(forcar = null) {
+  const wrap = $('nota-periodo-collapse');
+  const btn = $('nota-periodo-toggle');
+  if (!wrap) return;
+  const abrir = forcar !== null ? Boolean(forcar) : !wrap.classList.contains('is-open');
+  wrap.classList.toggle('is-open', abrir);
+  btn?.classList.toggle('is-open', abrir);
+  if (forcar === null) haptic(6);
+  if (abrir) requestAnimationFrame(() => window.atualizarPlaceholdersPicker?.());
 }
 
 function parseValorBR(str) {
@@ -647,6 +701,7 @@ function obterSnapshotNotaAtual() {
     inicio: $('nota-inicio')?.value || '',
     fim: $('nota-fim')?.value || '',
     cor: $('nota-cor')?.value || 'azul',
+    fixada: $('nota-fixada')?.value === '1', 
     tags: [...tagsModalTemp],
     checklist: obterChecklistValidoTemp(),
     anexosExistentes: [...notaAnexosExistentes],
@@ -770,6 +825,7 @@ function abrirChecklistStepNota() {
       $('btn-excluir-nota-modal')?.classList.add('hidden');
       $('nota-step-1')?.classList.add('hidden');
       $('nota-step-2')?.classList.remove('hidden');
+      $('btn-pin-nota-modal')?.classList.add('hidden');
     }, $('nota-step-2'), 'nota-swap-push');
 
     haptic(8);
@@ -800,6 +856,7 @@ function voltarParaNotaStep1() {
     $('btn-excluir-nota-modal')?.classList.toggle('hidden', !editando);
     $('nota-step-2')?.classList.add('hidden');
     $('nota-step-1')?.classList.remove('hidden');
+    $('btn-pin-nota-modal')?.classList.remove('hidden'); 
   }, $('nota-step-1'), 'nota-swap-pop');
 
   haptic(6);
@@ -1053,9 +1110,12 @@ async function abrirModalNota(id = null) {
   $('btn-nota-voltar')?.classList.add('hidden');
   $('btn-nota-anexo-img')?.classList.remove('hidden');
   $('btn-nota-anexo-pdf')?.classList.remove('hidden');
+  const estaFixada = Boolean(nota?.fixada);
+  if ($('nota-fixada')) $('nota-fixada').value = estaFixada ? '1' : '0';
+  $('btn-pin-nota-modal')?.classList.remove('hidden');
+  $('btn-pin-nota-modal')?.classList.toggle('is-pinned', estaFixada); 
   $('nota-step-1')?.classList.remove('hidden');
   $('nota-step-2')?.classList.add('hidden');
-
   $('nota-id').value = nota ? nota.id : '';
   $('nota-inicio').value = nota ? (nota.data_inicio || '') : '';
   $('nota-fim').value = nota ? (nota.data_fim || '') : '';
