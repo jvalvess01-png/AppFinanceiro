@@ -818,7 +818,9 @@ function popularSelectAnosGeral() {
 
 /* MODAIS & CRUD CONTEXTUAL */
 function abrirModalContextual() {
-  if (abaAtual === 'notas') {
+  if (abaAtual === 'inicio') {
+    abrirModalAcoesInicio();
+  } else if (abaAtual === 'notas') {
     if (subAbaNotas === 'compras') abrirModalCompra();
     else abrirModalNota();
   } else if (abaAtual === 'saude') {
@@ -833,7 +835,6 @@ function abrirModalContextual() {
     abrirModalNovoRegistro();
   }
 }
-
 function fecharModal(id) { $(id).classList.remove('active'); }
 
 function verificarOutros(selId, txtId) {
