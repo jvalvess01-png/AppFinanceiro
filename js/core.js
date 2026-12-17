@@ -500,6 +500,7 @@ function atualizarIndicadoresCalendario() {
 
 function atualizarControlesHeader() {
   const emInicio = abaAtual === 'inicio';
+  document.body.classList.toggle('is-home-tab', emInicio); 
   const emFinancas = abaAtual === 'financas';
   const emVisaoGeral = emFinancas && subAbaFinancas === 'visao';
 
