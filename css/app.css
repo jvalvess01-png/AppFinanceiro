@@ -9836,3 +9836,67 @@ body.privacy-mode .bento-secret {
   filter: blur(8px);
   user-select: none;
 }
+
+/* ==========================================================================
+   POLIMENTOS VITTAHUB: SPLASH + BENTO GRID (MELINDA, ALINHAMENTO E ANOTAÇÕES)
+   ========================================================================== */
+
+/* 1. Logo da Splash levemente maior para suavizar a passagem do ícone nativo */
+.vh-splash__logo {
+  width: clamp(106px, 27vw, 132px);
+  height: clamp(106px, 27vw, 132px);
+}
+
+/* 2. Remove a saudação duplicada no cabeçalho quando estiver na aba Início */
+body.is-home-tab .header-greeting {
+  display: none;
+}
+
+/* 3. Alinha as bordas laterais do Hero Card exatamente com os cards abaixo */
+@media (max-width: 899px) {
+  .bento-hero {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* 4. Corrige o colapso da barra de progresso rosa no card da Melinda */
+.bento-prog-track.is-pink {
+  flex: none;
+  width: 100%;
+  height: 6px;
+}
+
+/* 5. Permite até 2 linhas no título do card de Anotações + pílula de checklist */
+.bento-notas .bento-card-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.22;
+}
+
+.bento-note-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  font-size: 0.72rem;
+  font-weight: 700;
+  width: fit-content;
+  max-width: 100%;
+}
+.bento-note-chk svg {
+  width: 12px;
+  height: 12px;
+  stroke: var(--primary);
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
