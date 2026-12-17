@@ -17,6 +17,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
 
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/app.css" />
@@ -38,33 +39,69 @@
     })();
   </script>
 
-  <!-- SPLASH SCREEN VITTAHUB (MESH GRADIENT + FOCUS PULL) -->
-  <div id="app-loader" class="loader-overlay vh-splash active" aria-hidden="true">
-    <div class="vh-mesh-bg" aria-hidden="true">
-      <span class="vh-orb vh-orb-1"></span>
-      <span class="vh-orb vh-orb-2"></span>
-      <span class="vh-orb vh-orb-3"></span>
+  <!-- SPLASH SCREEN VITTAHUB (GSAP 3 • SLOW-MO 0.5x + MORPHING) -->
+  <div id="vh-splash" class="vh-splash" aria-hidden="true">
+    <!-- Fundo com Mesh Gradient orgânico -->
+    <div class="vh-splash__bg">
+      <span class="vh-splash__orb vh-splash__orb--1"></span>
+      <span class="vh-splash__orb vh-splash__orb--2"></span>
+      <span class="vh-splash__orb vh-splash__orb--3"></span>
     </div>
 
-    <div class="loader-stage vh-splash-stage">
-      <div class="vh-splash-logo-wrap">
-        <svg class="loader-logo-svg vh-splash-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <circle class="vh-ring-bg" cx="14" cy="14" r="10.5"></circle>
-          <path class="vh-ring-arc" d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
-          <circle class="vh-head" cx="14" cy="10.4" r="3"></circle>
-          <path class="vh-shoulders" d="M8.8 19.3c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3"></path>
-        </svg>
-      </div>
+    <!-- Marca central -->
+    <div class="vh-splash__brand">
+      <svg class="vh-splash__logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="vh-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
 
-      <div class="vh-splash-brand">
-        <div class="vh-splash-wordmark"><strong>Vitta</strong><span>Hub</span></div>
-        <div class="vh-splash-tagline">GESTÃO PESSOAL &amp; FAMILIAR</div>
-      </div>
+        <!-- Anel externo translúcido -->
+        <circle
+          class="vh-logo-track"
+          cx="60" cy="60" r="46"
+          stroke="rgba(255, 255, 255, 0.28)"
+          stroke-width="8.5"
+        />
 
-      <div class="loader-progress-row vh-splash-progress">
-        <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
-        <span class="loader-pct" id="loader-pct">0%</span>
+        <!-- Arco luminoso (12h -> 3h) -->
+        <circle
+          class="vh-logo-arc"
+          cx="60" cy="60" r="46"
+          stroke="#FFFFFF"
+          stroke-width="8.5"
+          stroke-linecap="round"
+          transform="rotate(-90 60 60)"
+          filter="url(#vh-glow)"
+        />
+
+        <!-- Ícone central (cabeça + ombros) -->
+        <circle
+          class="vh-logo-head"
+          cx="60" cy="49" r="13.5"
+          stroke="#FFFFFF"
+          stroke-width="8.5"
+          filter="url(#vh-glow)"
+        />
+        <path
+          class="vh-logo-shoulders"
+          d="M37 81C42.5 70.5 50.8 66 60 66C69.2 66 77.5 70.5 83 81"
+          stroke="#FFFFFF"
+          stroke-width="8.5"
+          stroke-linecap="round"
+          filter="url(#vh-glow)"
+        />
+      </svg>
+
+      <div class="vh-splash__wordmark">
+        <span class="vh-splash__vitta">Vitta</span><span class="vh-splash__hub">Hub</span>
       </div>
+      <p class="vh-splash__tagline">GESTÃO PESSOAL &amp; FAMILIAR</p>
     </div>
   </div>
 
@@ -2291,6 +2328,7 @@
 
 
   <!-- Módulos JavaScript (ordem preservada via defer) -->
+  <script src="/js/splash.js" defer></script>
   <script src="/js/core.js" defer></script>
   <script src="/js/financas.js" defer></script>
   <script src="/js/saude.js" defer></script>
