@@ -9357,3 +9357,545 @@ body.dark-mode .saude-tipo-pill.active {
   background: var(--surface-subtle);
   color: var(--text-sec);
 }
+
+/* ==========================================================================
+   VITTAHUB: SPLASH SCREEN (MESH GRADIENT + FOCUS PULL) + BENTO GRID INÍCIO
+   ========================================================================== */
+
+/* 1. Splash Screen fixa na identidade da marca VittaHub */
+.loader-overlay.vh-splash {
+  background: #082a6b !important;
+  overflow: hidden;
+  transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.46s ease;
+}
+
+.vh-mesh-bg {
+  position: absolute;
+  inset: -20%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  opacity: 0.78;
+  will-change: transform;
+}
+
+.vh-orb-1 {
+  width: 78vw;
+  height: 78vw;
+  max-width: 440px;
+  max-height: 440px;
+  top: -10%;
+  left: -14%;
+  background: radial-gradient(circle, #1e88e5 0%, #0d47a1 62%, transparent 100%);
+  animation: vhOrbFloat1 7s ease-in-out infinite alternate;
+}
+
+.vh-orb-2 {
+  width: 74vw;
+  height: 74vw;
+  max-width: 420px;
+  max-height: 420px;
+  bottom: -14%;
+  right: -12%;
+  background: radial-gradient(circle, #7c3aed 0%, #4338ca 58%, transparent 100%);
+  animation: vhOrbFloat2 8.2s ease-in-out infinite alternate;
+}
+
+.vh-orb-3 {
+  width: 58vw;
+  height: 58vw;
+  max-width: 340px;
+  max-height: 340px;
+  top: 42%;
+  left: 48%;
+  background: radial-gradient(circle, #ff5d8f 0%, #c026d3 55%, transparent 100%);
+  opacity: 0.48;
+  animation: vhOrbFloat3 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes vhOrbFloat1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(14%, 10%, 0) scale(1.12); }
+}
+@keyframes vhOrbFloat2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+  100% { transform: translate3d(-12%, -10%, 0) scale(0.94); }
+}
+@keyframes vhOrbFloat3 {
+  0%   { transform: translate3d(-40%, -30%, 0) scale(0.92); }
+  100% { transform: translate3d(-18%, -48%, 0) scale(1.14); }
+}
+
+.vh-splash-stage {
+  position: relative;
+  z-index: 2;
+  width: 260px;
+  gap: 18px;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.42s ease;
+}
+
+.loader-overlay.vh-splash.exiting .vh-splash-stage {
+  transform: scale(1.06) translateY(-10px);
+  filter: blur(12px);
+  opacity: 0;
+}
+
+.vh-splash-logo-wrap {
+  animation: vhLogoSpring 0.72s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+@keyframes vhLogoSpring {
+  0%   { opacity: 0; transform: scale(0.72); filter: blur(10px); }
+  65%  { opacity: 1; transform: scale(1.05); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.vh-splash-svg {
+  width: 86px;
+  height: 86px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.34));
+}
+
+.vh-ring-bg {
+  stroke-opacity: 0.34;
+}
+.vh-ring-arc {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  animation: vhArcDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+@keyframes vhArcDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Focus Pull na tipografia VittaHub */
+.vh-splash-brand {
+  text-align: center;
+  animation: vhFocusPull 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+@keyframes vhFocusPull {
+  0%   { opacity: 0; filter: blur(12px); transform: translateY(10px) scale(0.96); }
+  100% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+}
+
+.vh-splash-wordmark {
+  font-size: 2.05rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.vh-splash-wordmark strong {
+  font-weight: 800;
+}
+.vh-splash-wordmark span {
+  font-weight: 300;
+  opacity: 0.94;
+}
+
+.vh-splash-tagline {
+  margin-top: 6px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.vh-splash-progress {
+  margin-top: 14px;
+  width: 170px;
+  animation: vhFocusPull 0.6s ease 0.32s both;
+}
+.vh-splash-progress .loader-track {
+  background: rgba(255, 255, 255, 0.18);
+  height: 3px;
+}
+.vh-splash-progress .loader-pct {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+/* 2. Segmented Control iOS em Finanças (Visão | Registros) */
+.financas-sub-tabs {
+  background: var(--surface-subtle);
+  border: none;
+  border-radius: 14px;
+  padding: 4px;
+}
+.financas-sub-tabs .sub-tab-btn {
+  border-radius: 10px;
+  color: var(--text-sec);
+  font-weight: 600;
+}
+.financas-sub-tabs .sub-tab-btn.active {
+  background: var(--surface);
+  color: var(--text-main);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.financas-sub-tabs .swap-indicator {
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+body.dark-mode .financas-sub-tabs .sub-tab-btn.active,
+body.dark-mode .financas-sub-tabs .swap-indicator {
+  background: var(--surface);
+  color: var(--text-main);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* 3. Tela Inicial VittaHub (Bento Grid estilo Apple / iOS) */
+.inicio-bento-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Hero Editorial com Mesh suave da marca */
+.bento-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 20px 20px 18px;
+  background: linear-gradient(135deg, #082a6b 0%, #0d47a1 58%, #1e40af 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 30px -14px rgba(13, 71, 161, 0.5);
+}
+
+@media (max-width: 899px) {
+  .bento-hero {
+    margin-left: -6px;
+    margin-right: -6px;
+  }
+}
+
+.bento-hero-mesh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 93, 143, 0.34) 0%, transparent 46%),
+    radial-gradient(circle at 12% 92%, rgba(56, 189, 248, 0.28) 0%, transparent 50%),
+    radial-gradient(circle at 65% 85%, rgba(124, 58, 237, 0.28) 0%, transparent 48%);
+  pointer-events: none;
+}
+
+.bento-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.bento-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bento-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.74rem;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+.bento-brand-pill strong { font-weight: 800; }
+
+.bento-hero-date {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.bento-hero-greeting {
+  font-size: 1.42rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.bento-hero-sub {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Cards do Bento Grid */
+.bento-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bento-card {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 15px 15px 14px;
+  background: var(--surface);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px -10px rgba(15, 23, 42, 0.1);
+  transition: transform 0.16s var(--ease), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.bento-card:active {
+  transform: scale(0.975);
+}
+
+.bento-grid-2 .bento-card {
+  min-height: 146px;
+}
+
+.bento-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.bento-card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-sec);
+}
+
+.bento-icon-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.bento-icon-badge svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bento-icon-badge.is-blue  { background: var(--primary-soft); color: var(--primary); }
+.bento-icon-badge.is-teal  { background: rgba(14, 165, 233, 0.12); color: #0284c7; }
+.bento-icon-badge.is-pink  { background: var(--mel-soft); color: var(--mel-dark); }
+.bento-icon-badge.is-amber { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+.bento-icon-badge.is-green { background: var(--success-soft); color: var(--success); }
+
+body.dark-mode .bento-icon-badge.is-pink { color: var(--mel-primary); }
+
+.bento-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  white-space: nowrap;
+}
+.bento-chip.is-accent {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.bento-chip.is-pink {
+  background: var(--mel-soft);
+  color: var(--mel-dark);
+}
+body.dark-mode .bento-chip.is-pink { color: var(--mel-primary); }
+
+.bento-mini-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 8px 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bento-mini-link svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Card Finanças no Bento Grid */
+.bento-fin-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bento-fin-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.bento-fin-val {
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+.bento-fin-val.is-negative {
+  color: var(--danger);
+}
+.bento-fin-right {
+  text-align: right;
+}
+.bento-fin-subval {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-sec);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.bento-prog-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bento-prog-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+.bento-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bento-prog-track.is-pink {
+  background: color-mix(in srgb, var(--mel-primary) 16%, transparent);
+  margin: 5px 0 6px;
+}
+.bento-prog-fill.is-pink {
+  background: var(--mel-primary);
+}
+.bento-prog-text {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Corpo dos cards menores */
+.bento-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+}
+.bento-card-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bento-card-meta {
+  font-size: 0.76rem;
+  color: var(--text-sec);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bento-card-foot {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento-mel-vac-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-sec);
+  margin-top: 2px;
+}
+.bento-mel-vac-row strong {
+  color: var(--mel-dark);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+body.dark-mode .bento-mel-vac-row strong { color: var(--mel-primary); }
+
+.bento-compras-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+/* Modo Discreto no Bento Grid */
+.bento-secret {
+  transition: filter 0.22s ease;
+}
+body.privacy-mode .bento-secret {
+  filter: blur(8px);
+  user-select: none;
+}
+
+/* Respeita preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .vh-orb,
+  .vh-splash-logo-wrap,
+  .vh-ring-arc,
+  .vh-splash-brand,
+  .vh-splash-progress {
+    animation: none !important;
+  }
+}
