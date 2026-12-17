@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MÓDULO INÍCIO: VITTAHUB HOME (BENTO GRID INTERATIVO)
+   MÓDULO INÍCIO: VITTAHUB HOME (BENTO GRID + QUICK ACTIONS + ANIMAÇÕES)
    ========================================================================== */
 
 function obterSaudacaoHorario() {
@@ -28,6 +28,44 @@ function abrirAtalhoNotasInicio(sub = 'pessoais') {
   trocarAba('notas');
   if (typeof trocarSubAbaNotas === 'function') {
     trocarSubAbaNotas(sub);
+  }
+}
+
+function abrirModalAcoesInicio() {
+  haptic(8);
+  $('modal-inicio-acoes')?.classList.add('active');
+}
+
+function executarAcaoRapidaInicio(tipo) {
+  haptic(8);
+  fecharModal('modal-inicio-acoes');
+  if (tipo === 'financas') abrirModalNovoRegistro();
+  else if (tipo === 'saude') abrirModalSaude();
+  else if (tipo === 'nota') abrirModalNota();
+  else if (tipo === 'compra') abrirModalCompra();
+}
+
+function animarBarrasBentoInicio() {
+  const barras = document.querySelectorAll('#inicio-bento-root .bento-prog-fill[data-target-width]');
+  if (!barras.length) return;
+
+  const disparar = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        barras.forEach((el) => {
+          el.style.width = el.dataset.targetWidth || '0%';
+        });
+      });
+    });
+  };
+
+  // Se a Splash GSAP ainda estiver na tela, espera ela concluir para o usuário ver as barras encherem
+  const splash = document.getElementById('vh-splash');
+  if (splash && splash.isConnected && !splash.classList.contains('is-done')) {
+    window.addEventListener('vittahub:splash-complete', disparar, { once: true });
+    setTimeout(disparar, 5500);
+  } else {
+    disparar();
   }
 }
 
@@ -77,6 +115,9 @@ function renderizarInicio() {
   const dataProxSaude = proxSaude && typeof formatarDataCurtaSaude === 'function'
     ? `${formatarDataCurtaSaude(proxSaude.data)}${proxSaude.hora ? ` • ${proxSaude.hora}` : ''}`
     : '';
+  const rotuloTipoSaude = proxSaude
+    ? (String(proxSaude.tipo || '').toLowerCase() === 'exame' ? 'Próximo exame' : 'Próxima consulta')
+    : '';
 
   // 4. Resumo Melinda (idade, vacinas e próxima dose)
   const pMel = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
@@ -122,21 +163,29 @@ function renderizarInicio() {
   const comprasPendentes = (listaCompras || []).filter((c) => !c.concluido);
   const valorComprasPendentes = comprasPendentes.reduce((s, c) => s + Number(c.valor || 0), 0);
 
-  // Pílulas translúcidas do Hero Banner (interativas)
+  // Pílulas translúcidas do Hero (foco em pendências rápidas, sem duplicar o card Finanças)
   const heroPills = [];
   if (proximosSaude.length > 0) {
     heroPills.push(`
-      <button type="button" class="bento-glass-pill" onclick="trocarAba('saude')">
+      <button type="button" class="bento-glass-pill" onclick="haptic(6); trocarAba('saude')">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
         <span>${proximosSaude.length} ${proximosSaude.length === 1 ? 'compromisso' : 'compromissos'}</span>
       </button>`);
   }
   if (totalDespMes > 0) {
-    heroPills.push(`
-      <button type="button" class="bento-glass-pill" onclick="abrirAtalhoFinancasInicio('registros')">
-        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        <span>${pctPagoMes >= 100 ? 'Contas em dia' : `${pctPagoMes}% pago`}</span>
-      </button>`);
+    if (qtdPendentesMes > 0) {
+      heroPills.push(`
+        <button type="button" class="bento-glass-pill" onclick="abrirAtalhoFinancasInicio('registros')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+          <span>${qtdPendentesMes} ${qtdPendentesMes === 1 ? 'conta pendente' : 'contas pendentes'}</span>
+        </button>`);
+    } else {
+      heroPills.push(`
+        <button type="button" class="bento-glass-pill" onclick="abrirAtalhoFinancasInicio('registros')">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Contas em dia</span>
+        </button>`);
+    }
   }
   if (heroPills.length === 0) {
     heroPills.push(`
@@ -147,7 +196,7 @@ function renderizarInicio() {
   }
 
   container.innerHTML = `
-    <!-- Hero Editorial VittaHub -->
+    <!-- Hero Editorial VittaHub (Mesh vivo adaptável ao tema) -->
     <div class="bento-hero">
       <div class="bento-hero-mesh" aria-hidden="true"></div>
       <div class="bento-hero-content">
@@ -190,7 +239,7 @@ function renderizarInicio() {
 
       <div class="bento-prog-wrap">
         <div class="bento-prog-track">
-          <div class="bento-prog-fill" style="width: ${totalDespMes > 0 ? pctPagoMes : 0}%;"></div>
+          <div class="bento-prog-fill" data-target-width="${totalDespMes > 0 ? pctPagoMes : 0}%" style="width: 0%;"></div>
         </div>
         <span class="bento-prog-text">
           ${totalDespMes === 0
@@ -203,7 +252,7 @@ function renderizarInicio() {
     <!-- Linha 2: Saúde + Melinda -->
     <div class="bento-grid-2">
       <!-- Card Saúde -->
-      <button type="button" class="bento-card bento-saude" onclick="trocarAba('saude')">
+      <button type="button" class="bento-card bento-saude" onclick="haptic(8); trocarAba('saude')">
         <div class="bento-card-head">
           <span class="bento-icon-badge is-teal">
             <svg viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path><path d="M9.5 12h2l1 -2.5l1.5 5l1 -2.5h1.5"></path></svg>
@@ -214,11 +263,13 @@ function renderizarInicio() {
         <div class="bento-card-body">
           ${proxSaude
             ? `
+              <div class="bento-card-eyebrow">${escHtml(rotuloTipoSaude)}</div>
               <div class="bento-card-title">${escHtml(proxSaude.titulo)}</div>
               <div class="bento-card-meta">${escHtml(dataProxSaude)}</div>
-              <div class="bento-card-foot">${escHtml(proxSaude.pessoa)}</div>
+              <div class="bento-card-foot">${escHtml(proxSaude.pessoa)}${proxSaude.medico ? ` • ${escHtml(proxSaude.medico)}` : ''}</div>
             `
             : `
+              <div class="bento-card-eyebrow">Acompanhamento</div>
               <div class="bento-card-title">Tudo em dia</div>
               <div class="bento-card-meta">Nenhum agendamento futuro</div>
             `}
@@ -226,7 +277,7 @@ function renderizarInicio() {
       </button>
 
       <!-- Card Melinda -->
-      <button type="button" class="bento-card bento-melinda" onclick="trocarAba('melinda')">
+      <button type="button" class="bento-card bento-melinda" onclick="haptic(8); trocarAba('melinda')">
         <div class="bento-card-head">
           <span class="bento-icon-badge is-pink">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M9.5 14.5a3.5 3.5 0 0 0 5 0"></path><path d="M12 3c.5 1.5 1.8 2 3 2"></path></svg>
@@ -241,7 +292,7 @@ function renderizarInicio() {
             <strong>${pctVacMel}%</strong>
           </div>
           <div class="bento-prog-track is-pink">
-            <div class="bento-prog-fill is-pink" style="width: ${pctVacMel}%;"></div>
+            <div class="bento-prog-fill is-pink" data-target-width="${pctVacMel}%" style="width: 0%;"></div>
           </div>
           <div class="bento-card-foot">
             ${proxVacMel ? `Próx: ${escHtml(proxVacMel.vacNome)}` : `${aplicadasMel}/${totalDosesMel} doses`}
@@ -286,11 +337,13 @@ function renderizarInicio() {
         </div>
 
         <div class="bento-card-body">
-          <div class="bento-card-title">Compras</div>
+          <div class="bento-card-eyebrow">Compras</div>
           <div class="bento-compras-val bento-secret">${formatBRL(valorComprasPendentes)}</div>
           <div class="bento-card-foot">${comprasPendentes.length > 0 ? 'A comprar' : 'Lista concluída'}</div>
         </div>
       </button>
     </div>
   `;
+
+  animarBarrasBentoInicio();
 }
