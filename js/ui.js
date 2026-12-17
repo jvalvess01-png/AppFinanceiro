@@ -23,6 +23,13 @@
     const dy = e.changedTouches[0].clientY - startY;
 
     if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+       // 0. Sub-abas de Finanças (Visão <-> Registros)
+      if (abaAtual === 'financas') {
+        const subFin = ['visao', 'registros'];
+        const sIdx = subFin.indexOf(subAbaFinancas);
+        if (dx < 0 && sIdx < subFin.length - 1) return trocarSubAbaFinancas(subFin[sIdx + 1]);
+        if (dx > 0 && sIdx > 0) return trocarSubAbaFinancas(subFin[sIdx - 1]);
+      }
       // 1. Sub-abas de Melinda (Vacinas <-> Crescimento <-> Anotações)
       if (abaAtual === 'melinda') {
         const subMel = ['vacinas', 'crescimento', 'notas'];
@@ -529,12 +536,13 @@ function confirmarDatePicker() {
       return;
     }  
      
-    // Prioridade 6: Voltar para a aba anterior ou Visão Geral
-    if (abaAtual !== 'visao-geral') {
-      const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'visao-geral') : 'visao-geral';
+    // Prioridade 6: Voltar para a aba anterior ou Início
+    if (abaAtual !== 'inicio') {
+      const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'inicio') : 'inicio';
       window.trocarAba(destino, true);
       return;
     }
+     
     // Na tela inicial: exige segundo gesto em até 2s para sair do app
     if (!aguardandoSegundoVoltar) {
       aguardandoSegundoVoltar = true;
@@ -925,7 +933,7 @@ function alternarDarkMode(ativo) {
   localStorage.setItem('gp_dark_mode', ativo ? '1' : '0');
   haptic(8);
   aplicarPreferenciasVisuais();
-  if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+  if (abaAtual === 'financas' && subAbaFinancas === 'visao') renderizarVisaoGeral();
   else if (abaAtual === 'melinda' && subAbaMelinda === 'crescimento') renderizarCrescimentoMelinda();
 }
 
@@ -933,7 +941,7 @@ function selecionarTemaApp(tema) {
   localStorage.setItem('gp_app_theme', tema);
   haptic(8);
   aplicarPreferenciasVisuais();
-  if (abaAtual === 'visao-geral') renderizarVisaoGeral();
+  if (abaAtual === 'financas' && subAbaFinancas === 'visao') renderizarVisaoGeral();
 }
 
 function selecionarTemaMelinda(tema) {
@@ -1001,6 +1009,7 @@ async function salvarConfiguracoes() {
 
   localStorage.setItem('gp_user_name', nomeNovo);
   atualizarSaudacaoHeader({ user_metadata: { display_name: nomeNovo } });
+  if (typeof renderizarInicio === 'function') renderizarInicio(); 
   fecharModal('modal-config');
   showToast('Configurações salvas!');
 
