@@ -2307,6 +2307,65 @@
     </div>
   </div>  
 
+  <!-- MODAL: AÇÕES RÁPIDAS DO INÍCIO (QUICK ACTION SHEET) -->
+  <div id="modal-inicio-acoes" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-inicio-acoes')">
+    <div class="modal-box">
+      <div class="detail-header" style="margin-bottom: 14px;">
+        <div>
+          <div class="detail-kicker">VittaHub</div>
+          <h2 class="detail-title">Adicionar novo</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-inicio-acoes')" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="inicio-quick-grid">
+        <button type="button" class="inicio-quick-tile" onclick="executarAcaoRapidaInicio('financas')">
+          <span class="bento-icon-badge is-blue">
+            <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
+          </span>
+          <div class="inicio-quick-text">
+            <strong>Lançamento</strong>
+            <span>Despesa ou receita</span>
+          </div>
+        </button>
+
+        <button type="button" class="inicio-quick-tile" onclick="executarAcaoRapidaInicio('saude')">
+          <span class="bento-icon-badge is-teal">
+            <svg viewBox="0 0 24 24"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path><path d="M9.5 12h2l1 -2.5l1.5 5l1 -2.5h1.5"></path></svg>
+          </span>
+          <div class="inicio-quick-text">
+            <strong>Saúde</strong>
+            <span>Consulta ou exame</span>
+          </div>
+        </button>
+
+        <button type="button" class="inicio-quick-tile" onclick="executarAcaoRapidaInicio('nota')">
+          <span class="bento-icon-badge is-amber">
+            <svg viewBox="0 0 24 24"><path d="M14.5 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 3z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+          </span>
+          <div class="inicio-quick-text">
+            <strong>Anotação</strong>
+            <span>Nota ou checklist</span>
+          </div>
+        </button>
+
+        <button type="button" class="inicio-quick-tile" onclick="executarAcaoRapidaInicio('compra')">
+          <span class="bento-icon-badge is-green">
+            <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          </span>
+          <div class="inicio-quick-text">
+            <strong>Compra</strong>
+            <span>Lista de desejos</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="modal-confirm" class="modal-overlay">
     <div class="modal-box">
