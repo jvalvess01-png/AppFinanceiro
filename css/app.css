@@ -8908,3 +8908,452 @@ body.dark-mode .nota-canvas:not([data-cor="branco"]) .nota-canvas-body::placehol
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   HORÁRIO + MODAIS DE SAÚDE (ESTILO APPLE / iOS • INSET GROUPED LIST)
+   ========================================================================== */
+
+/* 1. Seletor de Horário (irmão visual do Calendário) */
+.tp-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.tp-time-input {
+  width: 118px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: var(--surface-subtle);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 14px;
+  outline: none;
+  cursor: text;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.tp-time-input:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+#modal-timepicker .tp-selection-pill {
+  border: none;
+  background: var(--surface-subtle);
+  width: 196px;
+  border-radius: 14px;
+}
+
+#modal-timepicker .tp-item {
+  font-size: 1.2rem;
+  opacity: 0.45;
+  transform: scale(0.88);
+  transition: color 0.16s ease, opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#modal-timepicker .tp-item.is-active {
+  opacity: 1;
+  color: var(--text-main);
+  font-weight: 800;
+  transform: scale(1.06);
+}
+
+/* 2. Modal Novo / Editar Saúde: Segmented Control (Consulta | Exame) */
+.saude-tipo-pills {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+.saude-tipo-pill {
+  position: relative;
+  z-index: 2;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+.saude-tipo-pill:active { transform: scale(0.96); }
+.saude-tipo-pill.active {
+  background: var(--surface);
+  color: var(--text-main);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.saude-tipo-pills.has-swap-ready .saude-tipo-pill.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.saude-tipo-pills .swap-indicator {
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+body.dark-mode .saude-tipo-pills .swap-indicator,
+body.dark-mode .saude-tipo-pill.active {
+  background: var(--surface);
+  color: var(--text-main);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Pílulas diretas de Paciente (João | Ana B. | Melinda | +) */
+.saude-pessoa-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.saude-pessoa-pill {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.18s ease, color 0.18s ease;
+}
+.saude-pessoa-pill:active { transform: scale(0.95); }
+.saude-pessoa-pill.active {
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.saude-pessoa-add-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s var(--ease), background 0.16s ease, color 0.16s ease;
+}
+.saude-pessoa-add-btn:active { transform: scale(0.9); }
+.saude-pessoa-add-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+.saude-pessoa-add-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Blocos Inset Grouped List no formulário de Saúde */
+.saude-group-box {
+  background: var(--surface-subtle);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.saude-group-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.saude-group-row:last-child {
+  border-bottom: none;
+}
+.saude-group-row.is-textarea {
+  align-items: flex-start;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.saude-row-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.saude-group-row.is-textarea .saude-row-icon {
+  margin-top: 2px;
+}
+.saude-row-icon svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.saude-row-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: var(--text-muted);
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.saude-group-input,
+.saude-group-textarea {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+.saude-group-input.is-bold {
+  font-weight: 700;
+}
+.saude-group-textarea {
+  resize: none;
+  line-height: 1.45;
+  min-height: 62px;
+}
+.saude-group-input::placeholder,
+.saude-group-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* Linha dupla (Data | Horário) integrada dentro do bloco agrupado */
+.saude-group-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.saude-split-cell {
+  padding: 9px 12px 10px 14px;
+  min-width: 0;
+}
+.saude-split-cell + .saude-split-cell {
+  border-left: 1px solid var(--border);
+}
+.saude-split-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.saude-group-box .soft-input {
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  padding: 3px 26px 2px 0 !important;
+  background-position: right 2px center !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.saude-group-box .picker-placeholder {
+  left: 0;
+  font-size: 0.9rem;
+}
+
+/* 3. Modal de Detalhes de Saúde (Pílulas + Cartão Agrupado + CTA claro) */
+.saude-det-header {
+  border-bottom: none;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+}
+.saude-det-title {
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+}
+.saude-det-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.saude-det-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.saude-det-pill.is-urgent {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.saude-det-pill.is-done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.saude-det-card {
+  background: var(--surface-subtle);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.saude-det-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.saude-det-row:last-child {
+  border-bottom: none;
+}
+.saude-det-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.saude-det-icon svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.saude-det-info {
+  flex: 1;
+  min-width: 0;
+}
+.saude-det-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.saude-det-val {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 1px;
+  line-height: 1.35;
+}
+
+.saude-det-maps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+.saude-det-maps-pill:active { transform: scale(0.94); }
+.saude-det-maps-pill svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.saude-det-obs-card {
+  background: var(--surface-subtle);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.saude-det-kicker {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.saude-det-obs-text {
+  font-size: 0.88rem;
+  color: var(--text-main);
+  line-height: 1.48;
+  white-space: pre-wrap;
+}
+
+.saude-det-att-block {
+  margin-bottom: 14px;
+}
+
+/* Botão de ação clara no rodapé dos Detalhes */
+.saude-det-cta-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 16px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 14px;
+  font-family: var(--font-main);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), filter 0.16s ease;
+}
+.saude-det-cta-btn:active { transform: scale(0.98); }
+.saude-det-cta-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.saude-det-cta-btn.is-complete {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.saude-det-cta-btn.is-reopen {
+  background: var(--surface-subtle);
+  color: var(--text-sec);
+}
