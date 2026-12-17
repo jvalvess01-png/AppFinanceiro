@@ -608,9 +608,45 @@ const TP_ITEM_H = 46;
   });
 })();
 
+function formatarHoraTP(h, m) {
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function atualizarDisplayTP() {
+  const input = $('tp-time-input');
+  if (!input || document.activeElement === input) return;
+  input.value = formatarHoraTP(_tpHour, _tpMin);
+}
+
+function focarHoraManualTP(el) {
+  el.value = formatarHoraTP(_tpHour, _tpMin);
+  requestAnimationFrame(() => {
+    try { el.setSelectionRange(0, el.value.length); } catch {}
+  });
+}
+
+function sairHoraManualTP(el) {
+  el.value = formatarHoraTP(_tpHour, _tpMin);
+}
+
+function editarHoraManualTP(el) {
+  const digits = (el.value || '').replace(/\D/g, '').slice(0, 4);
+  el.value = digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+
+  if (digits.length === 4) {
+    const h = parseInt(digits.slice(0, 2), 10);
+    const m = parseInt(digits.slice(2, 4), 10);
+    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+      rolarColunaTP('hora', h);
+      rolarColunaTP('min', m);
+    }
+  }
+}
+
 function destacarAtivosTP() {
   $('tp-col-hora').querySelectorAll('.tp-item').forEach((el, i) => el.classList.toggle('is-active', i === _tpHour));
   $('tp-col-min').querySelectorAll('.tp-item').forEach((el, i) => el.classList.toggle('is-active', i === _tpMin));
+  atualizarDisplayTP();
 }
 
 function rolarColunaTP(tipo, valor, instantaneo = false) {
@@ -634,6 +670,9 @@ function abrirTimePicker(inputEl) {
     _tpHour = agora.getHours();
     _tpMin = agora.getMinutes();
   }
+
+  const inputTP = $('tp-time-input');
+  if (inputTP) inputTP.value = formatarHoraTP(_tpHour, _tpMin);
 
   const isMel = document.body.classList.contains('melinda-theme') || Boolean(inputEl.closest('[id^="modal-melinda"]'));
   $('modal-timepicker').classList.toggle('is-melinda', isMel);
@@ -662,14 +701,11 @@ function limparTimePicker() {
 
 function confirmarTimePicker() {
   if (_tpTargetInput) {
-    const hh = String(_tpHour).padStart(2, '0');
-    const mm = String(_tpMin).padStart(2, '0');
-    _tpTargetInput.value = `${hh}:${mm}`;
+    _tpTargetInput.value = formatarHoraTP(_tpHour, _tpMin);
     _tpTargetInput.dispatchEvent(new Event('change', { bubbles: true }));
   }
   fecharModal('modal-timepicker');
 }
-
 
 /* ========================================================================
    SELETOR PERSONALIZADO GLOBAL + SUGESTÕES DE CONSULTAS E EXAMES (SAÚDE)
@@ -1276,7 +1312,8 @@ if ('serviceWorker' in navigator) {
     { container: '.mel-doses-pills', item: '.mel-seg-pill' },
     { container: '.plano-benef-tabs', item: '.plano-benef-btn' },
     { container: '.plano-modal-pills', item: '.plano-modal-pill' },
-    { container: '.notes-filter-pills', item: '.notes-filter-pill' } 
+    { container: '.notes-filter-pills', item: '.notes-filter-pill' },
+    { container: '.saude-tipo-pills', item: '.saude-tipo-pill' } 
   ];
 
   const lastRects = new WeakMap();
