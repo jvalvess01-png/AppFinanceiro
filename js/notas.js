@@ -777,29 +777,64 @@ function atualizarTotalChecklistModal() {
   atualizarResumoChecklistCard();
 }
 
-function renderizarChecklistEditor() {
-  const el = $('nota-checklist-editor');
-  if (!el) return;
-  el.innerHTML = checklistModalTemp.map((item, idx) => `
-    <div class="modal-chk-row">
-      <input type="checkbox" ${item.feito ? 'checked' : ''} onchange="checklistModalTemp[${idx}].feito = this.checked; atualizarTotalChecklistModal()" />
-      <input type="text" class="soft-input chk-txt-input" value="${escHtml(item.texto)}" placeholder="Item da lista..." oninput="checklistModalTemp[${idx}].texto = this.value; atualizarTotalChecklistModal()" />
-      <div class="chk-val-wrap">
-        <span class="chk-val-prefix">R$</span>
-        <input type="text" class="chk-val-input" inputmode="numeric" value="${escHtml(item.valor || '')}" placeholder="0,00" oninput="formatarMoeda(this); checklistModalTemp[${idx}].valor = this.value; atualizarTotalChecklistModal()" />
-      </div>
-      <button type="button" class="nota-chk-remove-btn" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()" aria-label="Remover item">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-  `).join('');
+function alternarItemChecklistModal(idx, btnEl) {
+  if (!checklistModalTemp[idx]) return;
+  const novoEstado = !checklistModalTemp[idx].feito;
+  checklistModalTemp[idx].feito = novoEstado;
+  haptic(8);
+
+  const row = btnEl?.closest('.nota-chk-row');
+  if (row) {
+    row.classList.toggle('is-done', novoEstado);
+    btnEl.classList.toggle('is-done', novoEstado);
+    if (novoEstado) {
+      btnEl.classList.remove('is-spring');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('is-spring');
+    }
+  }
   atualizarTotalChecklistModal();
 }
 
-function adicionarItemChecklistModal() {
+function renderizarChecklistEditor(animarUltimo = false) {
+  const el = $('nota-checklist-editor');
+  if (!el) return;
+  const ultimoIdx = checklistModalTemp.length - 1;
+
+  el.innerHTML = checklistModalTemp.map((item, idx) => {
+    const temValor = String(item.valor || '').trim().length > 0;
+    const isNew = animarUltimo && idx === ultimoIdx;
+    return `
+      <div class="nota-chk-row ${item.feito ? 'is-done' : ''} ${isNew ? 'is-new' : ''}">
+        <button type="button" class="nota-chk-circle ${item.feito ? 'is-done' : ''}" onclick="alternarItemChecklistModal(${idx}, this)" aria-label="Marcar item">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+        <input type="text" class="nota-chk-text-input" value="${escHtml(item.texto)}" placeholder="Novo item..."
+          oninput="checklistModalTemp[${idx}].texto = this.value; atualizarTotalChecklistModal()"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); adicionarItemChecklistModal(true); }" />
+        <div class="nota-chk-val-chip ${temValor ? 'has-val' : ''}">
+          <span class="chk-val-prefix">R$</span>
+          <input type="text" class="nota-chk-val-input" inputmode="numeric" value="${escHtml(item.valor || '')}" placeholder="0,00"
+            oninput="formatarMoeda(this); checklistModalTemp[${idx}].valor = this.value; this.parentElement.classList.toggle('has-val', this.value.trim().length > 0); atualizarTotalChecklistModal()" />
+        </div>
+        <button type="button" class="nota-chk-del-btn" onclick="checklistModalTemp.splice(${idx},1); renderizarChecklistEditor()" aria-label="Remover item">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>`;
+  }).join('');
+  atualizarTotalChecklistModal();
+}
+
+function adicionarItemChecklistModal(focar = false) {
   checklistModalTemp.push({ texto: '', valor: '', feito: false });
   haptic(6);
-  renderizarChecklistEditor();
+  renderizarChecklistEditor(true);
+  if (focar) {
+    requestAnimationFrame(() => {
+      const inputs = document.querySelectorAll('#nota-checklist-editor .nota-chk-text-input');
+      inputs[inputs.length - 1]?.focus();
+    });
+  }
 }
 
 function abrirChecklistStepNota() {
@@ -811,13 +846,13 @@ function abrirChecklistStepNota() {
     if (checklistModalTemp.length === 0) {
       checklistModalTemp.push({ texto: '', valor: '', feito: false });
     }
-    renderizarChecklistEditor();
+    renderizarChecklistEditor(false);
 
     const tituloAtual = ($('nota-titulo')?.value || '').trim();
 
     animarAlturaModalNota(() => {
       _notaStep = 2;
-      if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = 'Anotações • Checklist';
+      if ($('nota-modal-kicker')) $('nota-modal-kicker').textContent = tituloAtual ? 'Checklist' : 'Anotações';
       $('modal-nota-titulo').textContent = tituloAtual || 'Checklist';
       $('btn-nota-voltar')?.classList.remove('hidden');
       $('btn-pin-nota-modal')?.classList.add('hidden');
@@ -912,20 +947,17 @@ function renderizarTagsNotaModal() {
     const tagEsc = escHtml(tag).replace(/'/g, "\\'");
     return `
       <button type="button" class="tag-choice-pill ${ativa ? 'is-active' : ''}" onclick="event.stopPropagation(); alternarTagNotaModal('${tagEsc}')">
-        <svg viewBox="0 0 24 24">${ativa
-          ? '<polyline points="20 6 9 17 4 12"></polyline>'
-          : '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line>'
-        }</svg>
-        <span>${escHtml(tag)}</span>
+        <span class="tag-hash">#</span><span>${escHtml(tag)}</span>
       </button>`;
   }).join('');
 
   const addHtml = _criandoTagInline
     ? `
       <div class="tag-inline-wrap" onclick="event.stopPropagation()">
-        <input type="text" id="tag-inline-input" class="tag-inline-input" placeholder="Nova tag..." maxlength="24"
+        <span class="tag-inline-hash">#</span>
+        <input type="text" id="tag-inline-input" class="tag-inline-input" placeholder="nova tag..." maxlength="24"
           onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmarTagInline(); } else if(event.key==='Escape'){ cancelarTagInline(); }" />
-        <button type="button" class="tag-inline-ok" onclick="confirmarTagInline()" title="Adicionar tag" aria-label="Confirmar tag">
+        <button type="button" class="tag-inline-ok" onclick="confirmarTagInline()" title="Confirmar tag" aria-label="Confirmar tag">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
         <button type="button" class="tag-inline-cancel" onclick="cancelarTagInline()" title="Cancelar" aria-label="Cancelar">
@@ -933,9 +965,8 @@ function renderizarTagsNotaModal() {
         </button>
       </div>`
     : `
-      <button type="button" class="tag-add-btn" onclick="event.stopPropagation(); abrirTagInline()">
+      <button type="button" class="tag-add-plus-btn" onclick="event.stopPropagation(); abrirTagInline()" title="Nova tag" aria-label="Nova tag">
         <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        Adicionar
       </button>`;
 
   el.innerHTML = `${pillsHtml}${addHtml}`;
