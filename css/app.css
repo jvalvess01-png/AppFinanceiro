@@ -9900,3 +9900,50 @@ body.is-home-tab .header-greeting {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   AJUSTE FINO SPLASH VITTAHUB (CONTRASTE PROFUNDO + PROPORÇÃO DA REFERÊNCIA)
+   ========================================================================== */
+.vh-splash {
+  background: linear-gradient(160deg, #041842 0%, #072b72 48%, #141e5c 100%);
+}
+
+.vh-splash__orb--1 {
+  width: 72vmax;
+  height: 72vmax;
+  top: -22%;
+  right: -18%;
+  left: auto;
+  background: radial-gradient(circle, #4f46e5 0%, rgba(79, 70, 229, 0) 68%);
+  opacity: 0.62;
+}
+
+.vh-splash__orb--2 {
+  width: 76vmax;
+  height: 76vmax;
+  bottom: -24%;
+  left: -10%;
+  right: auto;
+  background: radial-gradient(circle, #1565d8 0%, rgba(21, 101, 216, 0) 68%);
+  opacity: 0.72;
+}
+
+.vh-splash__orb--3 {
+  width: 46vmax;
+  height: 46vmax;
+  top: 52%;
+  left: 34%;
+  background: radial-gradient(circle, #0ea5e9 0%, rgba(14, 165, 233, 0) 70%);
+  opacity: 0.32;
+}
+
+.vh-splash__logo {
+  width: clamp(114px, 30vw, 138px);
+  height: clamp(114px, 30vw, 138px);
+  will-change: transform, filter;
+}
+
+.vh-splash__wordmark,
+.vh-splash__tagline {
+  will-change: transform, opacity, filter;
+}
