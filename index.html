@@ -1777,8 +1777,18 @@
         </button>
 
         <div class="dp-date-edit-wrap">
-          <input type="text" id="dp-date-input" class="dp-date-input" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="editarDataManualDP(this)" onkeydown="if(event.key==='Enter') confirmarDatePicker()" />
-          <span class="dp-month-caption" id="dp-month-caption">Dezembro 2026</span>
+          <input
+            type="text"
+            id="dp-date-input"
+            class="dp-date-input"
+            inputmode="numeric"
+            maxlength="16"
+            placeholder="00/00/0000"
+            onfocus="focarDataManualDP(this)"
+            onblur="sairDataManualDP(this)"
+            oninput="editarDataManualDP(this)"
+            onkeydown="if(event.key==='Enter'){ this.blur(); confirmarDatePicker(); }"
+          />
         </div>
 
         <button type="button" class="dp-nav-btn" onclick="navegarMesDP(1)" aria-label="Próximo mês">
