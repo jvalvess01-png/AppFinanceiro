@@ -103,9 +103,20 @@ function renderizarInicio() {
     .filter((x) => x.data >= hojeISO)
     .sort((a, b) => a.data.localeCompare(b.data))[0] || null;
 
-  // 5. Resumo Anotações (nota fixada ou mais recente)
+  // 5. Resumo Anotações (nota fixada ou mais recente + checklist)
   const notaDestaque = (todasNotas || []).find((n) => n.fixada) || (todasNotas || [])[0] || null;
   const totalNotas = (todasNotas || []).length;
+  const chkNota = notaDestaque && Array.isArray(notaDestaque.checklist) ? notaDestaque.checklist : [];
+  const feitosChkNota = chkNota.filter((c) => c.feito).length;
+  const totalValorChkNota = chkNota.reduce((s, item) => {
+    const val = typeof parseValorBR === 'function'
+      ? parseValorBR(item.valor)
+      : (parseFloat(String(item.valor || '').replace(/\./g, '').replace(',', '.')) || 0);
+    return s + val;
+  }, 0);
+  const resumoChkNota = chkNota.length > 0
+    ? `${feitosChkNota}/${chkNota.length}${totalValorChkNota > 0 ? ` • ${formatBRL(totalValorChkNota)}` : ''}`
+    : '';
 
   // 6. Resumo Compras (pendentes)
   const comprasPendentes = (listaCompras || []).filter((c) => !c.concluido);
@@ -248,7 +259,9 @@ function renderizarInicio() {
           ${notaDestaque
             ? `
               <div class="bento-card-title">${escHtml(notaDestaque.titulo)}</div>
-              <div class="bento-card-meta">${escHtml(notaDestaque.texto || (notaDestaque.fixada ? 'Nota fixada' : 'Toque para abrir'))}</div>
+              ${resumoChkNota
+                ? `<div class="bento-note-chk"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span class="bento-secret">${escHtml(resumoChkNota)}</span></div>`
+                : `<div class="bento-card-meta">${escHtml(notaDestaque.texto || (notaDestaque.fixada ? 'Nota fixada' : 'Toque para abrir'))}</div>`}
             `
             : `
               <div class="bento-card-title">Anotações</div>
