@@ -1151,16 +1151,20 @@
         </div>
       </div>
 
-      <!-- Etapa 2: Sub-página dedicada ao Checklist -->
+      <!-- Etapa 2: Sub-página dedicada ao Checklist (Inset Grouped List estilo iOS) -->
       <div id="nota-step-2" class="hidden">
-        <div id="nota-checklist-editor" class="nota-chk-list"></div>
+        <div class="nota-chk-group">
+          <div id="nota-checklist-editor" class="nota-chk-list"></div>
 
-        <button type="button" class="nota-chk-add-btn" onclick="adicionarItemChecklistModal()">
-          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          Adicionar item
-        </button>
+          <button type="button" class="nota-chk-add-row" onclick="adicionarItemChecklistModal(true)">
+            <span class="nota-chk-add-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </span>
+            <span>Adicionar item</span>
+          </button>
+        </div>
 
-        <div id="nota-checklist-total" class="chk-total-bar hidden">
+        <div id="nota-checklist-total" class="nota-chk-footer-summary hidden">
           <span id="nota-checklist-status">0/0 concluídos</span>
           <strong id="nota-checklist-total-val"></strong>
         </div>
