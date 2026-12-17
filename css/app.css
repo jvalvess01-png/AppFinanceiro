@@ -9362,164 +9362,112 @@ body.dark-mode .saude-tipo-pill.active {
    VITTAHUB: SPLASH SCREEN (MESH GRADIENT + FOCUS PULL) + BENTO GRID INÍCIO
    ========================================================================== */
 
-/* 1. Splash Screen fixa na identidade da marca VittaHub */
-.loader-overlay.vh-splash {
-  background: #082a6b !important;
+/* 1. Splash Screen oficial VittaHub (GSAP 3 — isolada sem conflito de transition) */
+body.vh-splash-lock {
   overflow: hidden;
-  transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.46s ease;
 }
 
-.vh-mesh-bg {
+.vh-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(155deg, #062c6e 0%, #0a46a4 48%, #27379b 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-main), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  will-change: transform, opacity, clip-path;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vh-splash__bg {
   position: absolute;
   inset: -20%;
-  overflow: hidden;
   pointer-events: none;
-  z-index: 0;
+  overflow: hidden;
 }
 
-.vh-orb {
+.vh-splash__orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(78px);
-  opacity: 0.78;
+  filter: blur(72px);
+  opacity: 0.72;
   will-change: transform;
 }
 
-.vh-orb-1 {
-  width: 78vw;
-  height: 78vw;
-  max-width: 440px;
-  max-height: 440px;
-  top: -10%;
+.vh-splash__orb--1 {
+  width: 68vmax;
+  height: 68vmax;
+  top: -18%;
   left: -14%;
-  background: radial-gradient(circle, #1e88e5 0%, #0d47a1 62%, transparent 100%);
-  animation: vhOrbFloat1 7s ease-in-out infinite alternate;
+  background: radial-gradient(circle, #1864d8 0%, rgba(24, 100, 216, 0) 70%);
 }
 
-.vh-orb-2 {
-  width: 74vw;
-  height: 74vw;
-  max-width: 420px;
-  max-height: 420px;
-  bottom: -14%;
+.vh-splash__orb--2 {
+  width: 64vmax;
+  height: 64vmax;
+  bottom: -20%;
   right: -12%;
-  background: radial-gradient(circle, #7c3aed 0%, #4338ca 58%, transparent 100%);
-  animation: vhOrbFloat2 8.2s ease-in-out infinite alternate;
+  background: radial-gradient(circle, #4338ca 0%, rgba(67, 56, 202, 0) 70%);
 }
 
-.vh-orb-3 {
-  width: 58vw;
-  height: 58vw;
-  max-width: 340px;
-  max-height: 340px;
-  top: 42%;
-  left: 48%;
-  background: radial-gradient(circle, #ff5d8f 0%, #c026d3 55%, transparent 100%);
-  opacity: 0.48;
-  animation: vhOrbFloat3 6.5s ease-in-out infinite alternate;
+.vh-splash__orb--3 {
+  width: 48vmax;
+  height: 48vmax;
+  top: 28%;
+  left: 26%;
+  background: radial-gradient(circle, #0ea5e9 0%, rgba(14, 165, 233, 0) 70%);
+  opacity: 0.42;
 }
 
-@keyframes vhOrbFloat1 {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(14%, 10%, 0) scale(1.12); }
-}
-@keyframes vhOrbFloat2 {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04); }
-  100% { transform: translate3d(-12%, -10%, 0) scale(0.94); }
-}
-@keyframes vhOrbFloat3 {
-  0%   { transform: translate3d(-40%, -30%, 0) scale(0.92); }
-  100% { transform: translate3d(-18%, -48%, 0) scale(1.14); }
-}
-
-.vh-splash-stage {
+.vh-splash__brand {
   position: relative;
   z-index: 2;
-  width: 260px;
-  gap: 18px;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.42s ease;
-}
-
-.loader-overlay.vh-splash.exiting .vh-splash-stage {
-  transform: scale(1.06) translateY(-10px);
-  filter: blur(12px);
-  opacity: 0;
-}
-
-.vh-splash-logo-wrap {
-  animation: vhLogoSpring 0.72s cubic-bezier(0.34, 1.45, 0.64, 1) both;
-}
-
-@keyframes vhLogoSpring {
-  0%   { opacity: 0; transform: scale(0.72); filter: blur(10px); }
-  65%  { opacity: 1; transform: scale(1.05); filter: blur(0); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0); }
-}
-
-.vh-splash-svg {
-  width: 86px;
-  height: 86px;
-  color: #ffffff;
-  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.34));
-}
-
-.vh-ring-bg {
-  stroke-opacity: 0.34;
-}
-.vh-ring-arc {
-  stroke-dasharray: 18;
-  stroke-dashoffset: 18;
-  animation: vhArcDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
-}
-@keyframes vhArcDraw {
-  to { stroke-dashoffset: 0; }
-}
-
-/* Focus Pull na tipografia VittaHub */
-.vh-splash-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  animation: vhFocusPull 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  color: #ffffff;
+  padding: 0 24px;
 }
 
-@keyframes vhFocusPull {
-  0%   { opacity: 0; filter: blur(12px); transform: translateY(10px) scale(0.96); }
-  100% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+.vh-splash__logo {
+  width: clamp(92px, 24vw, 118px);
+  height: clamp(92px, 24vw, 118px);
+  margin-bottom: 22px;
+  overflow: visible;
 }
 
-.vh-splash-wordmark {
-  font-size: 2.05rem;
+.vh-splash__wordmark {
+  font-size: clamp(2.25rem, 9vw, 3rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
   color: #ffffff;
 }
-.vh-splash-wordmark strong {
-  font-weight: 800;
+
+.vh-splash__vitta {
+  font-weight: 700;
 }
-.vh-splash-wordmark span {
+
+.vh-splash__hub {
   font-weight: 300;
-  opacity: 0.94;
 }
 
-.vh-splash-tagline {
-  margin-top: 6px;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: rgba(255, 255, 255, 0.74);
+.vh-splash__tagline {
+  margin: 10px 0 0;
+  font-size: clamp(0.7rem, 2.8vw, 0.82rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
 }
 
-.vh-splash-progress {
-  margin-top: 14px;
-  width: 170px;
-  animation: vhFocusPull 0.6s ease 0.32s both;
-}
-.vh-splash-progress .loader-track {
-  background: rgba(255, 255, 255, 0.18);
-  height: 3px;
-}
-.vh-splash-progress .loader-pct {
-  font-size: 0.7rem;
-  opacity: 0.8;
+.vh-splash.is-done {
+  display: none;
+  pointer-events: none;
 }
 
 /* 2. Segmented Control iOS em Finanças (Visão | Registros) */
@@ -9559,15 +9507,15 @@ body.dark-mode .financas-sub-tabs .swap-indicator {
   gap: 12px;
 }
 
-/* Hero Editorial com Mesh suave da marca */
+/* Hero Editorial alinhado 100% à paleta da Splash (morphing invisível) */
 .bento-hero {
   position: relative;
   overflow: hidden;
   border-radius: 24px;
   padding: 20px 20px 18px;
-  background: linear-gradient(135deg, #082a6b 0%, #0d47a1 58%, #1e40af 100%);
+  background: linear-gradient(155deg, #062c6e 0%, #0a46a4 48%, #27379b 100%);
   color: #ffffff;
-  box-shadow: 0 14px 30px -14px rgba(13, 71, 161, 0.5);
+  box-shadow: 0 14px 30px -14px rgba(10, 70, 164, 0.52);
 }
 
 @media (max-width: 899px) {
@@ -9581,9 +9529,9 @@ body.dark-mode .financas-sub-tabs .swap-indicator {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 88% 18%, rgba(255, 93, 143, 0.34) 0%, transparent 46%),
-    radial-gradient(circle at 12% 92%, rgba(56, 189, 248, 0.28) 0%, transparent 50%),
-    radial-gradient(circle at 65% 85%, rgba(124, 58, 237, 0.28) 0%, transparent 48%);
+    radial-gradient(circle at 14% 16%, rgba(24, 100, 216, 0.52) 0%, transparent 50%),
+    radial-gradient(circle at 86% 88%, rgba(67, 56, 202, 0.48) 0%, transparent 52%),
+    radial-gradient(circle at 62% 24%, rgba(14, 165, 233, 0.3) 0%, transparent 46%);
   pointer-events: none;
 }
 
@@ -9887,15 +9835,4 @@ body.dark-mode .bento-mel-vac-row strong { color: var(--mel-primary); }
 body.privacy-mode .bento-secret {
   filter: blur(8px);
   user-select: none;
-}
-
-/* Respeita preferência de movimento reduzido */
-@media (prefers-reduced-motion: reduce) {
-  .vh-orb,
-  .vh-splash-logo-wrap,
-  .vh-ring-arc,
-  .vh-splash-brand,
-  .vh-splash-progress {
-    animation: none !important;
-  }
 }
