@@ -12,7 +12,7 @@ function obterSaudacaoHorario() {
 function obterDataHojeFormatada() {
   const d = new Date();
   const dias = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-  const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   return `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]}`;
 }
 
@@ -35,7 +35,7 @@ function renderizarInicio() {
   const container = $('inicio-bento-root');
   if (!container) return;
 
-  // 1. Dados do Usuário e Saudação
+  // 1. Dados do Usuário e Saudação Dinâmica
   const nome = typeof obterNomeExibicao === 'function' ? obterNomeExibicao(currentUser) : '';
   const saudacao = `${obterSaudacaoHorario()}${nome ? `, ${nome}` : ''}`;
   const dataHoje = obterDataHojeFormatada();
@@ -122,16 +122,28 @@ function renderizarInicio() {
   const comprasPendentes = (listaCompras || []).filter((c) => !c.concluido);
   const valorComprasPendentes = comprasPendentes.reduce((s, c) => s + Number(c.valor || 0), 0);
 
-  // Linha viva do Hero
-  const resumoPartes = [];
+  // Pílulas translúcidas do Hero Banner (interativas)
+  const heroPills = [];
   if (proximosSaude.length > 0) {
-    resumoPartes.push(`${proximosSaude.length} ${proximosSaude.length === 1 ? 'compromisso futuro' : 'compromissos futuros'}`);
+    heroPills.push(`
+      <button type="button" class="bento-glass-pill" onclick="trocarAba('saude')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>${proximosSaude.length} ${proximosSaude.length === 1 ? 'compromisso' : 'compromissos'}</span>
+      </button>`);
   }
   if (totalDespMes > 0) {
-    resumoPartes.push(pctPagoMes >= 100 ? 'Contas do mês em dia' : `${pctPagoMes}% das contas pagas`);
+    heroPills.push(`
+      <button type="button" class="bento-glass-pill" onclick="abrirAtalhoFinancasInicio('registros')">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>${pctPagoMes >= 100 ? 'Contas em dia' : `${pctPagoMes}% pago`}</span>
+      </button>`);
   }
-  if (resumoPartes.length === 0) {
-    resumoPartes.push('Tudo organizado no seu hub');
+  if (heroPills.length === 0) {
+    heroPills.push(`
+      <span class="bento-glass-pill is-static">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>Tudo organizado</span>
+      </span>`);
   }
 
   container.innerHTML = `
@@ -139,20 +151,14 @@ function renderizarInicio() {
     <div class="bento-hero">
       <div class="bento-hero-mesh" aria-hidden="true"></div>
       <div class="bento-hero-content">
-        <div class="bento-hero-top">
-          <span class="bento-brand-pill">
-            <svg viewBox="0 0 28 28" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="14" cy="14" r="10.5" stroke-opacity="0.4"></circle>
-              <path d="M14 3.5A10.5 10.5 0 0 1 24.5 14"></path>
-              <circle cx="14" cy="10.4" r="2.8"></circle>
-              <path d="M9.2 19.2c1.1-2 2.9-3.1 4.8-3.1s3.7 1.1 4.8 3.1"></path>
-            </svg>
-            <span><strong>Vitta</strong>Hub</span>
-          </span>
+        <div class="bento-hero-head">
+          <h1 class="bento-hero-greeting">${escHtml(saudacao)}</h1>
           <span class="bento-hero-date">${escHtml(dataHoje)}</span>
         </div>
-        <h1 class="bento-hero-greeting">${escHtml(saudacao)}</h1>
-        <p class="bento-hero-sub">${escHtml(resumoPartes.join(' • '))}</p>
+
+        <div class="bento-hero-pills">
+          ${heroPills.join('')}
+        </div>
       </div>
     </div>
 
