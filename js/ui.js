@@ -904,6 +904,10 @@ function fecharMenuLateral() {
 }
 
 function atualizarCorBarraStatus() {
+  if (document.body.classList.contains('vh-splash-active')) {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#062c6e');
+    return;
+  } 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
   const dark = document.body.classList.contains('dark-mode');
