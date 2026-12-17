@@ -1,7 +1,7 @@
 {
-  "name": "Gestão Pessoal",
-  "short_name": "Gestão Pessoal",
-  "description": "Finanças, saúde, plano de saúde, anotações e caderneta da Melinda.",
+  "name": "VittaHub",
+  "short_name": "VittaHub",
+  "description": "Gestão Pessoal & Familiar — Finanças, saúde, anotações e caderneta da Melinda.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
