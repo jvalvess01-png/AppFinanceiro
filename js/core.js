@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CORE: SUPABASE, ESTADO GLOBAL, AUTENTICAÇÃO, LOADER, TOAST & DADOS
+   CORE: SUPABASE, ESTADO GLOBAL, AUTENTICAÇÃO, SPLASH VITTAHUB & DADOS
    ========================================================================== */
 
 const SUPABASE_URL = 'https://ptikrowvplbperzoxqxl.supabase.co';
@@ -8,7 +8,8 @@ const BUCKET_SAUDE = 'saude_anexos';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const ORDEM_ABAS = ['visao-geral', 'registros', 'saude', 'melinda'];
+const ORDEM_ABAS = ['inicio', 'financas', 'saude', 'melinda'];
+let subAbaFinancas = 'visao';
 let subAbaNotas = 'pessoais';
 let filtroPrioCompra = 'Todas';
 let listaCompras = [];
@@ -36,8 +37,8 @@ const MESES_CURTOS = {
 
 let currentUser = null;
 let authMode = 'login';
-let abaAtual = 'visao-geral';
-let abaAnterior = 'visao-geral';
+let abaAtual = 'inicio';
+let abaAnterior = 'inicio';
 let filtroPessoaSaude = 'Todos';
 let modoSelecaoAtivo = false;
 let isLoggingOut = false;
@@ -70,7 +71,6 @@ function mesParaNumero(mesStr) {
   const [m, a] = mesStr.split('/');
   return Number(a) * 100 + Number(m);
 }
-
 
 let toastTimer;
 let _toastUndoAction = null;
@@ -106,7 +106,7 @@ function animarExclusaoElemento(el) {
   return new Promise((resolve) => {
     if (!el) return resolve();
     el.style.maxHeight = `${el.offsetHeight}px`;
-    el.offsetHeight; // força reflow para iniciar a transição suavemente
+    el.offsetHeight;
     el.classList.add('is-deleting');
     setTimeout(resolve, 290);
   });
@@ -181,19 +181,22 @@ async function garantirJsPDF() {
 }
 
 /* ========================================================================
-   CONTROLADOR DA TELA DE CARREGAMENTO (MOTION GRAPHICS)
+   CONTROLADOR DA SPLASH SCREEN VITTAHUB (MESH GRADIENT + FOCUS PULL)
    ======================================================================== */
 let loaderInterval = null;
 let loaderProgress = 0;
+let _splashStartTime = Date.now();
 
 function iniciarLoader(alvoMaximo = 88, forcarReset = false) {
   clearInterval(loaderInterval);
   const overlay = $('app-loader');
+  if (!overlay) return;
   const jaAtivo = overlay.classList.contains('active') && !overlay.classList.contains('exiting');
   overlay.classList.remove('exiting');
   overlay.classList.add('active');
 
   if (forcarReset || !jaAtivo) {
+    _splashStartTime = Date.now();
     loaderProgress = 0;
     atualizarBarraLoader(0);
   }
@@ -209,38 +212,43 @@ function iniciarLoader(alvoMaximo = 88, forcarReset = false) {
 
 function atualizarBarraLoader(valor) {
   const v = Math.round(valor);
-  $('loader-fill').style.width = `${v}%`;
-  $('loader-pct').textContent = `${v}%`;
+  if ($('loader-fill')) $('loader-fill').style.width = `${v}%`;
+  if ($('loader-pct')) $('loader-pct').textContent = `${v}%`;
 }
 
 function finalizarLoader() {
   return new Promise((resolve) => {
     clearInterval(loaderInterval);
     const overlay = $('app-loader');
-    if (!overlay.classList.contains('active')) return resolve();
+    if (!overlay || !overlay.classList.contains('active')) return resolve();
 
-    const stepTo100 = setInterval(() => {
-      loaderProgress = Math.min(100, loaderProgress + 8);
-      atualizarBarraLoader(loaderProgress);
-      if (loaderProgress >= 100) {
-        clearInterval(stepTo100);
-        setTimeout(() => {
-          overlay.classList.add('exiting');
+    // Garante tempo mínimo suave (~950ms) para a coreografia da Splash aparecer sem cortes
+    const decorrido = Date.now() - _splashStartTime;
+    const esperaMin = Math.max(0, 950 - decorrido);
+
+    setTimeout(() => {
+      const stepTo100 = setInterval(() => {
+        loaderProgress = Math.min(100, loaderProgress + 10);
+        atualizarBarraLoader(loaderProgress);
+        if (loaderProgress >= 100) {
+          clearInterval(stepTo100);
           setTimeout(() => {
-            overlay.classList.remove('active', 'exiting');
-            resolve();
-          }, 440);
-        }, 180);
-      }
-    }, 25);
+            overlay.classList.add('exiting');
+            setTimeout(() => {
+              overlay.classList.remove('active', 'exiting');
+              resolve();
+            }, 460);
+          }, 160);
+        }
+      }, 22);
+    }, esperaMin);
   });
 }
 
 function ocultarLoaderImediato() {
   clearInterval(loaderInterval);
-  $('app-loader').classList.remove('active', 'exiting');
+  $('app-loader')?.classList.remove('active', 'exiting');
 }
-
 
 function fecharTodosKebabs() {
   document.querySelectorAll('.kebab-wrap.open').forEach((el) => {
@@ -270,27 +278,30 @@ document.addEventListener('click', (e) => {
 });
 
 function abrirAlterarSenhaLogado() {
-  $('profile-wrap').classList.remove('open');
+  $('profile-wrap')?.classList.remove('open');
   $('modal-nova-senha').classList.add('active');
 }
 
 function abrirPaginaPlanoSaude() {
-  $('profile-wrap').classList.remove('open');
+  $('profile-wrap')?.classList.remove('open');
   if (abaAtual !== 'plano-saude') abaAnterior = abaAtual;
   trocarAba('plano-saude');
 }
 
-function voltarDePlanoSaude() { trocarAba(abaAnterior || 'visao-geral'); }
+function voltarDePlanoSaude() {
+  haptic(8);
+  trocarAba(abaAnterior && abaAnterior !== 'plano-saude' ? abaAnterior : 'inicio');
+}
 
 function abrirPaginaAnotacoes() {
-  $('profile-wrap').classList.remove('open');
+  $('profile-wrap')?.classList.remove('open');
   if (abaAtual !== 'notas' && abaAtual !== 'plano-saude') abaAnterior = abaAtual;
   trocarAba('notas');
 }
 
 function voltarDePerfil() {
   haptic(8);
-  trocarAba('visao-geral');
+  trocarAba(abaAnterior && abaAnterior !== 'notas' && abaAnterior !== 'plano-saude' ? abaAnterior : 'inicio');
 }
 
 function mesAtualFormatado() {
@@ -459,10 +470,13 @@ function carregarCacheLocalDados(userId) {
     renderizarAnotacoesPorAno();
     renderizarCompras();
     renderizarSaude();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
     if (abaAtual === 'melinda') renderizarMelinda();
     else if (abaAtual === 'plano-saude') renderizarPlanosSaude();
-    else if (abaAtual === 'visao-geral') renderizarVisaoGeral();
-    else if (abaAtual === 'registros') renderizarRegistrosMes();
+    else if (abaAtual === 'financas') {
+      if (subAbaFinancas === 'registros') renderizarRegistrosMes();
+      else renderizarVisaoGeral();
+    }
     atualizarControlesHeader();
     return true;
   } catch {
@@ -471,7 +485,7 @@ function carregarCacheLocalDados(userId) {
 }
 
 async function fazerLogout() {
-  $('profile-wrap').classList.remove('open');
+  $('profile-wrap')?.classList.remove('open');
   const uidAnterior = currentUser?.id;
   isLoggingOut = true;
   iniciarLoader(90, true);
@@ -525,6 +539,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
     }
   }
 });
+
 /* Navegação & Cabeçalho */
 function atualizarIndicadoresCalendario() {
   const anoSel = $('seletor-ano-geral')?.value || String(new Date().getFullYear());
@@ -536,20 +551,19 @@ function atualizarIndicadoresCalendario() {
 }
 
 function atualizarControlesHeader() {
-  const emVisaoGeral = abaAtual === 'visao-geral';
-  const emRegistros = abaAtual === 'registros';
-  const emFinancas = emVisaoGeral || emRegistros;
+  const emInicio = abaAtual === 'inicio';
+  const emFinancas = abaAtual === 'financas';
+  const emVisaoGeral = emFinancas && subAbaFinancas === 'visao';
 
-  $('btn-privacy-toggle')?.classList.toggle('hidden', !emFinancas);
-  $('wrap-seletor-ano').classList.toggle('hidden', !emVisaoGeral);
-  $('wrap-seletor-mes').classList.add('hidden');
+  $('btn-privacy-toggle')?.classList.toggle('hidden', !(emFinancas || emInicio));
+  $('wrap-seletor-ano')?.classList.toggle('hidden', !emVisaoGeral);
+  $('wrap-seletor-mes')?.classList.add('hidden');
   $('financas-hero-body')?.classList.toggle('hidden', !emFinancas);
-  $('financas-floating-dock').classList.toggle('hidden', !emFinancas);
-  $('hero-banner').classList.toggle('no-dock', !emFinancas);
+  $('financas-floating-dock')?.classList.toggle('hidden', !emFinancas);
+  $('hero-banner')?.classList.toggle('no-dock', !emFinancas);
 
   atualizarIndicadoresCalendario();
 }
-
 
 function aplicarAnimacaoDirecional(el, classe) {
   if (!el || !classe) return;
@@ -558,11 +572,43 @@ function aplicarAnimacaoDirecional(el, classe) {
   el.classList.add(classe);
 }
 
+function trocarSubAbaFinancas(sub, animar = true) {
+  const mudou = sub !== subAbaFinancas;
+  subAbaFinancas = sub;
+  if (modoSelecaoAtivo && sub !== 'registros') toggleSelecao(false);
+
+  $('fintab-visao')?.classList.toggle('active', sub === 'visao');
+  $('fintab-registros')?.classList.toggle('active', sub === 'registros');
+  $('painel-financas-visao')?.classList.toggle('hidden', sub !== 'visao');
+  $('painel-financas-registros')?.classList.toggle('hidden', sub !== 'registros');
+
+  atualizarControlesHeader();
+
+  if (mudou && animar) {
+    const alvo = sub === 'registros' ? $('painel-financas-registros') : $('painel-financas-visao');
+    aplicarAnimacaoDirecional(alvo, sub === 'registros' ? 'anim-slide-right' : 'anim-slide-left');
+  }
+
+  if (sub === 'registros') renderizarRegistrosMes();
+  else renderizarVisaoGeral();
+
+  requestAnimationFrame(() => window.atualizarSwapIndicadores?.(false));
+}
+
 function trocarAba(nome, viaPopstate = false) {
+  // Compatibilidade com chamadas legadas ('visao-geral' e 'registros')
+  if (nome === 'visao-geral') {
+    nome = 'financas';
+    subAbaFinancas = 'visao';
+  } else if (nome === 'registros') {
+    nome = 'financas';
+    subAbaFinancas = 'registros';
+  }
+
   const anterior = abaAtual;
   const mudou = nome !== anterior;
   fecharTodosKebabs();
-  if (modoSelecaoAtivo && nome !== 'registros') toggleSelecao(false);
+  if (modoSelecaoAtivo && nome !== 'financas') toggleSelecao(false);
   abaAtual = nome;
 
   const isMelinda = nome === 'melinda';
@@ -570,7 +616,7 @@ function trocarAba(nome, viaPopstate = false) {
   if (typeof atualizarCorBarraStatus === 'function') {
     atualizarCorBarraStatus();
   } else {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isMelinda ? '#330A21' : '#003842');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isMelinda ? '#330A21' : '#0D47A1');
   }
 
   const todasAbas = [...ORDEM_ABAS, 'plano-saude', 'notas'];
@@ -599,11 +645,18 @@ function trocarAba(nome, viaPopstate = false) {
   }
 
   atualizarControlesHeader();
-  if (nome === 'visao-geral') renderizarVisaoGeral();
-  else if (nome === 'registros') renderizarRegistrosMes();
-  else if (nome === 'saude') renderizarSaude();
-  else if (nome === 'plano-saude') renderizarPlanosSaude();
-  else if (nome === 'melinda') renderizarMelinda();
+
+  if (nome === 'inicio') {
+    if (typeof renderizarInicio === 'function') renderizarInicio();
+  } else if (nome === 'financas') {
+    trocarSubAbaFinancas(subAbaFinancas, false);
+  } else if (nome === 'saude') {
+    renderizarSaude();
+  } else if (nome === 'plano-saude') {
+    renderizarPlanosSaude();
+  } else if (nome === 'melinda') {
+    renderizarMelinda();
+  }
 
   if (mudou && !viaPopstate && typeof window._empilharHistorico === 'function') {
     window._empilharHistorico();
@@ -639,14 +692,14 @@ function animarNumeroBRL(el, valorFinal, chave) {
 }
 
 function atualizarHeroCards({ subtitulo, salarioLabel, salarioSub, salario, despesas, caju, liquido }) {
-  $('hero-liquido-sub').textContent = subtitulo;
+  if ($('hero-liquido-sub')) $('hero-liquido-sub').textContent = subtitulo;
 
   const heroVal = $('hero-liquido-val');
   animarNumeroBRL(heroVal, liquido, 'liquido');
-  heroVal.classList.toggle('is-negative', liquido < 0);
+  heroVal?.classList.toggle('is-negative', liquido < 0);
 
-  $('dock-salario-label').textContent = salarioLabel;
-  $('dock-salario-sub').textContent = salarioSub;
+  if ($('dock-salario-label')) $('dock-salario-label').textContent = salarioLabel;
+  if ($('dock-salario-sub')) $('dock-salario-sub').textContent = salarioSub;
   animarNumeroBRL($('dock-salario-val'), salario, 'salario');
   animarNumeroBRL($('dock-despesas-val'), despesas, 'despesas');
   animarNumeroBRL($('dock-caju-val'), caju, 'caju');
@@ -666,8 +719,8 @@ function renderSkeletonLista() {
 async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencioso = false) {
   const modo = escopo === 'auto' ? abaAtual : escopo;
 
-  if (modo === 'todos') {
-    if (!silencioso) renderSkeletonLista();
+  if (modo === 'todos' || modo === 'inicio') {
+    if (!silencioso && modo === 'todos') renderSkeletonLista();
     const [resRec, resDesp, resNotas, resSaude, resPlanos, resCompras, resMelPerfil, resMelVac, resMelCresc, resMelNotas] = await Promise.all([
       sb.from('receitas').select('*'),
       sb.from('despesas').select('*').order('created_at', { ascending: true }),
@@ -700,17 +753,20 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencios
     atualizarCiclosFinancas(cicloFoco);
     renderizarAnotacoesPorAno();
     renderizarCompras();
-    if (abaAtual === 'melinda') renderizarMelinda();
     renderizarSaude();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
+    if (abaAtual === 'melinda') renderizarMelinda();
     if (abaAtual === 'plano-saude') renderizarPlanosSaude();
-    if (abaAtual === 'visao-geral') renderizarVisaoGeral();
-    else if (abaAtual === 'registros') renderizarRegistrosMes();
+    if (abaAtual === 'financas') {
+      if (subAbaFinancas === 'registros') renderizarRegistrosMes();
+      else renderizarVisaoGeral();
+    }
     atualizarControlesHeader();
-    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);  
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);
     return;
   }
 
-  if (modo === 'visao-geral' || modo === 'registros') {
+  if (modo === 'financas' || modo === 'visao-geral' || modo === 'registros') {
     const [resRec, resDesp] = await Promise.all([
       sb.from('receitas').select('*'),
       sb.from('despesas').select('*').order('created_at', { ascending: true })
@@ -718,9 +774,10 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencios
     historicoReceitas = resRec.data || [];
     historicoDespesas = resDesp.data || [];
     atualizarCiclosFinancas(cicloFoco);
-    if (abaAtual === 'visao-geral') renderizarVisaoGeral();
-    else renderizarRegistrosMes();
-    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
+    if (subAbaFinancas === 'registros') renderizarRegistrosMes();
+    else renderizarVisaoGeral();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);
     return;
   }
 
@@ -728,7 +785,8 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencios
     const resSaude = await sb.from('saude').select('*').order('data', { ascending: true });
     historicoSaude = resSaude.data || [];
     renderizarSaude();
-    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
+    if (typeof renderizarInicio === 'function') renderizarInicio();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);
     return;
   }
 
@@ -736,7 +794,7 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencios
     const resPlanos = await sb.from('planos_saude').select('*');
     planosSaude = resPlanos.data || [];
     renderizarPlanosSaude();
-    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);
     return;
   }
 
@@ -750,7 +808,8 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencios
       todasNotas = resNotas.data || [];
       renderizarAnotacoesPorAno();
     }
-    if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
+    if (typeof renderizarInicio === 'function') renderizarInicio();
+    if (currentUser?.id) salvarCacheLocalDados(currentUser.id);
     return;
   }
 
@@ -768,9 +827,9 @@ async function carregarTodosOsDados(cicloFoco = null, escopo = 'auto', silencios
     else if (subAbaMelinda === 'crescimento') melindaCrescimento = resSub.data || [];
     else melindaNotas = resSub.data || [];
     renderizarMelinda();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
   }
-  if (currentUser?.id) salvarCacheLocalDados(currentUser.id); 
-
+  if (currentUser?.id) salvarCacheLocalDados(currentUser.id);
 }
 
 function atualizarCiclosFinancas(cicloFoco = null) {
@@ -809,25 +868,25 @@ function popularSelectAnosGeral() {
   if ($('label-ano-btn')) $('label-ano-btn').textContent = sel.value === 'todos' ? 'Todos' : sel.value;
 }
 
-
-/* MODAIS & CRUD FINANCEIRO + NOTAS */
+/* MODAIS & CRUD CONTEXTUAL */
 function abrirModalContextual() {
- if (abaAtual === 'notas') {
-   if (subAbaNotas === 'compras') abrirModalCompra();
-   else abrirModalNota();
- }
- else if (abaAtual === 'saude') abrirModalSaude();
- else if (abaAtual === 'plano-saude') abrirModalPlanoSaude(BENEFICIARIOS_PLANO[indicePlanoAtual]);
- else if (abaAtual === 'melinda') {
-   if (subAbaMelinda === 'vacinas') abrirModalNovaVacina();
-   else if (subAbaMelinda === 'crescimento') abrirModalCrescimento();
-   else abrirModalNotaMelinda();
- }
- else abrirModalNovoRegistro();
-   }
+  if (abaAtual === 'notas') {
+    if (subAbaNotas === 'compras') abrirModalCompra();
+    else abrirModalNota();
+  } else if (abaAtual === 'saude') {
+    abrirModalSaude();
+  } else if (abaAtual === 'plano-saude') {
+    abrirModalPlanoSaude(BENEFICIARIOS_PLANO[indicePlanoAtual]);
+  } else if (abaAtual === 'melinda') {
+    if (subAbaMelinda === 'vacinas') abrirModalNovaVacina();
+    else if (subAbaMelinda === 'crescimento') abrirModalCrescimento();
+    else abrirModalNotaMelinda();
+  } else {
+    abrirModalNovoRegistro();
+  }
+}
 
 function fecharModal(id) { $(id).classList.remove('active'); }
-
 
 function verificarOutros(selId, txtId) {
   const isOutros = $(selId).value === 'Outros';
@@ -843,4 +902,3 @@ function formatarMoeda(el) {
   v = (parseInt(v, 10) / 100).toFixed(2);
   el.value = v.replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
 }
-
