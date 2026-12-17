@@ -9947,3 +9947,118 @@ body.is-home-tab .header-greeting {
 .vh-splash__tagline {
   will-change: transform, opacity, filter;
 }
+
+/* ==========================================================================
+   ASSINATURA VITTAHUB GLOBAL NO TOPO + HERO BANNER REFINADO (GLASS PILLS)
+   ========================================================================== */
+
+/* 1. Assinatura tipográfica VittaHub fixa ao lado direito do ícone em todo o app */
+body.is-home-tab .header-greeting {
+  display: inline-flex;
+}
+
+.vh-header-brand {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.14rem;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.vh-header-brand strong {
+  font-weight: 800;
+}
+.vh-header-brand span {
+  font-weight: 300;
+  opacity: 0.92;
+}
+
+/* 2. Hero Banner com altura fluida para preencher o respiro acima do rodapé */
+.bento-hero {
+  min-height: clamp(148px, 18.5svh, 190px);
+  padding: 20px 20px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bento-hero-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.bento-hero-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.bento-hero-greeting {
+  font-size: 1.46rem;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  margin: 0;
+}
+
+.bento-hero-date {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+/* 3. Pílulas translúcidas (Glassmorphism) ancoradas na base do Hero */
+.bento-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bento-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+.bento-glass-pill:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.22);
+}
+.bento-glass-pill.is-static {
+  cursor: default;
+}
+.bento-glass-pill.is-static:active {
+  transform: none;
+}
+.bento-glass-pill svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+/* Folga mínima segura acima da barra inferior mobile */
+.inicio-bento-root {
+  padding-bottom: 14px;
+}
