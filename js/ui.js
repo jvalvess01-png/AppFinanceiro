@@ -846,6 +846,17 @@ function selecionarOpcaoSP(valor) {
   }
   fecharModal('modal-select-picker');
 }
+
+function confirmarCustomSP() {
+  const input = $('sp-custom-input');
+  const val = (input?.value || '').trim();
+  if (!val) {
+    input?.focus();
+    return showToast('Digite uma opção para continuar.');
+  }
+  selecionarOpcaoSP(val);
+}
+
 (function initCustomSelects() {
   // 1. Substituir TODOS os <select> nativos pelo modal personalizado sem abrir teclado
   document.querySelectorAll('select').forEach((sel) => {
