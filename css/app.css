@@ -11491,3 +11491,13 @@ body:not(.dark-mode) #aba-financas .consumo-tabs:not(.has-swap-ready) .consumo-t
   background: #ffffff !important;
   box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
 }
+
+/* Corrige o alinhamento à esquerda da pílula de status no rodapé do Hero de Finanças */
+.finance-hero-card .fh-status-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.finance-hero-card .fh-status-line {
+  margin: 0 !important;
+}
