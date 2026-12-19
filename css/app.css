@@ -11884,3 +11884,224 @@ body.dark-mode .health-past-check {
   background: rgba(52, 211, 153, 0.16);
   color: #34d399;
 }
+
+/* ==========================================================================
+   CORREÇÃO CHECK HISTÓRICO DE SAÚDE + BOTTOM SHEETS NEO-GLASS GLOBAIS
+   ========================================================================== */
+
+/* 1. Corrige o check esticado em oval no Histórico de Saúde */
+#aba-saude .health-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+#aba-saude .health-row .health-past-check {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+}
+
+#aba-saude .health-row .health-row-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#aba-saude .health-row .kebab-btn {
+  flex: 0 0 auto !important;
+}
+
+/* 2. Base Neo-Glass global para TODOS os Bottom Sheets (Modais) */
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.3) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+body:not(.dark-mode) .modal-box {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(242, 245, 250, 0.88) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-top-left-radius: 30px !important;
+  border-top-right-radius: 30px !important;
+  box-shadow:
+    0 -18px 44px -16px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+body.dark-mode .modal-box {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 31, 48, 0.92) 0%,
+    rgba(15, 23, 42, 0.94) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top-left-radius: 30px !important;
+  border-top-right-radius: 30px !important;
+}
+
+/* Botões circulares do topo dos modais (Anexar, Editar, Excluir, Fechar) */
+body:not(.dark-mode) .modal-icon-btn {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  color: #334155 !important;
+  box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.14) !important;
+}
+body:not(.dark-mode) .modal-icon-btn.danger {
+  background: rgba(225, 29, 72, 0.09) !important;
+  border-color: rgba(225, 29, 72, 0.14) !important;
+  color: #e11d48 !important;
+}
+
+/* Botão circular principal de salvar/confirmar espelhado com a paleta oficial */
+body[data-app-theme="azul"]:not(.melinda-theme) .modal-circle-action,
+body:not([data-app-theme]):not(.melinda-theme) .modal-circle-action {
+  background: var(--vh-brand-grad) !important;
+  box-shadow: 0 12px 24px -8px rgba(15, 80, 166, 0.52) !important;
+}
+body.melinda-theme .modal-circle-action,
+.modal-overlay.is-melinda .modal-circle-action {
+  background: linear-gradient(145deg, #F25C93 0%, #d93f78 100%) !important;
+  box-shadow: 0 12px 24px -8px rgba(242, 92, 147, 0.48) !important;
+}
+
+/* 3. Modal Saúde: Novo / Editar Registro (Neo-Glass) */
+body:not(.dark-mode) #modal-saude .saude-tipo-pills {
+  background: rgba(15, 23, 42, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 16px !important;
+  padding: 4px !important;
+}
+body:not(.dark-mode) #modal-saude .saude-tipo-pills .swap-indicator {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
+}
+body:not(.dark-mode) #modal-saude .saude-tipo-pill {
+  color: #64748b !important;
+  font-weight: 500 !important;
+  background: transparent !important;
+}
+body:not(.dark-mode) #modal-saude .saude-tipo-pill.active {
+  color: #235FD9 !important;
+  background: transparent !important;
+}
+
+body:not(.dark-mode) #modal-saude .saude-pessoa-pill,
+body:not(.dark-mode) #modal-saude .saude-pessoa-add-btn {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  color: #475569 !important;
+  font-weight: 500 !important;
+  box-shadow: 0 3px 10px -6px rgba(15, 23, 42, 0.12) !important;
+}
+body:not(.dark-mode) #modal-saude .saude-pessoa-pill.active {
+  background: var(--vh-brand-grad) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -8px rgba(15, 80, 166, 0.5) !important;
+}
+body:not(.dark-mode) #modal-saude .saude-pessoa-pill.active[data-pessoa="Melinda"] {
+  background: linear-gradient(145deg, #F25C93 0%, #d93f78 100%) !important;
+  box-shadow: 0 8px 18px -8px rgba(242, 92, 147, 0.48) !important;
+}
+
+/* Blocos agrupados (Inset Grouped) em vidro branco elevado */
+body:not(.dark-mode) #modal-saude .saude-group-box {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+body:not(.dark-mode) #modal-saude .saude-group-row,
+body:not(.dark-mode) #modal-saude .saude-group-row-split {
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+body:not(.dark-mode) #modal-saude .saude-split-cell {
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+body:not(.dark-mode) #modal-saude .saude-row-icon {
+  color: #235FD9 !important;
+  opacity: 0.78;
+}
+
+/* 4. Modal Saúde: Detalhes da Consulta / Exame (Neo-Glass) */
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-pill {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  color: #475569 !important;
+  font-weight: 500 !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-pill.is-urgent {
+  background: rgba(35, 95, 217, 0.1) !important;
+  border-color: transparent !important;
+  color: #235FD9 !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-pill.is-melinda {
+  background: rgba(242, 92, 147, 0.13) !important;
+  border-color: transparent !important;
+  color: #d93f78 !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-pill.is-done {
+  background: rgba(16, 185, 129, 0.13) !important;
+  border-color: transparent !important;
+  color: #059669 !important;
+}
+
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-card,
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-obs-card {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 22px -16px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-row {
+  border-bottom-color: rgba(15, 23, 42, 0.055) !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-icon {
+  background: rgba(35, 95, 217, 0.09) !important;
+  color: #235FD9 !important;
+  border-radius: 12px !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-maps-pill {
+  background: rgba(35, 95, 217, 0.1) !important;
+  color: #235FD9 !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-cta-btn {
+  border-radius: 18px !important;
+  font-weight: 500 !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-cta-btn.is-complete {
+  background: rgba(16, 185, 129, 0.13) !important;
+  border: 1px solid rgba(16, 185, 129, 0.2) !important;
+  color: #059669 !important;
+}
+body:not(.dark-mode) #modal-saude-detalhes .saude-det-cta-btn.is-reopen {
+  background: rgba(35, 95, 217, 0.1) !important;
+  border: 1px solid rgba(35, 95, 217, 0.16) !important;
+  color: #235FD9 !important;
+}
+
+/* 5. Modal de Ações Rápidas (⋮) em Neo-Glass */
+body:not(.dark-mode) #modal-saude-acoes .saude-action-tile,
+body:not(.dark-mode) #modal-filtro-registros .saude-action-tile {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 18px -14px rgba(15, 23, 42, 0.14) !important;
+}
