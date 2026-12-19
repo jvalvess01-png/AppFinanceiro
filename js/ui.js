@@ -108,6 +108,13 @@
           iniciouNoFundo = false;
           return;
         }
+
+        if (overlay.id === 'modal-saude' && typeof tentarFecharModalSaude === 'function') {
+          tentarFecharModalSaude();
+          iniciouNoFundo = false;
+          return;
+        } 
+         
         overlay.classList.remove('active');
       }
     });
@@ -145,7 +152,10 @@
           tentarFecharNovaVacina();
         } else if (overlay.id === 'modal-nota' && typeof tentarFecharModalNota === 'function') {
           tentarFecharModalNota();
+        } else if (overlay.id === 'modal-saude' && typeof tentarFecharModalSaude === 'function') {
+          tentarFecharModalSaude();   
         } else {
+           
           overlay.classList.remove('active');
         }
       }
