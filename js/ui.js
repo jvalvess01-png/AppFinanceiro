@@ -9,7 +9,7 @@
     if (!currentUser || e.touches.length !== 1) return;
     if (abaAtual === 'plano-saude') return;
     if (document.querySelector('.modal-overlay.active, .lightbox-overlay.active')) return;
-    if (typeof modoReordenarNotas !== 'undefined' && modoReordenarNotas) return; 
+    if (typeof modoReordenarNotas !== 'undefined' && modoReordenarNotas) return;
     if (e.target.closest('.person-chips, .plano-carousel, .floating-dock, .finance-hero-card, .consumo-carousel, .drag-handle, canvas, input, select, textarea, .kebab-menu, .profile-menu')) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
@@ -23,7 +23,7 @@
     const dy = e.changedTouches[0].clientY - startY;
 
     if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-       // 0. Sub-abas de Finanças (Visão <-> Registros)
+      // 0. Sub-abas de Finanças (Visão <-> Registros)
       if (abaAtual === 'financas') {
         const subFin = ['visao', 'registros'];
         const sIdx = subFin.indexOf(subAbaFinancas);
@@ -47,34 +47,34 @@
         return;
       }
 
-      // 3. Abas principais do rodapé (arrastar p/ direita na Visão Geral abre o Drawer)
+      // 3. Abas principais do rodapé (arrastar p/ direita no Início abre o Drawer)
       const idx = ORDEM_ABAS.indexOf(abaAtual);
       if (dx < 0 && idx >= 0 && idx < ORDEM_ABAS.length - 1) trocarAba(ORDEM_ABAS[idx + 1]);
       else if (dx > 0 && idx > 0) trocarAba(ORDEM_ABAS[idx - 1]);
       else if (dx > 0 && idx === 0 && typeof abrirMenuLateral === 'function') abrirMenuLateral();
     }
   }, { passive: true });
-   
-(function initDrawerSwipeClose() {
-  const drawer = $('drawer-overlay');
-  if (!drawer) return;
-  let sx = 0, sy = 0, tracking = false;
-  drawer.addEventListener('touchstart', (e) => {
-    if (!drawer.classList.contains('active') || e.touches.length !== 1) return;
-    sx = e.touches[0].clientX;
-    sy = e.touches[0].clientY;
-    tracking = true;
-  }, { passive: true });
-  drawer.addEventListener('touchend', (e) => {
-    if (!tracking || e.changedTouches.length !== 1) return;
-    tracking = false;
-    const dx = e.changedTouches[0].clientX - sx;
-    const dy = e.changedTouches[0].clientY - sy;
-    if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      fecharMenuLateral();
-    }
-  }, { passive: true });
-})();   
+
+  (function initDrawerSwipeClose() {
+    const drawer = $('drawer-overlay');
+    if (!drawer) return;
+    let sx = 0, sy = 0, tracking = false;
+    drawer.addEventListener('touchstart', (e) => {
+      if (!drawer.classList.contains('active') || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    drawer.addEventListener('touchend', (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        fecharMenuLateral();
+      }
+    }, { passive: true });
+  })();
 })();
 
 
@@ -108,13 +108,11 @@
           iniciouNoFundo = false;
           return;
         }
-
         if (overlay.id === 'modal-saude' && typeof tentarFecharModalSaude === 'function') {
           tentarFecharModalSaude();
           iniciouNoFundo = false;
           return;
-        } 
-         
+        }
         overlay.classList.remove('active');
       }
     });
@@ -153,9 +151,8 @@
         } else if (overlay.id === 'modal-nota' && typeof tentarFecharModalNota === 'function') {
           tentarFecharModalNota();
         } else if (overlay.id === 'modal-saude' && typeof tentarFecharModalSaude === 'function') {
-          tentarFecharModalSaude();   
+          tentarFecharModalSaude();
         } else {
-           
           overlay.classList.remove('active');
         }
       }
@@ -448,22 +445,27 @@ function confirmarDatePicker() {
   window.addEventListener('popstate', () => {
     if (ignorarProximoPop) { ignorarProximoPop = false; return; }
 
-    // Prioridade 1: Modal de confirmação
+    // Prioridade 1: Modais de confirmação / descarte
     if ($('modal-confirm')?.classList.contains('active')) {
       responderConfirmacao(false);
       return;
     }
-     
+
     if ($('modal-descartar-vacina')?.classList.contains('active')) {
       fecharModalDescartarVacina();
       return;
-    } 
+    }
 
     if ($('modal-descartar-nota')?.classList.contains('active')) {
       fecharModalDescartarNota();
       return;
-    } 
-     
+    }
+
+    if ($('modal-descartar-saude')?.classList.contains('active')) {
+      fecharModalDescartarSaude();
+      return;
+    }
+
     // Prioridade 2: Seletor de lista, horário ou calendário
     if ($('modal-select-picker')?.classList.contains('active')) {
       fecharModal('modal-select-picker');
@@ -509,7 +511,7 @@ function confirmarDatePicker() {
         empilharHistorico();
         return;
       }
-    } 
+    }
 
     // Modal Anotação: volta do Checklist para a tela principal ou pede confirmação se houve alterações
     if ($('modal-nota')?.classList.contains('active')) {
@@ -523,8 +525,17 @@ function confirmarDatePicker() {
         empilharHistorico();
         return;
       }
-    } 
-     
+    }
+
+    // Modal Saúde: pede confirmação se houve dados preenchidos ou alterados
+    if ($('modal-saude')?.classList.contains('active')) {
+      if (typeof temAlteracoesNaoSalvasSaude === 'function' && temAlteracoesNaoSalvasSaude()) {
+        tentarFecharModalSaude();
+        empilharHistorico();
+        return;
+      }
+    }
+
     // Prioridade 5: Qualquer outro modal aberto (fecha o último aberto)
     const modaisAbertos = Array.from(document.querySelectorAll('.modal-overlay.active'));
     if (modaisAbertos.length > 0) {
@@ -538,21 +549,21 @@ function confirmarDatePicker() {
     if (abaAtual === 'notas' && typeof modoReordenarNotas !== 'undefined' && modoReordenarNotas) {
       sairModoReordenarNotas();
       return;
-    } 
+    }
 
     // Se estiver dentro de um grupo de anotações expandido, volta para os grupos
     if (abaAtual === 'notas' && typeof grupoNotaAberto !== 'undefined' && grupoNotaAberto) {
       fecharGrupoNota();
       return;
-    }  
-     
+    }
+
     // Prioridade 6: Voltar para a aba anterior ou Início
     if (abaAtual !== 'inicio') {
       const destino = (abaAtual === 'notas' || abaAtual === 'plano-saude') ? (abaAnterior || 'inicio') : 'inicio';
       window.trocarAba(destino, true);
       return;
     }
-     
+
     // Na tela inicial: exige segundo gesto em até 2s para sair do app
     if (!aguardandoSegundoVoltar) {
       aguardandoSegundoVoltar = true;
@@ -813,7 +824,10 @@ function abrirSaudeTituloPicker() {
 }
 
 function renderizarOpcoesSP(opcoes, valorAtual) {
-  $('sp-list').innerHTML = opcoes.map((opt) => {
+  const listEl = $('sp-list');
+  if (!listEl) return;
+
+  listEl.innerHTML = opcoes.map((opt) => {
     const selected = opt.value === valorAtual;
     return `
       <button type="button" class="sp-option ${selected ? 'is-selected' : ''}" onclick="selecionarOpcaoSP('${escHtml(opt.value).replace(/'/g, "\\'")}')">
@@ -823,6 +837,12 @@ function renderizarOpcoesSP(opcoes, valorAtual) {
         </span>
       </button>`;
   }).join('');
+
+  requestAnimationFrame(() => {
+    const selItem = listEl.querySelector('.sp-option.is-selected');
+    if (selItem) selItem.scrollIntoView({ block: 'center', behavior: 'auto' });
+    else listEl.scrollTop = 0;
+  });
 }
 
 function selecionarOpcaoSP(valor) {
@@ -1039,7 +1059,7 @@ async function salvarConfiguracoes() {
 
   localStorage.setItem('gp_user_name', nomeNovo);
   atualizarSaudacaoHeader({ user_metadata: { display_name: nomeNovo } });
-  if (typeof renderizarInicio === 'function') renderizarInicio(); 
+  if (typeof renderizarInicio === 'function') renderizarInicio();
   fecharModal('modal-config');
   showToast('Configurações salvas!');
 
@@ -1357,7 +1377,7 @@ if ('serviceWorker' in navigator) {
     { container: '.plano-benef-tabs', item: '.plano-benef-btn' },
     { container: '.plano-modal-pills', item: '.plano-modal-pill' },
     { container: '.notes-filter-pills', item: '.notes-filter-pill' },
-    { container: '.saude-tipo-pills', item: '.saude-tipo-pill' } 
+    { container: '.saude-tipo-pills', item: '.saude-tipo-pill' }
   ];
 
   const lastRects = new WeakMap();
@@ -1782,6 +1802,7 @@ if ('serviceWorker' in navigator) {
 
   window.atualizarOdometros = verificarTodosBigNumbers;
 })();
+
 /* ==========================================================================
    MICROANIMAÇÕES SEMÂNTICAS EM ÍCONES E BOTÕES (2 RITMOS)
    ========================================================================== */
