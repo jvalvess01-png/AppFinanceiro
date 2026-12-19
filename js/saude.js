@@ -552,44 +552,66 @@ function renderizarSaude(direcaoFiltro = 0) {
   if (prox) {
     const mapsUrl = prox.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prox.endereco)}` : '';
     const countdown = rotuloContagemSaude(prox.data);
+    const isMel = prox.pessoa === 'Melinda';
+    const dataHoraTxt = `${formatarDataCurtaSaude(prox.data)}${prox.hora ? ` • ${escHtml(prox.hora)}` : ''}`;
+
     heroSaude.onclick = () => abrirModalDetalhesSaude(prox.id);
     heroSaude.classList.add('is-clickable');
     heroSaude.innerHTML = `
       <div class="saude-hero-inner ${animHeroCls}">
-        <div class="hero-saude-top">
-          <span class="hero-saude-kicker">Próximo Compromisso</span>
-          <span class="hero-period-chip">${escHtml(prox.pessoa)}</span>
+        <div class="saude-hero-top-sec">
+          <div class="hero-saude-top">
+            <span class="hero-saude-kicker">Próximo Compromisso</span>
+            <span class="hero-period-chip ${isMel ? 'is-melinda' : ''}">${escHtml(prox.pessoa)}</span>
+          </div>
+
+          <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
+
+          ${prox.medico ? `
+            <div class="saude-hero-sub-box">
+              <svg class="saude-sub-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span class="saude-sub-text">${escHtml(prox.medico)}</span>
+            </div>` : ''}
         </div>
-        <div class="hero-saude-title">${escHtml(prox.titulo)}</div>
-        <div class="hero-saude-meta">
-          <span>${formatarDataCurtaSaude(prox.data)}${prox.hora ? ` • ${escHtml(prox.hora)}` : ''}${countdown ? `<span class="saude-countdown">${countdown}</span>` : ''}</span>
-          ${prox.medico ? `<span>${escHtml(prox.medico)}</span>` : ''}
-        </div>
-        ${mapsUrl ? `
-          <div class="hero-saude-actions">
+
+        <div class="saude-hero-foot-sec">
+          <div class="saude-hero-foot-left">
+            <span class="saude-hero-date-txt">${dataHoraTxt}</span>
+            ${countdown ? `<span class="saude-countdown-pill ${isMel ? 'is-melinda' : ''}">${escHtml(countdown)}</span>` : ''}
+          </div>
+
+          ${mapsUrl ? `
             <a class="hero-maps-pill" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
               <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               Ver rota
-            </a>
-          </div>` : ''}
+            </a>` : ''}
+        </div>
       </div>
     `;
   } else {
+    const isMelFiltro = filtroPessoaSaude === 'Melinda';
     heroSaude.onclick = null;
     heroSaude.classList.remove('is-clickable');
     heroSaude.innerHTML = `
       <div class="saude-hero-inner ${animHeroCls}">
-        <div class="hero-saude-top">
-          <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
-          <span class="hero-period-chip">${escHtml(filtroPessoaSaude)}</span>
+        <div class="saude-hero-top-sec">
+          <div class="hero-saude-top">
+            <span class="hero-saude-kicker">Acompanhamento de Saúde</span>
+            <span class="hero-period-chip ${isMelFiltro ? 'is-melinda' : ''}">${escHtml(filtroPessoaSaude)}</span>
+          </div>
+          <div class="hero-saude-title is-empty-title">Nenhum agendamento futuro</div>
         </div>
-        <div class="hero-saude-title">Nenhum agendamento futuro</div>
-        <div class="hero-saude-meta"><span>Tudo em dia por aqui.</span></div>
+        <div class="saude-hero-foot-sec">
+          <span class="saude-hero-empty-foot">Tudo em dia por aqui.</span>
+        </div>
       </div>
     `;
   }
 
-  // Transição suave de altura do Hero Card (evita salto brusco quando entra/sai o botão "Ver rota")
+  // Transição suave de altura do Hero Card (evita salto brusco quando entra/sai o bloco do médico ou "Ver rota")
   if (alturaAntes > 0) {
     heroSaude.style.height = '';
     const alturaDepois = heroSaude.offsetHeight;
@@ -645,15 +667,20 @@ function filtrarPessoaSaude(pessoa) {
 
 function montarLinhaSaudeHTML(s, isPast) {
   const dataStr = `${formatarDataCurtaSaude(s.data)}${s.hora ? ` ${escHtml(s.hora)}` : ''}`;
+  const isMel = s.pessoa === 'Melinda';
 
   return `
     <div class="health-row ${isPast ? 'is-past' : ''}" data-saude-id="${s.id}">
+      ${isPast ? `
+        <span class="health-past-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>` : ''}
       <div class="health-row-main" onclick="abrirModalDetalhesSaude('${s.id}')">
         <div class="health-row-title">${escHtml(s.titulo)}</div>
         <div class="health-row-sub">
           <span>${dataStr}</span>
           <span>•</span>
-          <span>${escHtml(s.pessoa)}</span>
+          <span class="${isMel ? 'is-melinda-txt' : ''}">${escHtml(s.pessoa)}</span>
         </div>
       </div>
 
@@ -727,6 +754,7 @@ async function alternarConcluidoSaude(id, concluir) {
 
   item.concluido = concluir;
   renderizarSaude();
+  if (typeof renderizarInicio === 'function') renderizarInicio(); 
 
   showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.', async () => {
     item.concluido = anterior;
