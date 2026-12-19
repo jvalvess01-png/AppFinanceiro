@@ -974,8 +974,6 @@ function atualizarSaudacaoHeader() {
   if (!el) return;
   el.classList.add('vh-header-brand');
   el.innerHTML = '<strong>Vitta</strong><span>Hub</span>';
-  const nome = obterNomeExibicao(user);
-  el.textContent = nome ? `Olá, ${nome}.` : 'Olá!';
 }
 
 function trocarSubAbaConfig(sub) {
@@ -1233,11 +1231,16 @@ function selecionarAnoYP(valor) {
     }, 260);
   });
 
-  // Sombra sutil no cabeçalho fixo ao rolar a página
+  // Vidro fosco dinâmico no cabeçalho fixo ao rolar a página
   const banner = $('hero-banner');
+  const scroller = $('swipe-area');
   if (banner) {
-    const onScroll = () => banner.classList.toggle('is-scrolled', window.scrollY > 8);
+    const onScroll = () => {
+      const y = Math.max(window.scrollY || 0, scroller ? scroller.scrollTop : 0);
+      banner.classList.toggle('is-scrolled', y > 8);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
+    if (scroller) scroller.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
 })();
@@ -1581,26 +1584,47 @@ if ('serviceWorker' in navigator) {
     return (String(str || '').match(/\d/g) || []).map(Number);
   }
 
+  function formatarTextoHeroNegativo(texto) {
+    return String(texto || '').replace(/^-\s*/, '- ');
+  }
+
+  function aplicarSinalNegativoHero(el, texto) {
+    if (!el || el.id !== 'hero-liquido-val') return false;
+    const limpo = formatarTextoHeroNegativo(texto);
+    if (!limpo.startsWith('-')) return false;
+    internalMut.add(el);
+    el.innerHTML = `<span class="fh-minus-sign">-</span>${limpo.slice(1)}`;
+    setTimeout(() => internalMut.delete(el), 0);
+    return true;
+  }
+
   function animarElementoOdometro(el, key) {
     if (!el || internalMut.has(el)) return;
-
-    // Bloqueio crítico: se o elemento ainda está com os spans da roleta ativos,
-    // ignora para nunca ler a trilha "0123456789" como se fosse o valor real.
     if (el.querySelector('.odo-digit')) return;
 
-    const novoTexto = (el.textContent || '').trim();
+    const bruto = (el.textContent || '').trim();
+    const novoTexto = el.id === 'hero-liquido-val' ? formatarTextoHeroNegativo(bruto) : bruto;
     if (!novoTexto || !/\d/.test(novoTexto)) return;
 
     const visivel = el.offsetParent !== null && el.getBoundingClientRect().width > 0;
-    if (!visivel) return;
+    if (!visivel) {
+      aplicarSinalNegativoHero(el, novoTexto);
+      return;
+    }
 
     const anterior = lastVisibleVal.get(key);
     if (prefersReduced() || document.body.classList.contains('privacy-mode')) {
       lastVisibleVal.set(key, novoTexto);
+      aplicarSinalNegativoHero(el, novoTexto);
       return;
     }
 
-    if (anterior === novoTexto) return;
+    if (anterior === novoTexto) {
+      if (el.id === 'hero-liquido-val' && !el.querySelector('.fh-minus-sign')) {
+        aplicarSinalNegativoHero(el, novoTexto);
+      }
+      return;
+    }
     if (anterior === undefined && /^R\$\s*0,00$|^0%$/.test(novoTexto)) return;
 
     const prevDigits = extrairDigitos(anterior || '');
@@ -1656,6 +1680,11 @@ if ('serviceWorker' in navigator) {
           frag.appendChild(slot);
           tracksParaAnimar.push({ track, alvo: dNovo });
         }
+      } else if (el.id === 'hero-liquido-val' && ch === '-') {
+        const minus = document.createElement('span');
+        minus.className = 'fh-minus-sign';
+        minus.textContent = '-';
+        frag.appendChild(minus);
       } else {
         frag.appendChild(document.createTextNode(ch));
       }
@@ -1663,6 +1692,7 @@ if ('serviceWorker' in navigator) {
 
     if (tracksParaAnimar.length === 0) {
       internalMut.delete(el);
+      aplicarSinalNegativoHero(el, novoTexto);
       return;
     }
 
@@ -1683,7 +1713,11 @@ if ('serviceWorker' in navigator) {
     el._odoTimer = setTimeout(() => {
       if (!el.isConnected || !el.querySelector('.odo-digit')) return;
       internalMut.add(el);
-      el.textContent = novoTexto;
+      if (el.id === 'hero-liquido-val' && novoTexto.startsWith('-')) {
+        el.innerHTML = `<span class="fh-minus-sign">-</span>${novoTexto.slice(1)}`;
+      } else {
+        el.textContent = novoTexto;
+      }
       el.removeAttribute('aria-label');
       setTimeout(() => internalMut.delete(el), 0);
     }, 680 + maxDelay);
