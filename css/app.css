@@ -12105,3 +12105,149 @@ body:not(.dark-mode) #modal-filtro-registros .saude-action-tile {
   border-radius: 18px !important;
   box-shadow: 0 8px 18px -14px rgba(15, 23, 42, 0.14) !important;
 }
+
+/* ==========================================================================
+   SAÚDE + PICKERS (CALENDÁRIO, HORÁRIO E SELETOR) — AUDITORIA NEO-GLASS
+   ========================================================================== */
+
+/* 1. Alinhamento perfeito da coluna na aba Saúde (Hero + Cards) */
+#aba-saude .saude-hero-card {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#aba-saude .card + .card {
+  padding-top: 18px !important;
+  margin-top: 0 !important;
+}
+#aba-saude .card + .card::before {
+  display: none !important;
+}
+
+#aba-saude .section-top {
+  margin-bottom: 8px !important;
+}
+#aba-saude .section-title {
+  margin-bottom: 0 !important;
+}
+
+/* Remove resíduo antigo no check do Histórico de Saúde */
+#lista-saude-historico .health-row > :first-child {
+  margin-right: 0 !important;
+  opacity: 1 !important;
+}
+
+/* 2. Fade-in suave nos anexos do modal de Detalhes */
+.att-thumb.is-loading-img {
+  background: var(--border);
+}
+.att-thumb.is-loading-img img {
+  opacity: 0;
+}
+.att-thumb img {
+  transition: opacity 0.24s ease;
+}
+.att-thumb img.is-loaded {
+  opacity: 1;
+}
+
+/* 3. Corrige estado ativo do botão "+" (Outro paciente) em Novo Registro */
+body:not(.dark-mode) #modal-saude .saude-pessoa-add-btn.active {
+  background: var(--vh-brand-grad) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -8px rgba(15, 80, 166, 0.5) !important;
+}
+body.dark-mode #modal-saude .saude-pessoa-add-btn.active {
+  background: var(--vh-brand-grad) !important;
+  color: #ffffff !important;
+}
+
+/* 4. Remove linha divisória dura nos cabeçalhos dos Bottom Sheets Neo-Glass */
+.modal-box .detail-header {
+  border-bottom: none !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 14px !important;
+}
+
+/* 5. Seletor de Horário (#modal-timepicker) sem recorte branco sobre o vidro */
+#modal-timepicker .tp-wheel-stage::before,
+#modal-timepicker .tp-wheel-stage::after {
+  display: none !important;
+}
+#modal-timepicker .tp-wheel-stage {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+body:not(.dark-mode) #modal-timepicker .tp-time-input,
+body:not(.dark-mode) #modal-timepicker .tp-selection-pill {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.14);
+}
+body.dark-mode #modal-timepicker .tp-time-input,
+body.dark-mode #modal-timepicker .tp-selection-pill {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 6. Calendário (#modal-datepicker) no padrão Neo-Glass + paleta oficial */
+body:not(.dark-mode) #modal-datepicker .dp-nav-btn,
+body:not(.dark-mode) #modal-datepicker .dp-date-input {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.14);
+}
+body.dark-mode #modal-datepicker .dp-nav-btn,
+body.dark-mode #modal-datepicker .dp-date-input {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+#modal-datepicker:not(.is-melinda) .dp-day.is-selected {
+  background: var(--vh-brand-grad) !important;
+  box-shadow: 0 8px 18px -6px rgba(15, 80, 166, 0.5) !important;
+}
+#modal-datepicker.is-melinda .dp-day.is-selected {
+  background: linear-gradient(145deg, #F25C93 0%, #d93f78 100%) !important;
+  box-shadow: 0 8px 18px -6px rgba(242, 92, 147, 0.48) !important;
+}
+
+/* 7. Seletor de Consultas/Exames (#modal-select-picker) em Neo-Glass + Teclado */
+body:not(.dark-mode) #modal-select-picker .sp-option {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 16px !important;
+  color: #1e293b !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.12);
+}
+body:not(.dark-mode) #modal-select-picker .sp-option.is-selected {
+  background: rgba(35, 95, 217, 0.1) !important;
+  border-color: rgba(35, 95, 217, 0.32) !important;
+  color: #235FD9 !important;
+  font-weight: 600 !important;
+}
+body:not(.dark-mode) #modal-select-picker .sp-custom-wrap {
+  border-top-color: rgba(15, 23, 42, 0.06);
+}
+body:not(.dark-mode) #modal-select-picker .sp-custom-wrap .soft-input {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.12);
+}
+
+#modal-select-picker .sp-custom-ok {
+  border-radius: 50% !important;
+  background: var(--vh-brand-grad) !important;
+  box-shadow: 0 8px 18px -6px rgba(15, 80, 166, 0.48) !important;
+}
+#modal-select-picker.is-melinda .sp-custom-ok {
+  background: linear-gradient(145deg, #F25C93 0%, #d93f78 100%) !important;
+  box-shadow: 0 8px 18px -6px rgba(242, 92, 147, 0.48) !important;
+}
+
+/* Mantém o cabeçalho visível quando o teclado abre no Seletor de Consultas */
+body.keyboard-open #modal-select-picker .sp-list {
+  max-height: 25vh !important;
+}
