@@ -10773,3 +10773,113 @@ body:not(.dark-mode):not(.melinda-theme) {
 body.dark-mode .bento-section-divider {
   color: var(--text-sec);
 }
+
+/* ==========================================================================
+   TOPO 100% TRANSPARENTE + ÍCONE CIRCULAR AZUL + OUTFIT & PESOS GLOBAIS
+   ========================================================================== */
+
+/* 1. Remove totalmente o fundo branco da barra superior em todas as telas */
+body .hero-shell,
+body #hero-banner,
+body .hero-banner,
+body .hero-top-row {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-bottom: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body #hero-banner::before,
+body #hero-banner::after,
+body .hero-top-row::before,
+body .hero-top-row::after {
+  display: none !important;
+}
+
+/* 2. Ícone do app circular na cor azul padrão VittaHub em todo o aplicativo */
+body .header-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #1b47a8 0%, #0e3282 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -8px rgba(14, 50, 130, 0.52);
+}
+
+body .header-logo svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+/* 3. Garante Outfit como fonte padrão absoluta em todo o app */
+:root {
+  --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+.vh-splash {
+  font-family: var(--font-main) !important;
+}
+
+/* 4. Regra global de pesos leves (padrão editorial da tela inicial para o app inteiro) */
+h1, h2, h3, h4,
+.section-title,
+.detail-title,
+.auth-heading,
+.drawer-title,
+.pin-dialog-title,
+.confirm-title {
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+
+.bento-greeting-title,
+.bento-hero-val,
+.bento-minus-sign,
+.bento-hero-fin .bento-fin-subval,
+.bento-compras-val,
+.fh-main-val,
+.fh-sub-val,
+.hero-balance-value,
+.dock-value,
+.wish-stat-val {
+  font-weight: 500 !important;
+}
+
+.bento-card-title,
+.expense-name,
+.expense-val,
+.cat-name,
+.cat-val,
+.health-title,
+.vac-name,
+.wish-title,
+.wish-val,
+.note-card-title,
+.melinda-nav-card span {
+  font-weight: 500 !important;
+}
+
+.sub-tab-btn,
+.consumo-tab-btn,
+.mob-btn,
+.btn,
+.hero-year-btn,
+.header-home-date,
+.bento-visao-pill,
+.bento-foot-pill,
+.bento-chip,
+.bento-note-chk,
+.bento-hero-pct,
+.drawer-item {
+  font-weight: 500 !important;
+}
