@@ -8,6 +8,10 @@ const BUCKET_SAUDE = 'saude_anexos';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+if (window.Chart) {
+  Chart.defaults.font.family = "'Outfit', -apple-system, BlinkMacSystemFont, sans-serif";
+}
+
 const ORDEM_ABAS = ['inicio', 'financas', 'saude', 'melinda'];
 let subAbaFinancas = 'visao';
 let subAbaNotas = 'pessoais';
