@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestao-pessoal-v77';
+const CACHE_NAME = 'vittahub-v78';
 const ASSETS = [
   '/',
   '/index.html',
@@ -6,7 +6,9 @@ const ASSETS = [
   '/icon.svg',
   '/css/tokens.css',
   '/css/app.css',
+  '/js/splash.js',
   '/js/core.js',
+  '/js/inicio.js',
   '/js/financas.js',
   '/js/saude.js',
   '/js/notas.js',
@@ -37,11 +39,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
+  // Network-First real: força revalidação na Vercel sem ficar preso no cache HTTP do navegador
+  const reqSemCacheHttp = new Request(event.request, { cache: 'no-cache' });
+
   event.respondWith(
-    fetch(event.request)
+    fetch(reqSemCacheHttp)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return res;
       })
       .catch(() => caches.match(event.request))
