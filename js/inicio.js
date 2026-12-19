@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MÓDULO INÍCIO: VITTAHUB HOME (BENTO GRID + QUICK ACTIONS + ANIMAÇÕES)
+   MÓDULO INÍCIO: VITTAHUB NEO-GLASS (HERO TRANSLÚCIDO + BENTO GRID 2x2)
    ========================================================================== */
 
 function obterSaudacaoHorario() {
@@ -9,11 +9,20 @@ function obterSaudacaoHorario() {
   return 'Boa noite';
 }
 
-function obterDataHojeFormatada() {
+function obterDataCurtaHeaderInicio() {
   const d = new Date();
-  const dias = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-  return `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]}`;
+  return `${dias[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${meses[d.getMonth()]}`;
+}
+
+function formatarValorLiquidoHero(valor) {
+  const num = Number(valor) || 0;
+  const absFmt = formatBRL(Math.abs(num));
+  if (num < 0) {
+    return `<span class="bento-minus-sign">-</span><span>${absFmt}</span>`;
+  }
+  return `<span>${absFmt}</span>`;
 }
 
 function abrirAtalhoFinancasInicio(sub = 'visao') {
@@ -59,7 +68,6 @@ function animarBarrasBentoInicio() {
     });
   };
 
-  // Se a Splash GSAP ainda estiver na tela, espera ela concluir para o usuário ver as barras encherem
   const splash = document.getElementById('vh-splash');
   if (splash && splash.isConnected && !splash.classList.contains('is-done')) {
     window.addEventListener('vittahub:splash-complete', disparar, { once: true });
@@ -73,18 +81,24 @@ function renderizarInicio() {
   const container = $('inicio-bento-root');
   if (!container) return;
 
-  // 1. Dados do Usuário e Saudação Dinâmica
+  // 1. Pílula de data curta no cabeçalho (Sex, 18 Dez)
+  const datePillEl = $('header-home-date');
+  if (datePillEl) {
+    datePillEl.textContent = obterDataCurtaHeaderInicio();
+  }
+
+  // 2. Saudação dinâmica + Mês de referência
   const nome = typeof obterNomeExibicao === 'function' ? obterNomeExibicao(currentUser) : '';
   const saudacao = `${obterSaudacaoHorario()}${nome ? `, ${nome}` : ''}`;
-  const dataHoje = obterDataHojeFormatada();
 
-  // 2. Resumo Financeiro (mês atual ou ciclo mais recente)
   const mesAtual = mesAtualFormatado();
   const temNoMesAtual = historicoDespesas.some((d) => d.mes === mesAtual) || historicoReceitas.some((r) => r.mes === mesAtual);
   const mesRef = temNoMesAtual ? mesAtual : (ciclosDisponiveis[0] || mesAtual);
   const [mRefStr, aRefStr] = mesRef.split('/');
-  const rotuloMesRef = `${NOMES_MESES[mRefStr] || mRefStr} ${aRefStr || ''}`.trim();
+  const nomeMesRef = NOMES_MESES[mRefStr] || mRefStr;
+  const rotuloMesAno = `${nomeMesRef} ${aRefStr || ''}`.trim();
 
+  // 3. Resumo Financeiro
   const recMes = historicoReceitas.find((r) => r.mes === mesRef);
   const salarioMes = Number(recMes?.valor || 0);
   const despMes = historicoDespesas.filter((d) => d.mes === mesRef);
@@ -105,7 +119,7 @@ function renderizarInicio() {
   const liquidoMes = salarioMes - (totalDespMes - totalCajuMes);
   const pctPagoMes = totalDespMes > 0 ? Math.round((totalPagasMes / totalDespMes) * 100) : 0;
 
-  // 3. Resumo Saúde (próximo compromisso)
+  // 4. Resumo Saúde
   const agora = Date.now();
   const proximosSaude = (historicoSaude || [])
     .filter((s) => !s.concluido && typeof dataHoraTimestamp === 'function' && dataHoraTimestamp(s) >= agora)
@@ -118,8 +132,11 @@ function renderizarInicio() {
   const rotuloTipoSaude = proxSaude
     ? (String(proxSaude.tipo || '').toLowerCase() === 'exame' ? 'Próximo exame' : 'Próxima consulta')
     : '';
+  const medicoCurto = proxSaude?.medico
+    ? String(proxSaude.medico).split(/\s[-–•]\s/)[0].trim()
+    : '';
 
-  // 4. Resumo Melinda (idade, vacinas e próxima dose)
+  // 5. Resumo Melinda
   const pMel = melindaPerfil || { nome: 'Melinda', data_nascimento: '' };
   const idadeMel = typeof calcularIdadeMelinda === 'function' ? calcularIdadeMelinda(pMel.data_nascimento) : '—';
   let totalDosesMel = 0;
@@ -144,7 +161,7 @@ function renderizarInicio() {
     .filter((x) => x.data >= hojeISO)
     .sort((a, b) => a.data.localeCompare(b.data))[0] || null;
 
-  // 5. Resumo Anotações (nota fixada ou mais recente + checklist)
+  // 6. Resumo Anotações
   const notaDestaque = (todasNotas || []).find((n) => n.fixada) || (todasNotas || [])[0] || null;
   const totalNotas = (todasNotas || []).length;
   const chkNota = notaDestaque && Array.isArray(notaDestaque.checklist) ? notaDestaque.checklist : [];
@@ -159,97 +176,89 @@ function renderizarInicio() {
     ? `${feitosChkNota}/${chkNota.length}${totalValorChkNota > 0 ? ` • ${formatBRL(totalValorChkNota)}` : ''}`
     : '';
 
-  // 6. Resumo Compras (pendentes)
+  // 7. Resumo Compras
   const comprasPendentes = (listaCompras || []).filter((c) => !c.concluido);
   const valorComprasPendentes = comprasPendentes.reduce((s, c) => s + Number(c.valor || 0), 0);
 
-  // Pílulas translúcidas do Hero (foco em pendências rápidas, sem duplicar o card Finanças)
-  const heroPills = [];
+  // Pílulas do rodapé translúcido do Card Hero
+  const footPills = [];
   if (proximosSaude.length > 0) {
-    heroPills.push(`
-      <button type="button" class="bento-glass-pill" onclick="haptic(6); trocarAba('saude')">
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-        <span>${proximosSaude.length} ${proximosSaude.length === 1 ? 'compromisso' : 'compromissos'}</span>
+    footPills.push(`
+      <button type="button" class="bento-foot-pill is-accent" onclick="event.stopPropagation(); haptic(6); trocarAba('saude')">
+        ${proximosSaude.length} ${proximosSaude.length === 1 ? 'compromisso' : 'compromissos'}
       </button>`);
   }
   if (totalDespMes > 0) {
     if (qtdPendentesMes > 0) {
-      heroPills.push(`
-        <button type="button" class="bento-glass-pill" onclick="abrirAtalhoFinancasInicio('registros')">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
-          <span>${qtdPendentesMes} ${qtdPendentesMes === 1 ? 'conta pendente' : 'contas pendentes'}</span>
+      footPills.push(`
+        <button type="button" class="bento-foot-pill" onclick="event.stopPropagation(); abrirAtalhoFinancasInicio('registros')">
+          ${qtdPendentesMes} ${qtdPendentesMes === 1 ? 'pendente' : 'pendentes'}
         </button>`);
     } else {
-      heroPills.push(`
-        <button type="button" class="bento-glass-pill" onclick="abrirAtalhoFinancasInicio('registros')">
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Contas em dia</span>
+      footPills.push(`
+        <button type="button" class="bento-foot-pill is-ok" onclick="event.stopPropagation(); abrirAtalhoFinancasInicio('registros')">
+          Contas em dia
         </button>`);
     }
   }
-  if (heroPills.length === 0) {
-    heroPills.push(`
-      <span class="bento-glass-pill is-static">
-        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        <span>Tudo organizado</span>
-      </span>`);
+  if (footPills.length === 0) {
+    footPills.push(`<span class="bento-foot-pill is-static">Tudo em dia</span>`);
   }
 
   container.innerHTML = `
-    <!-- Hero Editorial VittaHub (Mesh vivo adaptável ao tema) -->
-    <div class="bento-hero">
-      <div class="bento-hero-mesh" aria-hidden="true"></div>
-      <div class="bento-hero-content">
-        <div class="bento-hero-head">
-          <h1 class="bento-hero-greeting">${escHtml(saudacao)}</h1>
-          <span class="bento-hero-date">${escHtml(dataHoje)}</span>
+    <!-- Bloco Editorial de Saudação (FORA do Card Hero) -->
+    <div class="bento-greeting-block">
+      <h1 class="bento-greeting-title">${escHtml(saudacao)}</h1>
+      <p class="bento-greeting-sub">Seu resumo familiar de ${escHtml(rotuloMesAno)}</p>
+    </div>
+
+    <!-- Card Hero de Finanças (Branco + Rodapé Translúcido Neo-Glass) -->
+    <div class="bento-hero bento-hero-fin" onclick="abrirAtalhoFinancasInicio('registros')">
+      <div class="bento-hero-inner">
+        <div class="bento-hero-top-sec">
+          <div class="bento-card-head">
+            <div class="bento-card-kicker">
+              <span class="bento-icon-badge is-blue">
+                <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
+              </span>
+              <span>Finanças • ${escHtml(nomeMesRef)}</span>
+            </div>
+            <button type="button" class="bento-visao-pill" onclick="event.stopPropagation(); abrirAtalhoFinancasInicio('visao')">
+              <span>Visão</span>
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="bento-fin-main">
+            <div>
+              <div class="bento-fin-label">Líquido previsto</div>
+              <div class="bento-hero-val bento-secret">${formatarValorLiquidoHero(liquidoMes)}</div>
+            </div>
+            <div class="bento-fin-right">
+              <div class="bento-fin-label">Despesas</div>
+              <div class="bento-fin-subval bento-secret">${formatBRL(totalDespMes)}</div>
+            </div>
+          </div>
         </div>
 
-        <div class="bento-hero-pills">
-          ${heroPills.join('')}
+        <div class="bento-hero-foot-sec">
+          <div class="bento-hero-foot-row">
+            <div class="bento-hero-foot-pills">
+              ${footPills.join('')}
+            </div>
+            <span class="bento-hero-pct">
+              ${totalDespMes === 0 ? 'Sem despesas' : `${pctPagoMes}% pago`}
+            </span>
+          </div>
+
+          <div class="bento-prog-track is-hero-foot">
+            <div class="bento-prog-fill is-hero-foot" data-target-width="${totalDespMes > 0 ? pctPagoMes : 0}%" style="width: 0%;"></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Card 1 (Largura total): Finanças -->
-    <div class="bento-card bento-card-wide bento-financas" onclick="abrirAtalhoFinancasInicio('registros')">
-      <div class="bento-card-head">
-        <div class="bento-card-kicker">
-          <span class="bento-icon-badge is-blue">
-            <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="M16 12h.01"></path><path d="M2.5 10h19"></path></svg>
-          </span>
-          <span>Finanças • ${escHtml(rotuloMesRef)}</span>
-        </div>
-        <button type="button" class="bento-mini-link" onclick="event.stopPropagation(); abrirAtalhoFinancasInicio('visao')">
-          Visão
-          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-      </div>
-
-      <div class="bento-fin-main">
-        <div>
-          <div class="bento-fin-label">Líquido previsto</div>
-          <div class="bento-fin-val bento-secret ${liquidoMes < 0 ? 'is-negative' : ''}">${formatBRL(liquidoMes)}</div>
-        </div>
-        <div class="bento-fin-right">
-          <div class="bento-fin-label">Despesas</div>
-          <div class="bento-fin-subval bento-secret">${formatBRL(totalDespMes)}</div>
-        </div>
-      </div>
-
-      <div class="bento-prog-wrap">
-        <div class="bento-prog-track">
-          <div class="bento-prog-fill" data-target-width="${totalDespMes > 0 ? pctPagoMes : 0}%" style="width: 0%;"></div>
-        </div>
-        <span class="bento-prog-text">
-          ${totalDespMes === 0
-            ? 'Sem despesas'
-            : (qtdPendentesMes === 0 ? '100% pago' : `${pctPagoMes}% pago • ${qtdPendentesMes} ${qtdPendentesMes === 1 ? 'pendente' : 'pendentes'}`)}
-        </span>
-      </div>
-    </div>
-
-    <!-- Linha 2: Saúde + Melinda -->
+    <!-- Linha 1 do Grid 2x2: Saúde + Melinda -->
     <div class="bento-grid-2">
       <!-- Card Saúde -->
       <button type="button" class="bento-card bento-saude" onclick="haptic(8); trocarAba('saude')">
@@ -266,7 +275,7 @@ function renderizarInicio() {
               <div class="bento-card-eyebrow">${escHtml(rotuloTipoSaude)}</div>
               <div class="bento-card-title">${escHtml(proxSaude.titulo)}</div>
               <div class="bento-card-meta">${escHtml(dataProxSaude)}</div>
-              <div class="bento-card-foot">${escHtml(proxSaude.pessoa)}${proxSaude.medico ? ` • ${escHtml(proxSaude.medico)}` : ''}</div>
+              <div class="bento-card-foot">${escHtml(proxSaude.pessoa)}${medicoCurto ? ` • ${escHtml(medicoCurto)}` : ''}</div>
             `
             : `
               <div class="bento-card-eyebrow">Acompanhamento</div>
@@ -301,7 +310,7 @@ function renderizarInicio() {
       </button>
     </div>
 
-    <!-- Linha 3: Anotações + Compras -->
+    <!-- Linha 2 do Grid 2x2: Anotações + Compras -->
     <div class="bento-grid-2">
       <!-- Card Anotações -->
       <button type="button" class="bento-card bento-notas" onclick="abrirAtalhoNotasInicio('pessoais')">
@@ -317,7 +326,7 @@ function renderizarInicio() {
             ? `
               <div class="bento-card-title">${escHtml(notaDestaque.titulo)}</div>
               ${resumoChkNota
-                ? `<div class="bento-note-chk"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span class="bento-secret">${escHtml(resumoChkNota)}</span></div>`
+                ? `<div class="bento-note-chk"><span class="bento-secret">${escHtml(resumoChkNota)}</span></div>`
                 : `<div class="bento-card-meta">${escHtml(notaDestaque.texto || (notaDestaque.fixada ? 'Nota fixada' : 'Toque para abrir'))}</div>`}
             `
             : `
