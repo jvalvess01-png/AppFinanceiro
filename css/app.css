@@ -10668,3 +10668,108 @@ body.dark-mode .bento-hero-pct {
 body.dark-mode .bento-prog-track.is-hero-foot {
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* ==========================================================================
+   TIPOGRAFIA OUTFIT (PESO LEVE) + TOPO TRANSPARENTE + DIVISÓRIA VISÃO GERAL
+   ========================================================================== */
+
+/* 1. Fonte Outfit aplicada em todo o app e Splash Screen */
+:root {
+  --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.vh-splash {
+  font-family: var(--font-main) !important;
+}
+
+/* 2. Topo transparente integrado ao fundo Neo-Glass */
+.hero-shell,
+.hero-banner {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-bottom: none !important;
+}
+
+/* Fundo base suave no modo claro para continuidade nas próximas abas */
+body:not(.dark-mode):not(.melinda-theme) {
+  background-color: #eef2f8;
+}
+
+/* 3. Alívio de peso tipográfico (estilo leve/editorial Calvin + iOS) */
+.vh-header-brand strong {
+  font-weight: 600;
+}
+.vh-header-brand span {
+  font-weight: 300;
+}
+
+.bento-greeting-title {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.bento-greeting-sub {
+  font-weight: 400;
+}
+
+.bento-hero-val {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.bento-minus-sign {
+  font-weight: 500;
+}
+.bento-hero-fin .bento-fin-subval {
+  font-weight: 500;
+}
+.bento-hero-fin .bento-card-kicker {
+  font-weight: 500;
+}
+.bento-visao-pill,
+.bento-foot-pill,
+.bento-hero-pct {
+  font-weight: 500;
+}
+
+.bento-card-title {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.bento-compras-val {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.bento-chip,
+.bento-note-chk,
+.bento-mel-vac-row strong,
+.header-home-date {
+  font-weight: 500;
+}
+
+/* Alívio suave também nos títulos gerais e heros do restante do app */
+.section-title,
+.detail-title {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.fh-main-val,
+.fh-sub-val,
+.wish-stat-val {
+  font-weight: 500;
+}
+
+/* 4. Divisória "Visão geral" acima do Bento Grid */
+.bento-section-divider {
+  margin: 4px 0 -4px 4px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #475569;
+}
+body.dark-mode .bento-section-divider {
+  color: var(--text-sec);
+}
