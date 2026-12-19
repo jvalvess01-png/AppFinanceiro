@@ -11501,3 +11501,386 @@ body:not(.dark-mode) #aba-financas .consumo-tabs:not(.has-swap-ready) .consumo-t
 .finance-hero-card .fh-status-line {
   margin: 0 !important;
 }
+
+/* ==========================================================================
+   ABA SAÚDE — VITTAHUB NEO-GLASS (HERO TRANSLÚCIDO, CHIPS E LISTAS)
+   ========================================================================== */
+
+/* 1. Card Hero de Saúde no padrão Neo-Glass (Branco + Rodapé Translúcido) */
+.saude-hero-card {
+  padding: 0 !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0b1220 !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 16px 34px -20px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.saude-hero-card.is-clickable:active {
+  transform: scale(0.985);
+}
+
+.saude-hero-card::before {
+  display: none !important;
+}
+
+.saude-hero-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.saude-hero-top-sec {
+  padding: 18px 18px 16px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saude-hero-card .hero-saude-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+}
+
+.saude-hero-card .hero-saude-kicker {
+  color: #64748b !important;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.saude-hero-card .hero-period-chip {
+  background: rgba(35, 95, 217, 0.1) !important;
+  border: none !important;
+  color: #235FD9 !important;
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.saude-hero-card .hero-period-chip.is-melinda {
+  background: rgba(242, 92, 147, 0.13) !important;
+  color: #d93f78 !important;
+}
+
+.saude-hero-card .hero-saude-title {
+  color: #0b1220 !important;
+  font-size: 1.54rem;
+  font-weight: 500 !important;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  margin: 2px 0 0;
+}
+.saude-hero-card .hero-saude-title.is-empty-title {
+  font-size: 1.24rem;
+  color: #475569 !important;
+}
+
+/* Sub-bloco do médico / clínica no mesmo acabamento de Total de Despesas */
+.saude-hero-sub-box {
+  margin-top: 2px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: #F2F2F2;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.saude-sub-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: #64748b;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.saude-sub-text {
+  font-size: 0.83rem;
+  font-weight: 400;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rodapé translúcido do Hero de Saúde */
+.saude-hero-foot-sec {
+  padding: 12px 18px 15px;
+  background: linear-gradient(
+    120deg,
+    rgba(35, 95, 217, 0.08) 0%,
+    rgba(242, 242, 242, 0.72) 50%,
+    rgba(30, 145, 217, 0.1) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.saude-hero-foot-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.saude-hero-date-txt {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+.saude-hero-empty-foot {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.saude-countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  color: #235FD9;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.saude-countdown-pill.is-melinda {
+  color: #d93f78;
+}
+
+.saude-hero-card .hero-maps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 3px 10px -4px rgba(15, 23, 42, 0.12);
+  color: #235FD9 !important;
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin: 0 !important;
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+.saude-hero-card .hero-maps-pill svg {
+  width: 14px;
+  height: 14px;
+  stroke: #235FD9 !important;
+}
+.saude-hero-card .hero-maps-pill:active {
+  transform: scale(0.95);
+  background: #ffffff !important;
+}
+
+/* 2. Barra de filtro por paciente (Neo-Glass + pílula elástica deslizante) */
+body:not(.dark-mode) #saude-person-chips.person-chips {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-radius: 16px !important;
+  padding: 4px !important;
+  gap: 2px !important;
+  box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.1) !important;
+}
+
+body:not(.dark-mode) #saude-person-chips .swap-indicator {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
+}
+
+body:not(.dark-mode) #saude-person-chips .person-chip {
+  flex: 1 0 auto;
+  text-align: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+  border-radius: 12px !important;
+}
+
+body:not(.dark-mode) #saude-person-chips .person-chip.active {
+  color: #235FD9 !important;
+  background: transparent !important;
+}
+body:not(.dark-mode) #saude-person-chips .person-chip.active[data-pessoa="Melinda"] {
+  color: #F25C93 !important;
+}
+
+body:not(.dark-mode) #saude-person-chips:not(.has-swap-ready) .person-chip.active {
+  background: #ffffff !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* 3. Cards Neo-Glass em Próximos Agendamentos e Histórico de Saúde */
+body:not(.dark-mode) #aba-saude .card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 24px !important;
+  padding: 18px !important;
+  box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+body.dark-mode #aba-saude .card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 24px !important;
+  padding: 18px !important;
+}
+
+/* Linhas limpas dentro dos cards de Saúde */
+#aba-saude .health-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#aba-saude .health-row:first-child {
+  padding-top: 4px;
+}
+#aba-saude .health-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+#aba-saude .health-row-title {
+  font-weight: 500 !important;
+  color: #0b1220;
+}
+#aba-saude .health-row.is-past .health-row-title {
+  color: #475569;
+}
+#aba-saude .health-row-sub {
+  color: #64748b;
+  font-weight: 400;
+}
+#aba-saude .health-row-sub .is-melinda-txt {
+  color: #d93f78;
+  font-weight: 500;
+}
+
+.health-past-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+.health-past-check svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Remove qualquer pseudo-elemento antigo de check em .health-row.is-past se existir */
+#aba-saude .health-row.is-past::before {
+  display: none !important;
+}
+
+/* 4. Modo Escuro completo para a aba Saúde Neo-Glass */
+body.dark-mode .saude-hero-card {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.55) !important;
+}
+body.dark-mode .saude-hero-top-sec {
+  background: var(--surface);
+}
+body.dark-mode .saude-hero-card .hero-saude-kicker,
+body.dark-mode .saude-hero-empty-foot {
+  color: var(--text-muted) !important;
+}
+body.dark-mode .saude-hero-card .hero-saude-title {
+  color: var(--text-main) !important;
+}
+body.dark-mode .saude-hero-card .hero-period-chip {
+  background: var(--primary-soft) !important;
+  color: #60a5fa !important;
+}
+body.dark-mode .saude-hero-card .hero-period-chip.is-melinda {
+  background: rgba(242, 92, 147, 0.2) !important;
+  color: #f472b6 !important;
+}
+body.dark-mode .saude-hero-sub-box {
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+body.dark-mode .saude-sub-text {
+  color: var(--text-sec);
+}
+body.dark-mode .saude-hero-foot-sec {
+  background: linear-gradient(120deg, rgba(35, 95, 217, 0.18) 0%, rgba(15, 23, 42, 0.45) 55%, rgba(30, 145, 217, 0.16) 100%);
+  border-top-color: var(--border);
+}
+body.dark-mode .saude-hero-date-txt {
+  color: var(--text-main);
+}
+body.dark-mode .saude-countdown-pill,
+body.dark-mode .saude-hero-card .hero-maps-pill {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #60a5fa !important;
+}
+body.dark-mode .saude-countdown-pill.is-melinda {
+  color: #f472b6 !important;
+}
+body.dark-mode .saude-hero-card .hero-maps-pill svg {
+  stroke: #60a5fa !important;
+}
+body.dark-mode #aba-saude .health-row {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+body.dark-mode #aba-saude .health-row-title {
+  color: var(--text-main);
+}
+body.dark-mode #aba-saude .health-row.is-past .health-row-title {
+  color: var(--text-sec);
+}
+body.dark-mode #aba-saude .health-row-sub .is-melinda-txt {
+  color: #f472b6;
+}
+body.dark-mode .health-past-check {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
