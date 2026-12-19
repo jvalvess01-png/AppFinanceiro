@@ -10883,3 +10883,150 @@ h1, h2, h3, h4,
 .drawer-item {
   font-weight: 500 !important;
 }
+
+/* ==========================================================================
+   PALETA OFICIAL VITTAHUB NEO-GLASS + ÍCONE CIRCULAR + ESPELHAMENTO DO FAB
+   ========================================================================== */
+
+/* 1. Tokens da nova paleta para o tema padrão (Azul) e Melinda */
+:root,
+body[data-app-theme="azul"] {
+  --primary: #235FD9;
+  --primary-dark: #0F50A6;
+  --primary-accent: #1E91D9;
+  --primary-soft: rgba(35, 95, 217, 0.1);
+  --melinda-pink: #F25C93;
+  --melinda-pink-soft: rgba(242, 92, 147, 0.13);
+  --vh-neutral-ice: #F2F2F2;
+  --vh-brand-grad: linear-gradient(145deg, #235FD9 0%, #0F50A6 100%);
+}
+
+/* 2. Ícone do app no topo 100% circular (sobrescreve o squircle da aba Início) */
+body .header-logo,
+body.is-home-tab .header-logo {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: var(--vh-brand-grad) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -6px rgba(15, 80, 166, 0.48) !important;
+}
+
+body .header-logo svg,
+body.is-home-tab .header-logo svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* 3. Botão "+" central espelhado com o mesmo gradiente e sombra do ícone do topo */
+body[data-app-theme="azul"]:not(.melinda-theme) .mob-fab,
+body:not([data-app-theme]):not(.melinda-theme) .mob-fab {
+  background: var(--vh-brand-grad) !important;
+  box-shadow: 0 10px 22px -6px rgba(15, 80, 166, 0.52) !important;
+}
+
+/* Aba ativa do menu inferior em sintonia com o #235FD9 */
+body[data-app-theme="azul"]:not(.melinda-theme) .mob-btn.active,
+body:not([data-app-theme]):not(.melinda-theme) .mob-btn.active,
+body[data-app-theme="azul"]:not(.melinda-theme) .nav-btn.active {
+  background: rgba(35, 95, 217, 0.1) !important;
+  color: #235FD9 !important;
+}
+body[data-app-theme="azul"]:not(.melinda-theme) .mob-btn.active svg,
+body:not([data-app-theme]):not(.melinda-theme) .mob-btn.active svg {
+  stroke: #235FD9 !important;
+}
+
+/* Quando estiver na aba Melinda, botão "+" e aba ativa assumem o #F25C93 */
+body.melinda-theme[data-mel-theme="pink-sorbet"] .mob-fab,
+body.melinda-theme:not([data-mel-theme]) .mob-fab {
+  background: linear-gradient(145deg, #F25C93 0%, #d93f78 100%) !important;
+  box-shadow: 0 10px 22px -6px rgba(242, 92, 147, 0.48) !important;
+}
+body.melinda-theme[data-mel-theme="pink-sorbet"] .mob-btn.active,
+body.melinda-theme:not([data-mel-theme]) .mob-btn.active {
+  background: rgba(242, 92, 147, 0.13) !important;
+  color: #F25C93 !important;
+}
+body.melinda-theme[data-mel-theme="pink-sorbet"] .mob-btn.active svg,
+body.melinda-theme:not([data-mel-theme]) .mob-btn.active svg {
+  stroke: #F25C93 !important;
+}
+
+/* 4. Fundo Neo-Glass sobre a base #F2F2F2 com luz suave de #1E91D9 e #235FD9 */
+body:not(.dark-mode):not(.melinda-theme),
+body.is-home-tab:not(.dark-mode) {
+  background-color: #F2F2F2;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(35, 95, 217, 0.085) 0%, transparent 44%),
+    radial-gradient(circle at 88% 18%, rgba(30, 145, 217, 0.095) 0%, transparent 44%),
+    radial-gradient(circle at 50% 86%, rgba(30, 145, 217, 0.07) 0%, transparent 52%);
+  background-attachment: fixed;
+}
+
+/* 5. Alinhamento da nova paleta nos componentes do Card Hero e Bento Grid (modo claro) */
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-blue {
+  background: rgba(35, 95, 217, 0.11);
+  color: #235FD9;
+}
+body.is-home-tab:not(.dark-mode) .bento-visao-pill {
+  background: rgba(35, 95, 217, 0.11);
+  color: #235FD9;
+}
+body.is-home-tab:not(.dark-mode) .bento-visao-pill:active {
+  background: rgba(35, 95, 217, 0.18);
+}
+
+/* Rodapé translúcido do Hero com degradê sutil da nova família de azuis */
+body:not(.dark-mode) .bento-hero-foot-sec {
+  background: linear-gradient(
+    120deg,
+    rgba(35, 95, 217, 0.08) 0%,
+    rgba(242, 242, 242, 0.72) 50%,
+    rgba(30, 145, 217, 0.1) 100%
+  );
+}
+body:not(.dark-mode) .bento-foot-pill.is-accent,
+body:not(.dark-mode) .bento-hero-pct {
+  color: #235FD9;
+}
+body:not(.dark-mode) .bento-prog-fill.is-hero-foot {
+  background: linear-gradient(90deg, #0F50A6 0%, #235FD9 58%, #1E91D9 100%);
+}
+
+/* Saúde usando o acento #1E91D9 */
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-teal {
+  background: rgba(30, 145, 217, 0.12);
+  color: #1E91D9;
+}
+body.is-home-tab:not(.dark-mode) .bento-chip.is-accent {
+  background: rgba(30, 145, 217, 0.13);
+  color: #0F50A6;
+}
+
+/* Melinda usando o rosa oficial #F25C93 */
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-pink {
+  background: rgba(242, 92, 147, 0.13);
+  color: #F25C93;
+}
+body.is-home-tab:not(.dark-mode) .bento-chip.is-pink {
+  background: rgba(242, 92, 147, 0.13);
+  color: #d93f78;
+}
+.bento-mel-vac-row strong {
+  color: #F25C93;
+}
+.bento-prog-track.is-pink {
+  background: rgba(242, 92, 147, 0.15);
+}
+.bento-prog-fill.is-pink {
+  background: linear-gradient(90deg, #F25C93 0%, #ff7aa8 100%);
+}
+
+/* Pílulas neutras usando #F2F2F2 */
+body.is-home-tab:not(.dark-mode) .bento-chip:not(.is-accent):not(.is-pink),
+body.is-home-tab:not(.dark-mode) .bento-note-chk {
+  background: #F2F2F2;
+  color: #475569;
+}
