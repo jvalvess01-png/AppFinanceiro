@@ -904,14 +904,19 @@ function fecharMenuLateral() {
 }
 
 function atualizarCorBarraStatus() {
-  if (document.body.classList.contains('vh-splash-active')) {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#041842');
-    return;
-  } 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
+  if (document.body.classList.contains('vh-splash-active')) {
+    meta.setAttribute('content', '#041842');
+    return;
+  }
   const dark = document.body.classList.contains('dark-mode');
-  meta.setAttribute('content', dark ? '#0b1316' : '#ffffff');
+  const isMelinda = document.body.classList.contains('melinda-theme');
+  if (isMelinda) {
+    meta.setAttribute('content', dark ? '#1f0b16' : '#330A21');
+    return;
+  }
+  meta.setAttribute('content', dark ? '#0b1120' : '#eef2f8');
 }
 
 function aplicarPreferenciasVisuais() {
