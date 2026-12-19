@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MÓDULO FINANÇAS: VISÃO GERAL, GRÁFICOS, REGISTROS & MODO DISCRETO
+   MÓDULO FINANÇAS: VISÃO GERAL, GRÁFICOS, REGISTROS & MODO DISCRETO (NEO-GLASS)
    ========================================================================== */
 
 function renderizarVisaoGeral() {
@@ -50,7 +50,8 @@ function renderizarVisaoGeral() {
   const totalCatGeral = catsOrdenadas.reduce((s, c) => s + c[1], 0);
 
   const csApp = getComputedStyle(document.body);
-  const corTemaPrim = csApp.getPropertyValue('--primary').trim() || '#007E94';
+  const corTemaPrim = csApp.getPropertyValue('--primary').trim() || '#235FD9';
+  const corTemaAccent = csApp.getPropertyValue('--primary-accent').trim() || '#1E91D9';
 
   const iconeCategoria = (nome) => {
     const n = normalizarTexto(nome);
@@ -69,7 +70,7 @@ function renderizarVisaoGeral() {
     bdEl.innerHTML = catsOrdenadas.map(([nome, valor], idx) => {
       const pctBarra = maiorCat > 0 ? Math.max(6, Math.round((valor / maiorCat) * 100)) : 0;
       const pctTotal = totalCatGeral > 0 ? Math.round((valor / totalCatGeral) * 100) : 0;
-      const opacidadeBarra = idx === 0 ? 1 : 0.58;
+      const opacidadeBarra = idx === 0 ? 1 : 0.62;
       return `
         <div class="cat-bd-row">
           <div class="cat-bd-icon">
@@ -103,7 +104,7 @@ function renderizarVisaoGeral() {
     instanciaAtual: chartAgua,
     despesas: despesasFiltradas,
     palavraChave: 'agua',
-    corPadrao: corTemaPrim,
+    corPadrao: corTemaAccent,
     mediaLabelId: 'media-agua-label',
     mostrarAnoNoEixo: filtroAno === 'todos'
   });
@@ -120,6 +121,14 @@ function renderizarBateriaStatus(pagas, pendentes) {
   const btnEl = $('hero-status-pill');
   const textEl = $('hero-status-text');
   const valEl = $('hero-status-val');
+  const progEl = $('fh-prog-fill');
+
+  if (progEl) {
+    requestAnimationFrame(() => {
+      progEl.style.width = `${total > 0 ? pctPago : 0}%`;
+    });
+  }
+
   if (!btnEl || !textEl || !valEl) return;
 
   btnEl.classList.remove('is-empty', 'is-all-paid');
@@ -181,8 +190,8 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
   });
 
   const dark = document.body.classList.contains('dark-mode');
-  const corSuave = hexParaRgba(corPadrao, dark ? 0.42 : 0.34);
-  const corMedia = dark ? 'rgba(226, 238, 242, 0.42)' : 'rgba(66, 93, 101, 0.42)';
+  const corSuave = hexParaRgba(corPadrao, dark ? 0.42 : 0.32);
+  const corMedia = dark ? 'rgba(226, 238, 242, 0.38)' : 'rgba(71, 85, 105, 0.36)';
   const coresBarras = valores.map((_, idx) => (idx === valores.length - 1 ? corPadrao : corSuave));
   const linhaMedia = valores.map(() => media);
 
@@ -211,8 +220,8 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
           data: valores,
           backgroundColor: coresBarras,
           hoverBackgroundColor: coresBarras,
-          borderRadius: { topLeft: 6, topRight: 6 },
-          maxBarThickness: 40,
+          borderRadius: { topLeft: 8, topRight: 8 },
+          maxBarThickness: 38,
           order: 2
         }
       ]
@@ -226,9 +235,11 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
         legend: { display: false },
         tooltip: {
           backgroundColor: '#0f172a',
-          cornerRadius: 10,
+          cornerRadius: 12,
           padding: 10,
           displayColors: false,
+          titleFont: { family: 'Outfit', size: 12, weight: '500' },
+          bodyFont: { family: 'Outfit', size: 13, weight: '600' },
           filter: (item) => item.dataset.type === 'bar',
           callbacks: {
             title: (items) => {
@@ -243,18 +254,18 @@ function criarGraficoConsumo({ canvasId, instanciaAtual, despesas, palavraChave,
       scales: {
         y: {
           beginAtZero: true,
-          grid: { color: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(12, 35, 41, 0.06)' },
+          grid: { color: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(15, 23, 42, 0.05)' },
           ticks: {
-            color: dark ? '#9fb5bd' : '#6f8890',
-            font: { family: 'Inter', size: 11 },
+            color: dark ? '#9fb5bd' : '#64748b',
+            font: { family: 'Outfit', size: 11 },
             callback: (val) => val
           }
         },
         x: {
           grid: { display: false },
           ticks: {
-            color: dark ? '#9fb5bd' : '#6f8890',
-            font: { family: 'Inter', size: 11 }
+            color: dark ? '#9fb5bd' : '#64748b',
+            font: { family: 'Outfit', size: 11 }
           }
         }
       }
