@@ -1018,7 +1018,7 @@
           <button type="button" class="modal-icon-btn danger hidden" id="btn-excluir-saude-modal" onclick="excluirSaudeDoModal()" title="Excluir registro" aria-label="Excluir">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </button>
-          <button type="button" class="modal-icon-btn" onclick="fecharModal('modal-saude')" title="Fechar" aria-label="Fechar">
+          <button type="button" class="modal-icon-btn" onclick="tentarFecharModalSaude()" title="Fechar" aria-label="Fechar">
             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -1036,19 +1036,9 @@
         </div>
       </div>
 
-      <!-- Paciente em 1 toque -->
+      <!-- Paciente em 1 toque (pílulas + criação inline) -->
       <div class="field-group">
-        <div class="saude-pessoa-pills" id="saude-pessoa-pills">
-          <button type="button" class="saude-pessoa-pill active" data-pessoa="João" onclick="selecionarPessoaSaudeModal('João')">João</button>
-          <button type="button" class="saude-pessoa-pill" data-pessoa="Ana B." onclick="selecionarPessoaSaudeModal('Ana B.')">Ana B.</button>
-          <button type="button" class="saude-pessoa-pill" data-pessoa="Melinda" onclick="selecionarPessoaSaudeModal('Melinda')">Melinda</button>
-          <button type="button" class="saude-pessoa-add-btn" data-pessoa="Outros" onclick="selecionarPessoaSaudeModal('Outros')" title="Outro paciente" aria-label="Outro paciente">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </button>
-        </div>
-        <div class="hidden" id="wrap-saude-pessoa-texto" style="margin-top: 8px;">
-          <input type="text" id="saude-pessoa-texto" class="soft-input" placeholder="Digite o nome do paciente..." />
-        </div>
+        <div class="saude-pessoa-pills" id="saude-pessoa-pills"></div>
       </div>
 
       <!-- Bloco 1: Compromisso (Nome + Data e Horário) -->
@@ -2314,7 +2304,22 @@
         <button type="button" class="btn confirm-btn-danger" onclick="confirmarDescartarNota()">Descartar</button>
       </div>
     </div>
-  </div>  
+  </div>
+
+  <!-- MODAL: CONFIRMAR DESCARTE DE REGISTRO DE SAÚDE -->
+  <div id="modal-descartar-saude" class="modal-overlay pin-dialog-overlay" onclick="if(event.target===this) fecharModalDescartarSaude()">
+    <div class="pin-dialog-box">
+      <div class="pin-dialog-icon is-warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <h3 class="pin-dialog-title" id="descartar-saude-titulo">Descartar registro?</h3>
+      <p class="pin-dialog-msg" id="descartar-saude-msg">Os dados preenchidos ainda não foram salvos e serão perdidos.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModalDescartarSaude()">Continuar</button>
+        <button type="button" class="btn confirm-btn-danger" onclick="confirmarDescartarSaude()">Descartar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: AÇÕES RÁPIDAS DO INÍCIO (QUICK ACTION SHEET) -->
   <div id="modal-inicio-acoes" class="modal-overlay" onclick="if(event.target===this) fecharModal('modal-inicio-acoes')">
