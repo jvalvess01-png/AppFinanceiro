@@ -354,3 +354,4 @@
       staggerCardsSelector: '.bento-greeting-block, #inicio-bento-root .bento-card'
     });
   });
+})();
