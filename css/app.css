@@ -10298,3 +10298,373 @@ body.is-home-tab:not(.dark-mode) .bento-card {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   TELA INICIAL VITTAHUB NEO-GLASS (REPLICA FIEL DO MOCKUP OPÇÃO B)
+   ========================================================================== */
+
+/* 1. Atmosfera de fundo claro fosco apenas na aba Início */
+body.is-home-tab:not(.dark-mode) {
+  background-color: #eef2f8;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(219, 234, 254, 0.72) 0%, transparent 44%),
+    radial-gradient(circle at 88% 18%, rgba(233, 226, 255, 0.56) 0%, transparent 42%),
+    radial-gradient(circle at 50% 82%, rgba(224, 242, 254, 0.55) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* 2. Cabeçalho da aba Início: Squircle Azul + VittaHub + Pílula Data + Olho Branco */
+body.is-home-tab .header-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, #1b47a8 0%, #0e3282 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -8px rgba(14, 50, 130, 0.55);
+}
+body.is-home-tab .header-logo svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+body.is-home-tab .vh-header-brand {
+  font-size: 1.16rem;
+  color: #0b1220;
+}
+body.is-home-tab .vh-header-brand span {
+  color: #475569;
+  font-weight: 400;
+}
+body.is-home-tab.dark-mode .vh-header-brand {
+  color: var(--text-main);
+}
+body.is-home-tab.dark-mode .vh-header-brand span {
+  color: var(--text-sec);
+}
+
+.header-home-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16);
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.header-home-date.hidden {
+  display: none !important;
+}
+
+body.is-home-tab:not(.dark-mode) #btn-privacy-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  color: #1e293b !important;
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16);
+}
+
+body.is-home-tab.dark-mode .header-home-date,
+body.is-home-tab.dark-mode #btn-privacy-toggle {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-main) !important;
+  border-radius: 999px !important;
+}
+
+/* 3. Saudação editorial FORA do Card Hero */
+.inicio-bento-root {
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+.bento-greeting-block {
+  padding: 4px 2px 2px;
+}
+
+.bento-greeting-title {
+  margin: 0;
+  font-size: 1.62rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+  color: #0b1220;
+}
+body.dark-mode .bento-greeting-title {
+  color: var(--text-main);
+}
+
+.bento-greeting-sub {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #64748b;
+  letter-spacing: -0.005em;
+}
+body.dark-mode .bento-greeting-sub {
+  color: var(--text-muted);
+}
+
+/* 4. Card Hero de Finanças (Branco + Rodapé Translúcido Pastel) */
+.bento-hero.bento-hero-fin {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0b1220 !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 16px 34px -20px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.bento-hero.bento-hero-fin:active {
+  transform: scale(0.982);
+}
+
+.bento-hero-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.bento-hero-top-sec {
+  padding: 18px 18px 16px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bento-hero-fin .bento-card-kicker {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.bento-visao-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 11px 6px 13px;
+  border-radius: 999px;
+  border: none;
+  background: #e8f0fe;
+  color: #1d4ed8;
+  font-family: var(--font-main);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+.bento-visao-pill:active {
+  transform: scale(0.94);
+  background: #dbeafe;
+}
+.bento-visao-pill svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bento-hero-val {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.92rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: #0b1220;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.bento-minus-sign {
+  color: #e11d48;
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.bento-hero-fin .bento-fin-subval {
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 3px;
+}
+
+/* Rodapé translúcido do Card Hero com leve gradiente pastel */
+.bento-hero-foot-sec {
+  padding: 13px 18px 16px;
+  background: linear-gradient(
+    120deg,
+    rgba(222, 234, 252, 0.72) 0%,
+    rgba(235, 232, 252, 0.52) 52%,
+    rgba(216, 243, 250, 0.7) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.bento-hero-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bento-hero-foot-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bento-foot-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  color: #334155;
+  font-family: var(--font-main);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+.bento-foot-pill:active {
+  transform: scale(0.95);
+  background: #ffffff;
+}
+.bento-foot-pill.is-accent {
+  color: #1d4ed8;
+}
+.bento-foot-pill.is-ok {
+  color: #059669;
+}
+.bento-foot-pill.is-static {
+  cursor: default;
+}
+
+.bento-hero-pct {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bento-prog-track.is-hero-foot {
+  flex: none;
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.76);
+}
+.bento-prog-fill.is-hero-foot {
+  background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+}
+
+/* 5. Refinamento dos 4 Cards do Grid 2x2 (Neo-Glass) */
+body.is-home-tab:not(.dark-mode) .bento-card {
+  border-radius: 24px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.bento-grid-2 .bento-card {
+  min-height: 152px;
+}
+
+body.is-home-tab:not(.dark-mode) .bento-icon-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-blue  { background: #e8f0fe; color: #1d4ed8; }
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-teal  { background: #e0f2fe; color: #0284c7; }
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-pink  { background: #fce7f3; color: #db2777; }
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-amber { background: #fef3c7; color: #d97706; }
+body.is-home-tab:not(.dark-mode) .bento-icon-badge.is-green { background: #dcfce7; color: #16a34a; }
+
+body.is-home-tab:not(.dark-mode) .bento-chip {
+  background: #eef2f7;
+  color: #475569;
+  padding: 4px 10px;
+  font-size: 0.71rem;
+}
+body.is-home-tab:not(.dark-mode) .bento-chip.is-accent {
+  background: #e2ecfe;
+  color: #1d4ed8;
+}
+body.is-home-tab:not(.dark-mode) .bento-chip.is-pink {
+  background: #fce7f3;
+  color: #be185d;
+}
+
+body.is-home-tab:not(.dark-mode) .bento-note-chk {
+  background: #f1f5f9;
+  color: #334155;
+  padding: 5px 10px;
+  font-size: 0.73rem;
+}
+
+/* 6. Suporte completo ao Modo Escuro para o novo Card Hero Neo-Glass */
+body.dark-mode .bento-hero.bento-hero-fin {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.55) !important;
+}
+body.dark-mode .bento-hero-top-sec {
+  background: var(--surface);
+}
+body.dark-mode .bento-hero-fin .bento-card-kicker,
+body.dark-mode .bento-hero-fin .bento-fin-subval {
+  color: var(--text-sec);
+}
+body.dark-mode .bento-hero-val {
+  color: var(--text-main);
+}
+body.dark-mode .bento-visao-pill {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+body.dark-mode .bento-hero-foot-sec {
+  background: linear-gradient(120deg, rgba(30, 58, 138, 0.24) 0%, rgba(55, 48, 163, 0.18) 55%, rgba(14, 116, 144, 0.22) 100%);
+  border-top-color: var(--border);
+}
+body.dark-mode .bento-foot-pill {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-sec);
+}
+body.dark-mode .bento-foot-pill.is-accent,
+body.dark-mode .bento-hero-pct {
+  color: #60a5fa;
+}
+body.dark-mode .bento-prog-track.is-hero-foot {
+  background: rgba(255, 255, 255, 0.12);
+}
