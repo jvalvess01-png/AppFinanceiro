@@ -782,39 +782,27 @@ function formatarDataHumanaSaude(dataStr) {
   return `${diasSem[dt.getDay()]}, ${dd} ${meses[p.m - 1]}${anoSuffix}`;
 }
 
-async function abrirModalDetalhesSaude(id) {
+let _saudeDetReqId = 0;
+
+function abrirModalDetalhesSaude(id) {
   const s = historicoSaude.find((item) => item.id === id);
   if (!s) return;
 
+  const reqId = ++_saudeDetReqId;
   const anexos = Array.isArray(s.anexos) ? s.anexos : [];
   const mapsUrl = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
   const countdown = !s.concluido ? rotuloContagemSaude(s.data) : '';
   const dataHumana = `${formatarDataHumanaSaude(s.data)}${s.hora ? ` • ${escHtml(s.hora)}` : ''}`;
 
-  let anexosHtml = '';
-  if (anexos.length > 0) {
-    const urls = await Promise.all(anexos.map((p) => obterSignedUrl(p)));
-    anexosHtml = `
+  const anexosPlaceholderHtml = anexos.length > 0
+    ? `
       <div class="saude-det-att-block">
         <div class="saude-det-kicker">Anexos (${anexos.length})</div>
-        <div class="attachments-strip">
-          ${anexos.map((p, idx) => {
-            if (!urls[idx]) return '';
-            if (isPdfPath(p)) {
-              return `
-                <a class="att-pdf-tile" href="${urls[idx]}" target="_blank" rel="noopener" title="Abrir PDF">
-                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                  <span>PDF</span>
-                </a>`;
-            }
-            return `
-              <div class="att-thumb" onclick="abrirLightboxPorPath('${escHtml(p)}')" title="Toque para ampliar">
-                <img src="${urls[idx]}" alt="Anexo" />
-              </div>`;
-          }).join('')}
+        <div class="attachments-strip" id="saude-det-att-strip">
+          ${anexos.map(() => '<div class="att-thumb skeleton"></div>').join('')}
         </div>
-      </div>`;
-  }
+      </div>`
+    : '';
 
   const ctaCls = s.concluido ? 'is-reopen' : 'is-complete';
   const ctaIcon = s.concluido
@@ -891,7 +879,7 @@ async function abrirModalDetalhesSaude(id) {
         <div class="saude-det-obs-text">${escHtml(s.obs)}</div>
       </div>` : ''}
 
-    ${anexosHtml}
+    ${anexosPlaceholderHtml}
 
     <button type="button" class="saude-det-cta-btn ${ctaCls}" onclick="fecharModal('modal-saude-detalhes'); alternarConcluidoSaude('${s.id}', ${!s.concluido})">
       ${ctaIcon}
@@ -900,6 +888,28 @@ async function abrirModalDetalhesSaude(id) {
   `;
 
   $('modal-saude-detalhes').classList.add('active');
+
+  if (anexos.length > 0) {
+    Promise.all(anexos.map((p) => obterSignedUrl(p))).then((urls) => {
+      if (reqId !== _saudeDetReqId) return;
+      const strip = $('saude-det-att-strip');
+      if (!strip) return;
+      strip.innerHTML = anexos.map((p, idx) => {
+        if (!urls[idx]) return '';
+        if (isPdfPath(p)) {
+          return `
+            <a class="att-pdf-tile" href="${urls[idx]}" target="_blank" rel="noopener" title="Abrir PDF">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <span>PDF</span>
+            </a>`;
+        }
+        return `
+          <div class="att-thumb is-loading-img" onclick="abrirLightboxPorPath('${escHtml(p)}')" title="Toque para ampliar">
+            <img src="${urls[idx]}" alt="Anexo" onload="this.classList.add('is-loaded'); this.parentElement?.classList.remove('is-loading-img')" />
+          </div>`;
+      }).join('');
+    });
+  }
 }
 
 async function obterSignedUrl(path) {
