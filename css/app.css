@@ -11360,3 +11360,134 @@ body.dark-mode .finance-hero-card .fh-dot {
 body.dark-mode .finance-hero-card .fh-dot.active {
   background: #60a5fa !important;
 }
+
+/* ==========================================================================
+   FINANÇAS NEO-GLASS — POLIMENTO FINAL (STATUS PILL, GLASS HEADER & CARDS)
+   ========================================================================== */
+
+/* 1. Topo com vidro fosco dinâmico apenas ao rolar a tela */
+body #hero-banner {
+  transition: background-color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+body:not(.dark-mode):not(.melinda-theme) #hero-banner.is-scrolled {
+  background: rgba(242, 242, 242, 0.82) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.dark-mode:not(.melinda-theme) #hero-banner.is-scrolled {
+  background: rgba(11, 17, 32, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 2. Corrige texto invisível na pílula de status do Hero (89% pago / 19% pago) */
+.finance-hero-card .fh-status-line .fh-status-text,
+.finance-hero-card .fh-status-line .fh-status-val {
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+/* 3. Sinal negativo vermelho + chip "Saldo negativo" no Hero de Finanças */
+.fh-minus-sign {
+  color: #e11d48 !important;
+  font-weight: 500;
+}
+
+.finance-hero-card .hero-period-chip.is-negative {
+  background: rgba(225, 29, 72, 0.11) !important;
+  color: #e11d48 !important;
+}
+body.dark-mode .finance-hero-card .hero-period-chip.is-negative {
+  background: rgba(244, 63, 94, 0.18) !important;
+  color: #fb7185 !important;
+}
+
+/* 4. Superfície de Card Neo-Glass garantida em Despesas por Categoria e Registros */
+body:not(.dark-mode) #aba-financas .card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 24px !important;
+  padding: 18px !important;
+  box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+body.dark-mode #aba-financas .card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 24px !important;
+  padding: 18px !important;
+}
+
+/* 5. Remove "card dentro de card" no carrossel de Energia / Água */
+#aba-financas .consumo-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+
+body:not(.dark-mode) #aba-financas .consumo-slide {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 24px !important;
+  padding: 18px !important;
+  box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+body.dark-mode #aba-financas .consumo-slide {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 24px !important;
+  padding: 18px !important;
+}
+
+/* 6. Unifica o seletor deslizante (swap-indicator) em Visão|Registros e Energia|Água */
+body:not(.dark-mode) #aba-financas .financas-sub-tabs,
+body:not(.dark-mode) #aba-financas .consumo-tabs {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-radius: 16px !important;
+  padding: 4px !important;
+  box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.1) !important;
+}
+
+body:not(.dark-mode) #aba-financas .financas-sub-tabs .swap-indicator,
+body:not(.dark-mode) #aba-financas .consumo-tabs .swap-indicator {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
+}
+
+body:not(.dark-mode) #aba-financas .financas-sub-tabs .sub-tab-btn,
+body:not(.dark-mode) #aba-financas .consumo-tabs .consumo-tab-btn {
+  color: #64748b !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) #aba-financas .financas-sub-tabs .sub-tab-btn.active,
+body:not(.dark-mode) #aba-financas .consumo-tabs .consumo-tab-btn.active {
+  color: #235FD9 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) #aba-financas .financas-sub-tabs:not(.has-swap-ready) .sub-tab-btn.active,
+body:not(.dark-mode) #aba-financas .consumo-tabs:not(.has-swap-ready) .consumo-tab-btn.active {
+  background: #ffffff !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12) !important;
+}
