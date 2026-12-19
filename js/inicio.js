@@ -258,6 +258,9 @@ function renderizarInicio() {
       </div>
     </div>
 
+    <!-- Divisória acima do Bento Grid -->
+    <div class="bento-section-divider">Visão geral</div>
+
     <!-- Linha 1 do Grid 2x2: Saúde + Melinda -->
     <div class="bento-grid-2">
       <!-- Card Saúde -->
