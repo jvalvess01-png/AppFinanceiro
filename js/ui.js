@@ -916,7 +916,7 @@ function atualizarCorBarraStatus() {
     meta.setAttribute('content', dark ? '#1f0b16' : '#330A21');
     return;
   }
-  meta.setAttribute('content', dark ? '#0b1120' : '#eef2f8');
+  meta.setAttribute('content', dark ? '#0b1120' : '#F2F2F2');
 }
 
 function aplicarPreferenciasVisuais() {
