@@ -43,6 +43,7 @@ function renderizarVisaoGeral() {
       caju: totalCaju,
       liquido: liquidoTotal
     });
+    atualizarEstadoLiquidoHero(liquidoTotal); 
   }
 
   const pagas = despesasFiltradas.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
@@ -315,6 +316,7 @@ function renderizarRegistrosMes() {
       caju: totalCaju,
       liquido: liquido
     });
+    atualizarEstadoLiquidoHero(liquido); 
   }
 
   const pagasMes = despesasMes.filter((d) => d.status === 'PAGO').reduce((s, d) => s + Number(d.valor || 0), 0);
