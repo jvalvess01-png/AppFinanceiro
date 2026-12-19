@@ -11030,3 +11030,333 @@ body.is-home-tab:not(.dark-mode) .bento-note-chk {
   background: #F2F2F2;
   color: #475569;
 }
+
+/* ==========================================================================
+   ABA FINANÇAS — VITTAHUB NEO-GLASS (HERO TRANSLÚCIDO, VISÃO E REGISTROS)
+   ========================================================================== */
+
+/* 1. Botões do topo unificados com a tela Início (olho + seletor de ano/mês) */
+body:not(.dark-mode):not(.melinda-theme) #btn-privacy-toggle,
+body:not(.dark-mode):not(.melinda-theme) .hero-year-btn,
+body:not(.dark-mode):not(.melinda-theme) #wrap-seletor-mes {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  color: #1e293b !important;
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+body:not(.dark-mode):not(.melinda-theme) #btn-privacy-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+}
+body:not(.dark-mode):not(.melinda-theme) .hero-year-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px !important;
+  color: #235FD9 !important;
+}
+body:not(.dark-mode):not(.melinda-theme) .hero-year-btn svg {
+  stroke: #235FD9 !important;
+}
+
+body.dark-mode:not(.melinda-theme) #btn-privacy-toggle,
+body.dark-mode:not(.melinda-theme) .hero-year-btn {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-main) !important;
+  border-radius: 999px !important;
+}
+
+/* 2. Card Hero de Finanças no padrão Neo-Glass (Branco + Rodapé Translúcido) */
+.finance-hero-card {
+  padding: 0 !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0b1220 !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 16px 34px -20px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+}
+
+.finance-hero-card::before {
+  display: none !important;
+}
+
+.finance-hero-card .fh-slide {
+  padding: 18px 18px 16px !important;
+  background: #ffffff;
+}
+
+.finance-hero-card .fh-kicker {
+  color: #64748b !important;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.finance-hero-card .hero-period-chip {
+  background: rgba(35, 95, 217, 0.1) !important;
+  border: none !important;
+  color: #235FD9 !important;
+  font-size: 0.73rem;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.finance-hero-card .fh-main-val {
+  color: #0b1220 !important;
+  font-size: 2.02rem;
+  letter-spacing: -0.035em;
+  margin-top: 6px;
+}
+
+.finance-hero-card .fh-sub-box {
+  margin-top: 14px !important;
+  padding: 12px 14px !important;
+  border-radius: 16px !important;
+  background: #F2F2F2 !important;
+  border: 1px solid rgba(15, 23, 42, 0.04) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.finance-hero-card .fh-sub-label {
+  color: #334155 !important;
+  font-weight: 500;
+}
+.finance-hero-card .fh-sub-label.is-caju {
+  color: #235FD9 !important;
+}
+.finance-hero-card .fh-sub-hint {
+  color: #64748b !important;
+}
+.finance-hero-card .fh-sub-val {
+  color: #0b1220 !important;
+}
+.finance-hero-card .fh-sub-val.caju {
+  color: #235FD9 !important;
+}
+
+/* Rodapé translúcido do Hero de Finanças + barra fina animada */
+.fh-glass-footer {
+  padding: 12px 18px 16px;
+  background: linear-gradient(
+    120deg,
+    rgba(35, 95, 217, 0.08) 0%,
+    rgba(242, 242, 242, 0.72) 50%,
+    rgba(30, 145, 217, 0.1) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fh-glass-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.finance-hero-card .fh-status-wrap {
+  margin: 0 !important;
+}
+
+.finance-hero-card .fh-status-line {
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  color: #235FD9 !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.finance-hero-card .fh-status-line.is-all-paid {
+  color: #059669 !important;
+}
+.finance-hero-card .fh-status-line.is-empty {
+  color: #64748b !important;
+}
+.finance-hero-card .fh-status-line:active {
+  transform: scale(0.95);
+  background: #ffffff !important;
+}
+
+.finance-hero-card .fh-dots {
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: flex-end;
+}
+.finance-hero-card .fh-dot {
+  background: rgba(15, 80, 166, 0.22) !important;
+}
+.finance-hero-card .fh-dot.active {
+  background: #235FD9 !important;
+}
+
+.fh-prog-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  overflow: hidden;
+}
+.fh-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0F50A6 0%, #235FD9 58%, #1E91D9 100%);
+  transition: width 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3. Segmented Control (Visão | Registros) em Neo-Glass */
+body:not(.dark-mode) .financas-sub-tabs {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.1);
+}
+body:not(.dark-mode) .financas-sub-tabs .sub-tab-btn {
+  border-radius: 12px;
+  color: #64748b;
+}
+body:not(.dark-mode) .financas-sub-tabs .sub-tab-btn.active {
+  background: #ffffff;
+  color: #235FD9;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+}
+
+/* 4. Cards Translúcidos na aba Finanças (Categorias, Carrossel e Registros) */
+body:not(.dark-mode) #aba-financas .card,
+body:not(.dark-mode) #aba-financas .consumo-section {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 24px;
+  box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+body:not(.dark-mode) #aba-financas .consumo-section {
+  padding: 18px;
+}
+
+body:not(.dark-mode) #aba-financas .consumo-tabs {
+  background: #F2F2F2;
+  border-radius: 12px;
+  padding: 3px;
+}
+body:not(.dark-mode) #aba-financas .consumo-tab-btn.active {
+  background: #ffffff;
+  color: #235FD9;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.1);
+}
+
+/* Ícones e barras de Despesas por Categoria */
+body:not(.dark-mode) .cat-bd-icon {
+  background: rgba(35, 95, 217, 0.09);
+  color: #235FD9;
+  border-radius: 12px;
+}
+body:not(.dark-mode) .cat-bd-track {
+  background: #F2F2F2;
+  height: 6px;
+  border-radius: 999px;
+}
+.cat-bd-fill {
+  border-radius: 999px;
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 5. Aba Registros: Pílula de mês + Lista limpa (texto + check à direita) */
+body:not(.dark-mode) #aba-financas .month-nav-pill {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.14);
+}
+
+body:not(.dark-mode) #aba-financas .expense-item {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+body:not(.dark-mode) #aba-financas .expense-item:last-child {
+  border-bottom: none;
+}
+
+body:not(.dark-mode) #aba-financas .pay-circle-btn {
+  border-color: rgba(35, 95, 217, 0.32);
+  color: #235FD9;
+  background: rgba(35, 95, 217, 0.06);
+  transition: transform 0.14s var(--ease), background 0.16s ease;
+}
+body:not(.dark-mode) #aba-financas .pay-circle-btn:active {
+  transform: scale(0.9);
+  background: rgba(35, 95, 217, 0.16);
+}
+body:not(.dark-mode) #aba-financas .pay-circle-done {
+  background: rgba(16, 185, 129, 0.13);
+  color: #059669;
+}
+
+/* 6. Modo Escuro consistente para o Hero e Cards de Finanças */
+body.dark-mode .finance-hero-card {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.55) !important;
+}
+body.dark-mode .finance-hero-card .fh-slide {
+  background: var(--surface);
+}
+body.dark-mode .finance-hero-card .fh-kicker,
+body.dark-mode .finance-hero-card .fh-sub-hint {
+  color: var(--text-muted) !important;
+}
+body.dark-mode .finance-hero-card .fh-main-val,
+body.dark-mode .finance-hero-card .fh-sub-val {
+  color: var(--text-main) !important;
+}
+body.dark-mode .finance-hero-card .fh-sub-label {
+  color: var(--text-sec) !important;
+}
+body.dark-mode .finance-hero-card .fh-sub-box {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+body.dark-mode .finance-hero-card .hero-period-chip {
+  background: var(--primary-soft) !important;
+  color: #60a5fa !important;
+}
+body.dark-mode .fh-glass-footer {
+  background: linear-gradient(120deg, rgba(35, 95, 217, 0.18) 0%, rgba(15, 23, 42, 0.45) 55%, rgba(30, 145, 217, 0.16) 100%);
+  border-top-color: var(--border);
+}
+body.dark-mode .finance-hero-card .fh-status-line {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #60a5fa !important;
+}
+body.dark-mode .finance-hero-card .fh-status-line.is-all-paid {
+  color: #34d399 !important;
+}
+body.dark-mode .fh-prog-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+body.dark-mode .finance-hero-card .fh-dot {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+body.dark-mode .finance-hero-card .fh-dot.active {
+  background: #60a5fa !important;
+}
