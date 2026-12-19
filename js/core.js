@@ -501,6 +501,7 @@ function atualizarIndicadoresCalendario() {
 function atualizarControlesHeader() {
   const emInicio = abaAtual === 'inicio';
   document.body.classList.toggle('is-home-tab', emInicio); 
+  $('header-home-date')?.classList.toggle('hidden', !emInicio); 
   const emFinancas = abaAtual === 'financas';
   const emVisaoGeral = emFinancas && subAbaFinancas === 'visao';
 
