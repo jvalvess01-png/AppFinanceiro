@@ -827,11 +827,11 @@ async function abrirModalDetalhesSaude(id) {
       <div style="min-width:0;">
         <h2 class="detail-title saude-det-title">${escHtml(s.titulo)}</h2>
         <div class="saude-det-pills">
-          <span class="saude-det-pill">${escHtml(s.pessoa)}</span>
+          <span class="saude-det-pill ${s.pessoa === 'Melinda' ? 'is-melinda' : ''}">${escHtml(s.pessoa)}</span>
           <span class="saude-det-pill">${escHtml(s.tipo)}</span>
           ${s.concluido
             ? '<span class="saude-det-pill is-done">Realizada</span>'
-            : (countdown ? `<span class="saude-det-pill is-urgent">${escHtml(countdown)}</span>` : '')}
+            : (countdown ? `<span class="saude-det-pill is-urgent ${s.pessoa === 'Melinda' ? 'is-melinda' : ''}">${escHtml(countdown)}</span>` : '')}
         </div>
       </div>
       <div class="modal-header-actions">
