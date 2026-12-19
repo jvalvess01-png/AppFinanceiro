@@ -350,8 +350,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initVittaHubSplash({
       heroCardSelector: '.bento-hero',
-      heroContentSelector: '.bento-hero-content',
-      staggerCardsSelector: '#inicio-bento-root .bento-card'
+      heroContentSelector: '.bento-hero-inner',
+      staggerCardsSelector: '.bento-greeting-block, #inicio-bento-root .bento-card'
     });
   });
-})();
