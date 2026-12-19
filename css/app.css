@@ -12251,3 +12251,200 @@ body:not(.dark-mode) #modal-select-picker .sp-custom-wrap .soft-input {
 body.keyboard-open #modal-select-picker .sp-list {
   max-height: 25vh !important;
 }
+
+/* ==========================================================================
+   SAÚDE: PÍLULA INLINE DE PACIENTE + MICROANIMAÇÕES + TOAST & DIÁLOGOS NEO-GLASS
+   ========================================================================== */
+
+/* 1. Pílula inline de novo paciente no modal Saúde (padrão Anotações) */
+.saude-pessoa-inline-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1.5px #235FD9, 0 4px 14px -8px rgba(35, 95, 217, 0.28);
+  animation: saudePillPopIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+body.dark-mode .saude-pessoa-inline-wrap {
+  background: rgba(30, 41, 59, 0.92);
+  box-shadow: inset 0 0 0 1.5px #60a5fa;
+}
+
+.saude-pessoa-inline-input {
+  width: 108px;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+.saude-pessoa-inline-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+.saude-pessoa-inline-wrap .tag-inline-ok {
+  background: var(--vh-brand-grad);
+}
+
+/* Pílula de paciente customizado (toque para remover em 1 clique) */
+.saude-pessoa-pill.is-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 11px;
+}
+.saude-pessoa-pill.is-pop-in {
+  animation: saudePillPopIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.saude-custom-x {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+
+@keyframes saudePillPopIn {
+  0%   { opacity: 0; transform: scale(0.84); }
+  70%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 2. Micro-shake horizontal no campo obrigatório vazio (sem overshoot) */
+@keyframes saudeFieldShake {
+  0%, 100% { transform: translateX(0); }
+  22%      { transform: translateX(-8px); }
+  46%      { transform: translateX(7px); }
+  70%      { transform: translateX(-5px); }
+  88%      { transform: translateX(3px); }
+}
+.saude-group-row.is-field-error,
+.saude-split-cell.is-field-error {
+  animation: saudeFieldShake 0.38s ease-in-out both;
+  background: rgba(225, 29, 72, 0.06) !important;
+}
+.saude-group-row.is-field-error .saude-row-icon {
+  color: #e11d48 !important;
+}
+
+/* 3. Entrada suave no novo agendamento salvo + micro-pulse no CTA de Detalhes */
+@keyframes saudeRowJustSaved {
+  0%   { opacity: 0; transform: translateY(-8px); background: rgba(35, 95, 217, 0.08); border-radius: 14px; }
+  65%  { opacity: 1; transform: translateY(0); background: rgba(35, 95, 217, 0.06); border-radius: 14px; }
+  100% { opacity: 1; transform: translateY(0); background: transparent; border-radius: 0; }
+}
+#aba-saude .health-row.is-just-saved {
+  animation: saudeRowJustSaved 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes saudeCtaPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(0.95); }
+  100% { transform: scale(1.01); }
+}
+.saude-det-cta-btn.is-cta-pop {
+  animation: saudeCtaPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 4. Abertura limpa dos Bottom Sheets (elimina efeito fantasma no 1º instante) */
+.modal-overlay {
+  transition: opacity 0.18s ease, visibility 0.18s ease !important;
+}
+.modal-box {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+}
+
+/* 5. Toast em pílula Neo-Glass (translúcida + blur) */
+.toast {
+  border-radius: 999px !important;
+  padding: 11px 18px !important;
+  background: rgba(15, 23, 42, 0.82) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.38) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em;
+}
+.toast-undo-btn {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #7dd3fc !important;
+  font-weight: 600 !important;
+}
+
+/* 6. Diálogos de Confirmação e Descarte no padrão Neo-Glass */
+body:not(.dark-mode) .pin-dialog-box,
+body:not(.dark-mode) #modal-confirm .modal-box {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(242, 245, 250, 0.9) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 28px !important;
+  box-shadow:
+    0 24px 52px -18px rgba(15, 23, 42, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+body.dark-mode .pin-dialog-box,
+body.dark-mode #modal-confirm .modal-box {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 31, 48, 0.94) 0%,
+    rgba(15, 23, 42, 0.96) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 28px !important;
+}
+
+.pin-dialog-box .confirm-actions .btn,
+#modal-confirm .confirm-actions .btn {
+  border-radius: 14px !important;
+  padding: 11px 14px !important;
+  font-weight: 500 !important;
+}
+
+body:not(.dark-mode) .pin-dialog-box .btn-secondary,
+body:not(.dark-mode) #modal-confirm .btn-secondary {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #334155 !important;
+}
+
+.pin-dialog-box .confirm-btn-danger,
+#modal-confirm .confirm-btn-danger {
+  background: linear-gradient(145deg, #f43f5e 0%, #e11d48 100%) !important;
+  box-shadow: 0 10px 20px -8px rgba(225, 29, 72, 0.45) !important;
+}
+
+#modal-confirm .confirm-btn-primary,
+.pin-dialog-box .btn-primary {
+  background: var(--vh-brand-grad) !important;
+  box-shadow: 0 10px 20px -8px rgba(15, 80, 166, 0.45) !important;
+}
+
+/* Acessibilidade: respeita preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .saude-pessoa-inline-wrap,
+  .saude-pessoa-pill.is-pop-in,
+  .saude-group-row.is-field-error,
+  .saude-split-cell.is-field-error,
+  #aba-saude .health-row.is-just-saved,
+  .saude-det-cta-btn.is-cta-pop {
+    animation: none !important;
+  }
+}
