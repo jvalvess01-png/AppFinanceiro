@@ -326,16 +326,24 @@
               </div>
             </div>
 
-            <div class="fh-status-wrap">
-              <button type="button" class="fh-status-line" id="hero-status-pill" onclick="mostrarDetalhesStatusDespesas()" aria-label="Ver detalhes do status das despesas">
-                <span class="fh-status-text" id="hero-status-text">Sem despesas</span>
-                <span class="fh-status-val" id="hero-status-val"></span>
-              </button>
-            </div>
+            <div class="fh-glass-footer">
+              <div class="fh-glass-footer-row">
+                <div class="fh-status-wrap">
+                  <button type="button" class="fh-status-line" id="hero-status-pill" onclick="mostrarDetalhesStatusDespesas()" aria-label="Ver detalhes do status das despesas">
+                    <span class="fh-status-text" id="hero-status-text">Sem despesas</span>
+                    <span class="fh-status-val" id="hero-status-val"></span>
+                  </button>
+                </div>
 
-            <div class="fh-dots" id="finance-hero-dots" aria-label="Alternar indicadores">
-              <button type="button" class="fh-dot active" onclick="irParaSlideFinancas(0)" aria-label="Ver líquido e despesas"></button>
-              <button type="button" class="fh-dot" onclick="irParaSlideFinancas(1)" aria-label="Ver salário e Caju"></button>
+                <div class="fh-dots" id="finance-hero-dots" aria-label="Alternar indicadores">
+                  <button type="button" class="fh-dot active" onclick="irParaSlideFinancas(0)" aria-label="Ver líquido e despesas"></button>
+                  <button type="button" class="fh-dot" onclick="irParaSlideFinancas(1)" aria-label="Ver salário e Caju"></button>
+                </div>
+              </div>
+
+              <div class="fh-prog-track" aria-hidden="true">
+                <div class="fh-prog-fill" id="fh-prog-fill" style="width: 0%;"></div>
+              </div>
             </div>
           </div>
         </div>
