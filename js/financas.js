@@ -2,6 +2,14 @@
    MÓDULO FINANÇAS: VISÃO GERAL, GRÁFICOS, REGISTROS & MODO DISCRETO (NEO-GLASS)
    ========================================================================== */
 
+function atualizarEstadoLiquidoHero(valorLiquido) {
+  const chip = document.querySelector('.finance-hero-card .fh-slide[data-slide="0"] .hero-period-chip');
+  if (!chip) return;
+  const negativo = Number(valorLiquido) < 0;
+  chip.textContent = negativo ? 'Saldo negativo' : 'Saldo livre';
+  chip.classList.toggle('is-negative', negativo);
+}
+
 function renderizarVisaoGeral() {
   const filtroAno = $('seletor-ano-geral').value || 'todos';
   const rotuloPeriodo = filtroAno === 'todos' ? 'Todos os anos' : `Ano ${filtroAno}`;
