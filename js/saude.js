@@ -653,6 +653,9 @@ function renderizarSaude(direcaoFiltro = 0) {
   }
 }
 
+let _saudeUltimoSalvoId = null;
+let _saudeDetReqId = 0;
+
 function filtrarPessoaSaude(pessoa) {
   if (filtroPessoaSaude === pessoa) return;
   const chips = Array.from(document.querySelectorAll('#saude-person-chips .person-chip'));
@@ -663,14 +666,20 @@ function filtrarPessoaSaude(pessoa) {
   haptic(6);
   filtroPessoaSaude = pessoa;
   renderizarSaude(direcao);
+
+  // Centraliza o chip ativo caso existam muitos pacientes na barra horizontal
+  const chipAtivo = document.querySelector(`#saude-person-chips .person-chip[data-pessoa="${CSS.escape(pessoa)}"]`);
+  chipAtivo?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
 
 function montarLinhaSaudeHTML(s, isPast) {
   const dataStr = `${formatarDataCurtaSaude(s.data)}${s.hora ? ` ${escHtml(s.hora)}` : ''}`;
   const isMel = s.pessoa === 'Melinda';
+  const isJustSaved = !isPast && _saudeUltimoSalvoId && String(s.id) === String(_saudeUltimoSalvoId);
+  if (isJustSaved) _saudeUltimoSalvoId = null;
 
   return `
-    <div class="health-row ${isPast ? 'is-past' : ''}" data-saude-id="${s.id}">
+    <div class="health-row ${isPast ? 'is-past' : ''} ${isJustSaved ? 'is-just-saved' : ''}" data-saude-id="${s.id}">
       ${isPast ? `
         <span class="health-past-check" aria-hidden="true">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -745,7 +754,6 @@ function abrirAcoesSaude(e, id) {
   $('modal-saude-acoes').classList.add('active');
 }
 
-
 async function alternarConcluidoSaude(id, concluir) {
   fecharTodosKebabs();
   const item = historicoSaude.find((s) => s.id === id);
@@ -754,11 +762,12 @@ async function alternarConcluidoSaude(id, concluir) {
 
   item.concluido = concluir;
   renderizarSaude();
-  if (typeof renderizarInicio === 'function') renderizarInicio(); 
+  if (typeof renderizarInicio === 'function') renderizarInicio();
 
   showToast(concluir ? 'Movido para o Histórico de Saúde.' : 'Agendamento reaberto.', async () => {
     item.concluido = anterior;
     renderizarSaude();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
     await sb.from('saude').update({ concluido: anterior }).eq('id', id);
     showToast('Ação desfeita.');
   });
@@ -767,8 +776,20 @@ async function alternarConcluidoSaude(id, concluir) {
   if (error) {
     item.concluido = anterior;
     renderizarSaude();
+    if (typeof renderizarInicio === 'function') renderizarInicio();
     showToast('Erro ao atualizar status.');
   }
+}
+
+function executarCtaDetalhesSaude(btn, id, concluir) {
+  if (!btn || btn.dataset.ctaLock === '1') return;
+  btn.dataset.ctaLock = '1';
+  haptic(10);
+  btn.classList.add('is-cta-pop');
+  setTimeout(() => {
+    fecharModal('modal-saude-detalhes');
+    alternarConcluidoSaude(id, concluir);
+  }, 170);
 }
 
 function formatarDataHumanaSaude(dataStr) {
@@ -781,8 +802,6 @@ function formatarDataHumanaSaude(dataStr) {
   const anoSuffix = p.a === new Date().getFullYear() ? '' : ` ${p.a}`;
   return `${diasSem[dt.getDay()]}, ${dd} ${meses[p.m - 1]}${anoSuffix}`;
 }
-
-let _saudeDetReqId = 0;
 
 function abrirModalDetalhesSaude(id) {
   const s = historicoSaude.find((item) => item.id === id);
@@ -881,7 +900,7 @@ function abrirModalDetalhesSaude(id) {
 
     ${anexosPlaceholderHtml}
 
-    <button type="button" class="saude-det-cta-btn ${ctaCls}" onclick="fecharModal('modal-saude-detalhes'); alternarConcluidoSaude('${s.id}', ${!s.concluido})">
+    <button type="button" class="saude-det-cta-btn ${ctaCls}" onclick="executarCtaDetalhesSaude(this, '${s.id}', ${!s.concluido})">
       ${ctaIcon}
       <span>${ctaLabel}</span>
     </button>
@@ -934,6 +953,14 @@ function fecharLightbox(e) {
   $('lightbox-img').src = '';
 }
 
+/* ========================================================================
+   MODAL NOVO / EDITAR SAÚDE: PÍLULAS INLINE DE PACIENTE + DESCARTE SEGURO
+   ======================================================================== */
+const PESSOAS_PADRAO_SAUDE = ['João', 'Ana B.', 'Melinda'];
+let _saudePessoaCustom = '';
+let _saudeEditandoPessoaInline = false;
+let _saudeSnapshotInicial = '';
+
 function selecionarTipoSaudeModal(tipo) {
   $('saude-tipo').value = tipo;
   document.querySelectorAll('#saude-tipo-pills .saude-tipo-pill').forEach((btn) => {
@@ -942,15 +969,162 @@ function selecionarTipoSaudeModal(tipo) {
   haptic(6);
 }
 
+function renderizarPillsPessoaSaude(animarNova = false) {
+  const wrap = $('saude-pessoa-pills');
+  if (!wrap) return;
+  const atual = $('saude-pessoa-select')?.value || 'João';
+
+  let html = PESSOAS_PADRAO_SAUDE.map((p) => `
+    <button type="button" class="saude-pessoa-pill ${atual === p ? 'active' : ''}" data-pessoa="${escHtml(p)}" onclick="selecionarPessoaSaudeModal('${escHtml(p)}')">
+      ${escHtml(p)}
+    </button>
+  `).join('');
+
+  if (_saudePessoaCustom) {
+    const customAtiva = atual === _saudePessoaCustom;
+    html += `
+      <button type="button" class="saude-pessoa-pill is-custom ${customAtiva ? 'active' : ''} ${animarNova ? 'is-pop-in' : ''}" data-pessoa="${escHtml(_saudePessoaCustom)}" onclick="clicarPessoaCustomSaude()" title="Toque para remover">
+        <span>${escHtml(_saudePessoaCustom)}</span>
+        <svg class="saude-custom-x" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    `;
+  } else if (_saudeEditandoPessoaInline) {
+    html += `
+      <span class="saude-pessoa-inline-wrap">
+        <input
+          type="text"
+          id="saude-pessoa-inline-input"
+          class="saude-pessoa-inline-input"
+          placeholder="Paciente..."
+          maxlength="24"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmarPessoaInlineSaude(); } else if(event.key==='Escape'){ cancelarPessoaInlineSaude(); }"
+        />
+        <button type="button" class="tag-inline-ok" onclick="confirmarPessoaInlineSaude()" title="Adicionar paciente" aria-label="Confirmar paciente">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+        <button type="button" class="tag-inline-cancel" onclick="cancelarPessoaInlineSaude()" title="Cancelar" aria-label="Cancelar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </span>
+    `;
+  } else {
+    html += `
+      <button type="button" class="saude-pessoa-add-btn" onclick="iniciarPessoaInlineSaude()" title="Outro paciente" aria-label="Outro paciente">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+    `;
+  }
+
+  wrap.innerHTML = html;
+}
+
 function selecionarPessoaSaudeModal(pessoa) {
+  _saudeEditandoPessoaInline = false;
   $('saude-pessoa-select').value = pessoa;
-  document.querySelectorAll('#saude-pessoa-pills [data-pessoa]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.pessoa === pessoa);
-  });
-  const isOutro = pessoa === 'Outros';
-  $('wrap-saude-pessoa-texto')?.classList.toggle('hidden', !isOutro);
   haptic(6);
-  if (isOutro) setTimeout(() => $('saude-pessoa-texto')?.focus(), 40);
+  renderizarPillsPessoaSaude(false);
+}
+
+function iniciarPessoaInlineSaude() {
+  _saudeEditandoPessoaInline = true;
+  haptic(8);
+  renderizarPillsPessoaSaude(false);
+  setTimeout(() => $('saude-pessoa-inline-input')?.focus(), 40);
+}
+
+function cancelarPessoaInlineSaude() {
+  _saudeEditandoPessoaInline = false;
+  window.fecharTecladoAtivo?.();
+  haptic(6);
+  renderizarPillsPessoaSaude(false);
+}
+
+function confirmarPessoaInlineSaude() {
+  const input = $('saude-pessoa-inline-input');
+  const nome = (input?.value || '').trim();
+  if (!nome) {
+    cancelarPessoaInlineSaude();
+    return;
+  }
+
+  const existentePadrao = PESSOAS_PADRAO_SAUDE.find((p) => normalizarTexto(p) === normalizarTexto(nome));
+  _saudeEditandoPessoaInline = false;
+
+  if (existentePadrao) {
+    _saudePessoaCustom = '';
+    $('saude-pessoa-select').value = existentePadrao;
+    haptic(8);
+    renderizarPillsPessoaSaude(false);
+  } else {
+    _saudePessoaCustom = nome;
+    $('saude-pessoa-select').value = nome;
+    haptic(10);
+    renderizarPillsPessoaSaude(true);
+  }
+  window.fecharTecladoAtivo?.();
+}
+
+function clicarPessoaCustomSaude() {
+  haptic(8);
+  const estavaAtiva = $('saude-pessoa-select')?.value === _saudePessoaCustom;
+  _saudePessoaCustom = '';
+  if (estavaAtiva) $('saude-pessoa-select').value = 'João';
+  renderizarPillsPessoaSaude(false);
+}
+
+function obterSnapshotSaudeModal() {
+  return JSON.stringify({
+    tipo: $('saude-tipo')?.value || 'Consulta',
+    pessoa: $('saude-pessoa-select')?.value || 'João',
+    pessoaCustom: _saudePessoaCustom || '',
+    pessoaDigitando: ($('saude-pessoa-inline-input')?.value || '').trim(),
+    titulo: ($('saude-titulo')?.value || '').trim(),
+    data: $('saude-data')?.value || '',
+    hora: $('saude-hora')?.value || '',
+    medico: ($('saude-medico')?.value || '').trim(),
+    endereco: ($('saude-endereco')?.value || '').trim(),
+    obs: ($('saude-obs')?.value || '').trim(),
+    anexosExist: anexosExistentesModal.join('|'),
+    anexosNovos: novosArquivosModal.length
+  });
+}
+
+function temAlteracoesNaoSalvasSaude() {
+  if (!$('modal-saude')?.classList.contains('active')) return false;
+  return obterSnapshotSaudeModal() !== _saudeSnapshotInicial;
+}
+
+function tentarFecharModalSaude() {
+  if (!$('modal-saude')?.classList.contains('active')) return;
+  window.fecharTecladoAtivo?.();
+
+  if (temAlteracoesNaoSalvasSaude()) {
+    const isEdicao = Boolean($('saude-id')?.value);
+    if ($('descartar-saude-titulo')) {
+      $('descartar-saude-titulo').textContent = isEdicao ? 'Descartar alterações?' : 'Descartar registro?';
+    }
+    if ($('descartar-saude-msg')) {
+      $('descartar-saude-msg').textContent = isEdicao
+        ? 'As alterações feitas ainda não foram salvas e serão perdidas.'
+        : 'Os dados preenchidos ainda não foram salvos e serão perdidos.';
+    }
+    haptic(10);
+    $('modal-descartar-saude')?.classList.add('active');
+    return;
+  }
+
+  _saudeEditandoPessoaInline = false;
+  fecharModal('modal-saude');
+}
+
+function fecharModalDescartarSaude() {
+  $('modal-descartar-saude')?.classList.remove('active');
+}
+
+function confirmarDescartarSaude() {
+  fecharModalDescartarSaude();
+  _saudeEditandoPessoaInline = false;
+  fecharModal('modal-saude');
 }
 
 async function abrirModalSaude(id = null) {
@@ -961,23 +1135,19 @@ async function abrirModalSaude(id = null) {
 
   selecionarTipoSaudeModal(item ? (item.tipo || 'Consulta') : 'Consulta');
 
-  const pessoasPadrao = ['João', 'Ana B.', 'Melinda'];
-  if (!item || pessoasPadrao.includes(item.pessoa)) {
-    const pessoaPadrao = item ? item.pessoa : (filtroPessoaSaude !== 'Todos' && pessoasPadrao.includes(filtroPessoaSaude) ? filtroPessoaSaude : 'João');
-    $('saude-pessoa-select').value = pessoaPadrao;
-    document.querySelectorAll('#saude-pessoa-pills [data-pessoa]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.pessoa === pessoaPadrao);
-    });
-    $('wrap-saude-pessoa-texto')?.classList.add('hidden');
-    if ($('saude-pessoa-texto')) $('saude-pessoa-texto').value = '';
+  _saudeEditandoPessoaInline = false;
+  const pessoaInicial = item
+    ? (item.pessoa || 'João')
+    : (filtroPessoaSaude !== 'Todos' ? filtroPessoaSaude : 'João');
+
+  if (PESSOAS_PADRAO_SAUDE.includes(pessoaInicial)) {
+    _saudePessoaCustom = '';
+    $('saude-pessoa-select').value = pessoaInicial;
   } else {
-    $('saude-pessoa-select').value = 'Outros';
-    document.querySelectorAll('#saude-pessoa-pills [data-pessoa]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.pessoa === 'Outros');
-    });
-    $('wrap-saude-pessoa-texto')?.classList.remove('hidden');
-    if ($('saude-pessoa-texto')) $('saude-pessoa-texto').value = item.pessoa;
+    _saudePessoaCustom = pessoaInicial;
+    $('saude-pessoa-select').value = pessoaInicial;
   }
+  renderizarPillsPessoaSaude(false);
 
   const hojeISO = new Date().toISOString().split('T')[0];
   $('saude-titulo').value = item ? item.titulo : '';
@@ -996,6 +1166,7 @@ async function abrirModalSaude(id = null) {
 
   await renderizarPreviewAnexosModal();
   $('modal-saude').classList.add('active');
+  _saudeSnapshotInicial = obterSnapshotSaudeModal();
 
   requestAnimationFrame(() => {
     window.atualizarSwapIndicadores?.(true);
@@ -1137,11 +1308,33 @@ function comprimirArquivoImagem(file, maxLado = 1400) {
   });
 }
 
+function sinalizarErroCampoSaude(inputEl) {
+  const row = inputEl?.closest('.saude-group-row, .saude-split-cell');
+  if (!row) return;
+  row.classList.remove('is-field-error');
+  void row.offsetWidth;
+  row.classList.add('is-field-error');
+  haptic(14);
+  clearTimeout(row._errTimer);
+  row._errTimer = setTimeout(() => row.classList.remove('is-field-error'), 560);
+}
+
 async function salvarSaude() {
+  // Se o usuário digitou o nome de um novo paciente na pílula inline mas clicou direto no salvar
+  if (_saudeEditandoPessoaInline && ($('saude-pessoa-inline-input')?.value || '').trim()) {
+    confirmarPessoaInlineSaude();
+  }
+
   const titulo = $('saude-titulo').value.trim();
   const data = $('saude-data').value;
-  if (!titulo) { $('saude-titulo').focus(); return showToast('Informe o nome da consulta ou exame.'); }
-  if (!data) { $('saude-data').focus(); return showToast('Informe a data.'); }
+  if (!titulo) {
+    sinalizarErroCampoSaude($('saude-titulo'));
+    return showToast('Escolha o nome da consulta ou exame.');
+  }
+  if (!data) {
+    sinalizarErroCampoSaude($('saude-data'));
+    return showToast('Informe a data.');
+  }
 
   const btn = $('btn-salvar-saude');
   const iconOrig = btn.innerHTML;
@@ -1150,9 +1343,7 @@ async function salvarSaude() {
 
   try {
     const id = $('saude-id').value;
-    const pessoa = $('saude-pessoa-select').value === 'Outros'
-      ? ($('saude-pessoa-texto').value.trim() || 'Outro')
-      : $('saude-pessoa-select').value;
+    const pessoa = ($('saude-pessoa-select').value || 'João').trim();
 
     const novosPaths = await Promise.all(novosArquivosModal.map(async (item) => {
       const arquivoFinal = item.isPdf ? item.file : await comprimirArquivoImagem(item.file);
@@ -1184,15 +1375,25 @@ async function salvarSaude() {
       anexos: pathsFinais
     };
 
-    const { error } = id
-      ? await sb.from('saude').update(payload).eq('id', id)
-      : await sb.from('saude').insert(payload);
+    let salvoId = id;
+    if (id) {
+      const { error } = await sb.from('saude').update(payload).eq('id', id);
+      if (error) throw error;
+    } else {
+      const { data: inserido, error } = await sb.from('saude').insert(payload).select('id').single();
+      if (error) throw error;
+      salvoId = inserido?.id || null;
+    }
 
-    if (error) throw error;
-
+    _saudeUltimoSalvoId = salvoId;
+    _saudeEditandoPessoaInline = false;
     fecharModal('modal-saude');
     showToast('Registro de saúde salvo!');
     await carregarTodosOsDados();
+
+    // Rola suavemente para o topo para exibir o Hero atualizado inteiro
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('swipe-area')?.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
     showToast(err.message || 'Erro ao salvar registro de saúde.');
   } finally {
@@ -1206,7 +1407,10 @@ async function excluirSaudeDoModal() {
   const id = $('saude-id')?.value;
   if (!id) return;
   const ok = await excluirSaude(id);
-  if (ok) fecharModal('modal-saude');
+  if (ok) {
+    _saudeEditandoPessoaInline = false;
+    fecharModal('modal-saude');
+  }
 }
 
 async function excluirSaude(id) {
@@ -1228,6 +1432,7 @@ async function excluirSaude(id) {
 
   historicoSaude = historicoSaude.filter((s) => s.id !== id);
   renderizarSaude();
+  if (typeof renderizarInicio === 'function') renderizarInicio();
   showToast('Registro de saúde excluído.');
   return true;
 }
