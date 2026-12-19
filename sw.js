@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vittahub-v84';
+const CACHE_NAME = 'vittahub-v85';
 const ASSETS = [
   '/',
   '/index.html',
