@@ -351,7 +351,7 @@
     initVittaHubSplash({
       heroCardSelector: '.bento-hero',
       heroContentSelector: '.bento-hero-inner',
-      staggerCardsSelector: '.bento-greeting-block, #inicio-bento-root .bento-card'
+      staggerCardsSelector: '.bento-greeting-block, .bento-section-divider, #inicio-bento-root .bento-card'
     });
   });
 })();
